@@ -13,8 +13,15 @@
   .head { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
   .logo { width:40px; height:40px; border-radius:12px; background:#1e293b; color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; }
   .card { background:#fff; border-radius:16px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
-  .tabs { display:flex; flex-wrap:wrap; gap:4px; padding:6px; margin-bottom:16px; }
-  .tab { flex:1 1 21%; min-width:0; white-space:nowrap; text-align:center; border:none; background:none; border-radius:10px; padding:10px 4px; font-size:12px; font-weight:600; color:#64748b; cursor:pointer; font-family:inherit; }
+  .tabs { position:relative; padding:6px; margin-bottom:16px; }
+  .menubtn { width:100%; min-height:48px; display:flex; align-items:center; gap:10px; border:none; background:#1e293b; color:#fff; border-radius:10px; padding:10px 14px; font-size:16px; font-weight:700; text-align:start; cursor:pointer; font-family:inherit; }
+  .menubtn .mb-ico { font-size:20px; line-height:1; flex-shrink:0; }
+  .menubtn .mb-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .menubtn .mb-caret { font-size:14px; opacity:.8; flex-shrink:0; transition:transform .15s; }
+  .menubtn[aria-expanded="true"] .mb-caret { transform:rotate(180deg); }
+  .tabmenu { display:none; position:absolute; left:0; right:0; top:calc(100% + 6px); z-index:30; grid-template-columns:1fr 1fr; gap:6px; padding:8px; background:#fff; border-radius:16px; box-shadow:0 8px 24px rgba(15,23,42,.22); }
+  .tabmenu.open { display:grid; }
+  .tab { min-width:0; min-height:48px; text-align:center; border:none; background:#f1f5f9; border-radius:10px; padding:10px 6px; font-size:15px; font-weight:600; color:#334155; cursor:pointer; font-family:inherit; }
   .tab.on { background:#1e293b; color:#fff; }
   .monthnav { display:flex; align-items:center; justify-content:space-between; padding:8px; margin-bottom:16px; }
   .monthnav button { border:none; background:none; padding:8px; border-radius:12px; color:#64748b; cursor:pointer; font-size:20px; }
@@ -815,9 +822,7 @@ function render(){
 
   html += verifyBarHtml();
 
-  html += '<div class="card tabs">'
-    + tabBtn("prayer",t("tabPrayer")) + tabBtn("market",t("tabMarket")) + tabBtn("schedule",t("tabSchedule")) + tabBtn("expense",t("tabExpense")) + tabBtn("estimate",t("tabEstimate")) + tabBtn("purchase",t("tabPurchase")) + tabBtn("parts",t("tabParts")) + tabBtn("rikuun",t("tabRikuun"))
-    + '</div>';
+  html += tabsHtml();
   if(ui.tab==="prayer"){ html += prayerHtml(); html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; setupPrayerTimer(); return; }
 
   if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun"){
@@ -887,8 +892,36 @@ function render(){
   document.getElementById("app").innerHTML = html;
 }
 
-function tabBtn(key,text){ return '<button class="tab'+(ui.tab===key?" on":"")+'" onclick="setTab(\''+key+'\')">'+text+'</button>'; }
-function setTab(t2){ ui.tab=t2; render(); if(t2==="market"){ loadMarket().then(function(){ if(ui.tab==="market") render(); }); } }
+// ====== タブのメニュー（ボタン1つにまとめる） ======
+var TAB_DEFS = [["prayer","tabPrayer"],["market","tabMarket"],["schedule","tabSchedule"],["expense","tabExpense"],["estimate","tabEstimate"],["purchase","tabPurchase"],["parts","tabParts"],["rikuun","tabRikuun"]];
+function tabsHtml(){
+  var cur = TAB_DEFS[0];
+  for(var i=0;i<TAB_DEFS.length;i++){ if(TAB_DEFS[i][0]===ui.tab){ cur = TAB_DEFS[i]; break; } }
+  var open = !!ui.menuOpen;
+  var items = "";
+  for(var j=0;j<TAB_DEFS.length;j++){ items += tabBtn(TAB_DEFS[j][0], t(TAB_DEFS[j][1])); }
+  return '<div class="card tabs">'
+    + '<button type="button" id="tabmenubtn" class="menubtn" aria-haspopup="true" aria-controls="tabmenu" aria-expanded="'+open+'" onclick="toggleMenu()">'
+    + '<span class="mb-ico" aria-hidden="true">☰</span><span class="mb-name">'+t(cur[1])+'</span><span class="mb-caret" aria-hidden="true">▾</span></button>'
+    + '<div id="tabmenu" class="tabmenu'+(open?" open":"")+'">'+items+'</div>'
+    + '</div>';
+}
+// メニューの開け閉めは、画面を描き直さずに、その場で切りかえる（入力中の文字を消さないため）
+function setMenuOpen(open){
+  ui.menuOpen = !!open;
+  var box = document.getElementById("tabmenu"), btn = document.getElementById("tabmenubtn");
+  if(box) box.classList.toggle("open", ui.menuOpen);
+  if(btn) btn.setAttribute("aria-expanded", ui.menuOpen ? "true" : "false");
+}
+function toggleMenu(){ setMenuOpen(!ui.menuOpen); }
+document.addEventListener("click", function(e){
+  if(ui.menuOpen && !(e.target && e.target.closest && e.target.closest(".tabs"))){ setMenuOpen(false); }
+});
+document.addEventListener("keydown", function(e){
+  if(e.key==="Escape" && ui.menuOpen){ setMenuOpen(false); var b=document.getElementById("tabmenubtn"); if(b) b.focus(); }
+});
+function tabBtn(key,text){ return '<button type="button" class="tab'+(ui.tab===key?" on":"")+'" onclick="setTab(\''+key+'\')">'+text+'</button>'; }
+function setTab(t2){ ui.tab=t2; ui.menuOpen=false; render(); if(t2==="market"){ loadMarket().then(function(){ if(ui.tab==="market") render(); }); } }
 
 // ====== 予定表 ======
 function scheduleListHtml(list){
