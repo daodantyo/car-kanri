@@ -298,7 +298,7 @@ const L = {
     tabPrayer:"お祈り", prayerTitle:"お祈りの時間", chooseCity:"都市を選ぶ", useLocation:"現在地を使う",
     locating:"現在地を取得中…", locErr:"現在地を取得できませんでした。", locDenied:"位置情報が許可されていません。スマホの設定で、このアプリの位置情報を「許可」にしてから、もう一度押してください。上の「都市を選ぶ」から選ぶこともできます。", locFail:"現在地を取得できませんでした。スマホの位置情報がオンになっているか確かめて、もう一度押してください。上の「都市を選ぶ」から選ぶこともできます。", today:"今日", nextPrayer:"次のお祈り",
     tabSchedule:"予定", addSchedule:"＋ 予定を追加", fSchedTime:"時間", fSchedText:"用件", saveSchedule:"この予定を記録する", titleAddSchedule:"予定を追加", noSchedules:"まだ予定がありません。<br>下の「＋ 予定を追加」から入れてみてください。", phSchedText:"例：車の引き取り、車検 など", alSchedReq:"用件を入れてください。", notifyTitle:"予定のお知らせ", gcal:"📅 Googleカレンダーに追加", backupTitle:"バックアップ", exportData:"💾 データを書き出す（保存）", importData:"📂 ファイルから戻す", importDone:"データを戻しました。", importErr:"このファイルは読み込めませんでした。", confImport:"今のデータを、選んだファイルの内容で置きかえます。よろしいですか？", tabParts:"部品", tabRikuun:"陸運局", addParts:"＋ 部品を追加", titleAddParts:"部品を追加", fPartName:"部品名", fPartPrice:"価格", savePart:"この部品を記録する", noParts:"まだ部品がありません。<br>下の「＋ 部品を追加」から入れてみてください。", phPartName:"例：ヘッドライト、バンパー など", alPartReq:"部品名を入れてください。", partsHead:"中古部品", photo:"写真", addPhoto:"＋ 写真を追加", tabMarket:"マーケット", mktAdd:"＋ 出品する", mktSave:"出品する", mktTitle:"出品する", mktKind:"種類", mktCar:"車", mktPart:"部品", mktName:"名前", mktPrice:"値段", mktArea:"地域", mktContact:"連絡先（LINE・電話）", phMktName:"例：アルファード / ヘッドライト", phMktArea:"例：東京 / Dubai", phMktContact:"例：LINE ID、電話番号", mktNone:"まだ出品がありません。<br>下の「＋ 出品する」から載せてみてください。", mktAll:"出品一覧", areaAll:"すべての地域", kindAll:"すべての種類", mktShareNote:"⚠️ ここに載せた内容と写真は、他の利用者みんなに見えます。", alMktName:"名前を入れてください。", confDel2:"この出品を削除しますか？",
-    remain:"あと", notifyBtn:"🔔 お知らせをON", notifyOn:"お知らせはON", locLabel:"場所",
+    remain:"あと", notifyBtn:"🔔 お知らせをON", notifyOn:"お知らせはON", locLabel:"場所", locHere:"現在地", locNear:"現在地（{c} 付近）",
     pFajr:"ファジュル", pSunrise:"日の出", pDhuhr:"ズフル", pAsr:"アスル", pMaghrib:"マグリブ", pIsha:"イシャー"
   },
   en: {
@@ -347,7 +347,7 @@ const L = {
     tabPrayer:"Prayer", prayerTitle:"Prayer times", chooseCity:"Choose city", useLocation:"Use my location",
     locating:"Getting location…", locErr:"Could not get location.", locDenied:"Location permission is off. Please allow location for this app in your phone settings and try again, or choose a city above.", locFail:"Could not get your location. Please check that Location is turned on and try again, or choose a city above.", today:"Today", nextPrayer:"Next prayer",
     tabSchedule:"Schedule", addSchedule:"+ Add plan", fSchedTime:"Time", fSchedText:"Task", saveSchedule:"Save plan", titleAddSchedule:"Add plan", noSchedules:"No plans yet.<br>Use the + button below to add one.", phSchedText:"e.g. pick up car, inspection", alSchedReq:"Please enter a task.", notifyTitle:"Schedule reminder", gcal:"📅 Add to Google Calendar", backupTitle:"Backup", exportData:"💾 Export data", importData:"📂 Restore from file", importDone:"Data restored.", importErr:"Could not read this file.", confImport:"This will replace current data with the selected file. Continue?", tabParts:"Parts", tabRikuun:"Offices", addParts:"+ Add part", titleAddParts:"Add part", fPartName:"Part name", fPartPrice:"Price", savePart:"Save part", noParts:"No parts yet.<br>Use the + button below to add one.", phPartName:"e.g. headlight, bumper", alPartReq:"Please enter a part name.", partsHead:"Used parts", photo:"Photos", addPhoto:"+ Add photo", tabMarket:"Market", mktAdd:"+ Post item", mktSave:"Post", mktTitle:"Post item", mktKind:"Type", mktCar:"Car", mktPart:"Part", mktName:"Name", mktPrice:"Price", mktArea:"Area", mktContact:"Contact (LINE / phone)", phMktName:"e.g. Alphard / headlight", phMktArea:"e.g. Tokyo / Dubai", phMktContact:"e.g. LINE ID, phone number", mktNone:"No items yet.<br>Use + Post item below.", mktAll:"Listings", areaAll:"All areas", kindAll:"All types", mktShareNote:"⚠️ Everything you post here, including photos, is visible to all users.", alMktName:"Please enter a name.", confDel2:"Delete this listing?",
-    remain:"in", notifyBtn:"🔔 Turn on alerts", notifyOn:"Alerts on", locLabel:"Location",
+    remain:"in", notifyBtn:"🔔 Turn on alerts", notifyOn:"Alerts on", locLabel:"Location", locHere:"My location", locNear:"My location (near {c})",
     pFajr:"Fajr", pSunrise:"Sunrise", pDhuhr:"Dhuhr", pAsr:"Asr", pMaghrib:"Maghrib", pIsha:"Isha"
   },
   ar:{
@@ -396,7 +396,7 @@ const L = {
     tabPrayer:"الصلاة", prayerTitle:"مواقيت الصلاة", chooseCity:"اختر المدينة", useLocation:"استخدام موقعي",
     locating:"جاري تحديد الموقع…", locErr:"تعذر تحديد الموقع.", locDenied:"إذن الموقع غير مفعّل. يُرجى السماح لهذا التطبيق بالوصول إلى الموقع من إعدادات الهاتف ثم المحاولة مرة أخرى، أو اختر مدينة من الأعلى.", locFail:"تعذّر تحديد موقعك. تأكّد من تشغيل خدمة الموقع ثم حاول مرة أخرى، أو اختر مدينة من الأعلى.", today:"اليوم", nextPrayer:"الصلاة القادمة",
     tabSchedule:"المواعيد", addSchedule:"+ إضافة موعد", fSchedTime:"الوقت", fSchedText:"المهمة", saveSchedule:"حفظ الموعد", titleAddSchedule:"إضافة موعد", noSchedules:"لا مواعيد بعد.<br>استخدم زر + بالأسفل للإضافة.", phSchedText:"مثال: استلام سيارة، فحص", alSchedReq:"يرجى إدخال المهمة.", notifyTitle:"تذكير بالموعد", gcal:"📅 أضف إلى تقويم Google", backupTitle:"نسخة احتياطية", exportData:"💾 تصدير البيانات", importData:"📂 استعادة من ملف", importDone:"تمت استعادة البيانات.", importErr:"تعذّرت قراءة هذا الملف.", confImport:"سيحل هذا محل البيانات الحالية بمحتوى الملف المحدد. متابعة؟", tabParts:"قطع الغيار", tabRikuun:"المكاتب", addParts:"+ إضافة قطعة", titleAddParts:"إضافة قطعة", fPartName:"اسم القطعة", fPartPrice:"السعر", savePart:"حفظ القطعة", noParts:"لا قطع بعد.<br>استخدم زر + بالأسفل.", phPartName:"مثال: مصباح، مصد", alPartReq:"يرجى إدخال اسم القطعة.", partsHead:"قطع مستعملة", photo:"الصور", addPhoto:"+ إضافة صورة", tabMarket:"السوق", mktAdd:"+ إضافة إعلان", mktSave:"نشر", mktTitle:"إضافة إعلان", mktKind:"النوع", mktCar:"سيارة", mktPart:"قطعة", mktName:"الاسم", mktPrice:"السعر", mktArea:"المنطقة", mktContact:"التواصل (لاين / هاتف)", phMktName:"مثال: ألفارد / مصباح", phMktArea:"مثال: طوكيو / دبي", phMktContact:"مثال: معرف لاين، رقم الهاتف", mktNone:"لا إعلانات بعد.<br>استخدم + إضافة إعلان بالأسفل.", mktAll:"الإعلانات", areaAll:"كل المناطق", kindAll:"كل الأنواع", mktShareNote:"⚠️ كل ما تنشره هنا، بما في ذلك الصور، مرئي لجميع المستخدمين.", alMktName:"يرجى إدخال الاسم.", confDel2:"حذف هذا الإعلان؟",
-    remain:"المتبقي", notifyBtn:"🔔 تفعيل التنبيه", notifyOn:"التنبيه مُفعّل", locLabel:"الموقع",
+    remain:"المتبقي", notifyBtn:"🔔 تفعيل التنبيه", notifyOn:"التنبيه مُفعّل", locLabel:"الموقع", locHere:"موقعي الحالي", locNear:"موقعي الحالي (قرب {c})",
     pFajr:"الفجر", pSunrise:"الشروق", pDhuhr:"الظهر", pAsr:"العصر", pMaghrib:"المغرب", pIsha:"العشاء"
   },
   ur:{
@@ -445,7 +445,7 @@ const L = {
     tabPrayer:"نماز", prayerTitle:"نماز کے اوقات", chooseCity:"شہر منتخب کریں", useLocation:"میرا مقام استعمال کریں",
     locating:"مقام حاصل کیا جا رہا ہے…", locErr:"مقام حاصل نہیں ہو سکا۔", locDenied:"مقام کی اجازت بند ہے۔ براہ کرم فون کی سیٹنگز میں اس ایپ کو مقام کی اجازت دیں اور دوبارہ کوشش کریں، یا اوپر سے شہر منتخب کریں۔", locFail:"آپ کا مقام معلوم نہیں ہو سکا۔ براہ کرم دیکھیں کہ لوکیشن آن ہے اور دوبارہ کوشش کریں، یا اوپر سے شہر منتخب کریں۔", today:"آج", nextPrayer:"اگلی نماز",
     tabSchedule:"شیڈول", addSchedule:"+ منصوبہ شامل کریں", fSchedTime:"وقت", fSchedText:"کام", saveSchedule:"منصوبہ محفوظ کریں", titleAddSchedule:"منصوبہ شامل کریں", noSchedules:"ابھی کوئی منصوبہ نہیں۔<br>نیچے + بٹن سے شامل کریں۔", phSchedText:"مثلاً: گاڑی لینا، معائنہ", alSchedReq:"براہ کرم کام درج کریں۔", notifyTitle:"شیڈول یاد دہانی", gcal:"📅 گوگل کیلنڈر میں شامل کریں", backupTitle:"بیک اپ", exportData:"💾 ڈیٹا برآمد کریں", importData:"📂 فائل سے بحال کریں", importDone:"ڈیٹا بحال ہو گیا۔", importErr:"یہ فائل نہیں پڑھی جا سکی۔", confImport:"یہ موجودہ ڈیٹا کو منتخب فائل سے بدل دے گا۔ جاری رکھیں؟", tabParts:"پرزے", tabRikuun:"دفاتر", addParts:"+ پرزہ شامل کریں", titleAddParts:"پرزہ شامل کریں", fPartName:"پرزے کا نام", fPartPrice:"قیمت", savePart:"پرزہ محفوظ کریں", noParts:"ابھی کوئی پرزہ نہیں۔<br>نیچے + بٹن سے شامل کریں۔", phPartName:"مثلاً: ہیڈلائٹ، بمپر", alPartReq:"براہ کرم پرزے کا نام درج کریں۔", partsHead:"استعمال شدہ پرزے", photo:"تصاویر", addPhoto:"+ تصویر شامل کریں", tabMarket:"مارکیٹ", mktAdd:"+ اشتہار دیں", mktSave:"شائع کریں", mktTitle:"اشتہار دیں", mktKind:"قسم", mktCar:"گاڑی", mktPart:"پرزہ", mktName:"نام", mktPrice:"قیمت", mktArea:"علاقہ", mktContact:"رابطہ (لائن / فون)", phMktName:"مثلاً: الفارڈ / ہیڈلائٹ", phMktArea:"مثلاً: ٹوکیو / دبئی", phMktContact:"مثلاً: لائن آئی ڈی، فون نمبر", mktNone:"ابھی کوئی اشتہار نہیں۔<br>نیچے + اشتہار دیں استعمال کریں۔", mktAll:"اشتہارات", areaAll:"تمام علاقے", kindAll:"تمام اقسام", mktShareNote:"⚠️ یہاں آپ جو کچھ شائع کرتے ہیں، بشمول تصاویر، تمام صارفین کو نظر آتا ہے۔", alMktName:"براہ کرم نام درج کریں۔", confDel2:"یہ اشتہار حذف کریں؟",
-    remain:"باقی", notifyBtn:"🔔 الرٹ آن کریں", notifyOn:"الرٹ آن", locLabel:"مقام",
+    remain:"باقی", notifyBtn:"🔔 الرٹ آن کریں", notifyOn:"الرٹ آن", locLabel:"مقام", locHere:"میرا موجودہ مقام", locNear:"میرا موجودہ مقام ({c} کے قریب)",
     pFajr:"فجر", pSunrise:"طلوعِ آفتاب", pDhuhr:"ظہر", pAsr:"عصر", pMaghrib:"مغرب", pIsha:"عشاء"
   }
 };
@@ -514,7 +514,31 @@ const CITIES = [
 function cityLabel(c){ return lang==="ja"?c.ja:c.en; }
 let prayerLoc = null, prayerTimer = null;
 function savePrayerLoc(){ try{ localStorage.setItem("car-pray-"+currentUser, JSON.stringify(prayerLoc)); }catch(_){} }
-function loadPrayerLoc(){ prayerLoc=null; try{ const r=localStorage.getItem("car-pray-"+currentUser); if(r) prayerLoc=JSON.parse(r); }catch(_){} }
+function loadPrayerLoc(){
+  prayerLoc=null;
+  try{ const r=localStorage.getItem("car-pray-"+currentUser); if(r) prayerLoc=JSON.parse(r); }catch(_){}
+  // 前の版で保存した現在地（名前が「場所」など）も、新しい出し方にそろえる
+  if(prayerLoc && !prayerLoc.here && Object.keys(L).some(function(k){ return L[k].locLabel===prayerLoc.name; })){
+    prayerLoc.here=true; prayerLoc.near=nearestCity(prayerLoc.lat,prayerLoc.lng);
+  }
+}
+// いちばん近い都市（一覧の中）。50km より遠ければ -1
+function nearestCity(lat,lng){
+  let best=-1, bestKm=50;
+  CITIES.forEach(function(c,i){
+    const dLat=pdg(c.lat-lat), dLng=pdg(c.lng-lng);
+    const a=Math.sin(dLat/2)*Math.sin(dLat/2)+dcos(lat)*dcos(c.lat)*Math.sin(dLng/2)*Math.sin(dLng/2);
+    const km=6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+    if(km<bestKm){ bestKm=km; best=i; }
+  });
+  return best;
+}
+// 画面に出す場所の名前（現在地は、そのときの言葉で作る）
+function prayerLocName(){
+  if(!prayerLoc) return "";
+  if(prayerLoc.here){ const c=CITIES[prayerLoc.near]; return c ? t("locNear").replace("{c}", cityLabel(c)) : t("locHere"); }
+  return prayerLoc.name;
+}
 function pickCity(v){ if(v==="") return; const c=CITIES[Number(v)]; prayerLoc={name:cityLabel(c),lat:c.lat,lng:c.lng,tz:c.tz}; savePrayerLoc(); render(); }
 let locBusy = false, locSeq = 0;
 function useLocation(){
@@ -535,7 +559,7 @@ function useLocation(){
     clearTimeout(guard);
     if(seq===locSeq) locBusy = false;
     const tz = -new Date().getTimezoneOffset()/60;
-    prayerLoc = { name:t("locLabel"), lat:pos.coords.latitude, lng:pos.coords.longitude, tz:tz };
+    prayerLoc = { name:"", here:true, near:nearestCity(pos.coords.latitude,pos.coords.longitude), lat:pos.coords.latitude, lng:pos.coords.longitude, tz:tz };
     savePrayerLoc(); render();
   }, function(err){
     clearTimeout(guard);
@@ -557,7 +581,7 @@ function computePrayer(lat,lng,tz,dateObj){
   const sp=sunPos(jd); const decl=sp.decl, eqt=sp.EqT;
   const dhuhr=fixH(12 + tz - lng/15 - eqt);
   function Tm(angle,sign){ const t=timeAngle(angle,lat,decl); if(t===null) return null; return dhuhr + sign*t; }
-  const asrA=-darccot(1+dtan(Math.abs(lat-decl)));
+  const asrA=darccot(1+dtan(Math.abs(lat-decl)));  // 太陽の高さ（地平線より上）。マイナスにすると、日没後の時刻になってしまう
   const asrT=timeAngle(asrA,lat,decl);
   return { fajr:Tm(-18,-1), sunrise:Tm(-0.833,-1), dhuhr:dhuhr, asr:(asrT===null?null:dhuhr+asrT), maghrib:Tm(-0.833,1), isha:Tm(-17,1) };
 }
@@ -581,7 +605,7 @@ function prayerHtml(){
   let nextName=null,nextT=null;
   for(let i=0;i<only.length;i++){ if(only[i][1]!==null && only[i][1]>localH){ nextName=only[i][0]; nextT=only[i][1]; break; } }
   if(nextName===null && only[0][1]!==null){ nextName=only[0][0]; nextT=only[0][1]+24; }
-  h += '<div class="total dark" style="text-align:center;"><div class="l">🕌 '+esc(prayerLoc.name)+'</div>';
+  h += '<div class="total dark" style="text-align:center;"><div class="l">🕌 '+esc(prayerLocName())+'</div>';
   if(nextName!==null){ const rem=nextT-localH; const rh=Math.floor(rem), rm=Math.round((rem-rh)*60);
     h += '<div style="font-size:13px;opacity:.85;margin-top:6px;">'+t("nextPrayer")+'：'+t(nextName)+'</div>';
     h += '<div class="n" style="font-size:24px;">'+t("remain")+' '+rh+'h '+String(rm<0?0:rm).padStart(2,"0")+'m</div>'; }
