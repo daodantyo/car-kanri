@@ -3,6 +3,9 @@
   "target": {
     "namespace": "android_app",
     "package_name": "com.sheerjp.carmanager",
-    "sha256_cert_fingerprints": ["35:4F:1B:5E:1F:30:26:55:4D:3A:C8:1F:99:54:7A:F6:71:70:E8:43:75:D1:56:D9:72:57:F9:9C:3C:DD:30:35"]
+    "sha256_cert_fingerprints": [
+      "7C:FE:23:E2:DF:EB:F3:6C:FA:1B:74:E7:96:B0:79:19:00:D1:94:D6:61:13:B3:97:84:9D:DC:9A:42:70:60:BF",
+      "35:4F:1B:5E:1F:30:26:55:4D:3A:C8:1F:99:54:7A:F6:71:70:E8:43:75:D1:56:D9:72:57:F9:9C:3C:DD:30:35"
+    ]
   }
 }]
