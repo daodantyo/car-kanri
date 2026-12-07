@@ -12,6 +12,13 @@
   h1 { font-size:20px; margin:0; font-weight:700; white-space:nowrap; }
   .head { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
   .logo { width:40px; height:40px; border-radius:12px; background:#1e293b; color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; }
+  .infobar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 12px; background:#1e293b; color:#fff; border-radius:12px; padding:9px 14px; margin-bottom:10px; font-size:14px; font-weight:700; line-height:1.35; min-height:40px; }
+  .infobar .iwx { display:flex; align-items:center; gap:6px; margin-inline-start:auto; font-weight:600; }
+  .infobar .iwx b { font-size:16px; font-weight:700; }
+  .infobar .iwe { font-size:17px; line-height:1; }
+  .infobar .iplc { font-size:12px; font-weight:500; color:#cbd5e1; }
+  .wxcredit { flex-basis:100%; text-align:center; font-size:11px; margin-top:2px; }
+  .wxcredit span { display:inline-block; background:rgba(255,255,255,.78); color:#475569; border-radius:999px; padding:2px 10px; }
   .card { background:#fff; border-radius:16px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
   .tabs { position:relative; padding:6px; margin-bottom:16px; }
   .menubtn { width:100%; min-height:48px; display:flex; align-items:center; gap:10px; border:none; background:#1e293b; color:#fff; border-radius:10px; padding:10px 14px; font-size:16px; font-weight:700; text-align:start; cursor:pointer; font-family:inherit; }
@@ -693,6 +700,7 @@ function bottomBarHtml(){
     + '<button class="logoutbtn" onclick="exportListPDF()" title="PDF">📄</button>'
     + '<button class="logoutbtn" onclick="openBackup()">💾</button>'
     + '<button class="logoutbtn" onclick="logout()">'+t("logout")+'</button>'
+    + '<div class="wxcredit"><span>'+esc((WXL[lang]||WXL.en).credit)+'</span></div>'
     + '</div>';
 }
 function verifyBarHtml(){
@@ -852,6 +860,80 @@ function curList(){
   return src.filter(e=>e.date.startsWith(monthKey())).sort((a,b)=>a.date.localeCompare(b.date));
 }
 
+// ====== 上の帯：今日の日付と、いまの天気 ======
+// 天気は、このサイトの /api/weather から、都市ぜんぶの分を、まとめてもらう（利用者の場所は、どこにも送らない）。
+// 配信元は MET Norway（ノルウェー気象研究所）。出すのは、いまの時刻の予報の値（1時間ごと）。
+const WXL = {
+  ja:{ clear:"晴れ", fair:"晴れ", partly:"晴れ時々くもり", cloudy:"くもり", fog:"霧", rain:"雨", showers:"にわか雨", sleet:"みぞれ", snow:"雪", thunder:"雷雨", credit:"天気データ: MET Norway（ノルウェー気象研究所）" },
+  en:{ clear:"Clear", fair:"Fair", partly:"Partly cloudy", cloudy:"Cloudy", fog:"Fog", rain:"Rain", showers:"Showers", sleet:"Sleet", snow:"Snow", thunder:"Thunderstorm", credit:"Weather data: MET Norway" },
+  ar:{ clear:"صافٍ", fair:"صحو", partly:"غائم جزئياً", cloudy:"غائم", fog:"ضباب", rain:"مطر", showers:"زخات مطر", sleet:"مطر ثلجي", snow:"ثلج", thunder:"عاصفة رعدية", credit:"بيانات الطقس: MET Norway" },
+  ur:{ clear:"صاف", fair:"صاف", partly:"جزوی ابر آلود", cloudy:"ابر آلود", fog:"دھند", rain:"بارش", showers:"بوچھاڑ", sleet:"برفانی بارش", snow:"برف باری", thunder:"گرج چمک", credit:"موسم کا ڈیٹا: MET Norway" }
+};
+const WX_KEY = "car-wx-v1";
+let wx = null, wxTried = 0, wxBusy = false, infoTimer = null, infoBarLast = "";
+try { const r = JSON.parse(localStorage.getItem(WX_KEY)||"null"); if(r && Array.isArray(r.cities)) wx = r; } catch(_){}
+function todayText(){
+  const d = new Date();
+  if(lang==="ja") return (d.getMonth()+1)+"月"+d.getDate()+"日（"+"日月火水木金土".charAt(d.getDay())+"）";
+  const loc = lang==="ar" ? "ar-u-ca-gregory-nu-latn" : (lang==="ur" ? "ur-u-ca-gregory-nu-latn" : "en-US");
+  try { return new Intl.DateTimeFormat(loc, {weekday:"short", month:"short", day:"numeric"}).format(d); } catch(_){ return d.toDateString(); }
+}
+// MET Norway の天気の名前（例: partlycloudy_night）→ 絵文字と、言葉の種類
+function wxKind(code){
+  const s = String(code||""), night = /_night$/.test(s), c = s.replace(/_(day|night|polartwilight)$/,"");
+  if(c.indexOf("thunder")>=0) return {k:"thunder", e:"⛈️"};
+  if(c.indexOf("sleet")>=0) return {k:"sleet", e:"🌨️"};
+  if(c.indexOf("snow")>=0) return {k:"snow", e:"❄️"};
+  if(c.indexOf("rain")>=0) return c.indexOf("showers")>=0 ? {k:"showers", e:(night?"🌧️":"🌦️")} : {k:"rain", e:"🌧️"};
+  if(c==="fog") return {k:"fog", e:"🌫️"};
+  if(c==="cloudy") return {k:"cloudy", e:"☁️"};
+  if(c==="partlycloudy") return {k:"partly", e:(night?"☁️":"⛅")};
+  if(c==="fair") return {k:"fair", e:(night?"🌙":"🌤️")};
+  if(c==="clearsky") return {k:"clear", e:(night?"🌙":"☀️")};
+  return null;
+}
+// いまの天気（出せないときは null）。場所は、お祈りで選んだ場所。まだ選んでいなければ、端末の時差と同じ、一覧の最初の都市。
+function wxNow(){
+  if(!wx || !Array.isArray(wx.cities)) return null;
+  let lat, lng;
+  if(prayerLoc && typeof prayerLoc.lat==="number" && typeof prayerLoc.lng==="number"){ lat=prayerLoc.lat; lng=prayerLoc.lng; }
+  else { const off=-new Date().getTimezoneOffset()/60; const g=CITIES.find(function(c){ return c.tz===off; }); if(!g) return null; lat=g.lat; lng=g.lng; }
+  const i = nearestCity(lat,lng); if(i<0) return null;   // 一覧の都市から 50km より遠い場所は、出さない
+  const c = CITIES[i];
+  const row = wx.cities.find(function(x){ return x && Math.abs(x.lat-c.lat)<0.02 && Math.abs(x.lon-c.lng)<0.02; });
+  if(!row || !Array.isArray(row.h)) return null;
+  const now = Date.now()/1000; let best = null;
+  row.h.forEach(function(e){ if(Array.isArray(e) && e[0]<=now && now<e[0]+3600) best=e; });
+  if(!best || typeof best[1]!=="number") return null;      // 古すぎるデータは、出さない
+  const k = wxKind(best[2]); if(!k) return null;
+  return { e:k.e, label:(WXL[lang]||WXL.en)[k.k], temp:Math.round(best[1]), place:cityLabel(c) };
+}
+function infoBarInner(){
+  let h = '<span class="idate">'+esc(todayText())+'</span>';
+  const w = wxNow();
+  if(w) h += '<span class="iwx"><span class="iwe">'+w.e+'</span><span>'+esc(w.label)+'</span><b dir="ltr">'+w.temp+(lang==="ja"?"℃":"°C")+'</b><span class="iplc">'+esc(w.place)+'</span></span>';
+  return h;
+}
+function infoBarHtml(){ infoBarLast = infoBarInner(); return '<div class="infobar" id="infobar">'+infoBarLast+'</div>'; }
+function refreshInfoBar(){ const el=document.getElementById("infobar"); if(!el) return; const h=infoBarInner(); if(h!==infoBarLast){ infoBarLast=h; el.innerHTML=h; } }
+function fetchWx(){
+  if(wxBusy || !currentUser || isAdmin) return;
+  if(document.visibilityState==="hidden") return;          // 画面が見えていないときは、取りに行かない
+  if(Date.now()-wxTried < 30*60*1000) return;               // 30分に1回まで
+  wxBusy = true; wxTried = Date.now();
+  const again = function(){ wxTried = Date.now() - 25*60*1000; };   // うまくいかなかったら、5分後にもう一度
+  fetch("/api/weather").then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    if(d && Array.isArray(d.cities) && d.cities.length){ wx=d; try{ localStorage.setItem(WX_KEY, JSON.stringify(d)); }catch(_){} refreshInfoBar(); }
+    else again();
+  }).catch(again).then(function(){ wxBusy=false; });
+}
+function startInfoBar(){
+  fetchWx();
+  if(infoTimer) return;
+  infoTimer = setInterval(function(){ refreshInfoBar(); fetchWx(); }, 60000);   // 日付が変わったとき・時刻が進んだときに、帯だけ直す
+  document.addEventListener("visibilitychange", function(){ if(document.visibilityState==="visible"){ refreshInfoBar(); fetchWx(); } });
+}
+
 // ====== メイン描画 ======
 function render(){
   const isEst = ui.tab==="estimate";
@@ -859,6 +941,8 @@ function render(){
   const label = monthLabel(ui.y, ui.m);
   let html = '<div class="wrap">';
 
+  startInfoBar();
+  html += infoBarHtml();
   html += '<div class="head"><div class="logo">🚗</div><h1>'+t("appTitle")+'</h1>'
     + '<span class="langsw" style="margin-left:auto;">'+langSwHtml()+'</span></div>';
 
