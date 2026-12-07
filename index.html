@@ -82,6 +82,8 @@
   label { display:block; font-size:14px; font-weight:500; color:#475569; margin-bottom:4px; }
   input, select { width:100%; border:1px solid #cbd5e1; border-radius:12px; padding:12px 16px; font-size:16px; margin-bottom:16px; font-family:inherit; }
   input:focus, select:focus { outline:none; border-color:#64748b; }
+  label.chk { display:flex; align-items:center; gap:10px; margin:0 0 16px; font-size:15px; color:#1e293b; cursor:pointer; }
+  label.chk input { width:22px; height:22px; margin:0; padding:0; flex:none; accent-color:#1d4ed8; }
   .catgrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px; }
   .catpick { border:2px solid #e2e8f0; background:#fff; color:#64748b; border-radius:12px; padding:12px; font-size:16px; font-weight:500; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; font-family:inherit; }
   .catpick.on.sky{background:#f0f9ff;color:#0369a1;border-color:#0369a1;}
@@ -1072,6 +1074,7 @@ function openSForm(){
     + '<label>'+t("fDate")+'</label><input type="date" id="s_date" value="'+todayStr()+'">'
     + '<label>'+t("fSchedTime")+'</label><input type="time" id="s_time">'
     + '<label>'+t("fSchedText")+'</label><input type="text" id="s_text" placeholder="'+esc(t("phSchedText"))+'">'
+    + '<label class="chk"><input type="checkbox" id="s_gcal"'+(gcalAutoOn()?' checked':'')+'><span>'+esc(GCAL_AUTO[lang]||GCAL_AUTO.en)+'</span></label>'
     + '<button class="submit dark" onclick="submitSchedule()">'+t("saveSchedule")+'</button>'
     + '</div></div>';
   openModal(html);
@@ -1079,10 +1082,24 @@ function openSForm(){
 function submitSchedule(){
   const text=(document.getElementById("s_text").value||"").trim();
   if(!text){ alert(t("alSchedReq")); return; }
-  db.schedules.push({ id:Date.now(), date:document.getElementById("s_date").value, time:document.getElementById("s_time").value||"", text:text });
+  const item = { id:Date.now(), date:document.getElementById("s_date").value, time:document.getElementById("s_time").value||"", text:text };
+  const box = document.getElementById("s_gcal"), auto = !!(box && box.checked);
+  try{ localStorage.setItem(GCAL_AUTO_KEY, auto?"1":"0"); }catch(_){}
+  db.schedules.push(item);
   save(); closeModal(); render();
+  // チェックが入っていれば、そのまま Google カレンダーの「予定を追加」の画面を開く（押した流れの中で開くので、止められにくい）
+  if(auto && /^\d{4}-\d{2}-\d{2}$/.test(item.date)){ try{ window.open(gcalUrl(item), "_blank", "noopener"); }catch(_){} }
 }
 function removeSchedule(id){ db.schedules = db.schedules.filter(s=>s.id!==id); save(); render(); }
+// 予定を保存したら、Google カレンダーも開くか（はじめは、開く。チェックを外すと、次からも外れたまま）
+const GCAL_AUTO_KEY = "car-gcal-auto";
+const GCAL_AUTO = {
+  ja:"保存したら、Googleカレンダーも開く",
+  en:"Also open Google Calendar after saving",
+  ar:"افتح تقويم Google بعد الحفظ أيضاً",
+  ur:"محفوظ کرنے کے بعد گوگل کیلنڈر بھی کھولیں"
+};
+function gcalAutoOn(){ try{ return localStorage.getItem(GCAL_AUTO_KEY)!=="0"; }catch(_){ return true; } }
 // 予定を Googleカレンダー登録リンクに変換
 function gcalUrl(s){
   const d = (s.date||"").split("-").join(""); // YYYYMMDD
