@@ -160,6 +160,15 @@
   .praytm { font-size:20px; font-weight:700; }
   .gcalbtn { display:block; text-align:center; margin-top:10px; text-decoration:none; background:#eff6ff; color:#1d4ed8; border-radius:12px; padding:9px; font-size:13px; font-weight:600; }
   .gcalbtn:hover { background:#dbeafe; }
+  .advlead { font-size:14px; line-height:1.6; color:#1e293b; padding:14px 16px; margin-bottom:12px; }
+  .advlead .free { margin-top:8px; font-size:12.5px; color:#475569; background:#f1f5f9; border-radius:10px; padding:8px 10px; }
+  .advcard { padding:16px; margin-bottom:12px; }
+  .advcard .advrole { font-size:12px; color:#64748b; margin-inline-start:6px; }
+  .advcard .advname { font-size:17px; font-weight:700; margin:8px 0 4px; overflow-wrap:anywhere; }
+  .advcard .advsub { font-size:13px; color:#475569; line-height:1.5; overflow-wrap:anywhere; }
+  .advcard .advbtn { display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:10px; text-decoration:none; border-radius:12px; padding:12px; font-size:15px; font-weight:700; min-height:48px; overflow-wrap:anywhere; }
+  .advcard .advbtn.tel { background:#1e293b; color:#fff; }
+  .advcard .advbtn.sub { background:#eff6ff; color:#1d4ed8; }
   .photos { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
   .photothumb { width:72px; height:72px; object-fit:cover; border-radius:8px; cursor:pointer; }
   .photoedit { position:relative; display:inline-block; margin:4px; }
@@ -953,7 +962,7 @@ function render(){
   html += tabsHtml();
   if(ui.tab==="prayer"){ html += prayerHtml(); html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; setupPrayerTimer(); return; }
 
-  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun"){
+  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors"){
     html += '<div class="card monthnav">'
       + '<button onclick="moveMonth(-1)">‹</button>'
       + '<div class="monthlabel">'+label+'</div>'
@@ -968,6 +977,8 @@ function render(){
     html += partsListHtml(pl);
   } else if(ui.tab==="rikuun"){
     html += rikuunHtml();
+  } else if(ui.tab==="advisors"){
+    html += advisorsHtml();
   } else if(ui.tab==="market"){
     html += marketListHtml();
   } else if(isPur){
@@ -1005,7 +1016,7 @@ function render(){
     html += '<button class="addbtn dark" onclick="openSForm()">'+t("addSchedule")+'</button>';
   } else if(ui.tab==="parts"){
     html += '<button class="addbtn dark" onclick="openPForm()">'+t("addParts")+'</button>';
-  } else if(ui.tab==="rikuun"){
+  } else if(ui.tab==="rikuun" || ui.tab==="advisors"){
     html += '';
   } else if(ui.tab==="market"){
     html += '<button class="addbtn dark" onclick="openMForm()">'+t("mktAdd")+'</button>';
@@ -1021,13 +1032,13 @@ function render(){
 }
 
 // ====== タブのメニュー（ボタン1つにまとめる） ======
-var TAB_DEFS = [["prayer","tabPrayer"],["market","tabMarket"],["schedule","tabSchedule"],["expense","tabExpense"],["estimate","tabEstimate"],["purchase","tabPurchase"],["parts","tabParts"],["rikuun","tabRikuun"]];
+var TAB_DEFS = [["prayer","tabPrayer"],["market","tabMarket"],["schedule","tabSchedule"],["expense","tabExpense"],["estimate","tabEstimate"],["purchase","tabPurchase"],["parts","tabParts"],["rikuun","tabRikuun"],["advisors","tabAdvisors"]];
 function tabsHtml(){
   var cur = TAB_DEFS[0];
   for(var i=0;i<TAB_DEFS.length;i++){ if(TAB_DEFS[i][0]===ui.tab){ cur = TAB_DEFS[i]; break; } }
   var open = !!ui.menuOpen;
   var items = "";
-  for(var j=0;j<TAB_DEFS.length;j++){ items += tabBtn(TAB_DEFS[j][0], t(TAB_DEFS[j][1])); }
+  for(var j=0;j<TAB_DEFS.length;j++){ if(TAB_DEFS[j][0]==="advisors" && !ADVISORS.length) continue; items += tabBtn(TAB_DEFS[j][0], t(TAB_DEFS[j][1])); }
   return '<div class="card tabs">'
     + '<button type="button" id="tabmenubtn" class="menubtn" aria-haspopup="true" aria-controls="tabmenu" aria-expanded="'+open+'" onclick="toggleMenu()">'
     + '<span class="mb-ico" aria-hidden="true">☰</span><span class="mb-name">'+t(cur[1])+'</span><span class="mb-caret" aria-hidden="true">▾</span></button>'
@@ -1050,6 +1061,60 @@ document.addEventListener("keydown", function(e){
 });
 function tabBtn(key,text){ return '<button type="button" class="tab'+(ui.tab===key?" on":"")+'" onclick="setTab(\''+key+'\')">'+text+'</button>'; }
 function setTab(t2){ ui.tab=t2; ui.menuOpen=false; render(); if(t2==="market"){ loadMarket().then(function(){ if(ui.tab==="market") render(); }); } }
+
+// ====== 相談先（専門家の連絡先。無料の紹介） ======
+// - 連絡先は、ここ（アプリの中）に書く。データベースには置かない（だれかに書きかえられないように）。
+// - 載せるのは、本人が「載せてよい」と言った先生だけ。このアプリは、紹介料を受け取らない。
+// - 1人も入っていないあいだは、メニューに「相談先」を出さない。
+// 1人ぶんの形:
+//   { name:"事務所や先生の名前", kind:"shiho|zeiri|kaikei|gyosei|other", langs:"日本語・English",
+//     tel:"03-0000-0000", mail:"name@example.com", web:"https://…", note:"ひとこと" }
+const ADVISORS = [
+];
+const ADVL = {
+  ja:{ tab:"相談先", lead:"会社の作り方・税金・会計のことを、相談できる先生です。",
+       free:"無料の紹介です。このアプリは、紹介料を受け取っていません。相談や契約は、ご自分と先生の間で、行ってください。",
+       call:"電話する", mail:"メールする", web:"ホームページを見る", langs:"対応できる言葉",
+       kind:{ shiho:"司法書士", zeiri:"税理士", kaikei:"公認会計士", gyosei:"行政書士", other:"専門家" },
+       role:{ shiho:"会社を作る手続き（登記）", zeiri:"税金・会計", kaikei:"会計・監査", gyosei:"役所に出す書類・許可", other:"" } },
+  en:{ tab:"Advisors", lead:"Professionals you can consult about setting up a company, taxes and accounting.",
+       free:"This is a free introduction. This app receives no referral fee. Any consultation or contract is directly between you and the professional.",
+       call:"Call", mail:"Send email", web:"Visit website", langs:"Languages",
+       kind:{ shiho:"Judicial scrivener (Shiho-shoshi)", zeiri:"Tax accountant (Zeirishi)", kaikei:"Certified public accountant", gyosei:"Administrative scrivener (Gyosei-shoshi)", other:"Professional" },
+       role:{ shiho:"Company registration", zeiri:"Taxes and accounting", kaikei:"Accounting and audit", gyosei:"Official documents and permits", other:"" } },
+  ar:{ tab:"جهات الاستشارة", lead:"مختصون يمكنك استشارتهم حول تأسيس الشركات والضرائب والمحاسبة.",
+       free:"هذا تعريف مجاني. هذا التطبيق لا يتقاضى أي عمولة. الاستشارة والتعاقد يكونان بينك وبين المختص مباشرة.",
+       call:"اتصال", mail:"إرسال بريد إلكتروني", web:"زيارة الموقع", langs:"اللغات",
+       kind:{ shiho:"كاتب قضائي (شيهو-شوشي)", zeiri:"محاسب ضريبي (زيري-شي)", kaikei:"محاسب قانوني معتمد", gyosei:"كاتب إداري (غيوسي-شوشي)", other:"مختص" },
+       role:{ shiho:"إجراءات تسجيل الشركة", zeiri:"الضرائب والمحاسبة", kaikei:"المحاسبة والتدقيق", gyosei:"المستندات الرسمية والتصاريح", other:"" } },
+  ur:{ tab:"مشاورت", lead:"کمپنی بنانے، ٹیکس اور اکاؤنٹنگ کے بارے میں مشورہ دینے والے ماہرین۔",
+       free:"یہ مفت تعارف ہے۔ یہ ایپ کوئی کمیشن نہیں لیتی۔ مشاورت اور معاہدہ آپ اور ماہر کے درمیان براہِ راست ہوگا۔",
+       call:"کال کریں", mail:"ای میل بھیجیں", web:"ویب سائٹ دیکھیں", langs:"زبانیں",
+       kind:{ shiho:"جوڈیشل اسکریونر (شیہو شوشی)", zeiri:"ٹیکس اکاؤنٹنٹ (زیئری شی)", kaikei:"سرٹیفائیڈ پبلک اکاؤنٹنٹ", gyosei:"ایڈمنسٹریٹو اسکریونر (گیوسی شوشی)", other:"ماہر" },
+       role:{ shiho:"کمپنی رجسٹریشن کا طریقۂ کار", zeiri:"ٹیکس اور اکاؤنٹنگ", kaikei:"اکاؤنٹنگ اور آڈٹ", gyosei:"سرکاری کاغذات اور اجازت نامے", other:"" } }
+};
+Object.keys(ADVL).forEach(function(k){ if(L[k]) L[k].tabAdvisors = ADVL[k].tab; });
+function advisorsHtml(){
+  const T = ADVL[lang] || ADVL.en;
+  let h = '<div class="card advlead">'+esc(T.lead)+'<div class="free">'+esc(T.free)+'</div></div>';
+  ADVISORS.forEach(function(a){
+    if(!a || !a.name) return;
+    const kind = T.kind[a.kind] ? a.kind : "other";
+    const tel = String(a.tel||"").replace(/[^0-9+]/g,"");
+    const mail = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(String(a.mail||"")) ? String(a.mail) : "";
+    const web = /^https?:\/\/[^\s<>"']+$/.test(String(a.web||"")) ? String(a.web) : "";
+    h += '<div class="card advcard">'
+      + '<div><span class="chip sky">'+esc(T.kind[kind])+'</span>'+(T.role[kind]?'<span class="advrole">'+esc(T.role[kind])+'</span>':'')+'</div>'
+      + '<div class="advname">'+esc(a.name)+'</div>'
+      + (a.langs?'<div class="advsub">'+esc(T.langs)+': '+esc(a.langs)+'</div>':'')
+      + (a.note?'<div class="advsub">'+esc(a.note)+'</div>':'')
+      + (tel.length>=8?'<a class="advbtn tel" href="tel:'+esc(tel)+'"><span>📞 '+esc(T.call)+'</span><span dir="ltr">'+esc(a.tel)+'</span></a>':'')
+      + (mail?'<a class="advbtn sub" href="mailto:'+esc(mail)+'">✉️ '+esc(T.mail)+'</a>':'')
+      + (web?'<a class="advbtn sub" href="'+esc(web)+'" target="_blank" rel="noopener">🌐 '+esc(T.web)+'</a>':'')
+      + '</div>';
+  });
+  return h;
+}
 
 // ====== 予定表 ======
 function scheduleListHtml(list){
