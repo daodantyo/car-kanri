@@ -163,6 +163,8 @@
   .advlead { font-size:14px; line-height:1.6; color:#1e293b; padding:14px 16px; margin-bottom:12px; }
   .advlead .free { margin-top:8px; font-size:12.5px; color:#475569; background:#f1f5f9; border-radius:10px; padding:8px 10px; }
   .advcard { padding:16px; margin-bottom:12px; }
+  .advcard .advbtn.line { background:#07803a; color:#fff; }
+  .advdesk .free { margin-top:12px; font-size:12.5px; color:#475569; background:#f1f5f9; border-radius:10px; padding:8px 10px; line-height:1.5; }
   .advoff { padding:14px 16px; margin-bottom:12px; }
   .advoff .offttl { font-weight:700; font-size:14px; margin-bottom:4px; }
   .advoff a { display:flex; align-items:center; min-height:44px; padding:5px 0; line-height:1.4; color:#4338ca; font-size:14px; overflow-wrap:anywhere; }
@@ -1083,7 +1085,10 @@ const ADVL = {
        lead0:"会社づくり（法人）・税金（税務）・ビザ（在留資格）について、政府・役所などの公式ページを、まとめました。",
        gov:"このアプリは、政府・役所のものではありません。",
        off:"公式のページ（政府・役所など）", offhint:"手続きの正しい情報は、公式のページでご確認ください。",
-       offl:{ houmu:"法務局（会社の登記）", nta:"国税庁（法人の税金）", isa:"出入国在留管理庁（ビザ・在留資格）", jetro:"ジェトロ（外国の方の会社づくりの案内・英語）" },
+       offl:{ houmu:"法務局（会社の登記）", nta:"国税庁（法人の税金）", isa:"出入国在留管理庁（ビザ・在留資格）", jetro:"ジェトロ（外国の方の会社づくりの案内・英語）", mext:"文部科学省（国が認めた日本語学校）" },
+       deskChip:"留学", deskTitle:"留学・学校の相談", deskLine:"LINEで相談する",
+       deskBody:"日本の学校（日本語学校など）をさがしている方へ。学校さがしを、合同会社SHEER が、お手伝いします。",
+       deskNote:"これは、このアプリを作っている 合同会社SHEER のサービスです。政府・役所のサービスではありません。",
        kind:{ shiho:"司法書士", zeiri:"税理士", kaikei:"公認会計士", gyosei:"行政書士", bengo:"弁護士", other:"専門家" },
        role:{ shiho:"会社を作る手続き（登記）", zeiri:"税金・会計", kaikei:"会計・監査", gyosei:"ビザ（在留資格）・役所の書類", bengo:"法律の相談・ビザ", other:"" } },
   en:{ tab:"Company · Tax · Visa", lead:"Professionals you can consult about setting up a company, taxes, and visas (status of residence).",
@@ -1092,7 +1097,10 @@ const ADVL = {
        lead0:"Official pages about setting up a company, taxes, and visas (status of residence) in Japan.",
        gov:"This app is not affiliated with any government or government office.",
        off:"Official pages (government and public agencies)", offhint:"Please check the official pages for correct, up-to-date information. Some pages are in Japanese.",
-       offl:{ houmu:"Legal Affairs Bureau (company registration)", nta:"National Tax Agency (corporate taxes)", isa:"Immigration Services Agency (visas / status of residence)", jetro:"JETRO (guide to setting up a business in Japan)" },
+       offl:{ houmu:"Legal Affairs Bureau (company registration)", nta:"National Tax Agency (corporate taxes)", isa:"Immigration Services Agency (visas / status of residence)", jetro:"JETRO (guide to setting up a business in Japan)", mext:"MEXT (government-accredited Japanese language schools)" },
+       deskChip:"Study", deskTitle:"Study in Japan · School consultation", deskLine:"Ask on LINE",
+       deskBody:"Looking for a school in Japan, such as a Japanese language school? SHEER LLC can help you find one.",
+       deskNote:"This is a service of SHEER LLC, the company that makes this app. It is not a government service.",
        kind:{ shiho:"Judicial scrivener (Shiho-shoshi)", zeiri:"Tax accountant (Zeirishi)", kaikei:"Certified public accountant", gyosei:"Administrative scrivener (Gyosei-shoshi)", bengo:"Lawyer (Bengoshi)", other:"Professional" },
        role:{ shiho:"Company registration", zeiri:"Taxes and accounting", kaikei:"Accounting and audit", gyosei:"Visas (status of residence), official documents", bengo:"Legal advice, visas", other:"" } },
   ar:{ tab:"الشركات · الضرائب · التأشيرة", lead:"مختصون يمكنك استشارتهم حول تأسيس الشركات والضرائب والتأشيرات (الإقامة).",
@@ -1101,7 +1109,10 @@ const ADVL = {
        lead0:"الصفحات الرسمية حول تأسيس الشركات والضرائب والتأشيرات (الإقامة) في اليابان.",
        gov:"هذا التطبيق غير تابع لأي جهة حكومية.",
        off:"الصفحات الرسمية (الحكومة والجهات العامة)", offhint:"يرجى التحقق من الصفحات الرسمية للحصول على المعلومات الصحيحة. بعض الصفحات باللغة اليابانية.",
-       offl:{ houmu:"مكتب الشؤون القانونية (تسجيل الشركات)", nta:"مصلحة الضرائب الوطنية (ضرائب الشركات)", isa:"وكالة خدمات الهجرة (التأشيرات والإقامة)", jetro:"جيترو JETRO (دليل تأسيس الأعمال في اليابان)" },
+       offl:{ houmu:"مكتب الشؤون القانونية (تسجيل الشركات)", nta:"مصلحة الضرائب الوطنية (ضرائب الشركات)", isa:"وكالة خدمات الهجرة (التأشيرات والإقامة)", jetro:"جيترو JETRO (دليل تأسيس الأعمال في اليابان)", mext:"وزارة التعليم MEXT (مدارس اللغة اليابانية المعتمدة)" },
+       deskChip:"الدراسة", deskTitle:"الدراسة في اليابان · استشارة حول المدارس", deskLine:"استشارة عبر LINE",
+       deskBody:"هل تبحث عن مدرسة في اليابان، مثل مدرسة للغة اليابانية؟ شركة SHEER LLC تساعدك في العثور على مدرسة.",
+       deskNote:"هذه خدمة تقدمها شركة SHEER LLC التي تصنع هذا التطبيق، وليست خدمة حكومية.",
        kind:{ shiho:"كاتب قضائي (شيهو-شوشي)", zeiri:"محاسب ضريبي (زيري-شي)", kaikei:"محاسب قانوني معتمد", gyosei:"كاتب إداري (غيوسي-شوشي)", bengo:"محامٍ", other:"مختص" },
        role:{ shiho:"إجراءات تسجيل الشركة", zeiri:"الضرائب والمحاسبة", kaikei:"المحاسبة والتدقيق", gyosei:"التأشيرات (الإقامة) والمستندات الرسمية", bengo:"الاستشارات القانونية والتأشيرات", other:"" } },
   ur:{ tab:"کمپنی · ٹیکس · ویزا", lead:"کمپنی بنانے، ٹیکس اور ویزا (رہائشی حیثیت) کے بارے میں مشورہ دینے والے ماہرین۔",
@@ -1110,7 +1121,10 @@ const ADVL = {
        lead0:"جاپان میں کمپنی بنانے، ٹیکس اور ویزا (رہائشی حیثیت) کے بارے میں سرکاری صفحات۔",
        gov:"یہ ایپ کسی سرکاری ادارے سے وابستہ نہیں ہے۔",
        off:"سرکاری صفحات (حکومت اور سرکاری ادارے)", offhint:"درست معلومات کے لیے سرکاری صفحات ضرور دیکھیں۔ کچھ صفحات جاپانی زبان میں ہیں۔",
-       offl:{ houmu:"لیگل افیئرز بیورو (کمپنی رجسٹریشن)", nta:"نیشنل ٹیکس ایجنسی (کمپنی کے ٹیکس)", isa:"امیگریشن سروسز ایجنسی (ویزا / رہائشی حیثیت)", jetro:"جیٹرو JETRO (جاپان میں کاروبار قائم کرنے کی رہنمائی)" },
+       offl:{ houmu:"لیگل افیئرز بیورو (کمپنی رجسٹریشن)", nta:"نیشنل ٹیکس ایجنسی (کمپنی کے ٹیکس)", isa:"امیگریشن سروسز ایجنسی (ویزا / رہائشی حیثیت)", jetro:"جیٹرو JETRO (جاپان میں کاروبار قائم کرنے کی رہنمائی)", mext:"وزارتِ تعلیم MEXT (منظور شدہ جاپانی زبان کے اسکول)" },
+       deskChip:"تعلیم", deskTitle:"جاپان میں تعلیم · اسکول کے بارے میں مشورہ", deskLine:"LINE پر مشورہ کریں",
+       deskBody:"کیا آپ جاپان میں اسکول تلاش کر رہے ہیں، جیسے جاپانی زبان کا اسکول؟ SHEER LLC اسکول تلاش کرنے میں آپ کی مدد کرتی ہے۔",
+       deskNote:"یہ اس ایپ کو بنانے والی کمپنی SHEER LLC کی سروس ہے۔ یہ سرکاری سروس نہیں ہے۔",
        kind:{ shiho:"جوڈیشل اسکریونر (شیہو شوشی)", zeiri:"ٹیکس اکاؤنٹنٹ (زیئری شی)", kaikei:"سرٹیفائیڈ پبلک اکاؤنٹنٹ", gyosei:"ایڈمنسٹریٹو اسکریونر (گیوسی شوشی)", bengo:"وکیل", other:"ماہر" },
        role:{ shiho:"کمپنی رجسٹریشن کا طریقۂ کار", zeiri:"ٹیکس اور اکاؤنٹنگ", kaikei:"اکاؤنٹنگ اور آڈٹ", gyosei:"ویزا (رہائشی حیثیت) اور سرکاری کاغذات", bengo:"قانونی مشورہ اور ویزا", other:"" } }
 };
@@ -1121,8 +1135,28 @@ const ADV_OFFICIAL = [
   ["houmu", "https://houmukyoku.moj.go.jp/homu/COMMERCE_11-1.html", ""],
   ["nta",   "https://www.nta.go.jp/users/hojin/index.htm", "https://www.nta.go.jp/english/taxes/corporation/index.htm"],
   ["isa",   "https://www.moj.go.jp/isa/applications/procedures/index.html", "https://www.moj.go.jp/isa/applications/procedures/index.html?hl=en"],
+  ["mext",  "https://www.mext.go.jp/a_menu/nihongo_kyoiku/1420729_00022.htm", ""],
   ["jetro", "https://www.jetro.go.jp/en/invest/setting_up/guide.html", ""]
 ];
+// 留学・学校の相談（このアプリを作っている会社のサービス）。連絡先が1つも入っていない間は、出さない。
+//   tel:"03-0000-0000"  line:"https://lin.ee/…"（LINE の友だち追加のアドレス）  mail:"name@example.com"
+const SCHOOL_DESK = { tel:"", line:"", mail:"" };
+function schoolDeskHtml(T){
+  const d = SCHOOL_DESK || {};
+  const tel = String(d.tel||"").replace(/[^0-9+]/g,"");
+  const line = /^https:\/\/(line\.me|lin\.ee|page\.line\.me)\/[^\s<>"']+$/.test(String(d.line||"")) ? String(d.line) : "";
+  const mail = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(String(d.mail||"")) ? String(d.mail) : "";
+  if(tel.length<8 && !line && !mail) return "";
+  return '<div class="card advcard advdesk">'
+    + '<div><span class="chip sky">'+esc(T.deskChip)+'</span></div>'
+    + '<div class="advname">'+esc(T.deskTitle)+'</div>'
+    + '<div class="advsub">'+esc(T.deskBody)+'</div>'
+    + (tel.length>=8?'<a class="advbtn tel" href="tel:'+esc(tel)+'"><span>📞 '+esc(T.call)+'</span><span dir="ltr">'+esc(d.tel)+'</span></a>':'')
+    + (line?'<a class="advbtn line" href="'+esc(line)+'" target="_blank" rel="noopener">💬 '+esc(T.deskLine)+'</a>':'')
+    + (mail?'<a class="advbtn sub" href="mailto:'+esc(mail)+'">✉️ '+esc(T.mail)+'</a>':'')
+    + '<div class="free">'+esc(T.deskNote)+'</div>'
+    + '</div>';
+}
 function advOfficialList(){
   if(lang==="ja") return ADV_OFFICIAL;
   // 日本語以外の人には、英語で読めるジェトロの案内を、いちばん上に出す
@@ -1134,6 +1168,7 @@ function advisorsHtml(){
   let h = has
     ? '<div class="card advlead">'+esc(T.lead)+'<div class="free">'+esc(T.free)+'</div></div>'
     : '<div class="card advlead">'+esc(T.lead0)+'<div class="free">'+esc(T.gov)+'</div></div>';
+  h += schoolDeskHtml(T);
   ADVISORS.forEach(function(a){
     if(!a || !a.name) return;
     const kind = T.kind[a.kind] ? a.kind : "other";
