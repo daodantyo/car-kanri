@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Halal Helper Japan</title>
+<title>車の管理（公開版）</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; background:#f1f5f9; color:#1e293b; }
@@ -263,7 +263,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Halal Helper">
+<meta name="apple-mobile-web-app-title" content="Car Manager">
 <meta name="theme-color" content="#1e293b">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="/manifest.json">
@@ -309,7 +309,7 @@ const mmdd = s => (s||"").slice(5).replace("-","/");
 const MONTHS_EN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const L = {
   ja: {
-    appTitle:"Halal Helper Japan", tabExpense:"経費", tabEstimate:"見積", tabPurchase:"仕入れ",
+    appTitle:"車の管理", tabExpense:"経費", tabEstimate:"見積", tabPurchase:"仕入れ",
     total:"合計", scheduled:"支払い予定",
     makeDoc:"📄 この見積で見積書・請求書を作る", listPdf:"📄 一覧をPDFで保存", pdfExpTitle:"経費一覧", pdfPurTitle:"仕入れ一覧", thDate:"日付", thCatL:"費目", thAmtL:"金額", thMemoL:"メモ", thModelL:"車種", thGradeL:"グレード", thMileageL:"距離", thCostL:"金額", totalL:"合計",
     records:"記録",records:"記録", pdfTabOnly:"経費か仕入れのタブを開いてから押してください。", pdfNoData:"この月のデータがありません。", estWord:"見積",
@@ -358,7 +358,7 @@ const L = {
     pFajr:"ファジュル", pSunrise:"日の出", pDhuhr:"ズフル", pAsr:"アスル", pMaghrib:"マグリブ", pIsha:"イシャー"
   },
   en: {
-    appTitle:"Halal Helper Japan", tabExpense:"Expenses", tabEstimate:"Estimates", tabPurchase:"Purchases",
+    appTitle:"Car Manager", tabExpense:"Expenses", tabEstimate:"Estimates", tabPurchase:"Purchases",
     total:"Total", scheduled:"Scheduled",
     makeDoc:"📄 Create quote / invoice from these", listPdf:"📄 Save list as PDF", pdfExpTitle:"Expense list", pdfPurTitle:"Purchase list", thDate:"Date", thCatL:"Category", thAmtL:"Amount", thMemoL:"Memo", thModelL:"Model", thGradeL:"Grade", thMileageL:"Mileage", thCostL:"Amount", totalL:"Total",
     records:"Records",records:"Records", pdfTabOnly:"Open the Expenses or Purchases tab first.", pdfNoData:"No data for this month.", estWord:"Estimates",
@@ -407,7 +407,7 @@ const L = {
     pFajr:"Fajr", pSunrise:"Sunrise", pDhuhr:"Dhuhr", pAsr:"Asr", pMaghrib:"Maghrib", pIsha:"Isha"
   },
   ar:{
-    appTitle:"Halal Helper Japan", tabExpense:"المصروفات", tabEstimate:"عروض الأسعار", tabPurchase:"المشتريات",
+    appTitle:"إدارة السيارات", tabExpense:"المصروفات", tabEstimate:"عروض الأسعار", tabPurchase:"المشتريات",
     total:"الإجمالي", scheduled:"المجدول",
     makeDoc:"📄 إنشاء عرض سعر / فاتورة", listPdf:"📄 حفظ القائمة PDF", pdfExpTitle:"قائمة المصروفات", pdfPurTitle:"قائمة المشتريات", thDate:"التاريخ", thCatL:"الفئة", thAmtL:"المبلغ", thMemoL:"ملاحظة", thModelL:"الموديل", thGradeL:"الفئة", thMileageL:"المسافة", thCostL:"المبلغ", totalL:"الإجمالي",
     records:"السجلات",records:"السجلات", pdfTabOnly:"افتح علامة التبويب المصروفات أو المشتريات أولاً.", pdfNoData:"لا توجد بيانات لهذا الشهر.", estWord:"عروض الأسعار",
@@ -456,7 +456,7 @@ const L = {
     pFajr:"الفجر", pSunrise:"الشروق", pDhuhr:"الظهر", pAsr:"العصر", pMaghrib:"المغرب", pIsha:"العشاء"
   },
   ur:{
-    appTitle:"Halal Helper Japan", tabExpense:"اخراجات", tabEstimate:"تخمینہ", tabPurchase:"خریداری",
+    appTitle:"گاڑی مینیجر", tabExpense:"اخراجات", tabEstimate:"تخمینہ", tabPurchase:"خریداری",
     total:"کل", scheduled:"طے شدہ",
     makeDoc:"📄 کوٹیشن / انوائس بنائیں", listPdf:"📄 فہرست PDF محفوظ کریں", pdfExpTitle:"اخراجات کی فہرست", pdfPurTitle:"خریداری کی فہرست", thDate:"تاریخ", thCatL:"قسم", thAmtL:"رقم", thMemoL:"نوٹ", thModelL:"ماڈل", thGradeL:"گریڈ", thMileageL:"مائلیج", thCostL:"رقم", totalL:"کل",
     records:"ریکارڈز",records:"ریکارڈز", pdfTabOnly:"پہلے اخراجات یا خریداری کا ٹیب کھولیں۔", pdfNoData:"اس مہینے کا ڈیٹا نہیں۔", estWord:"تخمینہ",
