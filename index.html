@@ -151,6 +151,8 @@
   .logincard { background:#fff; border-radius:20px; box-shadow:0 4px 16px rgba(0,0,0,.08); padding:28px 24px; }
   .loginlogo { width:56px; height:56px; border-radius:16px; background:#1e293b; color:#fff; display:flex; align-items:center; justify-content:center; font-size:30px; margin:0 auto 16px; }
   .logintitle { text-align:center; font-size:20px; font-weight:700; margin-bottom:20px; }
+  .loginpriv { text-align:center; margin-top:8px; }
+  .loginpriv a { display:inline-block; padding:12px 10px; font-size:13px; color:#64748b; text-decoration:underline; }
   .loginerr { background:#fef2f2; color:#dc2626; border-radius:10px; padding:10px; font-size:14px; text-align:center; margin-bottom:14px; }
   .adminwrap { max-width:520px; margin:0 auto; padding:20px 16px 60px; }
   .usercard { display:flex; align-items:center; gap:10px; background:#fff; border-radius:14px; box-shadow:0 1px 3px rgba(0,0,0,.06); padding:12px 14px; margin-bottom:8px; }
@@ -669,6 +671,13 @@ function prayerHtml(){
     h+='<div class="praytime'+(isNext?" next":"")+'"><div class="prayname">'+t(row[0])+'</div><div class="praytm">'+hm(row[1])+'</div></div>'; });
   return h;
 }
+// ログインの画面の下に出す、プライバシーポリシーへのリンク（アドレスが空なら、出さない）
+function loginPrivacyHtml(){
+  var p = ""; try { p = privacyUrl(); } catch(e){}
+  if(!p) return "";
+  var lb = lang==="ja"?"プライバシーポリシー":(lang==="ar"?"سياسة الخصوصية":(lang==="ur"?"پرائیویسی پالیسی":"Privacy policy"));
+  return '<div class="loginpriv"><a href="'+esc(p)+'" target="_blank" rel="noopener">🔒 '+lb+'</a></div>';
+}
 function showLogin(msg){
   var gtxt = lang==="ja"?"Google でログイン":(lang==="ar"?"تسجيل الدخول عبر Google":(lang==="ur"?"Google سے سائن ان کریں":"Sign in with Google"));
   var L = {
@@ -694,6 +703,7 @@ function showLogin(msg){
       + '<button class="submit orange" onclick="resetPass()">'+rBtn+'</button>'
       + '<div style="text-align:center;margin-top:12px;"><a href="javascript:void(0)" onclick="setAuthMode(\'login\')" style="color:#4f46e5;font-size:13px;text-decoration:none;">'+rBack+'</a></div>'
       + '<div style="text-align:center;margin-top:16px;"><span class="langsw" style="display:inline-flex;">'+langSwHtml()+'</span></div>'
+      + loginPrivacyHtml()
       + '</div></div>';
     return;
   }
@@ -711,6 +721,7 @@ function showLogin(msg){
       + '<button class="submit green" onclick="emailAuth()">'+x.signup+'</button>'
       + '<div style="text-align:center;margin-top:12px;"><a href="javascript:void(0)" onclick="setAuthMode(\'login\')" style="color:#4f46e5;font-size:13px;text-decoration:none;">'+sBack+'</a></div>'
       + '<div style="text-align:center;margin-top:16px;"><span class="langsw" style="display:inline-flex;">'+langSwHtml()+'</span></div>'
+      + loginPrivacyHtml()
       + '</div></div>';
     return;
   }
@@ -726,6 +737,7 @@ function showLogin(msg){
     + '<div style="text-align:center;margin:12px 0 4px;"><a href="javascript:void(0)" onclick="setAuthMode(\'signup\')" style="color:#4f46e5;font-size:13px;text-decoration:none;font-weight:600;">'+(lang==="ja"?"はじめての方はこちら（新規登録）":(lang==="ar"?"مستخدم جديد؟ أنشئ حسابًا":(lang==="ur"?"نیا اکاؤنٹ بنائیں":"New here? Create an account")))+'</a></div>'
     + ('<div style="text-align:center;margin:-4px 0 10px;"><a href="javascript:void(0)" onclick="setAuthMode(\'reset\')" style="color:#94a3b8;font-size:12px;text-decoration:none;">'+(lang==="ja"?"パスワードを忘れた方":(lang==="ar"?"نسيت كلمة المرور؟":(lang==="ur"?"پاس ورڈ بھول گئے؟":"Forgot password?")))+'</a></div>')
     + '<div style="text-align:center;margin-top:16px;"><span class="langsw" style="display:inline-flex;">'+langSwHtml()+'</span></div>'
+    + loginPrivacyHtml()
     + '</div></div>';
 }
 function resetPass(){
@@ -1881,8 +1893,8 @@ function rulesLinkHtml(){ const R = RULL[lang] || RULL.en; return '<div class="r
 
 // ====== アカウント（きまり・プライバシーポリシー・アカウントの削除） ======
 // プライバシーポリシーのアドレス（https://…）。入るまでは、リンクを出さない。
-const PRIVACY_URL = "";
-function privacyUrl(){ return /^https:\/\/[^\s<>"']+$/.test(PRIVACY_URL) ? PRIVACY_URL : ""; }
+const PRIVACY_URL = "/privacy.html";   // このサイトの中のページ。空にすると、リンクを出さない
+function privacyUrl(){ return /^(https:\/\/|\/)[^\s<>"']+$/.test(PRIVACY_URL) ? PRIVACY_URL : ""; }
 const ACCL = {
   ja:{ btn:"アカウント", title:"アカウントと、きまり", signedIn:"ログイン中:", privacy:"🔒 プライバシーポリシー", del:"アカウントを削除",
        delNote:"アカウントを削除すると、あなたの記録（経費・見積・仕入れ・部品・予定）、マーケットの出品、あなたが追加したモスクとハラールの店、ログイン用のアカウントが、すべて消えます。元に戻せません。",
