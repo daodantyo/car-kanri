@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Car Manager",
-  "short_name": "Car Manager",
-  "description": "Vehicle business manager: expenses, quotations, invoices, inventory, marketplace and prayer times.",
+  "name": "Halal Helper Japan",
+  "short_name": "Halal Helper",
+  "description": "For Muslims living in Japan: prayer times, mosques and halal food, plus tools for car dealers (expenses, quotations, invoices, inventory and marketplace).",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
