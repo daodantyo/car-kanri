@@ -165,7 +165,7 @@
   .advcard { padding:16px; margin-bottom:12px; }
   .advoff { padding:14px 16px; margin-bottom:12px; }
   .advoff .offttl { font-weight:700; font-size:14px; margin-bottom:4px; }
-  .advoff a { display:flex; align-items:center; min-height:44px; color:#4338ca; font-size:14px; overflow-wrap:anywhere; }
+  .advoff a { display:flex; align-items:center; min-height:44px; padding:5px 0; line-height:1.4; color:#4338ca; font-size:14px; overflow-wrap:anywhere; }
   .advoff .offhint { font-size:12.5px; color:#475569; margin-top:6px; line-height:1.5; }
   .govnote { font-size:12.5px; color:#475569; background:#f1f5f9; border-radius:10px; padding:8px 10px; margin-bottom:12px; line-height:1.5; }
   .advcard .advrole { font-size:12px; color:#64748b; margin-inline-start:6px; }
@@ -1043,7 +1043,7 @@ function tabsHtml(){
   for(var i=0;i<TAB_DEFS.length;i++){ if(TAB_DEFS[i][0]===ui.tab){ cur = TAB_DEFS[i]; break; } }
   var open = !!ui.menuOpen;
   var items = "";
-  for(var j=0;j<TAB_DEFS.length;j++){ if(TAB_DEFS[j][0]==="advisors" && !ADVISORS.length) continue; items += tabBtn(TAB_DEFS[j][0], t(TAB_DEFS[j][1])); }
+  for(var j=0;j<TAB_DEFS.length;j++){ items += tabBtn(TAB_DEFS[j][0], t(TAB_DEFS[j][1])); }
   return '<div class="card tabs">'
     + '<button type="button" id="tabmenubtn" class="menubtn" aria-haspopup="true" aria-controls="tabmenu" aria-expanded="'+open+'" onclick="toggleMenu()">'
     + '<span class="mb-ico" aria-hidden="true">☰</span><span class="mb-name">'+t(cur[1])+'</span><span class="mb-caret" aria-hidden="true">▾</span></button>'
@@ -1080,42 +1080,60 @@ const ADVL = {
   ja:{ tab:"法人・税務・ビザ", lead:"会社づくり（法人）・税金（税務）・ビザ（在留資格）のことを、相談できる先生です。",
        free:"無料の紹介です。このアプリは、紹介料を受け取っていません。相談や契約は、ご自分と先生の間で、行ってください。このアプリは、政府・役所のものではありません。",
        call:"電話する", mail:"メールする", web:"ホームページを見る", langs:"対応できる言葉",
-       off:"公式のページ（政府・役所）", offhint:"手続きの正しい情報は、公式のページでご確認ください。",
-       offl:{ houmu:"法務局（会社の登記）", nta:"国税庁（法人の税金）", isa:"出入国在留管理庁（ビザ・在留資格）" },
+       lead0:"会社づくり（法人）・税金（税務）・ビザ（在留資格）について、政府・役所などの公式ページを、まとめました。",
+       gov:"このアプリは、政府・役所のものではありません。",
+       off:"公式のページ（政府・役所など）", offhint:"手続きの正しい情報は、公式のページでご確認ください。",
+       offl:{ houmu:"法務局（会社の登記）", nta:"国税庁（法人の税金）", isa:"出入国在留管理庁（ビザ・在留資格）", jetro:"ジェトロ（外国の方の会社づくりの案内・英語）" },
        kind:{ shiho:"司法書士", zeiri:"税理士", kaikei:"公認会計士", gyosei:"行政書士", bengo:"弁護士", other:"専門家" },
        role:{ shiho:"会社を作る手続き（登記）", zeiri:"税金・会計", kaikei:"会計・監査", gyosei:"ビザ（在留資格）・役所の書類", bengo:"法律の相談・ビザ", other:"" } },
   en:{ tab:"Company · Tax · Visa", lead:"Professionals you can consult about setting up a company, taxes, and visas (status of residence).",
        free:"This is a free introduction. This app receives no referral fee. Any consultation or contract is directly between you and the professional. This app is not affiliated with any government or government office.",
        call:"Call", mail:"Send email", web:"Visit website", langs:"Languages",
-       off:"Official pages (government)", offhint:"Please check the official pages for correct, up-to-date information. Some pages are in Japanese.",
-       offl:{ houmu:"Legal Affairs Bureau (company registration)", nta:"National Tax Agency (corporate taxes)", isa:"Immigration Services Agency (visas / status of residence)" },
+       lead0:"Official pages about setting up a company, taxes, and visas (status of residence) in Japan.",
+       gov:"This app is not affiliated with any government or government office.",
+       off:"Official pages (government and public agencies)", offhint:"Please check the official pages for correct, up-to-date information. Some pages are in Japanese.",
+       offl:{ houmu:"Legal Affairs Bureau (company registration)", nta:"National Tax Agency (corporate taxes)", isa:"Immigration Services Agency (visas / status of residence)", jetro:"JETRO (guide to setting up a business in Japan)" },
        kind:{ shiho:"Judicial scrivener (Shiho-shoshi)", zeiri:"Tax accountant (Zeirishi)", kaikei:"Certified public accountant", gyosei:"Administrative scrivener (Gyosei-shoshi)", bengo:"Lawyer (Bengoshi)", other:"Professional" },
        role:{ shiho:"Company registration", zeiri:"Taxes and accounting", kaikei:"Accounting and audit", gyosei:"Visas (status of residence), official documents", bengo:"Legal advice, visas", other:"" } },
   ar:{ tab:"الشركات · الضرائب · التأشيرة", lead:"مختصون يمكنك استشارتهم حول تأسيس الشركات والضرائب والتأشيرات (الإقامة).",
        free:"هذا تعريف مجاني. هذا التطبيق لا يتقاضى أي عمولة. الاستشارة والتعاقد يكونان بينك وبين المختص مباشرة. هذا التطبيق غير تابع لأي جهة حكومية.",
        call:"اتصال", mail:"إرسال بريد إلكتروني", web:"زيارة الموقع", langs:"اللغات",
-       off:"الصفحات الرسمية (الحكومة)", offhint:"يرجى التحقق من الصفحات الرسمية للحصول على المعلومات الصحيحة. بعض الصفحات باللغة اليابانية.",
-       offl:{ houmu:"مكتب الشؤون القانونية (تسجيل الشركات)", nta:"مصلحة الضرائب الوطنية (ضرائب الشركات)", isa:"وكالة خدمات الهجرة (التأشيرات والإقامة)" },
+       lead0:"الصفحات الرسمية حول تأسيس الشركات والضرائب والتأشيرات (الإقامة) في اليابان.",
+       gov:"هذا التطبيق غير تابع لأي جهة حكومية.",
+       off:"الصفحات الرسمية (الحكومة والجهات العامة)", offhint:"يرجى التحقق من الصفحات الرسمية للحصول على المعلومات الصحيحة. بعض الصفحات باللغة اليابانية.",
+       offl:{ houmu:"مكتب الشؤون القانونية (تسجيل الشركات)", nta:"مصلحة الضرائب الوطنية (ضرائب الشركات)", isa:"وكالة خدمات الهجرة (التأشيرات والإقامة)", jetro:"جيترو JETRO (دليل تأسيس الأعمال في اليابان)" },
        kind:{ shiho:"كاتب قضائي (شيهو-شوشي)", zeiri:"محاسب ضريبي (زيري-شي)", kaikei:"محاسب قانوني معتمد", gyosei:"كاتب إداري (غيوسي-شوشي)", bengo:"محامٍ", other:"مختص" },
        role:{ shiho:"إجراءات تسجيل الشركة", zeiri:"الضرائب والمحاسبة", kaikei:"المحاسبة والتدقيق", gyosei:"التأشيرات (الإقامة) والمستندات الرسمية", bengo:"الاستشارات القانونية والتأشيرات", other:"" } },
   ur:{ tab:"کمپنی · ٹیکس · ویزا", lead:"کمپنی بنانے، ٹیکس اور ویزا (رہائشی حیثیت) کے بارے میں مشورہ دینے والے ماہرین۔",
        free:"یہ مفت تعارف ہے۔ یہ ایپ کوئی کمیشن نہیں لیتی۔ مشاورت اور معاہدہ آپ اور ماہر کے درمیان براہِ راست ہوگا۔ یہ ایپ کسی سرکاری ادارے سے وابستہ نہیں ہے۔",
        call:"کال کریں", mail:"ای میل بھیجیں", web:"ویب سائٹ دیکھیں", langs:"زبانیں",
-       off:"سرکاری صفحات (حکومت)", offhint:"درست معلومات کے لیے سرکاری صفحات ضرور دیکھیں۔ کچھ صفحات جاپانی زبان میں ہیں۔",
-       offl:{ houmu:"لیگل افیئرز بیورو (کمپنی رجسٹریشن)", nta:"نیشنل ٹیکس ایجنسی (کمپنی کے ٹیکس)", isa:"امیگریشن سروسز ایجنسی (ویزا / رہائشی حیثیت)" },
+       lead0:"جاپان میں کمپنی بنانے، ٹیکس اور ویزا (رہائشی حیثیت) کے بارے میں سرکاری صفحات۔",
+       gov:"یہ ایپ کسی سرکاری ادارے سے وابستہ نہیں ہے۔",
+       off:"سرکاری صفحات (حکومت اور سرکاری ادارے)", offhint:"درست معلومات کے لیے سرکاری صفحات ضرور دیکھیں۔ کچھ صفحات جاپانی زبان میں ہیں۔",
+       offl:{ houmu:"لیگل افیئرز بیورو (کمپنی رجسٹریشن)", nta:"نیشنل ٹیکس ایجنسی (کمپنی کے ٹیکس)", isa:"امیگریشن سروسز ایجنسی (ویزا / رہائشی حیثیت)", jetro:"جیٹرو JETRO (جاپان میں کاروبار قائم کرنے کی رہنمائی)" },
        kind:{ shiho:"جوڈیشل اسکریونر (شیہو شوشی)", zeiri:"ٹیکس اکاؤنٹنٹ (زیئری شی)", kaikei:"سرٹیفائیڈ پبلک اکاؤنٹنٹ", gyosei:"ایڈمنسٹریٹو اسکریونر (گیوسی شوشی)", bengo:"وکیل", other:"ماہر" },
        role:{ shiho:"کمپنی رجسٹریشن کا طریقۂ کار", zeiri:"ٹیکس اور اکاؤنٹنگ", kaikei:"اکاؤنٹنگ اور آڈٹ", gyosei:"ویزا (رہائشی حیثیت) اور سرکاری کاغذات", bengo:"قانونی مشورہ اور ویزا", other:"" } }
 };
 Object.keys(ADVL).forEach(function(k){ if(L[k]) L[k].tabAdvisors = ADVL[k].tab; });
-// 公式のページ（情報の出どころ）。政府・役所のページだけを入れる。
+// 公式のページ（情報の出どころ）。政府・役所・公的な機関のページだけを入れる。
+// [目印, 日本語の画面で開くページ, ほかの言葉の画面で開くページ（英語のページがあるもの）]
 const ADV_OFFICIAL = [
-  ["houmu", "https://houmukyoku.moj.go.jp/homu/COMMERCE_11-1.html"],
-  ["nta",   "https://www.nta.go.jp/users/hojin/index.htm"],
-  ["isa",   "https://www.moj.go.jp/isa/applications/procedures/index.html"]
+  ["houmu", "https://houmukyoku.moj.go.jp/homu/COMMERCE_11-1.html", ""],
+  ["nta",   "https://www.nta.go.jp/users/hojin/index.htm", "https://www.nta.go.jp/english/taxes/corporation/index.htm"],
+  ["isa",   "https://www.moj.go.jp/isa/applications/procedures/index.html", "https://www.moj.go.jp/isa/applications/procedures/index.html?hl=en"],
+  ["jetro", "https://www.jetro.go.jp/en/invest/setting_up/guide.html", ""]
 ];
+function advOfficialList(){
+  if(lang==="ja") return ADV_OFFICIAL;
+  // 日本語以外の人には、英語で読めるジェトロの案内を、いちばん上に出す
+  return ADV_OFFICIAL.filter(function(o){ return o[0]==="jetro"; }).concat(ADV_OFFICIAL.filter(function(o){ return o[0]!=="jetro"; }));
+}
 function advisorsHtml(){
   const T = ADVL[lang] || ADVL.en;
-  let h = '<div class="card advlead">'+esc(T.lead)+'<div class="free">'+esc(T.free)+'</div></div>';
+  const has = ADVISORS.some(function(a){ return a && a.name; });
+  let h = has
+    ? '<div class="card advlead">'+esc(T.lead)+'<div class="free">'+esc(T.free)+'</div></div>'
+    : '<div class="card advlead">'+esc(T.lead0)+'<div class="free">'+esc(T.gov)+'</div></div>';
   ADVISORS.forEach(function(a){
     if(!a || !a.name) return;
     const kind = T.kind[a.kind] ? a.kind : "other";
@@ -1133,8 +1151,8 @@ function advisorsHtml(){
       + '</div>';
   });
   h += '<div class="card advoff"><div class="offttl">'+esc(T.off)+'</div>';
-  ADV_OFFICIAL.forEach(function(o){
-    h += '<a href="'+esc(o[1])+'" target="_blank" rel="noopener">📋 '+esc(T.offl[o[0]])+'</a>';
+  advOfficialList().forEach(function(o){
+    h += '<a href="'+esc(lang!=="ja" && o[2] ? o[2] : o[1])+'" target="_blank" rel="noopener">📋 '+esc(T.offl[o[0]])+'</a>';
   });
   h += '<div class="offhint">'+esc(T.offhint)+'</div></div>';
   return h;
