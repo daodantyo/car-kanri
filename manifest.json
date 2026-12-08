@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Biz Manager",
-  "short_name": "Biz Manager",
+  "name": "Easy Japan Helper",
+  "short_name": "Japan Helper",
   "description": "Vehicle business manager: expenses, quotations, invoices, inventory, marketplace and prayer times.",
   "start_url": "/",
   "scope": "/",
