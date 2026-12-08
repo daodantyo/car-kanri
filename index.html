@@ -170,6 +170,13 @@
   .advoff .offttl { font-weight:700; font-size:14px; margin-bottom:4px; }
   .advoff a { display:flex; align-items:center; min-height:44px; padding:5px 0; line-height:1.4; color:#4338ca; font-size:14px; overflow-wrap:anywhere; }
   .advoff .offhint { font-size:12.5px; color:#475569; margin-top:6px; line-height:1.5; }
+  .msq { display:flex; align-items:center; gap:10px; }
+  .msq .msqmid { flex:1; min-width:0; }
+  .msq .msqname { font-size:16px; font-weight:700; overflow-wrap:anywhere; }
+  .msq .msqsub { font-size:12.5px; color:#64748b; margin-top:2px; line-height:1.45; overflow-wrap:anywhere; }
+  .msq .msqbtn { flex:none; border:none; background:#eff6ff; color:#1d4ed8; border-radius:12px; padding:10px 12px; min-height:44px; font-size:14px; font-weight:700; font-family:inherit; cursor:pointer; }
+  .msq .msqja { unicode-bidi:plaintext; }
+  .govnote a { color:#4338ca; }
   .govnote { font-size:12.5px; color:#475569; background:#f1f5f9; border-radius:10px; padding:8px 10px; margin-bottom:12px; line-height:1.5; }
   .advcard .advrole { font-size:12px; color:#64748b; margin-inline-start:6px; }
   .advcard .advname { font-size:17px; font-weight:700; margin:8px 0 4px; overflow-wrap:anywhere; }
@@ -970,7 +977,7 @@ function render(){
   html += tabsHtml();
   if(ui.tab==="prayer"){ html += prayerHtml(); html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; setupPrayerTimer(); return; }
 
-  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors"){
+  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="mosque"){
     html += '<div class="card monthnav">'
       + '<button onclick="moveMonth(-1)">‹</button>'
       + '<div class="monthlabel">'+label+'</div>'
@@ -987,6 +994,8 @@ function render(){
     html += rikuunHtml();
   } else if(ui.tab==="advisors"){
     html += advisorsHtml();
+  } else if(ui.tab==="mosque"){
+    html += mosqueHtml();
   } else if(ui.tab==="market"){
     html += marketListHtml();
   } else if(isPur){
@@ -1024,7 +1033,7 @@ function render(){
     html += '<button class="addbtn dark" onclick="openSForm()">'+t("addSchedule")+'</button>';
   } else if(ui.tab==="parts"){
     html += '<button class="addbtn dark" onclick="openPForm()">'+t("addParts")+'</button>';
-  } else if(ui.tab==="rikuun" || ui.tab==="advisors"){
+  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="mosque"){
     html += '';
   } else if(ui.tab==="market"){
     html += '<button class="addbtn dark" onclick="openMForm()">'+t("mktAdd")+'</button>';
@@ -1040,7 +1049,7 @@ function render(){
 }
 
 // ====== タブのメニュー（ボタン1つにまとめる） ======
-var TAB_DEFS = [["prayer","tabPrayer"],["market","tabMarket"],["schedule","tabSchedule"],["expense","tabExpense"],["estimate","tabEstimate"],["purchase","tabPurchase"],["parts","tabParts"],["rikuun","tabRikuun"],["advisors","tabAdvisors"]];
+var TAB_DEFS = [["prayer","tabPrayer"],["mosque","tabMosque"],["market","tabMarket"],["schedule","tabSchedule"],["expense","tabExpense"],["estimate","tabEstimate"],["purchase","tabPurchase"],["parts","tabParts"],["rikuun","tabRikuun"],["advisors","tabAdvisors"]];
 function tabsHtml(){
   var cur = TAB_DEFS[0];
   for(var i=0;i<TAB_DEFS.length;i++){ if(TAB_DEFS[i][0]===ui.tab){ cur = TAB_DEFS[i]; break; } }
@@ -1204,6 +1213,152 @@ function advisorsHtml(){
     h += '<a href="'+esc(lang!=="ja" && o[2] ? o[2] : o[1])+'" target="_blank" rel="noopener">📋 '+esc(T.offl[o[0]])+'</a>';
   });
   h += '<div class="offhint">'+esc(T.offhint)+'</div></div>';
+  return h;
+}
+
+// ====== モスクの一覧 ======
+// 出どころ: ウィキペディア「日本のモスクの一覧」（2026年7月4日の版。CC BY-SA 4.0）
+//   https://ja.wikipedia.org/wiki/日本のモスクの一覧
+// 1件の形: [都道府県, 市区町村, 名前（日本語）, 名前（英語。地名の読みから付けた）]
+// 日本のすべてのモスクでは、ない。番地は入れていない（場所は、地図で開いて確かめてもらう）。
+// 直した所: 成増モスクは、出どころの市区町村が合わないので、入れていない。浜松モスクは、区の名前が2024年に変わったので、市までにした。
+const MOSQUES = [
+  ["兵庫県","神戸市中央区","神戸モスク","Kobe Mosque"],
+  ["東京都","渋谷区","東京ジャーミイ","Tokyo Camii"],
+  ["東京都","目黒区","バライ・インドネシア礼拝所","Balai Indonesia Prayer Room"],
+  ["東京都","港区","アラブ イスラーム学院","Arabic Islamic Institute"],
+  ["埼玉県","春日部市","一ノ割モスク","Ichinowari Mosque"],
+  ["群馬県","伊勢崎市","伊勢崎モスク","Isesaki Mosque"],
+  ["東京都","","成増モスク","Narimasu Mosque"],
+  ["千葉県","山武市","日向モスク","Hyuga Mosque"],
+  ["群馬県","伊勢崎市","境町モスク","Sakaimachi Mosque"],
+  ["神奈川県","海老名市","海老名モスク","Ebina Mosque"],
+  ["千葉県","市川市","行徳モスク","Gyotoku Mosque"],
+  ["愛知県","名古屋市中村区","名古屋モスク","Nagoya Mosque"],
+  ["埼玉県","戸田市","戸田モスク","Toda Mosque"],
+  ["東京都","豊島区","大塚モスク","Otsuka Mosque"],
+  ["富山県","射水市","富山モスク","Toyama Mosque"],
+  ["埼玉県","八潮市","八潮モスク","Yashio Mosque"],
+  ["東京都","台東区","浅草モスク","Asakusa Mosque"],
+  ["栃木県","足利市","足利モスク","Ashikaga Mosque"],
+  ["茨城県","つくば市","つくばモスク","Tsukuba Mosque"],
+  ["愛知県","安城市","新安城モスク","Shin-Anjo Mosque"],
+  ["千葉県","白井市","白井モスク","Shiroi Mosque"],
+  ["静岡県","富士市","富士モスク","Fuji Mosque"],
+  ["大阪府","大阪市西淀川区","大阪中央モスク","Osaka Central Mosque"],
+  ["東京都","八王子市","八王子モスク","Hachioji Mosque"],
+  ["岐阜県","各務原市","各務原モスク","Kakamigahara Mosque"],
+  ["新潟県","新潟市北区","新潟モスク","Niigata Mosque"],
+  ["群馬県","館林市","館林モスク","Tatebayashi Mosque"],
+  ["愛媛県","新居浜市","新居浜モスク","Niihama Mosque"],
+  ["埼玉県","越谷市","蒲生モスク","Gamo Mosque"],
+  ["栃木県","小山市","小山モスク","Oyama Mosque"],
+  ["福島県","いわき市","いわきモスク","Iwaki Mosque"],
+  ["京都府","京都市上京区","京都モスク","Kyoto Mosque"],
+  ["神奈川県","横浜市都筑区","横浜モスク","Yokohama Mosque"],
+  ["埼玉県","所沢市","所沢モスク","Tokorozawa Mosque"],
+  ["愛知県","豊田市","豊田モスク","Toyota Mosque"],
+  ["愛知県","名古屋市港区","名古屋港モスク","Nagoya Port Mosque"],
+  ["静岡県","浜松市","浜松モスク","Hamamatsu Mosque"],
+  ["長野県","埴科郡坂城町","坂城モスク","Sakaki Mosque"],
+  ["群馬県","館林市","館林サラマットモスク","Tatebayashi Salamat Mosque"],
+  ["茨城県","小美玉市","マディーナ・モスク","Madina Mosque"],
+  ["茨城県","水戸市","水戸アブーバカルモスク","Mito Abu Bakr Mosque"],
+  ["大阪府","茨木市","大阪茨木モスク","Osaka Ibaraki Mosque"],
+  ["宮城県","仙台市青葉区","仙台モスク","Sendai Mosque"],
+  ["茨城県","ひたちなか市","ベイトルムカッラムモスク","Baitul Mukarram Mosque"],
+  ["北海道","札幌市北区","札幌モスク","Sapporo Mosque"],
+  ["愛知県","春日井市","春日井モスク","Kasugai Mosque"],
+  ["茨城県","結城市","結城モスク","Yuki Mosque"],
+  ["徳島県","徳島市","徳島モスク","Tokushima Mosque"],
+  ["岐阜県","岐阜市","バーブ・アル＝イスラーム岐阜モスク","Bab al-Islam Gifu Mosque"],
+  ["北海道","小樽市","小樽モスク","Otaru Mosque"],
+  ["埼玉県","坂戸市","坂戸モスク","Sakado Mosque"],
+  ["大分県","別府市","別府モスク","Beppu Mosque"],
+  ["岡山県","岡山市北区","岡山モスク","Okayama Mosque"],
+  ["茨城県","小美玉市","石岡・小美玉モスク","Ishioka-Omitama Mosque"],
+  ["栃木県","鹿沼市","鹿沼モスク","Kanuma Mosque"],
+  ["愛知県","一宮市","一宮モスク","Ichinomiya Mosque"],
+  ["福岡県","福岡市東区","福岡モスク","Fukuoka Mosque"],
+  ["三重県","津市","三重モスク","Mie Mosque"],
+  ["茨城県","坂東市","いわいモスク","Iwai Mosque"],
+  ["茨城県","日立市","日立モスク","Hitachi Mosque"],
+  ["新潟県","新潟市西区","アンヌールモスク新潟","An-Nour Mosque Niigata"],
+  ["千葉県","千葉市","千葉（四街道）モスク","Chiba (Yotsukaido) Mosque"],
+  ["埼玉県","川越市","川越モスク","Kawagoe Mosque"],
+  ["東京都","台東区","御徒町モスク","Okachimachi Mosque"],
+  ["愛知県","瀬戸市","瀬戸モスク","Seto Mosque"],
+  ["福井県","福井市","福井モスク","Fukui Mosque"],
+  ["埼玉県","さいたま市","埼玉モスク","Saitama Mosque"],
+  ["愛知県","海部郡飛島村","飛島モスク","Tobishima Mosque"],
+  ["千葉県","木更津市","木更津モスク","Kisarazu Mosque"],
+  ["広島県","東広島市","東広島モスク","Higashi-Hiroshima Mosque"],
+  ["愛知県","豊橋市","豊橋モスク","Toyohashi Mosque"],
+  ["熊本県","熊本市中央区","熊本モスク","Kumamoto Mosque"],
+  ["群馬県","桐生市","桐生モスク","Kiryu Mosque"],
+  ["島根県","松江市","島根モスク","Shimane Mosque"],
+  ["東京都","大田区","蒲田モスク","Kamata Mosque"],
+  ["石川県","金沢市","金沢モスク","Kanazawa Mosque"],
+  ["鳥取県","鳥取市","鳥取モスク","Tottori Mosque"],
+  ["富山県","富山市","富山五福モスク","Toyama Gofuku Mosque"],
+  ["鹿児島県","鹿児島市","鹿児島モスク","Kagoshima Mosque"],
+  ["沖縄県","那覇市","沖縄モスク","Okinawa Mosque"]
+];
+const MOSQUE_SRC = "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E3%81%AE%E3%83%A2%E3%82%B9%E3%82%AF%E3%81%AE%E4%B8%80%E8%A6%A7";
+const PREF_EN = { "北海道":"Hokkaido","青森県":"Aomori","岩手県":"Iwate","宮城県":"Miyagi","秋田県":"Akita","山形県":"Yamagata","福島県":"Fukushima",
+  "茨城県":"Ibaraki","栃木県":"Tochigi","群馬県":"Gunma","埼玉県":"Saitama","千葉県":"Chiba","東京都":"Tokyo","神奈川県":"Kanagawa",
+  "新潟県":"Niigata","富山県":"Toyama","石川県":"Ishikawa","福井県":"Fukui","山梨県":"Yamanashi","長野県":"Nagano","岐阜県":"Gifu","静岡県":"Shizuoka","愛知県":"Aichi",
+  "三重県":"Mie","滋賀県":"Shiga","京都府":"Kyoto","大阪府":"Osaka","兵庫県":"Hyogo","奈良県":"Nara","和歌山県":"Wakayama",
+  "鳥取県":"Tottori","島根県":"Shimane","岡山県":"Okayama","広島県":"Hiroshima","山口県":"Yamaguchi",
+  "徳島県":"Tokushima","香川県":"Kagawa","愛媛県":"Ehime","高知県":"Kochi",
+  "福岡県":"Fukuoka","佐賀県":"Saga","長崎県":"Nagasaki","熊本県":"Kumamoto","大分県":"Oita","宮崎県":"Miyazaki","鹿児島県":"Kagoshima","沖縄県":"Okinawa" };
+const MSQL = {
+  ja:{ tab:"モスク", title:"モスクの一覧", near:"📍 近くのモスクを地図で探す", pref:"都道府県でしぼる", map:"地図", count:"{n}件",
+       none:"この都道府県のモスクは、一覧にありません。上の「近くのモスクを地図で探す」を使ってください。",
+       note:"この一覧は、ウィキペディア「日本のモスクの一覧」（2026年7月4日の版）をもとに作りました。日本のすべてのモスクは、入っていません。場所や開いている時間は、変わることがあります。行く前に、地図やモスクのページで、確かめてください。このアプリは、どのモスクとも関係ありません。",
+       src:"出どころ: ウィキペディア（CC BY-SA 4.0）" },
+  en:{ tab:"Mosques", title:"Mosques in Japan", near:"📍 Find mosques near me on the map", pref:"Filter by prefecture", map:"Map", count:"{n} places",
+       none:"No mosque in this prefecture is on the list. Please use \"Find mosques near me\" above.",
+       note:"This list is based on the Japanese Wikipedia page \"List of mosques in Japan\" (version of July 4, 2026). It does not include every mosque in Japan. Locations and opening hours may change. Please check the map or the mosque's own page before you go. This app is not affiliated with any mosque.",
+       src:"Source: Wikipedia (CC BY-SA 4.0)" },
+  ar:{ tab:"المساجد", title:"المساجد في اليابان", near:"📍 ابحث عن المساجد القريبة على الخريطة", pref:"تصفية حسب المحافظة", map:"الخريطة", count:"{n} مسجد",
+       none:"لا يوجد مسجد في هذه المحافظة ضمن القائمة. يرجى استخدام «ابحث عن المساجد القريبة» أعلاه.",
+       note:"هذه القائمة مبنية على صفحة ويكيبيديا اليابانية «قائمة المساجد في اليابان» (نسخة 4 يوليو 2026). لا تشمل جميع المساجد في اليابان. قد تتغير المواقع وأوقات الفتح. يرجى التحقق من الخريطة أو صفحة المسجد قبل الذهاب. هذا التطبيق غير تابع لأي مسجد.",
+       src:"المصدر: ويكيبيديا (CC BY-SA 4.0)" },
+  ur:{ tab:"مساجد", title:"جاپان کی مساجد", near:"📍 نقشے پر قریبی مساجد تلاش کریں", pref:"صوبے کے لحاظ سے", map:"نقشہ", count:"{n} مساجد",
+       none:"اس صوبے کی کوئی مسجد فہرست میں نہیں ہے۔ اوپر «قریبی مساجد تلاش کریں» استعمال کریں۔",
+       note:"یہ فہرست جاپانی ویکیپیڈیا کے صفحے «جاپان کی مساجد کی فہرست» (4 جولائی 2026 کا نسخہ) پر مبنی ہے۔ اس میں جاپان کی تمام مساجد شامل نہیں ہیں۔ مقامات اور اوقات بدل سکتے ہیں۔ جانے سے پہلے نقشہ یا مسجد کا صفحہ ضرور دیکھیں۔ یہ ایپ کسی مسجد سے وابستہ نہیں ہے۔",
+       src:"ماخذ: ویکیپیڈیا (CC BY-SA 4.0)" }
+};
+Object.keys(MSQL).forEach(function(k){ if(L[k]) L[k].tabMosque = MSQL[k].tab; });
+let mosquePref = "";
+function setMosquePref(v){ mosquePref = v; render(); }
+function mosqueGo(i){ const m = MOSQUES[i]; if(m) openMaps(m[2] + " " + m[0] + (m[1]||"")); }
+function mosqueNear(){ openMaps("モスク"); }
+function mosqueHtml(){
+  const T = MSQL[lang] || MSQL.en;
+  const order = [];
+  JP_AREAS.forEach(function(a){ a.ja.forEach(function(p){ order.push(p); }); });
+  const list = MOSQUES.map(function(m,i){ return { m:m, i:i }; })
+    .filter(function(x){ return !mosquePref || x.m[0]===mosquePref; })
+    .sort(function(a,b){ return (order.indexOf(a.m[0]) - order.indexOf(b.m[0])) || (a.i - b.i); });
+  let h = '<div class="listhead">'+esc(T.title)+'</div>';
+  h += '<div class="card" style="padding:16px;margin-bottom:12px;">'
+    + '<button class="submit dark" onclick="mosqueNear()">'+esc(T.near)+'</button>'
+    + '<label style="margin-top:14px;">'+esc(T.pref)+'</label>'
+    + '<select onchange="setMosquePref(this.value)">'+areaOptionsHtml(mosquePref)+'</select>'
+    + '</div>';
+  h += '<div class="listhead">'+esc(T.count.replace("{n}", String(list.length)))+'</div>';
+  if(!list.length){ h += '<div class="empty" style="margin-bottom:12px;">'+esc(T.none)+'</div>'; }
+  list.forEach(function(x){
+    const m = x.m, ja = (lang==="ja");
+    h += '<div class="row msq"><div class="msqmid">'
+      + '<div class="msqname">'+esc(ja ? m[2] : m[3])+'</div>'
+      + (ja ? '<div class="msqsub">'+esc(m[0]+(m[1]?" "+m[1]:""))+'</div>'
+            : '<div class="msqsub">'+esc(PREF_EN[m[0]]||m[0])+'</div><div class="msqsub msqja" lang="ja">'+esc(m[2]+"（"+m[0]+(m[1]||"")+"）")+'</div>')
+      + '</div><button class="msqbtn" onclick="mosqueGo('+x.i+')">📍 '+esc(T.map)+'</button></div>';
+  });
+  h += '<div class="govnote" style="margin-top:12px;">'+esc(T.note)+' <a href="'+MOSQUE_SRC+'" target="_blank" rel="noopener">'+esc(T.src)+'</a></div>';
   return h;
 }
 
