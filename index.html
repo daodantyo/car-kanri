@@ -163,6 +163,11 @@
   .advlead { font-size:14px; line-height:1.6; color:#1e293b; padding:14px 16px; margin-bottom:12px; }
   .advlead .free { margin-top:8px; font-size:12.5px; color:#475569; background:#f1f5f9; border-radius:10px; padding:8px 10px; }
   .advcard { padding:16px; margin-bottom:12px; }
+  .advoff { padding:14px 16px; margin-bottom:12px; }
+  .advoff .offttl { font-weight:700; font-size:14px; margin-bottom:4px; }
+  .advoff a { display:flex; align-items:center; min-height:44px; color:#4338ca; font-size:14px; overflow-wrap:anywhere; }
+  .advoff .offhint { font-size:12.5px; color:#475569; margin-top:6px; line-height:1.5; }
+  .govnote { font-size:12.5px; color:#475569; background:#f1f5f9; border-radius:10px; padding:8px 10px; margin-bottom:12px; line-height:1.5; }
   .advcard .advrole { font-size:12px; color:#64748b; margin-inline-start:6px; }
   .advcard .advname { font-size:17px; font-weight:700; margin:8px 0 4px; overflow-wrap:anywhere; }
   .advcard .advsub { font-size:13px; color:#475569; line-height:1.5; overflow-wrap:anywhere; }
@@ -1075,25 +1080,39 @@ const ADVL = {
   ja:{ tab:"法人・税務・ビザ", lead:"会社づくり（法人）・税金（税務）・ビザ（在留資格）のことを、相談できる先生です。",
        free:"無料の紹介です。このアプリは、紹介料を受け取っていません。相談や契約は、ご自分と先生の間で、行ってください。このアプリは、政府・役所のものではありません。",
        call:"電話する", mail:"メールする", web:"ホームページを見る", langs:"対応できる言葉",
+       off:"公式のページ（政府・役所）", offhint:"手続きの正しい情報は、公式のページでご確認ください。",
+       offl:{ houmu:"法務局（会社の登記）", nta:"国税庁（法人の税金）", isa:"出入国在留管理庁（ビザ・在留資格）" },
        kind:{ shiho:"司法書士", zeiri:"税理士", kaikei:"公認会計士", gyosei:"行政書士", bengo:"弁護士", other:"専門家" },
        role:{ shiho:"会社を作る手続き（登記）", zeiri:"税金・会計", kaikei:"会計・監査", gyosei:"ビザ（在留資格）・役所の書類", bengo:"法律の相談・ビザ", other:"" } },
   en:{ tab:"Company · Tax · Visa", lead:"Professionals you can consult about setting up a company, taxes, and visas (status of residence).",
        free:"This is a free introduction. This app receives no referral fee. Any consultation or contract is directly between you and the professional. This app is not affiliated with any government or government office.",
        call:"Call", mail:"Send email", web:"Visit website", langs:"Languages",
+       off:"Official pages (government)", offhint:"Please check the official pages for correct, up-to-date information. Some pages are in Japanese.",
+       offl:{ houmu:"Legal Affairs Bureau (company registration)", nta:"National Tax Agency (corporate taxes)", isa:"Immigration Services Agency (visas / status of residence)" },
        kind:{ shiho:"Judicial scrivener (Shiho-shoshi)", zeiri:"Tax accountant (Zeirishi)", kaikei:"Certified public accountant", gyosei:"Administrative scrivener (Gyosei-shoshi)", bengo:"Lawyer (Bengoshi)", other:"Professional" },
        role:{ shiho:"Company registration", zeiri:"Taxes and accounting", kaikei:"Accounting and audit", gyosei:"Visas (status of residence), official documents", bengo:"Legal advice, visas", other:"" } },
   ar:{ tab:"الشركات · الضرائب · التأشيرة", lead:"مختصون يمكنك استشارتهم حول تأسيس الشركات والضرائب والتأشيرات (الإقامة).",
        free:"هذا تعريف مجاني. هذا التطبيق لا يتقاضى أي عمولة. الاستشارة والتعاقد يكونان بينك وبين المختص مباشرة. هذا التطبيق غير تابع لأي جهة حكومية.",
        call:"اتصال", mail:"إرسال بريد إلكتروني", web:"زيارة الموقع", langs:"اللغات",
+       off:"الصفحات الرسمية (الحكومة)", offhint:"يرجى التحقق من الصفحات الرسمية للحصول على المعلومات الصحيحة. بعض الصفحات باللغة اليابانية.",
+       offl:{ houmu:"مكتب الشؤون القانونية (تسجيل الشركات)", nta:"مصلحة الضرائب الوطنية (ضرائب الشركات)", isa:"وكالة خدمات الهجرة (التأشيرات والإقامة)" },
        kind:{ shiho:"كاتب قضائي (شيهو-شوشي)", zeiri:"محاسب ضريبي (زيري-شي)", kaikei:"محاسب قانوني معتمد", gyosei:"كاتب إداري (غيوسي-شوشي)", bengo:"محامٍ", other:"مختص" },
        role:{ shiho:"إجراءات تسجيل الشركة", zeiri:"الضرائب والمحاسبة", kaikei:"المحاسبة والتدقيق", gyosei:"التأشيرات (الإقامة) والمستندات الرسمية", bengo:"الاستشارات القانونية والتأشيرات", other:"" } },
   ur:{ tab:"کمپنی · ٹیکس · ویزا", lead:"کمپنی بنانے، ٹیکس اور ویزا (رہائشی حیثیت) کے بارے میں مشورہ دینے والے ماہرین۔",
        free:"یہ مفت تعارف ہے۔ یہ ایپ کوئی کمیشن نہیں لیتی۔ مشاورت اور معاہدہ آپ اور ماہر کے درمیان براہِ راست ہوگا۔ یہ ایپ کسی سرکاری ادارے سے وابستہ نہیں ہے۔",
        call:"کال کریں", mail:"ای میل بھیجیں", web:"ویب سائٹ دیکھیں", langs:"زبانیں",
+       off:"سرکاری صفحات (حکومت)", offhint:"درست معلومات کے لیے سرکاری صفحات ضرور دیکھیں۔ کچھ صفحات جاپانی زبان میں ہیں۔",
+       offl:{ houmu:"لیگل افیئرز بیورو (کمپنی رجسٹریشن)", nta:"نیشنل ٹیکس ایجنسی (کمپنی کے ٹیکس)", isa:"امیگریشن سروسز ایجنسی (ویزا / رہائشی حیثیت)" },
        kind:{ shiho:"جوڈیشل اسکریونر (شیہو شوشی)", zeiri:"ٹیکس اکاؤنٹنٹ (زیئری شی)", kaikei:"سرٹیفائیڈ پبلک اکاؤنٹنٹ", gyosei:"ایڈمنسٹریٹو اسکریونر (گیوسی شوشی)", bengo:"وکیل", other:"ماہر" },
        role:{ shiho:"کمپنی رجسٹریشن کا طریقۂ کار", zeiri:"ٹیکس اور اکاؤنٹنگ", kaikei:"اکاؤنٹنگ اور آڈٹ", gyosei:"ویزا (رہائشی حیثیت) اور سرکاری کاغذات", bengo:"قانونی مشورہ اور ویزا", other:"" } }
 };
 Object.keys(ADVL).forEach(function(k){ if(L[k]) L[k].tabAdvisors = ADVL[k].tab; });
+// 公式のページ（情報の出どころ）。政府・役所のページだけを入れる。
+const ADV_OFFICIAL = [
+  ["houmu", "https://houmukyoku.moj.go.jp/homu/COMMERCE_11-1.html"],
+  ["nta",   "https://www.nta.go.jp/users/hojin/index.htm"],
+  ["isa",   "https://www.moj.go.jp/isa/applications/procedures/index.html"]
+];
 function advisorsHtml(){
   const T = ADVL[lang] || ADVL.en;
   let h = '<div class="card advlead">'+esc(T.lead)+'<div class="free">'+esc(T.free)+'</div></div>';
@@ -1113,6 +1132,11 @@ function advisorsHtml(){
       + (web?'<a class="advbtn sub" href="'+esc(web)+'" target="_blank" rel="noopener">🌐 '+esc(T.web)+'</a>':'')
       + '</div>';
   });
+  h += '<div class="card advoff"><div class="offttl">'+esc(T.off)+'</div>';
+  ADV_OFFICIAL.forEach(function(o){
+    h += '<a href="'+esc(o[1])+'" target="_blank" rel="noopener">📋 '+esc(T.offl[o[0]])+'</a>';
+  });
+  h += '<div class="offhint">'+esc(T.offhint)+'</div></div>';
   return h;
 }
 
@@ -1358,16 +1382,20 @@ function rikuunHtml(){
   var L = {
     ja:{ t:"陸運局・軽自動車検査協会", pref:"都道府県を選ぶ", normal:"普通車（運輸支局）を地図で探す", kei:"軽自動車（軽自動車検査協会）を地図で探す",
          off:"公式の一覧を見る", off1:"国土交通省（全国運輸支局等のご案内）", off2:"軽自動車検査協会（全国の事務所・支所）",
-         note:"普通車は運輸支局、軽自動車は軽自動車検査協会が窓口です。住所や受付時間は変わることがあるため、公式ページでご確認ください。", sel:"先に都道府県を選んでください。" },
+         note:"普通車は運輸支局、軽自動車は軽自動車検査協会が窓口です。住所や受付時間は変わることがあるため、公式ページでご確認ください。", sel:"先に都道府県を選んでください。",
+         gov:"このアプリは、政府・役所のアプリではありません。国土交通省・軽自動車検査協会とは、関係ありません。" },
     en:{ t:"Vehicle registration offices", pref:"Select prefecture", normal:"Find Transport Branch Office (standard cars) on map", kei:"Find Kei Car Inspection Org. on map",
          off:"Official lists", off1:"MLIT (nationwide transport branch offices)", off2:"Light Motor Vehicle Inspection Organization",
-         note:"Standard cars: Transport Branch Office. Kei cars: Light Motor Vehicle Inspection Organization. Please check official pages for current addresses and hours.", sel:"Please select a prefecture first." },
+         note:"Standard cars: Transport Branch Office. Kei cars: Light Motor Vehicle Inspection Organization. Please check official pages for current addresses and hours.", sel:"Please select a prefecture first.",
+         gov:"This app is not a government app. It is not affiliated with MLIT or the Light Motor Vehicle Inspection Organization." },
     ar:{ t:"مكاتب تسجيل المركبات", pref:"اختر المحافظة", normal:"ابحث عن مكتب النقل (سيارات عادية) على الخريطة", kei:"ابحث عن منظمة فحص السيارات الخفيفة",
          off:"القوائم الرسمية", off1:"وزارة النقل (MLIT)", off2:"منظمة فحص السيارات الخفيفة",
-         note:"يرجى التحقق من الصفحات الرسمية للعناوين وأوقات العمل.", sel:"يرجى اختيار المحافظة أولاً." },
+         note:"يرجى التحقق من الصفحات الرسمية للعناوين وأوقات العمل.", sel:"يرجى اختيار المحافظة أولاً.",
+         gov:"هذا التطبيق ليس تطبيقًا حكوميًا، وغير تابع لوزارة النقل (MLIT) ولا لمنظمة فحص السيارات الخفيفة." },
     ur:{ t:"گاڑی رجسٹریشن دفاتر", pref:"صوبہ منتخب کریں", normal:"ٹرانسپورٹ برانچ آفس (عام گاڑیاں) نقشے پر", kei:"کے-کار انسپیکشن تنظیم نقشے پر",
          off:"سرکاری فہرست", off1:"MLIT (سرکاری)", off2:"کے-کار انسپیکشن تنظیم",
-         note:"پتہ اور اوقات تبدیل ہو سکتے ہیں، سرکاری صفحہ ضرور دیکھیں۔", sel:"پہلے صوبہ منتخب کریں۔" }
+         note:"پتہ اور اوقات تبدیل ہو سکتے ہیں، سرکاری صفحہ ضرور دیکھیں۔", sel:"پہلے صوبہ منتخب کریں۔",
+         gov:"یہ ایپ سرکاری ایپ نہیں ہے۔ اس کا MLIT یا کے-کار انسپیکشن تنظیم سے کوئی تعلق نہیں ہے۔" }
   };
   var x = L[lang] || L.en;
   var h = '<div class="listhead">'+x.t+'</div>';
@@ -1383,6 +1411,7 @@ function rikuunHtml(){
     + '<div><a href="https://www.keikenkyo.or.jp/office/" target="_blank" style="color:#4f46e5;font-size:14px;">📋 '+x.off2+'</a></div>'
     + '</div>';
   h += '<div class="mktnote">'+x.note+'</div>';
+  h += '<div class="govnote">'+x.gov+'</div>';
   return h;
 }
 function rikuunGo(kind){
