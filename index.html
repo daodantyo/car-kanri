@@ -180,6 +180,9 @@
   .msq .msqtag { margin-top:6px; }
   .msq .msqacts { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
   .msq .msqact { border:1px solid #e2e8f0; background:#fff; color:#475569; border-radius:10px; padding:8px 10px; min-height:40px; font-size:13px; font-weight:600; font-family:inherit; cursor:pointer; }
+  .submit.hlbtn { font-size:16px; line-height:1.4; text-wrap:balance; word-break:auto-phrase; }
+  .submit.hlshop { margin-top:10px; background:#065f46; }
+  .msq .msqtag .chip { margin-bottom:2px; }
   .msqadd { margin:14px 0 0; padding:12px; min-height:48px; font-size:15px; font-weight:700; color:#1e293b; }
   .govnote a { color:#4338ca; }
   .govnote { font-size:12.5px; color:#475569; background:#f1f5f9; border-radius:10px; padding:8px 10px; margin-bottom:12px; line-height:1.5; }
@@ -982,7 +985,7 @@ function render(){
   html += tabsHtml();
   if(ui.tab==="prayer"){ html += prayerHtml(); html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; setupPrayerTimer(); return; }
 
-  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="mosque"){
+  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="mosque" && ui.tab!=="halal"){
     html += '<div class="card monthnav">'
       + '<button onclick="moveMonth(-1)">‹</button>'
       + '<div class="monthlabel">'+label+'</div>'
@@ -1001,6 +1004,8 @@ function render(){
     html += advisorsHtml();
   } else if(ui.tab==="mosque"){
     html += mosqueHtml();
+  } else if(ui.tab==="halal"){
+    html += halalHtml();
   } else if(ui.tab==="market"){
     html += marketListHtml();
   } else if(isPur){
@@ -1038,7 +1043,7 @@ function render(){
     html += '<button class="addbtn dark" onclick="openSForm()">'+t("addSchedule")+'</button>';
   } else if(ui.tab==="parts"){
     html += '<button class="addbtn dark" onclick="openPForm()">'+t("addParts")+'</button>';
-  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="mosque"){
+  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="mosque" || ui.tab==="halal"){
     html += '';
   } else if(ui.tab==="market"){
     html += '<button class="addbtn dark" onclick="openMForm()">'+t("mktAdd")+'</button>';
@@ -1054,7 +1059,7 @@ function render(){
 }
 
 // ====== タブのメニュー（ボタン1つにまとめる） ======
-var TAB_DEFS = [["prayer","tabPrayer"],["mosque","tabMosque"],["market","tabMarket"],["schedule","tabSchedule"],["expense","tabExpense"],["estimate","tabEstimate"],["purchase","tabPurchase"],["parts","tabParts"],["rikuun","tabRikuun"],["advisors","tabAdvisors"]];
+var TAB_DEFS = [["prayer","tabPrayer"],["mosque","tabMosque"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["expense","tabExpense"],["estimate","tabEstimate"],["purchase","tabPurchase"],["parts","tabParts"],["rikuun","tabRikuun"],["advisors","tabAdvisors"]];
 function tabsHtml(){
   var cur = TAB_DEFS[0];
   for(var i=0;i<TAB_DEFS.length;i++){ if(TAB_DEFS[i][0]===ui.tab){ cur = TAB_DEFS[i]; break; } }
@@ -1082,7 +1087,7 @@ document.addEventListener("keydown", function(e){
   if(e.key==="Escape" && ui.menuOpen){ setMenuOpen(false); var b=document.getElementById("tabmenubtn"); if(b) b.focus(); }
 });
 function tabBtn(key,text){ return '<button type="button" class="tab'+(ui.tab===key?" on":"")+'" onclick="setTab(\''+key+'\')">'+text+'</button>'; }
-function setTab(t2){ ui.tab=t2; ui.menuOpen=false; render(); if(t2==="market"){ loadMarket().then(function(){ if(ui.tab==="market") render(); }); } if(t2==="mosque"){ openMosqueTab(); } }
+function setTab(t2){ ui.tab=t2; ui.menuOpen=false; render(); if(t2==="market"){ loadMarket().then(function(){ if(ui.tab==="market") render(); }); } if(t2==="mosque"){ openMosqueTab(); } if(t2==="halal"){ openHalalTab(); } }
 
 // ====== 法人・税務・ビザ（相談できる専門家。無料の紹介） ======
 // - 連絡先は、ここ（アプリの中）に書く。データベースには置かない（だれかに書きかえられないように）。
@@ -1420,7 +1425,7 @@ function msqParse(d){
     const name = msqClean(v.name, MSQ_NAME_MAX), city = msqClean(v.city, MSQ_CITY_MAX);
     if(name.length<2 || msqBadText(name) || msqBadText(city)) return;
     if(typeof v.pref!=="string" || prefs.indexOf(v.pref)<0) return;
-    out.push({ key:k, name:name, pref:v.pref, city:city, owner:msqClean(v.owner, 80), ts:Number(v.ts)||0 });
+    out.push({ key:k, name:name, pref:v.pref, city:city, kind:(v.kind==="shop" ? "shop" : "rest"), owner:msqClean(v.owner, 80), ts:Number(v.ts)||0 });
   });
   out.sort(function(x,y){ return (x.ts-y.ts) || (x.key<y.key ? -1 : (x.key>y.key ? 1 : 0)); });
   return out.slice(0, MSQ_USER_MAX);
@@ -1583,6 +1588,221 @@ function mosqueHtml(){
   });
   h += '<div class="govnote" style="margin-top:12px;">'+esc(T.note)+' <a href="'+MOSQUE_SRC+'" target="_blank" rel="noopener">'+esc(T.src)+'</a></div>';
   h += '<div class="govnote">'+esc(T.userNote)+'</div>';
+  return h;
+}
+
+// ====== ハラールの店（レストラン・食料品店） ======
+// - 地図で探すボタン（Google マップ）と、利用者が追加した店の一覧。はじめから入っている店は、ない。
+// - 置き場所: /car-kanri/halal。入れるのは、種類・名前・都道府県・市区町村だけ。作りは、モスクの「利用者が追加」と同じ。
+// - 本当にハラールかどうかを、運営は確かめていない。画面に、はっきり書く。
+const HALAL_DB = FIREBASE_URL + "/car-kanri/halal.json";
+function halalRef(key){ return FIREBASE_URL + "/car-kanri/halal/" + encodeURIComponent(key) + ".json"; }
+const HLL = {
+  ja:{ tab:"ハラールの店", title:"ハラールの店（レストラン・食料品店）",
+       nearRest:"📍 近くのハラール レストランを地図で探す", nearShop:"📍 近くのハラール食料品店を地図で探す",
+       inRest:"📍 {p}のハラール レストランを地図で探す", inShop:"📍 {p}のハラール食料品店を地図で探す",
+       kindRest:"レストラン", kindShop:"食料品店", add:"＋ ハラールの店を追加する", addTitle:"ハラールの店を追加", fKind:"種類", fName:"店の名前", phName:"例: ○○ケバブ / ○○ Halal Food",
+       rule:"本当にある店だけを、入れてください。入れた内容は、このアプリを使う人みんなに見えます。人の名前・家の住所・電話番号・リンクは、書かないでください。まちがった内容は、運営が消すことがあります。",
+       alName:"店の名前を入れてください。", dup:"この店は、もう一覧にあります。",
+       confDel:"この店を、一覧から削除しますか？", confDelAdmin:"【管理者】ほかの人が追加した店を削除します。よろしいですか？", confReport:"この店の内容を、まちがい・不適切として通報しますか？",
+       loadErr:"店の一覧を、読み込めませんでした。上の「地図で探す」は、使えます。",
+       none:"ここには、まだ店が入っていません。上の「地図で探す」を使ってください。知っている店があれば、「＋ ハラールの店を追加する」で入れてください。",
+       note:"この一覧は、このアプリを使う人が入れたものです。本当にハラールかどうかを、運営は確かめていません。行く前に、お店で、自分で確かめてください。このアプリは、どの店とも関係ありません。",
+       mapNote:"「地図で探す」は、Google マップで探します。出てきた店がハラールかどうかも、自分で確かめてください。" },
+  en:{ tab:"Halal food", title:"Halal restaurants and food stores",
+       nearRest:"📍 Find halal restaurants near me", nearShop:"📍 Find halal food stores near me",
+       inRest:"📍 Find halal restaurants in {p}", inShop:"📍 Find halal food stores in {p}",
+       kindRest:"Restaurant", kindShop:"Food store", add:"+ Add a halal place", addTitle:"Add a halal place", fKind:"Type", fName:"Name of the place", phName:"e.g. ABC Kebab / ABC Halal Food",
+       rule:"Please add only real places. What you enter is shown to everyone who uses this app. Do not write people's names, home addresses, phone numbers or links. Wrong entries may be removed by the operator.",
+       alName:"Please enter the name of the place.", dup:"This place is already on the list.",
+       confDel:"Delete this place from the list?", confDelAdmin:"[Admin] Delete a place added by another user. Are you sure?", confReport:"Report this entry as wrong or inappropriate?",
+       loadErr:"Could not load the list. You can still use the map search above.",
+       none:"No place has been added here yet. Please use the map search above. If you know a halal place, add it with \"+ Add a halal place\".",
+       note:"This list is entered by people who use this app. The operator has not checked whether each place is really halal. Please check with the place yourself before you go. This app is not affiliated with any of these places.",
+       mapNote:"The map search uses Google Maps. Please also check yourself whether the places it shows are halal." },
+  ar:{ tab:"طعام حلال", title:"مطاعم ومتاجر الأطعمة الحلال",
+       nearRest:"📍 ابحث عن مطاعم حلال قريبة", nearShop:"📍 ابحث عن متاجر أطعمة حلال قريبة",
+       inRest:"📍 ابحث عن مطاعم حلال في {p}", inShop:"📍 ابحث عن متاجر أطعمة حلال في {p}",
+       kindRest:"مطعم", kindShop:"متجر أطعمة", add:"+ إضافة مكان حلال", addTitle:"إضافة مكان حلال", fKind:"النوع", fName:"اسم المكان", phName:"مثال: ABC Kebab",
+       rule:"يرجى إضافة الأماكن الحقيقية فقط. ما تكتبه يظهر لكل من يستخدم هذا التطبيق. لا تكتب أسماء أشخاص أو عناوين منازل أو أرقام هواتف أو روابط. قد تحذف الإدارة الإدخالات الخاطئة.",
+       alName:"يرجى إدخال اسم المكان.", dup:"هذا المكان موجود في القائمة بالفعل.",
+       confDel:"هل تريد حذف هذا المكان من القائمة؟", confDelAdmin:"[المشرف] حذف مكان أضافه مستخدم آخر. هل أنت متأكد؟", confReport:"هل تريد الإبلاغ عن هذا الإدخال كخاطئ أو غير لائق؟",
+       loadErr:"تعذّر تحميل القائمة. يمكنك استخدام البحث على الخريطة أعلاه.",
+       none:"لم يُضَف أي مكان هنا بعد. يرجى استخدام البحث على الخريطة أعلاه. إذا كنت تعرف مكاناً حلالاً فأضفه من «إضافة مكان حلال».",
+       note:"هذه القائمة أدخلها مستخدمو هذا التطبيق. لم تتحقق الإدارة من أن كل مكان حلال فعلاً. يرجى التأكد من المكان بنفسك قبل الذهاب. هذا التطبيق غير تابع لأي من هذه الأماكن.",
+       mapNote:"البحث على الخريطة يستخدم خرائط Google. يرجى التأكد بنفسك من أن الأماكن الظاهرة حلال." },
+  ur:{ tab:"حلال کھانا", title:"حلال ریسٹورنٹ اور فوڈ اسٹور",
+       nearRest:"📍 قریبی حلال ریسٹورنٹ تلاش کریں", nearShop:"📍 قریبی حلال فوڈ اسٹور تلاش کریں",
+       inRest:"📍 {p} میں حلال ریسٹورنٹ تلاش کریں", inShop:"📍 {p} میں حلال فوڈ اسٹور تلاش کریں",
+       kindRest:"ریسٹورنٹ", kindShop:"فوڈ اسٹور", add:"+ حلال جگہ شامل کریں", addTitle:"حلال جگہ شامل کریں", fKind:"قسم", fName:"جگہ کا نام", phName:"مثال: ABC Kebab",
+       rule:"براہ کرم صرف اصلی جگہیں شامل کریں۔ آپ جو لکھیں گے وہ اس ایپ کے تمام صارفین کو نظر آئے گا۔ لوگوں کے نام، گھر کے پتے، فون نمبر یا لنک نہ لکھیں۔ غلط اندراجات انتظامیہ ہٹا سکتی ہے۔",
+       alName:"جگہ کا نام درج کریں۔", dup:"یہ جگہ پہلے سے فہرست میں موجود ہے۔",
+       confDel:"کیا اس جگہ کو فہرست سے حذف کریں؟", confDelAdmin:"[ایڈمن] کسی اور صارف کی شامل کردہ جگہ حذف کی جائے گی۔ کیا آپ کو یقین ہے؟", confReport:"کیا اس اندراج کو غلط یا نامناسب کے طور پر رپورٹ کریں؟",
+       loadErr:"فہرست لوڈ نہیں ہو سکی۔ اوپر نقشے کی تلاش استعمال کی جا سکتی ہے۔",
+       none:"یہاں ابھی کوئی جگہ شامل نہیں کی گئی۔ اوپر نقشے کی تلاش استعمال کریں۔ اگر آپ کوئی حلال جگہ جانتے ہیں تو «حلال جگہ شامل کریں» سے شامل کریں۔",
+       note:"یہ فہرست اس ایپ کے صارفین نے درج کی ہے۔ انتظامیہ نے تصدیق نہیں کی کہ ہر جگہ واقعی حلال ہے۔ جانے سے پہلے خود اس جگہ سے تصدیق کریں۔ یہ ایپ ان میں سے کسی جگہ سے وابستہ نہیں ہے۔",
+       mapNote:"نقشے کی تلاش Google Maps استعمال کرتی ہے۔ جو جگہیں نظر آئیں ان کے حلال ہونے کی بھی خود تصدیق کریں۔" }
+};
+Object.keys(HLL).forEach(function(k){ if(L[k]) L[k].tabHalal = HLL[k].tab; });
+let halalPlaces = [], halalState = "";   // "" = まだ読んでいない / "loading" / "ok" / "err"
+let halalSending = false, halalPref = "", halalFormKind = "rest";
+function setHalalPref(v){ halalPref = v; render(); }
+function halalNear(kind){ openMaps((kind==="shop" ? "halal grocery store" : "halal restaurant") + (halalPref ? " " + halalPref : "")); }
+async function loadHalal(){
+  if(halalState==="loading") return;
+  halalState = "loading";
+  try {
+    const r = await fetch(HALAL_DB);
+    if(!r.ok) throw new Error("http " + r.status);
+    halalPlaces = msqParse(await r.json());
+    halalState = "ok";
+  } catch(e){ halalState = "err"; }
+}
+function openHalalTab(){ loadHalal().then(function(){ if(ui.tab==="halal") render(); }); }
+function halalByKey(key){ for(let i=0;i<halalPlaces.length;i++){ if(halalPlaces[i].key===key) return halalPlaces[i]; } return null; }
+function halalGo(key){ const u = halalByKey(key); if(u) openMaps(u.name + " " + u.pref + (u.city||"")); }
+function halalDup(name, pref){
+  const k = msqSame(name);
+  return !!k && halalPlaces.some(function(u){ return u.pref===pref && msqSame(u.name)===k; });
+}
+function halalKindSwHtml(){
+  const T = HLL[lang] || HLL.en;
+  return '<button type="button" class="'+(halalFormKind==="rest"?"on":"")+'" onclick="setHalalFormKind(\'rest\')">'+esc(T.kindRest)+'</button>'
+       + '<button type="button" class="'+(halalFormKind==="shop"?"on":"")+'" onclick="setHalalFormKind(\'shop\')">'+esc(T.kindShop)+'</button>';
+}
+function setHalalFormKind(k){ halalFormKind = (k==="shop" ? "shop" : "rest"); const el = document.getElementById("h_kindsw"); if(el) el.innerHTML = halalKindSwHtml(); }
+function openHalalForm(){
+  const T = HLL[lang] || HLL.en, M = MSQL[lang] || MSQL.en;
+  let opts = '<option value="">'+esc(M.choose)+'</option>';
+  JP_AREAS.forEach(function(g){
+    opts += '<optgroup label="'+esc(g.g)+'">';
+    g.ja.forEach(function(p){ opts += '<option value="'+esc(p)+'"'+(halalPref===p?" selected":"")+'>'+esc(p)+'</option>'; });
+    opts += '</optgroup>';
+  });
+  halalSending = false; halalFormKind = "rest";
+  openModal('<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
+    + '<div class="sheethead"><h2>'+esc(T.addTitle)+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
+    + '<label>'+esc(T.fKind)+'</label><div class="doctypesw" id="h_kindsw">'+halalKindSwHtml()+'</div>'
+    + '<label>'+esc(T.fName)+'</label><input type="text" id="h_name" maxlength="'+MSQ_NAME_MAX+'" dir="auto" autocomplete="off" placeholder="'+esc(T.phName)+'">'
+    + '<label>'+esc(M.fPref)+'</label><select id="h_pref">'+opts+'</select>'
+    + '<label>'+esc(M.fCity)+'</label><input type="text" id="h_city" maxlength="'+MSQ_CITY_MAX+'" dir="auto" autocomplete="off" placeholder="'+esc(M.phCity)+'">'
+    + '<div class="govnote" style="margin-top:14px;">'+esc(T.rule)+'</div>'
+    + '<button class="submit dark" id="h_save" onclick="submitHalal()">'+esc(M.save)+'</button>'
+    + '</div></div>');
+}
+async function submitHalal(){
+  const T = HLL[lang] || HLL.en, M = MSQL[lang] || MSQL.en;
+  if(halalSending || !currentUser) return;
+  const ne = document.getElementById("h_name"), pe = document.getElementById("h_pref"), ce = document.getElementById("h_city");
+  if(!ne || !pe || !ce) return;
+  const name = msqClean(ne.value, MSQ_NAME_MAX), pref = String(pe.value||""), city = msqClean(ce.value, MSQ_CITY_MAX);
+  const kind = (halalFormKind==="shop" ? "shop" : "rest");
+  if(name.length<2){ alert(T.alName); return; }
+  if(msqPrefs().indexOf(pref)<0){ alert(M.alPref); return; }
+  if(msqBadText(name) || msqBadText(city)){ alert(M.alBad); return; }
+  if(halalDup(name, pref)){ alert(T.dup); return; }
+  const btn = document.getElementById("h_save");
+  halalSending = true;
+  if(btn){ btn.disabled = true; btn.textContent = M.sending; }
+  let ok = false;
+  try {
+    const r = await fetch(HALAL_DB, { method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ kind:kind, name:name, pref:pref, city:city, owner:currentUser, ts:Date.now() }) });
+    ok = r.ok;
+  } catch(e){ ok = false; }
+  halalSending = false;
+  if(!ok){
+    if(btn){ btn.disabled = false; btn.textContent = M.save; }
+    alert(M.failed);
+    return;
+  }
+  closeModal();
+  halalPref = pref;
+  await loadHalal();
+  if(ui.tab==="halal") render();
+  alert(M.added);
+}
+async function removeHalal(key){
+  const T = HLL[lang] || HLL.en, M = MSQL[lang] || MSQL.en;
+  const u = halalByKey(key);
+  if(!u) return;
+  const mine = !!u.owner && u.owner===currentUser;
+  if(!mine && !isAdminUser()) return;
+  if(!confirm(mine ? T.confDel : T.confDelAdmin)) return;
+  let ok = false;
+  try { const r = await fetch(halalRef(key), { method:"DELETE" }); ok = r.ok; } catch(e){ ok = false; }
+  if(!ok){ alert(M.delFailed); return; }
+  await loadHalal();
+  if(ui.tab==="halal") render();
+}
+async function reportHalal(key){
+  const T = HLL[lang] || HLL.en, M = MSQL[lang] || MSQL.en;
+  const u = halalByKey(key);
+  if(!u) return;
+  if(!confirm(T.confReport)) return;
+  let ok = false;
+  try {
+    const r = await fetch(FIREBASE_URL + "/car-kanri/reports.json", { method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ kind:"halal", itemKey:key, itemName:u.name, itemPlace:u.pref + (u.city ? " " + u.city : ""), owner:u.owner||"", reporter:currentUser||"", ts:Date.now() }) });
+    ok = r.ok;
+  } catch(e){ ok = false; }
+  alert(ok ? M.doneReport : M.reportFailed);
+}
+function hideHalalOwner(key){
+  const M = MSQL[lang] || MSQL.en;
+  const u = halalByKey(key);
+  if(!u || !u.owner || u.owner===currentUser) return;
+  if(!confirm(M.confHide)) return;
+  const a = getBlockedOwners();
+  if(a.indexOf(u.owner)<0) a.push(u.owner);
+  saveBlockedOwners(a);
+  render();
+}
+function halalHtml(){
+  const T = HLL[lang] || HLL.en, M = MSQL[lang] || MSQL.en;
+  if(halalState===""){ openHalalTab(); }
+  const ja = (lang==="ja");
+  const order = msqPrefs();
+  const blocked = getBlockedOwners();
+  const hiddenOwners = [];
+  const list = halalPlaces.filter(function(u){
+    if(u.owner && u.owner!==currentUser && blocked.indexOf(u.owner)>=0){ if(hiddenOwners.indexOf(u.owner)<0) hiddenOwners.push(u.owner); return false; }
+    return !halalPref || u.pref===halalPref;
+  }).map(function(u, j){ return { u:u, n:j }; })
+    .sort(function(a,b){ return (order.indexOf(a.u.pref) - order.indexOf(b.u.pref)) || (a.n - b.n); });
+  const pn = halalPref ? (ja ? halalPref : (PREF_EN[halalPref]||halalPref)) : "";
+  let h = '<div class="listhead">'+esc(T.title)+'</div>';
+  h += '<div class="card" style="padding:16px;margin-bottom:12px;">'
+    + '<button class="submit dark hlbtn" onclick="halalNear(\'rest\')">'+esc(pn ? T.inRest.replace("{p}", pn) : T.nearRest)+'</button>'
+    + '<button class="submit dark hlbtn hlshop" onclick="halalNear(\'shop\')">'+esc(pn ? T.inShop.replace("{p}", pn) : T.nearShop)+'</button>'
+    + '<label style="margin-top:14px;">'+esc(M.pref)+'</label>'
+    + '<select onchange="setHalalPref(this.value)">'+areaOptionsHtml(halalPref)+'</select>'
+    + '<button class="addrow msqadd" onclick="openHalalForm()">'+esc(T.add)+'</button>'
+    + '</div>';
+  h += '<div class="govnote">'+esc(T.mapNote)+'</div>';
+  if(halalState==="err"){ h += '<div class="govnote">⚠️ '+esc(T.loadErr)+'</div>'; }
+  if(hiddenOwners.length){ h += '<div class="mktnote">🚫 '+esc(M.hiddenNote.replace("{n}", String(hiddenOwners.length)))+' <a href="#" onclick="unblockAllOwners();return false;">'+esc(M.unhide)+'</a></div>'; }
+  h += '<div class="listhead">'+esc(M.count.replace("{n}", String(list.length)))+'</div>';
+  if(!list.length && halalState!=="err"){ h += '<div class="empty" style="margin-bottom:12px;">'+esc(T.none)+'</div>'; }
+  list.forEach(function(x){
+    const u = x.u;
+    const mine = (!!u.owner && u.owner===currentUser);
+    const place = ja ? (u.pref + (u.city ? " " + u.city : "")) : ((PREF_EN[u.pref]||u.pref) + (u.city ? " · " + u.city : ""));
+    let act = "";
+    if(mine || isAdminUser()){
+      act = '<button class="msqact" onclick="removeHalal(\''+u.key+'\')">🗑 '+esc(M.del)+'</button>';
+    } else {
+      act = '<button class="msqact" onclick="reportHalal(\''+u.key+'\')">🚩 '+esc(M.report)+'</button>'
+          + (u.owner ? '<button class="msqact" onclick="hideHalalOwner(\''+u.key+'\')">🚫 '+esc(M.hide)+'</button>' : '');
+    }
+    h += '<div class="row msq msquser"><div class="msqmid">'
+      + '<div class="msqname" dir="auto">'+esc(u.name)+'</div>'
+      + '<div class="msqsub" dir="auto">'+esc(place)+'</div>'
+      + '<div class="msqtag"><span class="chip '+(u.kind==="shop"?"emerald":"sky")+'">'+esc(u.kind==="shop" ? T.kindShop : T.kindRest)+'</span> <span class="chip amber">'+esc(M.userChip)+'</span></div>'
+      + '<div class="msqacts">'+act+'</div>'
+      + '</div><button class="msqbtn" onclick="halalGo(\''+u.key+'\')">📍 '+esc(M.map)+'</button></div>';
+  });
+  h += '<div class="govnote" style="margin-top:12px;">'+esc(T.note)+'</div>';
   return h;
 }
 
