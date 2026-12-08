@@ -176,6 +176,11 @@
   .msq .msqsub { font-size:12.5px; color:#64748b; margin-top:2px; line-height:1.45; overflow-wrap:anywhere; }
   .msq .msqbtn { flex:none; border:none; background:#eff6ff; color:#1d4ed8; border-radius:12px; padding:10px 12px; min-height:44px; font-size:14px; font-weight:700; font-family:inherit; cursor:pointer; }
   .msq .msqja { unicode-bidi:plaintext; }
+  .msquser .msqname, .msquser .msqsub { text-align:-webkit-match-parent; text-align:match-parent; }
+  .msq .msqtag { margin-top:6px; }
+  .msq .msqacts { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .msq .msqact { border:1px solid #e2e8f0; background:#fff; color:#475569; border-radius:10px; padding:8px 10px; min-height:40px; font-size:13px; font-weight:600; font-family:inherit; cursor:pointer; }
+  .msqadd { margin:14px 0 0; padding:12px; min-height:48px; font-size:15px; font-weight:700; color:#1e293b; }
   .govnote a { color:#4338ca; }
   .govnote { font-size:12.5px; color:#475569; background:#f1f5f9; border-radius:10px; padding:8px 10px; margin-bottom:12px; line-height:1.5; }
   .advcard .advrole { font-size:12px; color:#64748b; margin-inline-start:6px; }
@@ -1077,7 +1082,7 @@ document.addEventListener("keydown", function(e){
   if(e.key==="Escape" && ui.menuOpen){ setMenuOpen(false); var b=document.getElementById("tabmenubtn"); if(b) b.focus(); }
 });
 function tabBtn(key,text){ return '<button type="button" class="tab'+(ui.tab===key?" on":"")+'" onclick="setTab(\''+key+'\')">'+text+'</button>'; }
-function setTab(t2){ ui.tab=t2; ui.menuOpen=false; render(); if(t2==="market"){ loadMarket().then(function(){ if(ui.tab==="market") render(); }); } }
+function setTab(t2){ ui.tab=t2; ui.menuOpen=false; render(); if(t2==="market"){ loadMarket().then(function(){ if(ui.tab==="market") render(); }); } if(t2==="mosque"){ openMosqueTab(); } }
 
 // ====== 法人・税務・ビザ（相談できる専門家。無料の紹介） ======
 // - 連絡先は、ここ（アプリの中）に書く。データベースには置かない（だれかに書きかえられないように）。
@@ -1180,10 +1185,13 @@ function schoolDeskHtml(T){
     + '<div class="free">'+esc(T.deskNote)+'</div>'
     + '</div>';
 }
+function schoolDeskOn(){ const d = SCHOOL_DESK || {}; return !!(deskLineUrl(d.line) || deskWaUrl(d.wa)); }
 function advOfficialList(){
-  if(lang==="ja") return ADV_OFFICIAL;
+  // 日本語学校のページ（文部科学省）は、「留学・学校の紹介」の枠といっしょに出す（連絡先が入るまでは、出さない）
+  const list = ADV_OFFICIAL.filter(function(o){ return o[0]!=="mext" || schoolDeskOn(); });
+  if(lang==="ja") return list;
   // 日本語以外の人には、英語で読めるジェトロの案内を、いちばん上に出す
-  return ADV_OFFICIAL.filter(function(o){ return o[0]==="jetro"; }).concat(ADV_OFFICIAL.filter(function(o){ return o[0]!=="jetro"; }));
+  return list.filter(function(o){ return o[0]==="jetro"; }).concat(list.filter(function(o){ return o[0]!=="jetro"; }));
 }
 function advisorsHtml(){
   const T = ADVL[lang] || ADVL.en;
@@ -1316,42 +1324,257 @@ const MSQL = {
   ja:{ tab:"モスク", title:"モスクの一覧", near:"📍 近くのモスクを地図で探す", pref:"都道府県でしぼる", map:"地図", count:"{n}件",
        none:"この都道府県のモスクは、一覧にありません。上の「近くのモスクを地図で探す」を使ってください。",
        note:"この一覧は、ウィキペディア「日本のモスクの一覧」（2026年7月4日の版）をもとに作りました。日本のすべてのモスクは、入っていません。場所や開いている時間は、変わることがあります。行く前に、地図やモスクのページで、確かめてください。このアプリは、どのモスクとも関係ありません。",
-       src:"出どころ: ウィキペディア（CC BY-SA 4.0）" },
+       src:"出どころ: ウィキペディア（CC BY-SA 4.0）",
+       add:"＋ モスクを追加する", addTitle:"モスクを追加", fName:"モスクの名前", phName:"例: ○○モスク / ○○ Masjid", fPref:"都道府県", choose:"えらんでください",
+       fCity:"市区町村（わかれば）", phCity:"例: 伊勢崎市",
+       rule:"本当にあるモスクだけを、入れてください。入れた内容は、このアプリを使う人みんなに見えます。人の名前・家の住所・電話番号・リンクは、書かないでください。まちがった内容は、運営が消すことがあります。",
+       save:"追加する", sending:"送っています…", alName:"モスクの名前を入れてください。", alPref:"都道府県をえらんでください。", alBad:"リンク・メールアドレス・電話番号は、入れられません。",
+       dup:"このモスクは、もう一覧にあります。", added:"追加しました。ありがとうございます。", failed:"追加できませんでした。電波のよい所で、もう一度ためしてください。",
+       userChip:"利用者が追加（未確認）", del:"削除", confDel:"このモスクを、一覧から削除しますか？", confDelAdmin:"【管理者】ほかの人が追加したモスクを削除します。よろしいですか？", delFailed:"削除できませんでした。もう一度ためしてください。",
+       report:"通報", confReport:"このモスクの内容を、まちがい・不適切として通報しますか？", doneReport:"通報しました。ご協力ありがとうございます。運営が確認します。", reportFailed:"通報を送れませんでした。もう一度ためしてください。",
+       hide:"非表示", confHide:"この人が追加したものを、今後、表示しないようにしますか？", hiddenNote:"{n}人が追加したものを、かくしています。", unhide:"表示に戻す",
+       loadErr:"利用者が追加したモスクを、読み込めませんでした。下は、もとの一覧だけです。",
+       userNote:"「利用者が追加」と書いてあるモスクは、このアプリを使う人が入れたものです。運営は、中身を確かめていません。" },
   en:{ tab:"Mosques", title:"Mosques in Japan", near:"📍 Find mosques near me on the map", pref:"Filter by prefecture", map:"Map", count:"{n} places",
        none:"No mosque in this prefecture is on the list. Please use \"Find mosques near me\" above.",
        note:"This list is based on the Japanese Wikipedia page \"List of mosques in Japan\" (version of July 4, 2026). It does not include every mosque in Japan. Locations and opening hours may change. Please check the map or the mosque's own page before you go. This app is not affiliated with any mosque.",
-       src:"Source: Wikipedia (CC BY-SA 4.0)" },
+       src:"Source: Wikipedia (CC BY-SA 4.0)",
+       add:"+ Add a mosque", addTitle:"Add a mosque", fName:"Mosque name", phName:"e.g. ABC Masjid", fPref:"Prefecture", choose:"Please select",
+       fCity:"City / ward (if you know)", phCity:"e.g. Isesaki",
+       rule:"Please add only real mosques. What you enter is shown to everyone who uses this app. Do not write people's names, home addresses, phone numbers or links. Wrong entries may be removed by the operator.",
+       save:"Add", sending:"Sending…", alName:"Please enter the mosque name.", alPref:"Please select a prefecture.", alBad:"Links, e-mail addresses and phone numbers cannot be entered.",
+       dup:"This mosque is already on the list.", added:"Added. Thank you.", failed:"Could not add it. Please try again where the signal is good.",
+       userChip:"Added by a user (not verified)", del:"Delete", confDel:"Delete this mosque from the list?", confDelAdmin:"[Admin] Delete a mosque added by another user. Are you sure?", delFailed:"Could not delete it. Please try again.",
+       report:"Report", confReport:"Report this entry as wrong or inappropriate?", doneReport:"Reported. Thank you — our team will review it.", reportFailed:"Could not send the report. Please try again.",
+       hide:"Hide", confHide:"Hide everything added by this user from now on?", hiddenNote:"Entries from {n} user(s) are hidden.", unhide:"Show again",
+       loadErr:"Could not load the mosques added by users. Only the original list is shown below.",
+       userNote:"Mosques marked \"Added by a user\" were entered by people who use this app. The operator has not checked them." },
   ar:{ tab:"المساجد", title:"المساجد في اليابان", near:"📍 ابحث عن المساجد القريبة على الخريطة", pref:"تصفية حسب المحافظة", map:"الخريطة", count:"{n} مسجد",
        none:"لا يوجد مسجد في هذه المحافظة ضمن القائمة. يرجى استخدام «ابحث عن المساجد القريبة» أعلاه.",
        note:"هذه القائمة مبنية على صفحة ويكيبيديا اليابانية «قائمة المساجد في اليابان» (نسخة 4 يوليو 2026). لا تشمل جميع المساجد في اليابان. قد تتغير المواقع وأوقات الفتح. يرجى التحقق من الخريطة أو صفحة المسجد قبل الذهاب. هذا التطبيق غير تابع لأي مسجد.",
-       src:"المصدر: ويكيبيديا (CC BY-SA 4.0)" },
+       src:"المصدر: ويكيبيديا (CC BY-SA 4.0)",
+       add:"+ إضافة مسجد", addTitle:"إضافة مسجد", fName:"اسم المسجد", phName:"مثال: مسجد ABC", fPref:"المحافظة", choose:"يرجى الاختيار",
+       fCity:"المدينة / الحي (إن عرفت)", phCity:"مثال: Isesaki",
+       rule:"يرجى إضافة المساجد الحقيقية فقط. ما تكتبه يظهر لكل من يستخدم هذا التطبيق. لا تكتب أسماء أشخاص أو عناوين منازل أو أرقام هواتف أو روابط. قد تحذف الإدارة الإدخالات الخاطئة.",
+       save:"إضافة", sending:"جارٍ الإرسال…", alName:"يرجى إدخال اسم المسجد.", alPref:"يرجى اختيار المحافظة.", alBad:"لا يمكن إدخال الروابط أو عناوين البريد الإلكتروني أو أرقام الهواتف.",
+       dup:"هذا المسجد موجود في القائمة بالفعل.", added:"تمت الإضافة. شكراً لك.", failed:"تعذّرت الإضافة. يرجى المحاولة مرة أخرى في مكان إشارته جيدة.",
+       userChip:"أضافه مستخدم (غير مؤكَّد)", del:"حذف", confDel:"هل تريد حذف هذا المسجد من القائمة؟", confDelAdmin:"[المشرف] حذف مسجد أضافه مستخدم آخر. هل أنت متأكد؟", delFailed:"تعذّر الحذف. يرجى المحاولة مرة أخرى.",
+       report:"إبلاغ", confReport:"هل تريد الإبلاغ عن هذا الإدخال كخاطئ أو غير لائق؟", doneReport:"تم الإبلاغ. شكراً لتعاونك، سيراجعه فريق الإدارة.", reportFailed:"تعذّر إرسال البلاغ. يرجى المحاولة مرة أخرى.",
+       hide:"إخفاء", confHide:"هل تريد إخفاء كل ما أضافه هذا المستخدم من الآن؟", hiddenNote:"تم إخفاء إدخالات {n} مستخدم.", unhide:"إظهار مرة أخرى",
+       loadErr:"تعذّر تحميل المساجد التي أضافها المستخدمون. تظهر أدناه القائمة الأصلية فقط.",
+       userNote:"المساجد التي عليها «أضافه مستخدم» أدخلها مستخدمو هذا التطبيق. لم تتحقق الإدارة منها." },
   ur:{ tab:"مساجد", title:"جاپان کی مساجد", near:"📍 نقشے پر قریبی مساجد تلاش کریں", pref:"صوبے کے لحاظ سے", map:"نقشہ", count:"{n} مساجد",
        none:"اس صوبے کی کوئی مسجد فہرست میں نہیں ہے۔ اوپر «قریبی مساجد تلاش کریں» استعمال کریں۔",
        note:"یہ فہرست جاپانی ویکیپیڈیا کے صفحے «جاپان کی مساجد کی فہرست» (4 جولائی 2026 کا نسخہ) پر مبنی ہے۔ اس میں جاپان کی تمام مساجد شامل نہیں ہیں۔ مقامات اور اوقات بدل سکتے ہیں۔ جانے سے پہلے نقشہ یا مسجد کا صفحہ ضرور دیکھیں۔ یہ ایپ کسی مسجد سے وابستہ نہیں ہے۔",
-       src:"ماخذ: ویکیپیڈیا (CC BY-SA 4.0)" }
+       src:"ماخذ: ویکیپیڈیا (CC BY-SA 4.0)",
+       add:"+ مسجد شامل کریں", addTitle:"مسجد شامل کریں", fName:"مسجد کا نام", phName:"مثال: ABC مسجد", fPref:"صوبہ (پریفیکچر)", choose:"منتخب کریں",
+       fCity:"شہر / وارڈ (اگر معلوم ہو)", phCity:"مثال: Isesaki",
+       rule:"براہ کرم صرف اصلی مساجد شامل کریں۔ آپ جو لکھیں گے وہ اس ایپ کے تمام صارفین کو نظر آئے گا۔ لوگوں کے نام، گھر کے پتے، فون نمبر یا لنک نہ لکھیں۔ غلط اندراجات انتظامیہ ہٹا سکتی ہے۔",
+       save:"شامل کریں", sending:"بھیجا جا رہا ہے…", alName:"مسجد کا نام درج کریں۔", alPref:"صوبہ منتخب کریں۔", alBad:"لنک، ای میل پتے اور فون نمبر درج نہیں کیے جا سکتے۔",
+       dup:"یہ مسجد پہلے سے فہرست میں موجود ہے۔", added:"شامل ہو گئی۔ شکریہ۔", failed:"شامل نہیں ہو سکی۔ اچھے سگنل والی جگہ پر دوبارہ کوشش کریں۔",
+       userChip:"صارف نے شامل کی (غیر تصدیق شدہ)", del:"حذف کریں", confDel:"کیا اس مسجد کو فہرست سے حذف کریں؟", confDelAdmin:"[ایڈمن] کسی اور صارف کی شامل کردہ مسجد حذف کی جائے گی۔ کیا آپ کو یقین ہے؟", delFailed:"حذف نہیں ہو سکی۔ دوبارہ کوشش کریں۔",
+       report:"رپورٹ", confReport:"کیا اس اندراج کو غلط یا نامناسب کے طور پر رپورٹ کریں؟", doneReport:"رپورٹ ہو گئی۔ شکریہ — ٹیم جائزہ لے گی۔", reportFailed:"رپورٹ نہیں بھیجی جا سکی۔ دوبارہ کوشش کریں۔",
+       hide:"چھپائیں", confHide:"کیا اس صارف کی شامل کردہ تمام چیزیں آئندہ چھپا دیں؟", hiddenNote:"{n} صارف(ین) کے اندراجات چھپائے گئے ہیں۔", unhide:"دوبارہ دکھائیں",
+       loadErr:"صارفین کی شامل کردہ مساجد لوڈ نہیں ہو سکیں۔ نیچے صرف اصل فہرست ہے۔",
+       userNote:"جن مساجد پر «صارف نے شامل کی» لکھا ہے وہ اس ایپ کے صارفین نے درج کی ہیں۔ انتظامیہ نے ان کی تصدیق نہیں کی۔" }
 };
 Object.keys(MSQL).forEach(function(k){ if(L[k]) L[k].tabMosque = MSQL[k].tab; });
 let mosquePref = "";
 function setMosquePref(v){ mosquePref = v; render(); }
 function mosqueGo(i){ const m = MOSQUES[i]; if(m) openMaps(m[2] + " " + m[0] + (m[1]||"")); }
 function mosqueNear(){ openMaps("モスク"); }
+
+// ---- 利用者が追加したモスク ----
+// 置き場所: /car-kanri/mosques（アプリを使う人が、読める・書ける場所）。入れるのは、名前・都道府県・市区町村だけ。
+// 読んだものは、そのまま信じない: 形を確かめて、合わないものは出さない。画面に出すときは、必ず esc() を通す。
+// 運営は、中身を確かめていない。画面には「利用者が追加（未確認）」と出す。通報・非表示・削除（本人と管理者）ができる。
+const MOSQUE_DB = FIREBASE_URL + "/car-kanri/mosques.json";
+function mosqueRef(key){ return FIREBASE_URL + "/car-kanri/mosques/" + encodeURIComponent(key) + ".json"; }
+const MSQ_NAME_MAX = 60, MSQ_CITY_MAX = 40, MSQ_USER_MAX = 500;
+let userMosques = [], userMosquesState = "";   // "" = まだ読んでいない / "loading" / "ok" / "err"
+let mosqueSending = false;
+function msqPrefs(){ const a = []; JP_AREAS.forEach(function(g){ g.ja.forEach(function(p){ a.push(p); }); }); return a; }
+// 見えない文字・向きを変える文字・改行を取り、空白をまとめ、長さを切る
+function msqClean(v, max){
+  return String(v==null ? "" : v)
+    .replace(/[\u0000-\u001f\u007f-\u009f​‎‏‪-‮⁦-⁩﻿]/g, " ")
+    .replace(/\s+/g, " ").trim().slice(0, max);
+}
+// リンク・メールアドレス・電話番号らしいものは、入れさせない（出さない）
+function msqBadText(v){
+  let x = String(v||""); try{ x = x.normalize("NFKC"); }catch(e){}
+  if(/https?:|www\.|@|\.(com|net|org|info|jp)(?![a-z])/i.test(x)) return true;
+  return x.replace(/[^0-9]/g,"").length >= 9;
+}
+// 同じモスクかどうかを比べるための形（大文字・小文字、全角・半角、空白、記号のちがいを、ならす）
+function msqSame(v){
+  let x = String(v||""); try{ x = x.normalize("NFKC"); }catch(e){}
+  return x.toLowerCase().replace(/[\s・.,'’"“”()\-‐‑–—]/g, "");
+}
+function msqParse(d){
+  const prefs = msqPrefs(), out = [];
+  if(!d || typeof d!=="object") return out;
+  Object.keys(d).forEach(function(k){
+    const v = d[k];
+    if(!/^[-\w]{1,40}$/.test(k) || !v || typeof v!=="object") return;
+    const name = msqClean(v.name, MSQ_NAME_MAX), city = msqClean(v.city, MSQ_CITY_MAX);
+    if(name.length<2 || msqBadText(name) || msqBadText(city)) return;
+    if(typeof v.pref!=="string" || prefs.indexOf(v.pref)<0) return;
+    out.push({ key:k, name:name, pref:v.pref, city:city, owner:msqClean(v.owner, 80), ts:Number(v.ts)||0 });
+  });
+  out.sort(function(x,y){ return (x.ts-y.ts) || (x.key<y.key ? -1 : (x.key>y.key ? 1 : 0)); });
+  return out.slice(0, MSQ_USER_MAX);
+}
+async function loadUserMosques(){
+  if(userMosquesState==="loading") return;
+  userMosquesState = "loading";
+  try {
+    const r = await fetch(MOSQUE_DB);
+    if(!r.ok) throw new Error("http " + r.status);
+    userMosques = msqParse(await r.json());
+    userMosquesState = "ok";
+  } catch(e){ userMosquesState = "err"; }
+}
+function openMosqueTab(){ loadUserMosques().then(function(){ if(ui.tab==="mosque") render(); }); }
+function userMosqueByKey(key){ for(let i=0;i<userMosques.length;i++){ if(userMosques[i].key===key) return userMosques[i]; } return null; }
+function mosqueGoUser(key){ const u = userMosqueByKey(key); if(u) openMaps(u.name + " " + u.pref + (u.city||"")); }
+function mosqueDup(name, pref){
+  const k = msqSame(name);
+  if(!k) return false;
+  return MOSQUES.some(function(m){ return m[0]===pref && (msqSame(m[2])===k || msqSame(m[3])===k); })
+      || userMosques.some(function(u){ return u.pref===pref && msqSame(u.name)===k; });
+}
+function openMosqueForm(){
+  const T = MSQL[lang] || MSQL.en;
+  let opts = '<option value="">'+esc(T.choose)+'</option>';
+  JP_AREAS.forEach(function(g){
+    opts += '<optgroup label="'+esc(g.g)+'">';
+    g.ja.forEach(function(p){ opts += '<option value="'+esc(p)+'"'+(mosquePref===p?" selected":"")+'>'+esc(p)+'</option>'; });
+    opts += '</optgroup>';
+  });
+  mosqueSending = false;
+  openModal('<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
+    + '<div class="sheethead"><h2>'+esc(T.addTitle)+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
+    + '<label>'+esc(T.fName)+'</label><input type="text" id="q_name" maxlength="'+MSQ_NAME_MAX+'" dir="auto" autocomplete="off" placeholder="'+esc(T.phName)+'">'
+    + '<label>'+esc(T.fPref)+'</label><select id="q_pref">'+opts+'</select>'
+    + '<label>'+esc(T.fCity)+'</label><input type="text" id="q_city" maxlength="'+MSQ_CITY_MAX+'" dir="auto" autocomplete="off" placeholder="'+esc(T.phCity)+'">'
+    + '<div class="govnote" style="margin-top:14px;">'+esc(T.rule)+'</div>'
+    + '<button class="submit dark" id="q_save" onclick="submitMosque()">'+esc(T.save)+'</button>'
+    + '</div></div>');
+}
+async function submitMosque(){
+  const T = MSQL[lang] || MSQL.en;
+  if(mosqueSending || !currentUser) return;
+  const ne = document.getElementById("q_name"), pe = document.getElementById("q_pref"), ce = document.getElementById("q_city");
+  if(!ne || !pe || !ce) return;
+  const name = msqClean(ne.value, MSQ_NAME_MAX), pref = String(pe.value||""), city = msqClean(ce.value, MSQ_CITY_MAX);
+  if(name.length<2){ alert(T.alName); return; }
+  if(msqPrefs().indexOf(pref)<0){ alert(T.alPref); return; }
+  if(msqBadText(name) || msqBadText(city)){ alert(T.alBad); return; }
+  if(mosqueDup(name, pref)){ alert(T.dup); return; }
+  const btn = document.getElementById("q_save");
+  mosqueSending = true;
+  if(btn){ btn.disabled = true; btn.textContent = T.sending; }
+  let ok = false;
+  try {
+    const r = await fetch(MOSQUE_DB, { method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ name:name, pref:pref, city:city, owner:currentUser, ts:Date.now() }) });
+    ok = r.ok;
+  } catch(e){ ok = false; }
+  mosqueSending = false;
+  if(!ok){
+    if(btn){ btn.disabled = false; btn.textContent = T.save; }
+    alert(T.failed);
+    return;
+  }
+  closeModal();
+  mosquePref = pref;
+  await loadUserMosques();
+  if(ui.tab==="mosque") render();
+  alert(T.added);
+}
+async function removeUserMosque(key){
+  const T = MSQL[lang] || MSQL.en;
+  const u = userMosqueByKey(key);
+  if(!u) return;
+  const mine = !!u.owner && u.owner===currentUser;
+  if(!mine && !isAdminUser()) return;
+  if(!confirm(mine ? T.confDel : T.confDelAdmin)) return;
+  let ok = false;
+  try { const r = await fetch(mosqueRef(key), { method:"DELETE" }); ok = r.ok; } catch(e){ ok = false; }
+  if(!ok){ alert(T.delFailed); return; }
+  await loadUserMosques();
+  if(ui.tab==="mosque") render();
+}
+async function reportUserMosque(key){
+  const T = MSQL[lang] || MSQL.en;
+  const u = userMosqueByKey(key);
+  if(!u) return;
+  if(!confirm(T.confReport)) return;
+  let ok = false;
+  try {
+    const r = await fetch(FIREBASE_URL + "/car-kanri/reports.json", { method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ kind:"mosque", itemKey:key, itemName:u.name, itemPlace:u.pref + (u.city ? " " + u.city : ""), owner:u.owner||"", reporter:currentUser||"", ts:Date.now() }) });
+    ok = r.ok;
+  } catch(e){ ok = false; }
+  alert(ok ? T.doneReport : T.reportFailed);
+}
+function hideUserMosqueOwner(key){
+  const T = MSQL[lang] || MSQL.en;
+  const u = userMosqueByKey(key);
+  if(!u || !u.owner || u.owner===currentUser) return;
+  if(!confirm(T.confHide)) return;
+  const a = getBlockedOwners();
+  if(a.indexOf(u.owner)<0) a.push(u.owner);
+  saveBlockedOwners(a);
+  render();
+}
 function mosqueHtml(){
   const T = MSQL[lang] || MSQL.en;
-  const order = [];
-  JP_AREAS.forEach(function(a){ a.ja.forEach(function(p){ order.push(p); }); });
-  const list = MOSQUES.map(function(m,i){ return { m:m, i:i }; })
-    .filter(function(x){ return !mosquePref || x.m[0]===mosquePref; })
-    .sort(function(a,b){ return (order.indexOf(a.m[0]) - order.indexOf(b.m[0])) || (a.i - b.i); });
+  if(userMosquesState===""){ openMosqueTab(); }
+  const ja = (lang==="ja");
+  const order = msqPrefs();
+  const blocked = getBlockedOwners();
+  const rows = MOSQUES.map(function(m,i){ return { pref:m[0], n:i, m:m, i:i, u:null }; });
+  const hiddenOwners = [];
+  userMosques.forEach(function(u, j){
+    if(u.owner && u.owner!==currentUser && blocked.indexOf(u.owner)>=0){ if(hiddenOwners.indexOf(u.owner)<0) hiddenOwners.push(u.owner); return; }
+    rows.push({ pref:u.pref, n:MOSQUES.length + j, m:null, i:-1, u:u });
+  });
+  const list = rows.filter(function(x){ return !mosquePref || x.pref===mosquePref; })
+    .sort(function(a,b){ return (order.indexOf(a.pref) - order.indexOf(b.pref)) || (a.n - b.n); });
   let h = '<div class="listhead">'+esc(T.title)+'</div>';
   h += '<div class="card" style="padding:16px;margin-bottom:12px;">'
     + '<button class="submit dark" onclick="mosqueNear()">'+esc(T.near)+'</button>'
     + '<label style="margin-top:14px;">'+esc(T.pref)+'</label>'
     + '<select onchange="setMosquePref(this.value)">'+areaOptionsHtml(mosquePref)+'</select>'
+    + '<button class="addrow msqadd" onclick="openMosqueForm()">'+esc(T.add)+'</button>'
     + '</div>';
+  if(userMosquesState==="err"){ h += '<div class="govnote">⚠️ '+esc(T.loadErr)+'</div>'; }
+  if(hiddenOwners.length){ h += '<div class="mktnote">🚫 '+esc(T.hiddenNote.replace("{n}", String(hiddenOwners.length)))+' <a href="#" onclick="unblockAllOwners();return false;">'+esc(T.unhide)+'</a></div>'; }
   h += '<div class="listhead">'+esc(T.count.replace("{n}", String(list.length)))+'</div>';
   if(!list.length){ h += '<div class="empty" style="margin-bottom:12px;">'+esc(T.none)+'</div>'; }
   list.forEach(function(x){
-    const m = x.m, ja = (lang==="ja");
+    if(x.u){
+      const u = x.u;
+      const mine = (!!u.owner && u.owner===currentUser);
+      const place = ja ? (u.pref + (u.city ? " " + u.city : "")) : ((PREF_EN[u.pref]||u.pref) + (u.city ? " · " + u.city : ""));
+      let act = "";
+      if(mine || isAdminUser()){
+        act = '<button class="msqact" onclick="removeUserMosque(\''+u.key+'\')">🗑 '+esc(T.del)+'</button>';
+      } else {
+        act = '<button class="msqact" onclick="reportUserMosque(\''+u.key+'\')">🚩 '+esc(T.report)+'</button>'
+            + (u.owner ? '<button class="msqact" onclick="hideUserMosqueOwner(\''+u.key+'\')">🚫 '+esc(T.hide)+'</button>' : '');
+      }
+      h += '<div class="row msq msquser"><div class="msqmid">'
+        + '<div class="msqname" dir="auto">'+esc(u.name)+'</div>'
+        + '<div class="msqsub" dir="auto">'+esc(place)+'</div>'
+        + '<div class="msqtag"><span class="chip amber">'+esc(T.userChip)+'</span></div>'
+        + '<div class="msqacts">'+act+'</div>'
+        + '</div><button class="msqbtn" onclick="mosqueGoUser(\''+u.key+'\')">📍 '+esc(T.map)+'</button></div>';
+      return;
+    }
+    const m = x.m;
     h += '<div class="row msq"><div class="msqmid">'
       + '<div class="msqname">'+esc(ja ? m[2] : m[3])+'</div>'
       + (ja ? '<div class="msqsub">'+esc(m[0]+(m[1]?" "+m[1]:""))+'</div>'
@@ -1359,6 +1582,7 @@ function mosqueHtml(){
       + '</div><button class="msqbtn" onclick="mosqueGo('+x.i+')">📍 '+esc(T.map)+'</button></div>';
   });
   h += '<div class="govnote" style="margin-top:12px;">'+esc(T.note)+' <a href="'+MOSQUE_SRC+'" target="_blank" rel="noopener">'+esc(T.src)+'</a></div>';
+  h += '<div class="govnote">'+esc(T.userNote)+'</div>';
   return h;
 }
 
