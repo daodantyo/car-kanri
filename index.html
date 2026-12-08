@@ -183,6 +183,19 @@
   .submit.hlbtn { font-size:16px; line-height:1.4; text-wrap:balance; word-break:auto-phrase; }
   .submit.hlshop { margin-top:10px; background:#065f46; }
   .msq .msqtag .chip { margin-bottom:2px; }
+  .rulelink { margin-top:10px; text-align:center; font-size:13px; }
+  .rulelink a { color:#4338ca; font-weight:600; display:inline-block; padding:12px 8px; }
+  .mktnote .rulelink { margin-top:4px; text-align:start; }
+  .mktnote .rulelink a { color:#1d4ed8; padding:10px 0; }
+  .rulelead { font-size:14px; color:#334155; line-height:1.6; margin-bottom:10px; }
+  .rulelist { margin:0 0 12px; padding-inline-start:22px; font-size:14.5px; line-height:1.6; color:#0f172a; }
+  .rulelist li { margin-bottom:6px; }
+  .rulecancel { margin:10px 0 0; min-height:48px; }
+  .accmail { font-size:13px; color:#64748b; margin-bottom:12px; overflow-wrap:anywhere; }
+  .accrow { display:block; width:100%; box-sizing:border-box; text-align:start; border:1px solid #e2e8f0; background:#fff; color:#0f172a; border-radius:12px; padding:14px; min-height:48px; font-size:15px; font-weight:600; font-family:inherit; cursor:pointer; margin-bottom:8px; text-decoration:none; }
+  .accdel { margin-top:18px; padding-top:14px; border-top:1px solid #e2e8f0; }
+  .accdelbtn { width:100%; border:1.5px solid #dc2626; background:#fff; color:#b91c1c; border-radius:12px; padding:13px; min-height:48px; font-size:15px; font-weight:700; font-family:inherit; cursor:pointer; }
+  .sheet.accbusy { max-width:320px; border-radius:24px; text-align:center; font-weight:600; color:#334155; padding:28px 20px; }
   .msqadd { margin:14px 0 0; padding:12px; min-height:48px; font-size:15px; font-weight:700; color:#1e293b; }
   .govnote a { color:#4338ca; }
   .govnote { font-size:12.5px; color:#475569; background:#f1f5f9; border-radius:10px; padding:8px 10px; margin-bottom:12px; line-height:1.5; }
@@ -733,6 +746,7 @@ function bottomBarHtml(){
   return '<div class="bottombar">'
     + '<button class="logoutbtn" onclick="exportListPDF()" title="PDF">📄</button>'
     + '<button class="logoutbtn" onclick="openBackup()">💾</button>'
+    + '<button class="logoutbtn" id="accbtn" onclick="openAccountSheet()" aria-label="'+esc((ACCL[lang]||ACCL.en).btn)+'">⚙️ '+esc((ACCL[lang]||ACCL.en).btn)+'</button>'
     + '<button class="logoutbtn" onclick="logout()">'+t("logout")+'</button>'
     + '<div class="wxcredit"><span>'+esc((WXL[lang]||WXL.en).credit)+'</span></div>'
     + '</div>';
@@ -1450,6 +1464,7 @@ function mosqueDup(name, pref){
       || userMosques.some(function(u){ return u.pref===pref && msqSame(u.name)===k; });
 }
 function openMosqueForm(){
+  if(!rulesAgreed()){ needRules(openMosqueForm); return; }
   const T = MSQL[lang] || MSQL.en;
   let opts = '<option value="">'+esc(T.choose)+'</option>';
   JP_AREAS.forEach(function(g){
@@ -1554,6 +1569,7 @@ function mosqueHtml(){
     + '<label style="margin-top:14px;">'+esc(T.pref)+'</label>'
     + '<select onchange="setMosquePref(this.value)">'+areaOptionsHtml(mosquePref)+'</select>'
     + '<button class="addrow msqadd" onclick="openMosqueForm()">'+esc(T.add)+'</button>'
+    + rulesLinkHtml()
     + '</div>';
   if(userMosquesState==="err"){ h += '<div class="govnote">⚠️ '+esc(T.loadErr)+'</div>'; }
   if(hiddenOwners.length){ h += '<div class="mktnote">🚫 '+esc(T.hiddenNote.replace("{n}", String(hiddenOwners.length)))+' <a href="#" onclick="unblockAllOwners();return false;">'+esc(T.unhide)+'</a></div>'; }
@@ -1672,6 +1688,7 @@ function halalKindSwHtml(){
 }
 function setHalalFormKind(k){ halalFormKind = (k==="shop" ? "shop" : "rest"); const el = document.getElementById("h_kindsw"); if(el) el.innerHTML = halalKindSwHtml(); }
 function openHalalForm(){
+  if(!rulesAgreed()){ needRules(openHalalForm); return; }
   const T = HLL[lang] || HLL.en, M = MSQL[lang] || MSQL.en;
   let opts = '<option value="">'+esc(M.choose)+'</option>';
   JP_AREAS.forEach(function(g){
@@ -1778,6 +1795,7 @@ function halalHtml(){
     + '<label style="margin-top:14px;">'+esc(M.pref)+'</label>'
     + '<select onchange="setHalalPref(this.value)">'+areaOptionsHtml(halalPref)+'</select>'
     + '<button class="addrow msqadd" onclick="openHalalForm()">'+esc(T.add)+'</button>'
+    + rulesLinkHtml()
     + '</div>';
   h += '<div class="govnote">'+esc(T.mapNote)+'</div>';
   if(halalState==="err"){ h += '<div class="govnote">⚠️ '+esc(T.loadErr)+'</div>'; }
@@ -1804,6 +1822,172 @@ function halalHtml(){
   });
   h += '<div class="govnote" style="margin-top:12px;">'+esc(T.note)+'</div>';
   return h;
+}
+
+// ====== 投稿のきまり（みんなに見える内容を書く前に、読んで同意する） ======
+// - マーケット・モスク・ハラールの店に、はじめて書く前に出す。同意は、この端末に覚える（アカウントごと）。
+// - きまりの文を変えたら、RULES_VER を上げる（もう一度、同意してもらう）。
+const RULES_VER = "1";
+const RULL = {
+  ja:{ title:"投稿のきまり", link:"📄 投稿のきまり",
+       lead:"マーケット・モスク・ハラールの店に書いた内容は、このアプリを使う人みんなに見えます。書く前に、次のきまりを読んでください。",
+       items:["うその内容・まちがった内容を、書かない。","人をきずつける内容（差別・いやがらせ・おどし）を、書かない。","性的な内容・暴力的な内容を、書かない。","法律で禁止されている物やサービス（盗んだ物・違法な薬など）を、のせない。","人の個人情報（名前・家の住所・電話番号・写真）を、勝手に書かない。","関係のない広告・くり返しの投稿（スパム）を、しない。"],
+       foot:"きまりに合わない内容は、運営が消します。くり返す人のアカウントは、止めることがあります。よくない内容を見つけたら、その行の「通報」を押してください。",
+       agree:"同意して進む", cancel:"やめる", close:"閉じる" },
+  en:{ title:"Posting rules", link:"📄 Posting rules",
+       lead:"What you post in Market, Mosques and Halal food is shown to everyone who uses this app. Please read these rules before you post.",
+       items:["Do not post false or wrong information.","Do not post content that hurts people (discrimination, harassment, threats).","Do not post sexual or violent content.","Do not list goods or services that are illegal (stolen goods, illegal drugs, etc.).","Do not post other people's personal information (name, home address, phone number, photo) without permission.","No unrelated advertising or repeated posts (spam)."],
+       foot:"The operator removes content that breaks these rules, and may suspend accounts that keep breaking them. If you see bad content, press \"Report\" on that item.",
+       agree:"I agree — continue", cancel:"Cancel", close:"Close" },
+  ar:{ title:"قواعد النشر", link:"📄 قواعد النشر",
+       lead:"ما تنشره في السوق والمساجد والطعام الحلال يظهر لكل من يستخدم هذا التطبيق. يرجى قراءة هذه القواعد قبل النشر.",
+       items:["لا تنشر معلومات كاذبة أو خاطئة.","لا تنشر محتوى يؤذي الناس (تمييز، مضايقة، تهديد).","لا تنشر محتوى جنسياً أو عنيفاً.","لا تعرض سلعاً أو خدمات غير قانونية (مسروقات، مخدرات، إلخ).","لا تنشر معلومات شخصية لآخرين (الاسم، عنوان المنزل، رقم الهاتف، الصورة) دون إذن.","لا إعلانات غير متعلقة ولا منشورات مكررة (سبام)."],
+       foot:"تحذف الإدارة المحتوى المخالف لهذه القواعد، وقد توقف حسابات من يكرر المخالفة. إذا رأيت محتوى سيئاً فاضغط «إبلاغ» على ذلك العنصر.",
+       agree:"أوافق — متابعة", cancel:"إلغاء", close:"إغلاق" },
+  ur:{ title:"پوسٹ کرنے کے اصول", link:"📄 پوسٹ کرنے کے اصول",
+       lead:"مارکیٹ، مساجد اور حلال کھانے میں آپ جو لکھتے ہیں وہ اس ایپ کے تمام صارفین کو نظر آتا ہے۔ لکھنے سے پہلے یہ اصول پڑھ لیں۔",
+       items:["جھوٹی یا غلط معلومات نہ لکھیں۔","ایسا مواد نہ لکھیں جو لوگوں کو تکلیف دے (امتیاز، ہراسانی، دھمکی)۔","جنسی یا پُرتشدد مواد نہ لکھیں۔","غیر قانونی اشیا یا خدمات (چوری کا مال، غیر قانونی منشیات وغیرہ) پیش نہ کریں۔","دوسروں کی ذاتی معلومات (نام، گھر کا پتہ، فون نمبر، تصویر) اجازت کے بغیر نہ لکھیں۔","غیر متعلقہ اشتہار یا بار بار پوسٹ (اسپام) نہ کریں۔"],
+       foot:"انتظامیہ ان اصولوں کے خلاف مواد ہٹا دیتی ہے اور بار بار خلاف ورزی کرنے والوں کے اکاؤنٹ بند کر سکتی ہے۔ اگر کوئی برا مواد نظر آئے تو اس پر «رپورٹ» دبائیں۔",
+       agree:"میں متفق ہوں — آگے بڑھیں", cancel:"منسوخ", close:"بند کریں" }
+};
+const rulesMem = {};
+let rulesNext = null;
+function rulesAgreed(){
+  if(!currentUser) return false;
+  if(rulesMem[currentUser]===RULES_VER) return true;
+  try { return localStorage.getItem("car-rules-ok-"+currentUser)===RULES_VER; } catch(_){ return false; }
+}
+// きまりに同意ずみなら、すぐ next() を呼ぶ。まだなら、きまりを見せて、「同意して進む」で next() を呼ぶ。
+function needRules(next){ if(rulesAgreed()){ next(); return; } rulesNext = next; openRules(true); }
+function openRules(ask){
+  const R = RULL[lang] || RULL.en;
+  openModal('<div class="overlay" onclick="closeRules(event)"><div class="sheet" onclick="event.stopPropagation()">'
+    + '<div class="sheethead"><h2>'+esc(R.title)+'</h2><button class="xbtn" onclick="closeRules()">✕</button></div>'
+    + '<div class="rulelead">'+esc(R.lead)+'</div>'
+    + '<ol class="rulelist">'+R.items.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join("")+'</ol>'
+    + '<div class="govnote">'+esc(R.foot)+'</div>'
+    + (ask ? '<button class="submit dark" id="rules_ok" onclick="agreeRules()">'+esc(R.agree)+'</button><button class="addrow rulecancel" onclick="closeRules()">'+esc(R.cancel)+'</button>'
+           : '<button class="submit dark" onclick="closeRules()">'+esc(R.close)+'</button>')
+    + '</div></div>');
+}
+function closeRules(ev){ if(ev && ev.target!==ev.currentTarget) return; rulesNext = null; closeModal(); }
+function agreeRules(){
+  if(currentUser){ rulesMem[currentUser] = RULES_VER; try { localStorage.setItem("car-rules-ok-"+currentUser, RULES_VER); } catch(_){} }
+  const n = rulesNext; rulesNext = null;
+  closeModal();
+  if(typeof n==="function") n();
+}
+function rulesLinkHtml(){ const R = RULL[lang] || RULL.en; return '<div class="rulelink"><a href="#" onclick="openRules(false);return false;">'+esc(R.link)+'</a></div>'; }
+
+// ====== アカウント（きまり・プライバシーポリシー・アカウントの削除） ======
+// プライバシーポリシーのアドレス（https://…）。入るまでは、リンクを出さない。
+const PRIVACY_URL = "";
+function privacyUrl(){ return /^https:\/\/[^\s<>"']+$/.test(PRIVACY_URL) ? PRIVACY_URL : ""; }
+const ACCL = {
+  ja:{ btn:"アカウント", title:"アカウントと、きまり", signedIn:"ログイン中:", privacy:"🔒 プライバシーポリシー", del:"アカウントを削除",
+       delNote:"アカウントを削除すると、あなたの記録（経費・見積・仕入れ・部品・予定）、マーケットの出品、あなたが追加したモスクとハラールの店、ログイン用のアカウントが、すべて消えます。元に戻せません。",
+       conf1:"アカウントを削除しますか？\n\nあなたの記録（経費・見積・仕入れ・部品・予定）、マーケットの出品、あなたが追加したモスクとハラールの店が、すべて消えます。\n元に戻せません。",
+       conf2:"本当に削除しますか？\n「OK」を押すと、すぐに消えます。", busy:"削除しています…",
+       relogin:"安全のため、アカウントを消す前に、もう一度ログインが必要です。\n\n「OK」を押すと、ログアウトします。ログインし直したら、5分以内に、もう一度「アカウントを削除」を押してください。",
+       failed:"削除できませんでした。電波のよい所で、もう一度ためしてください。（アカウントは、まだ残っています）",
+       done:"アカウントを削除しました。ご利用ありがとうございました。", needLogin:"ログインし直してから、もう一度ためしてください。" },
+  en:{ btn:"Account", title:"Account & rules", signedIn:"Signed in as", privacy:"🔒 Privacy policy", del:"Delete my account",
+       delNote:"Deleting your account removes all your records (expenses, estimates, purchases, parts, schedule), your Market listings, the mosques and halal places you added, and your login account. This cannot be undone.",
+       conf1:"Delete your account?\n\nAll your records (expenses, estimates, purchases, parts, schedule), your Market listings, and the mosques and halal places you added will be deleted.\nThis cannot be undone.",
+       conf2:"Are you sure?\nIf you press OK, everything is deleted right away.", busy:"Deleting…",
+       relogin:"For your safety, you need to log in again before deleting your account.\n\nPress OK to log out. After you log in again, press \"Delete my account\" again within 5 minutes.",
+       failed:"Could not delete. Please try again where the signal is good. (Your account still exists.)",
+       done:"Your account has been deleted. Thank you for using this app.", needLogin:"Please log in again and try once more." },
+  ar:{ btn:"الحساب", title:"الحساب والقواعد", signedIn:"تم تسجيل الدخول باسم", privacy:"🔒 سياسة الخصوصية", del:"حذف حسابي",
+       delNote:"حذف الحساب يزيل كل سجلاتك (المصروفات، عروض الأسعار، المشتريات، القطع، المواعيد)، وإعلاناتك في السوق، والمساجد والأماكن الحلال التي أضفتها، وحساب الدخول. لا يمكن التراجع.",
+       conf1:"هل تريد حذف حسابك؟\n\nسيتم حذف كل سجلاتك (المصروفات، عروض الأسعار، المشتريات، القطع، المواعيد)، وإعلاناتك في السوق، والمساجد والأماكن الحلال التي أضفتها.\nلا يمكن التراجع.",
+       conf2:"هل أنت متأكد؟\nإذا ضغطت «موافق» فسيُحذف كل شيء فوراً.", busy:"جارٍ الحذف…",
+       relogin:"لأمانك، يجب تسجيل الدخول مرة أخرى قبل حذف الحساب.\n\nاضغط «موافق» لتسجيل الخروج. بعد تسجيل الدخول من جديد، اضغط «حذف حسابي» مرة أخرى خلال 5 دقائق.",
+       failed:"تعذّر الحذف. يرجى المحاولة مرة أخرى في مكان إشارته جيدة. (حسابك ما زال موجوداً.)",
+       done:"تم حذف حسابك. شكراً لاستخدامك التطبيق.", needLogin:"يرجى تسجيل الدخول من جديد ثم المحاولة مرة أخرى." },
+  ur:{ btn:"اکاؤنٹ", title:"اکاؤنٹ اور اصول", signedIn:"لاگ اِن:", privacy:"🔒 پرائیویسی پالیسی", del:"میرا اکاؤنٹ حذف کریں",
+       delNote:"اکاؤنٹ حذف کرنے سے آپ کا تمام ریکارڈ (اخراجات، تخمینے، خریداری، پرزے، شیڈول)، مارکیٹ کے اشتہارات، آپ کی شامل کردہ مساجد اور حلال جگہیں، اور لاگ اِن اکاؤنٹ ختم ہو جائیں گے۔ یہ واپس نہیں ہو سکتا۔",
+       conf1:"کیا آپ اپنا اکاؤنٹ حذف کرنا چاہتے ہیں؟\n\nآپ کا تمام ریکارڈ (اخراجات، تخمینے، خریداری، پرزے، شیڈول)، مارکیٹ کے اشتہارات، اور آپ کی شامل کردہ مساجد اور حلال جگہیں حذف ہو جائیں گی۔\nیہ واپس نہیں ہو سکتا۔",
+       conf2:"کیا آپ کو یقین ہے؟\n«OK» دبانے پر سب کچھ فوراً حذف ہو جائے گا۔", busy:"حذف ہو رہا ہے…",
+       relogin:"آپ کی حفاظت کے لیے، اکاؤنٹ حذف کرنے سے پہلے دوبارہ لاگ اِن ضروری ہے۔\n\n«OK» دبائیں تو لاگ آؤٹ ہو جائے گا۔ دوبارہ لاگ اِن کے بعد 5 منٹ کے اندر پھر «میرا اکاؤنٹ حذف کریں» دبائیں۔",
+       failed:"حذف نہیں ہو سکا۔ اچھے سگنل والی جگہ پر دوبارہ کوشش کریں۔ (آپ کا اکاؤنٹ ابھی موجود ہے۔)",
+       done:"آپ کا اکاؤنٹ حذف ہو گیا۔ ایپ استعمال کرنے کا شکریہ۔", needLogin:"دوبارہ لاگ اِن کریں اور پھر کوشش کریں۔" }
+};
+function openAccountSheet(){
+  const A = ACCL[lang] || ACCL.en, R = RULL[lang] || RULL.en;
+  let mail = "";
+  try { const u = fbAuth.currentUser; mail = (u && u.email) || ""; } catch(e){}
+  const pv = privacyUrl();
+  openModal('<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
+    + '<div class="sheethead"><h2>'+esc(A.title)+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
+    + (mail ? '<div class="accmail">'+esc(A.signedIn)+' <span dir="ltr">'+esc(mail)+'</span></div>' : '')
+    + '<button class="accrow" onclick="closeModal();openRules(false)">'+esc(R.link)+'</button>'
+    + (pv ? '<a class="accrow" href="'+esc(pv)+'" target="_blank" rel="noopener">'+esc(A.privacy)+'</a>' : '')
+    + '<div class="accdel"><div class="govnote">'+esc(A.delNote)+'</div>'
+    + '<button class="accdelbtn" onclick="closeModal();deleteMyAccount()">'+esc(A.del)+'</button></div>'
+    + '</div></div>');
+}
+// みんなに見える場所（マーケット・モスク・ハラールの店）から、この人が書いたものを消す
+async function deleteOwnedIn(path, uid){
+  const r = await fetch(FIREBASE_URL + "/car-kanri/" + path + ".json");
+  if(!r.ok) throw new Error("load " + path);
+  const d = await r.json();
+  if(!d || typeof d!=="object") return 0;
+  let n = 0;
+  const keys = Object.keys(d);
+  for(let i=0;i<keys.length;i++){
+    const v = d[keys[i]];
+    if(v && typeof v==="object" && v.owner===uid){
+      const x = await fetch(FIREBASE_URL + "/car-kanri/" + path + "/" + encodeURIComponent(keys[i]) + ".json", { method:"DELETE" });
+      if(!x.ok) throw new Error("delete " + path);
+      n++;
+    }
+  }
+  return n;
+}
+let accDeleting = false;
+async function deleteMyAccount(){
+  const A = ACCL[lang] || ACCL.en;
+  let u = null;
+  try { u = fbAuth.currentUser; } catch(e){}
+  if(!u || !currentUser || u.uid!==currentUser){ alert(A.needLogin); return; }
+  if(accDeleting) return;
+  if(!confirm(A.conf1)) return;
+  if(!confirm(A.conf2)) return;
+  const uid = currentUser;
+  accDeleting = true;
+  openModal('<div class="overlay" style="align-items:center;"><div class="sheet accbusy">'+esc(A.busy)+'</div></div>');
+  try {
+    // 1. ログインしたばかりか（Firebase は、ログインから時間がたつと、アカウントの削除を断る）。先に確かめて、データだけ消えることを防ぐ。
+    let authMs = 0;
+    try { const tr = await u.getIdTokenResult(true); authMs = new Date(tr.authTime).getTime(); }
+    catch(e){ authMs = new Date((u.metadata && u.metadata.lastSignInTime) || 0).getTime(); }
+    if(!(authMs > 0) || (Date.now() - authMs) > 4*60*1000){
+      accDeleting = false; closeModal();
+      if(confirm(A.relogin)) logout();
+      return;
+    }
+    // 2. みんなに見える場所に書いたもの
+    await deleteOwnedIn("market", uid);
+    await deleteOwnedIn("mosques", uid);
+    await deleteOwnedIn("halal", uid);
+    // 3. 自分の記録
+    const r = await fetch(dataPath(uid), { method:"DELETE" });
+    if(!r.ok) throw new Error("delete data");
+    // 4. この端末に残っている写し
+    ["car-photos-", "car-pray-", "car-rules-ok-"].forEach(function(k){ try { localStorage.removeItem(k + uid); } catch(_){} });
+    try { localStorage.removeItem(KEY + "_" + uid); } catch(_){}
+    delete rulesMem[uid];
+    // 5. ログイン用のアカウント
+    await u.delete();
+  } catch(e){
+    accDeleting = false; closeModal();
+    if(e && e.code==="auth/requires-recent-login"){ if(confirm(A.relogin)) logout(); return; }
+    alert(A.failed);
+    return;
+  }
+  accDeleting = false; closeModal();
+  alert(A.done);
 }
 
 // ====== 予定表 ======
@@ -2086,7 +2270,7 @@ function rikuunGo(kind){
   openMaps(rikuunPref + " " + (kind==="kei" ? "軽自動車検査協会" : "運輸支局"));
 }
 function marketListHtml(){
-  let h = '<div class="mktnote">'+t("mktShareNote")+'</div>';
+  let h = '<div class="mktnote">'+t("mktShareNote")+rulesLinkHtml()+'</div>';
   h += '<div class="mktfilter">'
     + '<select onchange="setMktArea(this.value)">'+areaOptionsHtml(mktFilterArea)+'</select>'
     + '<select onchange="setMktKind(this.value)">'
@@ -2130,6 +2314,7 @@ function onPickMPhoto(input){
 }
 function clearMPhoto(){ mformPhoto=""; const el=document.getElementById("mphotoprev"); if(el) el.innerHTML=""; }
 function openMForm(key){
+  if(!rulesAgreed()){ needRules(function(){ openMForm(key); }); return; }
   var it = null;
   mEditKey = null;
   if(key){
@@ -2588,6 +2773,7 @@ function exportRowsPDF(kind){
     if(el.parentNode) document.body.removeChild(el);
   }).catch(function(){ if(el.parentNode) document.body.removeChild(el); alert(t("alPdfErr")); });
 }
+let accountLinkDone = false;
 fbAuth.getRedirectResult().catch(function(e){
   if(e && e.message){ setTimeout(function(){ if(!fbAuth.currentUser) showLogin(e.message); }, 800); }
 });
@@ -2595,7 +2781,8 @@ fbAuth.onAuthStateChanged(function(user){
   if(user){
     currentUser = user.uid; isAdmin = false;
     document.getElementById("app").innerHTML = '<div style="padding:60px 20px;text-align:center;color:#94a3b8;">'+t("loading")+'</div>';
-    loadUserData().then(function(){ if(typeof loadPrayerLoc==="function") loadPrayerLoc(); render(); });
+    loadUserData().then(function(){ if(typeof loadPrayerLoc==="function") loadPrayerLoc(); render();
+      if(!accountLinkDone && /[?&]account=1(&|$)/.test(location.search)){ accountLinkDone = true; openAccountSheet(); } });
   } else {
     currentUser = null; showLogin();
   }
