@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Car Manager",
-  "short_name": "Car Manager",
+  "name": "Biz Manager",
+  "short_name": "Biz Manager",
   "description": "Vehicle business manager: expenses, quotations, invoices, inventory, marketplace and prayer times.",
   "start_url": "/",
   "scope": "/",
