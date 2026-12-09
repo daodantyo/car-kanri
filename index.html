@@ -174,7 +174,6 @@
   .memostat .warn { color:#b45309; }
   .memoretry { border:1px solid #b45309; background:#fff; color:#b45309; border-radius:999px; padding:6px 12px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; margin-top:4px; }
   .memotosched { width:100%; min-height:48px; border:none; border-radius:12px; padding:10px; background:#dbeafe; color:#1d4ed8; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; }
-  .memohint { margin:10px 0 0; }
   .memorows { margin-bottom:14px; }
   .memorow { display:flex; align-items:flex-start; gap:10px; padding:12px 0; border-bottom:1px solid #e2e8f0; }
   .memorow input { width:24px; height:24px; margin:2px 0 0; padding:0; flex:none; accent-color:#1d4ed8; }
@@ -189,7 +188,7 @@
   .memohead { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
   .memohead .mh-name { font-size:15px; font-weight:700; color:#1e293b; }
   .mh-fold { flex:none; border:1px solid #cbd5e1; background:#fff; color:#475569; border-radius:999px; padding:0 14px; min-height:44px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; white-space:nowrap; }
-  .memoarea.small { min-height:120px; }
+  .memoarea.small { min-height:120px; max-height:60vh; }
   .memowarn { font-size:12px; color:#64748b; margin-top:8px; line-height:1.5; }
   .memofold { display:flex; align-items:center; gap:8px; width:100%; min-height:52px; padding:8px 14px; margin-bottom:16px; border:none; cursor:pointer; font-family:inherit; text-align:start; font-size:14px; color:#1e293b; }
   .memofold .mf-name { flex:none; font-weight:700; white-space:nowrap; }
@@ -1046,9 +1045,9 @@ function render(){
 
   html += tabsHtml();
   html += groupBarHtml();
-  if(ui.tab==="prayer"){ html += memoTopHtml(); html += '<div id="praybox">'+prayerHtml()+'</div>'; html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; setupPrayerTimer(); return; }
+  if(ui.tab==="prayer"){ html += memoTopHtml(); html += '<div id="praybox">'+prayerHtml()+'</div>'; html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; memoFit(); setupPrayerTimer(); return; }
 
-  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="mosque" && ui.tab!=="halal" && ui.tab!=="memo"){
+  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="mosque" && ui.tab!=="halal"){
     html += '<div class="card monthnav">'
       + '<button onclick="moveMonth(-1)">‹</button>'
       + '<div class="monthlabel">'+label+'</div>'
@@ -1069,8 +1068,6 @@ function render(){
     html += mosqueHtml();
   } else if(ui.tab==="halal"){
     html += halalHtml();
-  } else if(ui.tab==="memo"){
-    html += memoHtml();
   } else if(ui.tab==="market"){
     html += marketListHtml();
   } else if(isPur){
@@ -1109,7 +1106,7 @@ function render(){
     html += '<button class="addbtn dark" onclick="openSForm()">'+t("addSchedule")+'</button>';
   } else if(ui.tab==="parts"){
     html += '<button class="addbtn dark" onclick="openPForm()">'+t("addParts")+'</button>';
-  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="mosque" || ui.tab==="halal" || ui.tab==="memo"){
+  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="mosque" || ui.tab==="halal"){
     html += '';
   } else if(ui.tab==="market"){
     html += '<button class="addbtn dark" onclick="openMForm()">'+t("mktAdd")+'</button>';
@@ -1125,7 +1122,7 @@ function render(){
 
 // ====== タブのメニュー（ボタン1つにまとめる） ======
 // メニューに出すのは、TAB_DEFS の6つ。「お祈り・モスク」と「自動車」は、いくつかのページをまとめた入口（TAB_GROUPS）。
-var TAB_DEFS = [["pray","tabPray"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["memo","tabMemo"],["car","tabCar"],["advisors","tabAdvisors"]];
+var TAB_DEFS = [["pray","tabPray"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["car","tabCar"],["advisors","tabAdvisors"]];
 var TAB_GROUPS = {
   pray: [["prayer","tabPrayer"],["mosque","tabMosque"]],
   car:  [["rikuun","tabRikuun"],["purchase","tabPurchase"],["expense","tabExpense"],["estimate","tabEstimate"],["parts","tabParts"]]
@@ -2145,7 +2142,7 @@ function gcalUrl(s){
 // ====== メモ帳（自分のメモ。日付ではじまる行は、予定表に入れられる。予定表から、Googleカレンダーへ） ======
 const MEMO_MAX = 3000;
 const MEMOL = {
-  ja:{ tab:"メモ帳", title:"メモ帳",
+  ja:{ title:"メモ帳",
        fold:"小さくする", unfold:"開く", tap:"（押して、書く）", noLines:"日付ではじまる行が、まだ、ありません。",
        ph:"自由に書けます。\n\n行の最初に日付を書くと、予定表に入れられます。\n例：12/20 14:00 車検",
        warn:"パスワードや口座番号など、大切な情報は、書かないでください。",
@@ -2156,7 +2153,7 @@ const MEMOL = {
        add:"選んだ予定を入れる", none:"チェックが、1つもありません。", done:"予定表に入っています",
        added:"{n}件、予定表に入れました。", gcalNote:"Googleカレンダーには、青いボタンで、1件ずつ入れられます（開いた画面で「保存」を押します）。",
        open:"予定表を見る" },
-  en:{ tab:"Notes", title:"Notes",
+  en:{ title:"Notes",
        fold:"Hide", unfold:"Open", tap:"(tap to write)", noLines:"No line starts with a date yet.",
        ph:"Write anything.\n\nStart a line with a date to send it to Schedule.\nExample: 12/20 14:00 Car inspection  (month/day)",
        warn:"Please do not write passwords, bank account numbers or other sensitive information.",
@@ -2167,7 +2164,7 @@ const MEMOL = {
        add:"Add the ticked lines", none:"Nothing is ticked.", done:"In Schedule",
        added:"Added {n} to Schedule.", gcalNote:"Use the blue buttons to add them to Google Calendar one by one (press Save on the screen that opens).",
        open:"Open Schedule" },
-  ar:{ tab:"ملاحظات", title:"ملاحظات",
+  ar:{ title:"ملاحظات",
        fold:"إخفاء", unfold:"فتح", tap:"(اضغط للكتابة)", noLines:"لا يوجد سطر يبدأ بتاريخ بعد.",
        ph:"اكتب ما تشاء.\n\nابدأ السطر بتاريخ لإرساله إلى المواعيد.\nمثال: 12/20 14:00 فحص السيارة  (شهر/يوم)",
        warn:"يرجى عدم كتابة كلمات المرور أو أرقام الحسابات البنكية أو أي معلومات حساسة.",
@@ -2178,7 +2175,7 @@ const MEMOL = {
        add:"أضف الأسطر المحددة", none:"لم تحدد أي سطر.", done:"موجود في المواعيد",
        added:"تمت إضافة {n} إلى المواعيد.", gcalNote:"استخدم الأزرار الزرقاء لإضافتها إلى تقويم Google واحداً واحداً (اضغط «حفظ» في الشاشة التي تفتح).",
        open:"افتح المواعيد" },
-  ur:{ tab:"نوٹس", title:"نوٹس",
+  ur:{ title:"نوٹس",
        fold:"چھپائیں", unfold:"کھولیں", tap:"(لکھنے کے لیے دبائیں)", noLines:"ابھی کوئی سطر تاریخ سے شروع نہیں ہوتی۔",
        ph:"جو چاہیں لکھیں۔\n\nسطر کے شروع میں تاریخ لکھیں تو اسے شیڈول میں بھیج سکتے ہیں۔\nمثال: 12/20 14:00 گاڑی کا معائنہ  (مہینہ/دن)",
        warn:"براہِ کرم پاس ورڈ، بینک اکاؤنٹ نمبر یا دوسری حساس معلومات نہ لکھیں۔",
@@ -2190,7 +2187,6 @@ const MEMOL = {
        added:"{n} شیڈول میں شامل ہو گئے۔", gcalNote:"نیلے بٹن سے ایک ایک کر کے گوگل کیلنڈر میں شامل کریں (کھلنے والی اسکرین پر «محفوظ کریں» دبائیں)۔",
        open:"شیڈول کھولیں" }
 };
-Object.keys(MEMOL).forEach(function(k){ if(L[k]) L[k].tabMemo = MEMOL[k].tab; });
 function memoT(){ return MEMOL[lang] || MEMOL.en; }
 function cleanMemo(m){ return (m && typeof m==="object" && typeof m.text==="string" && m.text.trim()) ? { text:m.text.slice(0, MEMO_MAX), at:Number(m.at)||0 } : null; }
 function memoText(){ return (db.memo && typeof db.memo.text==="string") ? db.memo.text.slice(0, MEMO_MAX) : ""; }
@@ -2214,6 +2210,7 @@ function onMemoInput(el){
   if(memoTimer) clearTimeout(memoTimer);
   memoTimer = setTimeout(flushMemo, 800);     // 書くのが止まって 0.8 秒で、保存する
   const c = document.getElementById("memo_count"); if(c) c.textContent = v.length + "/" + MEMO_MAX;
+  memoFit();
   const n = memoDateLines(v).length, b = document.getElementById("memo_tosched");
   if(b){ b.textContent = memoT().toSched + (n ? " (" + n + ")" : ""); }
 }
@@ -2309,19 +2306,8 @@ function memoDateLabel(it){
 }
 
 // --- 画面 ---
-function memoHtml(){
-  const M = memoT(), txt = memoText(), n = memoDateLines(txt).length;
-  return '<div class="listhead">'+esc(M.title)+'</div>'
-    + '<div class="card memocard">'
-    + '<textarea id="memo_area" class="memoarea" maxlength="'+MEMO_MAX+'" placeholder="'+esc(M.ph)+'" aria-label="'+esc(M.title)+'" oninput="onMemoInput(this)" onblur="flushMemo()">\n'+esc(txt)+'</textarea>'
-    + '<div class="memostat"><span id="memo_state">'+memoStateHtml()+'</span><span id="memo_count" dir="ltr">'+txt.length+'/'+MEMO_MAX+'</span></div>'
-    + memoSchedBtnHtml(n)
-    + '<div class="govnote memohint">'+esc(M.hint)+'</div>'
-    + '</div>'
-    + '<div class="govnote">'+esc(M.warn)+'</div>';
-}
 function memoSchedBtnHtml(n){ return '<button type="button" id="memo_tosched" class="memotosched" onclick="openMemoSched(0)">'+esc(memoT().toSched)+(n ? ' ('+n+')' : '')+'</button>'; }
-// --- TOPページ（お祈りのページ）の上に出す、小さいメモ帳。中身は、メニューの「メモ帳」と同じ1枚 ---
+// --- メモ帳は、TOPページ（お祈りのページ）の上に出す（メニューには、出さない） ---
 function memoFolded(){ if(ui.memoFold===undefined){ try { ui.memoFold = localStorage.getItem("car-memo-fold")==="1"; } catch(_){ ui.memoFold = false; } } return !!ui.memoFold; }
 function toggleMemoFold(){
   flushMemo();
@@ -2330,6 +2316,12 @@ function toggleMemoFold(){
   render();
   const el = document.getElementById(ui.memoFold ? "memo_fold" : "memo_area");
   if(el){ try { el.focus(); } catch(_){} }
+}
+// 書いた量に合わせて、箱の高さを伸ばす（120〜360px。それより長いと、箱の中で動かす）
+function memoFit(){
+  const a = document.getElementById("memo_area"); if(!a) return;
+  a.style.height = "auto";
+  a.style.height = Math.max(120, Math.min(a.scrollHeight + 2, 360)) + "px";
 }
 function memoPreview(){
   const lines = memoText().split(/\r?\n/);
