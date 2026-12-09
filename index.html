@@ -166,7 +166,7 @@
   .praytime.next { outline:2px solid #4f46e5; }
   .prayname { font-weight:600; }
   .praytm { font-size:20px; font-weight:700; }
-  .gcalbtn { display:block; text-align:center; margin-top:10px; text-decoration:none; background:#eff6ff; color:#1d4ed8; border-radius:12px; padding:9px; font-size:13px; font-weight:600; }
+  .gcalbtn { display:block; text-align:center; margin-top:10px; text-decoration:none; background:#eff6ff; color:#1d4ed8; border-radius:12px; padding:12px 10px; min-height:44px; box-sizing:border-box; font-size:14px; font-weight:600; }
   .gcalbtn:hover { background:#dbeafe; }
   .memocard { padding:14px; margin-bottom:12px; }
   .memoarea { display:block; width:100%; min-height:260px; border:1px solid #e7d9a8; border-radius:12px; padding:12px 14px; font-size:16px; line-height:1.6; font-family:inherit; resize:vertical; background:#fffbea; color:#1e293b; }
@@ -260,6 +260,10 @@
   .mktfilter { display:flex; gap:8px; margin-bottom:12px; }
   .mktfilter select { flex:1; margin:0; padding:10px 12px; font-size:14px; border-radius:12px; }
   .verifybar { background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; border-radius:12px; padding:10px 12px; font-size:13px; line-height:1.6; margin-bottom:12px; }
+  .cloudbar { font-size:14px; }
+  .cloudbar button { display:block; margin:10px 0 0; min-height:44px; padding:8px 16px; font-size:14px; }
+  .cloudbar button[disabled] { opacity:.6; cursor:default; }
+  .cloudbar .cloudfail { margin-top:6px; font-weight:700; }
   .verifybar button { margin-left:6px; border:none; background:#ea580c; color:#fff; border-radius:8px; padding:5px 10px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; }
   .lbadge { display:block; text-align:center; border-radius:999px; padding:8px 16px; font-size:14px; font-weight:700; color:#fff; margin:0 0 14px; letter-spacing:1px; }
   .lbadge.blogin { background:#1e293b; }
@@ -550,7 +554,7 @@ function applyDir(){ document.documentElement.dir = (lang==="ar"||lang==="ur")?"
 function monthLabel(y,m){ return lang==="ja" ? (y+"年"+m+"月") : (MONTHS_EN[m-1]+" "+y); }
 
 // ====== データ ======
-let db = { expenses:[], estimates:[], vehicles:[], schedules:[], parts:[] };
+let db = { expenses:[], estimates:[], vehicles:[], schedules:[], parts:[] };   // 形は normDb() でそろえる
 let currentUser = null, isAdmin = false, accounts = {};
 function dataPath(uid){ return FIREBASE_URL + "/car-kanri/data/" + encodeURIComponent(uid) + ".json"; }
 
@@ -565,18 +569,148 @@ async function fetchAccounts(){
 async function saveAccounts(){
   try { await fetch(FIREBASE_URL+"/car-kanri/accounts.json", { method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify(accounts) }); } catch(e){}
 }
-async function loadUserData(){
-  db = { expenses:[], estimates:[], vehicles:[], schedules:[], parts:[] };
-  try {
-    const r = await fetch(dataPath(currentUser));
-    if(r.ok){ const d = await r.json(); if(d && typeof d==="object"){ db = { expenses:d.expenses||[], estimates:d.estimates||[], vehicles:d.vehicles||[], schedules:d.schedules||[], parts:d.parts||[] }; const mm = cleanMemo(d.memo); if(mm) db.memo = mm; } }
-    try { localStorage.setItem(KEY+"_"+currentUser, JSON.stringify(db)); } catch(_){}
-  } catch(e){
-    try { const raw=localStorage.getItem(KEY+"_"+currentUser); if(raw) db=JSON.parse(raw); } catch(_){}
+// ====== 記録の読み込みと保存（インターネットの記録を、まちがって消さないための決まり） ======
+// ・インターネットの記録を「読めた」あとでなければ、インターネットへは、上書きしない。
+// ・読めなかったときは、このスマホに残っている記録を出す（空の記録で、上書きしない）。
+// ・読めないあいだに入れた記録は、つながったときに、インターネットの記録と「合わせて」保存する。
+let cloudLoaded = false, cloudBusy = false, cloudTried = false;
+const DB_LISTS = ["expenses","estimates","vehicles","schedules","parts"];
+function emptyDb(){ return { expenses:[], estimates:[], vehicles:[], schedules:[], parts:[] }; }
+function normList(v){
+  const a = Array.isArray(v) ? v : ((v && typeof v==="object") ? Object.keys(v).map(function(k){ return v[k]; }) : []);
+  return a.filter(function(x){ return x && typeof x==="object"; });
+}
+// どんな形の記録でも、決まった形にそろえる（古い版の記録・欠けた記録でも、アプリが止まらないように）
+function normDb(d){
+  const o = emptyDb();
+  if(d && typeof d==="object" && !Array.isArray(d)){
+    DB_LISTS.forEach(function(k){ o[k] = normList(d[k]); });
+    const mm = cleanMemo(d.memo); if(mm) o.memo = mm;
   }
+  return o;
+}
+function dbHasData(d){ return DB_LISTS.some(function(k){ return d[k] && d[k].length>0; }) || !!d.memo; }
+function readLocalDb(uid){ try { const raw = localStorage.getItem(KEY+"_"+uid); return raw ? normDb(JSON.parse(raw)) : null; } catch(_){ return null; } }
+function writeLocalDb(uid){ try { localStorage.setItem(KEY+"_"+uid, JSON.stringify(db)); } catch(_){} }
+// 「このスマホには保存したが、インターネットには、まだ」の印
+function isUnsynced(uid){ try { return localStorage.getItem("car-unsynced-"+uid)==="1"; } catch(_){ return false; } }
+function setUnsynced(uid, on){ try { if(on) localStorage.setItem("car-unsynced-"+uid, "1"); else localStorage.removeItem("car-unsynced-"+uid); } catch(_){} }
+// インターネットの記録（cloud）と、このスマホの記録（local）を合わせる。
+// どちらかにしかない記録は、残す。同じIDの記録は、このスマホのほうを使う。メモは、新しいほう。
+function mergeDb(cloud, local){
+  const o = emptyDb(), idOf = function(x){ return (x.id!==undefined && x.id!==null) ? String(x.id) : null; };
+  DB_LISTS.forEach(function(k){
+    const mine = {}, used = {}, seen = {};
+    local[k].forEach(function(x){ const id = idOf(x); if(id!==null) mine[id] = x; });
+    cloud[k].forEach(function(x){
+      const id = idOf(x);
+      if(id!==null && mine[id]){ o[k].push(mine[id]); used[id] = 1; }
+      else { o[k].push(x); if(id===null) seen[JSON.stringify(x)] = 1; }
+    });
+    local[k].forEach(function(x){
+      const id = idOf(x);
+      if(id!==null ? !used[id] : !seen[JSON.stringify(x)]){ o[k].push(x); if(id!==null) used[id] = 1; }
+    });
+  });
+  const a = cloud.memo, b = local.memo;
+  if(a && b) o.memo = (b.at >= a.at) ? b : a; else if(a || b) o.memo = a || b;
+  return o;
+}
+async function fetchCloudDb(uid){ const r = await fetch(dataPath(uid)); if(!r.ok) throw new Error("http "+r.status); return await r.json(); }
+async function putCloudDb(uid){
+  try { const r = await fetch(dataPath(uid), { method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify(db) }); return !!(r && r.ok); }
+  catch(e){ return false; }
+}
+async function loadUserData(){
+  const uid = currentUser;
+  db = emptyDb(); cloudLoaded = false; cloudBusy = false; cloudTried = false;
   memoDirty = false; memoState = "";
+  const local = readLocalDb(uid);
+  let d = null, got = false;
+  try { d = await fetchCloudDb(uid); got = true; } catch(e){}
+  if(currentUser!==uid) return;
+  if(got){
+    const cloud = normDb(d);
+    // このスマホにだけ残っている記録があるとき（前に、インターネットへ保存できなかった・インターネット側が空）は、合わせる
+    const keepLocal = !!local && dbHasData(local) && (isUnsynced(uid) || !dbHasData(cloud));
+    db = keepLocal ? mergeDb(cloud, local) : cloud;
+    cloudLoaded = true;
+    writeLocalDb(uid);
+    if(keepLocal){ putCloudDb(uid).then(function(ok){ setUnsynced(uid, !ok); }); }
+    else setUnsynced(uid, false);
+  } else if(local){
+    db = local;        // 読めなかった：このスマホに残っている記録を出す
+  }
   loadPhotos();
 }
+// インターネットの記録を読み直して、このスマホの記録と合わせ、保存する（読み込めていなかったときの、やり直し）。できたら true。
+async function syncCloud(){
+  const uid = currentUser;
+  if(!uid || isAdmin) return false;
+  let d = null;
+  try { d = await fetchCloudDb(uid); } catch(e){ return false; }
+  if(currentUser!==uid) return false;
+  if(!cloudLoaded){
+    const cloud = normDb(d);
+    const mine = isUnsynced(uid) || memoDirty || !dbHasData(cloud);   // このスマホに、まだ保存できていない記録がある
+    db = mine ? mergeDb(cloud, db) : cloud;
+    cloudLoaded = true;
+    writeLocalDb(uid);
+    try {
+      renderKeepMemo();
+      const a = document.getElementById("memo_area");
+      if(a && !memoDirty && a.value!==memoText()){ a.value = memoText(); memoFit(); }
+    } catch(_){}
+    if(!mine){ setUnsynced(uid, false); return true; }
+  }
+  const ok = await putCloudDb(uid);
+  setUnsynced(uid, !ok);
+  return ok;
+}
+// 保存。インターネットに保存できたら true（できなくても、このスマホの中には、保存してある）
+async function save(){
+  const uid = currentUser;
+  if(!uid) return false;
+  writeLocalDb(uid);
+  if(!cloudLoaded){
+    // まだ、インターネットの記録を読めていない。このまま送ると、インターネットの記録を消してしまうので、先に読んで、合わせてから送る。
+    setUnsynced(uid, true);
+    return await syncCloud();
+  }
+  const ok = await putCloudDb(uid);
+  setUnsynced(uid, !ok);
+  return ok;
+}
+// 読み込めなかったときの、お知らせ
+const CLOUDL = {
+  ja:{ msg:"インターネットから、記録を読み込めませんでした。いまは、このスマホに残っている記録を出しています。", btn:"もう一度読み込む", busy:"読み込んでいます…", fail:"まだ、読み込めません。電波のよい所で、もう一度押してください。", del:"この記録を、削除しますか？" },
+  en:{ msg:"Could not load your records from the internet. Showing the copy saved on this phone.", btn:"Try again", busy:"Loading…", fail:"Still cannot load. Please try again where the signal is better.", del:"Delete this record?" },
+  ar:{ msg:"تعذّر تحميل سجلاتك من الإنترنت. نعرض الآن النسخة المحفوظة على هذا الهاتف.", btn:"حاول مرة أخرى", busy:"جارٍ التحميل…", fail:"ما زال التحميل متعذراً. حاول مرة أخرى في مكان إشارته أفضل.", del:"هل تريد حذف هذا السجل؟" },
+  ur:{ msg:"انٹرنیٹ سے آپ کا ریکارڈ لوڈ نہیں ہو سکا۔ ابھی اس فون میں محفوظ کاپی دکھائی جا رہی ہے۔", btn:"دوبارہ کوشش کریں", busy:"لوڈ ہو رہا ہے…", fail:"ابھی بھی لوڈ نہیں ہو رہا۔ بہتر سگنل والی جگہ پر دوبارہ دبائیں۔", del:"کیا یہ ریکارڈ حذف کریں؟" }
+};
+function cloudT(){ return CLOUDL[lang] || CLOUDL.en; }
+function cloudBarInner(){
+  const C = cloudT();
+  return esc(C.msg) + (cloudTried && !cloudBusy ? '<div class="cloudfail">'+esc(C.fail)+'</div>' : '')
+    + '<button type="button" id="cloudretry" onclick="retryCloud()"'+(cloudBusy ? ' disabled' : '')+'>'+esc(cloudBusy ? C.busy : C.btn)+'</button>';
+}
+function cloudBarHtml(){ return (!currentUser || isAdmin || cloudLoaded) ? "" : '<div class="verifybar cloudbar" id="cloudbar" role="status">'+cloudBarInner()+'</div>'; }
+async function retryCloud(){
+  if(cloudBusy || cloudLoaded) return;
+  cloudBusy = true;
+  let el = document.getElementById("cloudbar"); if(el) el.innerHTML = cloudBarInner();
+  await syncCloud();
+  cloudBusy = false; cloudTried = true;
+  el = document.getElementById("cloudbar");
+  if(el){ if(cloudLoaded) el.remove(); else el.innerHTML = cloudBarInner(); }
+}
+// 電波が戻ったら、自動で、もう一度、読み込む・保存する
+window.addEventListener("online", function(){
+  if(!currentUser || isAdmin) return;
+  if(!cloudLoaded) retryCloud(); else if(isUnsynced(currentUser)) save();
+});
+// 記録を消す前に、たずねる（ごみ箱のボタンを、まちがって押しても、消えないように）
+function askDel(){ return confirm(cloudT().del); }
 function logout(){ flushMemo(); try{ fbAuth.signOut(); }catch(e){} }   // 書きかけのメモを、先に保存する
 
 // ====== お祈り（礼拝時刻） ======
@@ -938,12 +1072,6 @@ async function changeAdminPass(){
   alert(t("doneChange"));
   showAdmin();
 }
-async function save(){
-  if(!currentUser) return false;
-  try { localStorage.setItem(KEY+"_"+currentUser, JSON.stringify(db)); } catch(_){}
-  // インターネットに保存できたら true（できなくても、このスマホの中には、保存してある）
-  try { const r = await fetch(dataPath(currentUser), { method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify(db) }); return !!(r && r.ok); } catch(e){ return false; }
-}
 
 // ====== 画面状態 ======
 const now = new Date();
@@ -1042,6 +1170,7 @@ function render(){
     + '<span class="langsw" style="margin-left:auto;">'+langSwHtml()+'</span></div>';
 
   html += verifyBarHtml();
+  html += cloudBarHtml();
 
   html += tabsHtml();
   html += groupBarHtml();
@@ -2054,7 +2183,7 @@ async function deleteMyAccount(){
     const r = await fetch(dataPath(uid), { method:"DELETE" });
     if(!r.ok) throw new Error("delete data");
     // 4. この端末に残っている写し
-    ["car-photos-", "car-pray-", "car-rules-ok-"].forEach(function(k){ try { localStorage.removeItem(k + uid); } catch(_){} });
+    ["car-photos-", "car-pray-", "car-rules-ok-", "car-unsynced-"].forEach(function(k){ try { localStorage.removeItem(k + uid); } catch(_){} });
     try { localStorage.removeItem(KEY + "_" + uid); } catch(_){}
     delete rulesMem[uid];
     // 5. ログイン用のアカウント
@@ -2108,7 +2237,7 @@ function submitSchedule(){
   // チェックが入っていれば、そのまま Google カレンダーの「予定を追加」の画面を開く（押した流れの中で開くので、止められにくい）
   if(auto && /^\d{4}-\d{2}-\d{2}$/.test(item.date)){ try{ window.open(gcalUrl(item), "_blank", "noopener"); }catch(_){} }
 }
-function removeSchedule(id){ db.schedules = db.schedules.filter(s=>s.id!==id); save(); render(); }
+function removeSchedule(id){ if(!askDel()) return; db.schedules = db.schedules.filter(s=>s.id!==id); save(); render(); }
 // 予定を保存したら、Google カレンダーも開くか（はじめは、開く。チェックを外すと、次からも外れたまま）
 const GCAL_AUTO_KEY = "car-gcal-auto";
 const GCAL_AUTO = {
@@ -2431,8 +2560,9 @@ function importData(input){
       const d = JSON.parse(ev.target.result);
       if(!d || typeof d!=="object") throw 0;
       if(!confirm(t("confImport"))) return;
-      db = { expenses:d.expenses||[], estimates:d.estimates||[], vehicles:d.vehicles||[], schedules:d.schedules||[], parts:d.parts||[] };
-      const mm = cleanMemo(d.memo); if(mm) db.memo = mm;
+      db = normDb(d);
+      cloudLoaded = true;            // 復元は、いまの記録を「置きかえる」（確認ずみ）
+      memoDirty = false; memoState = "";
       save(); closeModal(); alert(t("importDone")); render();
     } catch(e){ alert(t("importErr")); }
   };
@@ -2506,7 +2636,7 @@ function submitPart(){
   db.parts.push({ id:Date.now(), date:document.getElementById("p_date").value, name:name, price:Number(document.getElementById("p_price").value)||0, memo:(document.getElementById("p_memo").value||"").trim(), photos:pformPhotos });
   save(); closeModal(); render();
 }
-function removePart(id){ db.parts = db.parts.filter(p=>p.id!==id); save(); render(); }
+function removePart(id){ if(!askDel()) return; db.parts = db.parts.filter(p=>p.id!==id); save(); render(); }
 function partsListHtml(list){
   const hl = lang!=="ja" ? (t("partsHead")+" ("+list.length+")") : (t("partsHead")+"（"+list.length+"）");
   let h = '<div class="listhead">'+hl+'</div>';
@@ -2802,11 +2932,12 @@ function vehicleListHtml(vs){
 }
 
 function removeItem(id){
+  if(!askDel()) return;
   if(ui.tab==="estimate") db.estimates = db.estimates.filter(e=>e.id!==id);
   else db.expenses = db.expenses.filter(e=>e.id!==id);
   save(); render();
 }
-function removeVehicle(id){ db.vehicles = db.vehicles.filter(v=>v.id!==id); save(); render(); }
+function removeVehicle(id){ if(!askDel()) return; db.vehicles = db.vehicles.filter(v=>v.id!==id); save(); render(); }
 function payEstimate(id){
   const est = db.estimates.find(e=>e.id===id); if(!est) return;
   db.expenses.push({ id:Date.now(), date:todayStr(), category:est.category, amount:est.amount, memo:est.memo });
