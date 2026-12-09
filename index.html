@@ -168,6 +168,24 @@
   .praytm { font-size:20px; font-weight:700; }
   .gcalbtn { display:block; text-align:center; margin-top:10px; text-decoration:none; background:#eff6ff; color:#1d4ed8; border-radius:12px; padding:9px; font-size:13px; font-weight:600; }
   .gcalbtn:hover { background:#dbeafe; }
+  .memocard { padding:14px; margin-bottom:12px; }
+  .memoarea { display:block; width:100%; min-height:260px; border:1px solid #e7d9a8; border-radius:12px; padding:12px 14px; font-size:16px; line-height:1.6; font-family:inherit; resize:vertical; background:#fffbea; color:#1e293b; }
+  .memostat { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; font-size:12.5px; color:#64748b; margin:6px 2px 12px; }
+  .memostat .warn { color:#b45309; }
+  .memoretry { border:1px solid #b45309; background:#fff; color:#b45309; border-radius:999px; padding:6px 12px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; margin-top:4px; }
+  .memotosched { width:100%; min-height:48px; border:none; border-radius:12px; padding:10px; background:#dbeafe; color:#1d4ed8; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .memotosched[disabled] { background:#f1f5f9; color:#94a3b8; cursor:default; }
+  .memohint { margin:10px 0 0; }
+  .memorows { margin-bottom:14px; }
+  .memorow { display:flex; align-items:flex-start; gap:10px; padding:12px 0; border-bottom:1px solid #e2e8f0; }
+  .memorow input { width:24px; height:24px; margin:2px 0 0; padding:0; flex:none; accent-color:#1d4ed8; }
+  .memorow .mrcheck { width:24px; flex:none; text-align:center; font-size:16px; line-height:28px; }
+  .memorow .mrbody { flex:1; min-width:0; }
+  .memorow .mrtext { font-size:15px; color:#1e293b; margin-top:4px; overflow-wrap:anywhere; }
+  .memorow .mrdone { font-size:12px; color:#047857; font-weight:700; }
+  .memorow .gcalbtn { padding:13px 10px; font-size:14px; min-height:46px; box-sizing:border-box; }
+  .memoadded { font-size:16px; font-weight:700; color:#047857; margin-bottom:10px; }
+  .submit.memoopen { background:#eff6ff; color:#1d4ed8; margin-top:10px; }
   .advlead { font-size:14px; line-height:1.6; color:#1e293b; padding:14px 16px; margin-bottom:12px; }
   .advlead .free { margin-top:8px; font-size:12.5px; color:#475569; background:#f1f5f9; border-radius:10px; padding:8px 10px; }
   .advcard { padding:16px; margin-bottom:12px; }
@@ -543,14 +561,15 @@ async function loadUserData(){
   db = { expenses:[], estimates:[], vehicles:[], schedules:[], parts:[] };
   try {
     const r = await fetch(dataPath(currentUser));
-    if(r.ok){ const d = await r.json(); if(d && typeof d==="object"){ db = { expenses:d.expenses||[], estimates:d.estimates||[], vehicles:d.vehicles||[], schedules:d.schedules||[], parts:d.parts||[] }; } }
+    if(r.ok){ const d = await r.json(); if(d && typeof d==="object"){ db = { expenses:d.expenses||[], estimates:d.estimates||[], vehicles:d.vehicles||[], schedules:d.schedules||[], parts:d.parts||[] }; const mm = cleanMemo(d.memo); if(mm) db.memo = mm; } }
     try { localStorage.setItem(KEY+"_"+currentUser, JSON.stringify(db)); } catch(_){}
   } catch(e){
     try { const raw=localStorage.getItem(KEY+"_"+currentUser); if(raw) db=JSON.parse(raw); } catch(_){}
   }
+  memoDirty = false; memoState = "";
   loadPhotos();
 }
-function logout(){ try{ fbAuth.signOut(); }catch(e){} }
+function logout(){ flushMemo(); try{ fbAuth.signOut(); }catch(e){} }   // 書きかけのメモを、先に保存する
 
 // ====== お祈り（礼拝時刻） ======
 const CITIES = [
@@ -912,9 +931,10 @@ async function changeAdminPass(){
   showAdmin();
 }
 async function save(){
-  if(!currentUser) return;
+  if(!currentUser) return false;
   try { localStorage.setItem(KEY+"_"+currentUser, JSON.stringify(db)); } catch(_){}
-  try { await fetch(dataPath(currentUser), { method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify(db) }); } catch(e){}
+  // インターネットに保存できたら true（できなくても、このスマホの中には、保存してある）
+  try { const r = await fetch(dataPath(currentUser), { method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify(db) }); return !!(r && r.ok); } catch(e){ return false; }
 }
 
 // ====== 画面状態 ======
@@ -1019,7 +1039,7 @@ function render(){
   html += groupBarHtml();
   if(ui.tab==="prayer"){ html += prayerHtml(); html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; setupPrayerTimer(); return; }
 
-  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="mosque" && ui.tab!=="halal"){
+  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="mosque" && ui.tab!=="halal" && ui.tab!=="memo"){
     html += '<div class="card monthnav">'
       + '<button onclick="moveMonth(-1)">‹</button>'
       + '<div class="monthlabel">'+label+'</div>'
@@ -1040,6 +1060,8 @@ function render(){
     html += mosqueHtml();
   } else if(ui.tab==="halal"){
     html += halalHtml();
+  } else if(ui.tab==="memo"){
+    html += memoHtml();
   } else if(ui.tab==="market"){
     html += marketListHtml();
   } else if(isPur){
@@ -1078,7 +1100,7 @@ function render(){
     html += '<button class="addbtn dark" onclick="openSForm()">'+t("addSchedule")+'</button>';
   } else if(ui.tab==="parts"){
     html += '<button class="addbtn dark" onclick="openPForm()">'+t("addParts")+'</button>';
-  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="mosque" || ui.tab==="halal"){
+  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="mosque" || ui.tab==="halal" || ui.tab==="memo"){
     html += '';
   } else if(ui.tab==="market"){
     html += '<button class="addbtn dark" onclick="openMForm()">'+t("mktAdd")+'</button>';
@@ -1094,7 +1116,7 @@ function render(){
 
 // ====== タブのメニュー（ボタン1つにまとめる） ======
 // メニューに出すのは、TAB_DEFS の6つ。「お祈り・モスク」と「自動車」は、いくつかのページをまとめた入口（TAB_GROUPS）。
-var TAB_DEFS = [["pray","tabPray"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["car","tabCar"],["advisors","tabAdvisors"]];
+var TAB_DEFS = [["pray","tabPray"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["memo","tabMemo"],["car","tabCar"],["advisors","tabAdvisors"]];
 var TAB_GROUPS = {
   pray: [["prayer","tabPrayer"],["mosque","tabMosque"]],
   car:  [["rikuun","tabRikuun"],["purchase","tabPurchase"],["expense","tabExpense"],["estimate","tabEstimate"],["parts","tabParts"]]
@@ -1148,6 +1170,7 @@ document.addEventListener("keydown", function(e){
 });
 function tabBtn(key,text){ var on = (ui.tab===key) || (groupOf(ui.tab)===key); return '<button type="button" class="tab'+(on?" on":"")+'" onclick="setTab(\''+key+'\')">'+text+'</button>'; }
 function setTab(t2){
+  if(ui.tab==="memo") flushMemo();   // メモ帳を出るとき、書きかけを保存する
   // まとまり（「お祈り・モスク」「自動車」）を選んだら、その中で前に見ていたページ（なければ、最初のページ）を開く
   if(TAB_GROUPS[t2]){ var g0 = t2, last = ui.lastIn ? ui.lastIn[g0] : ""; t2 = (groupOf(last)===g0) ? last : TAB_GROUPS[g0][0][0]; }
   var g1 = groupOf(t2); if(g1){ ui.lastIn = ui.lastIn || {}; ui.lastIn[g1] = t2; }
@@ -1935,29 +1958,29 @@ const PRIVACY_URL = "/privacy.html";   // このサイトの中のページ。�
 function privacyUrl(){ return /^(https:\/\/|\/)[^\s<>"']+$/.test(PRIVACY_URL) ? PRIVACY_URL : ""; }
 const ACCL = {
   ja:{ btn:"アカウント", title:"アカウントと、きまり", signedIn:"ログイン中:", privacy:"🔒 プライバシーポリシー", del:"アカウントを削除",
-       delNote:"アカウントを削除すると、あなたの記録（経費・見積・仕入れ・部品・予定）、マーケットの出品、あなたが追加したモスクとハラールの店、ログイン用のアカウントが、すべて消えます。元に戻せません。",
-       conf1:"アカウントを削除しますか？\n\nあなたの記録（経費・見積・仕入れ・部品・予定）、マーケットの出品、あなたが追加したモスクとハラールの店が、すべて消えます。\n元に戻せません。",
+       delNote:"アカウントを削除すると、あなたの記録（経費・見積・仕入れ・部品・予定・メモ帳）、マーケットの出品、あなたが追加したモスクとハラールの店、ログイン用のアカウントが、すべて消えます。元に戻せません。",
+       conf1:"アカウントを削除しますか？\n\nあなたの記録（経費・見積・仕入れ・部品・予定・メモ帳）、マーケットの出品、あなたが追加したモスクとハラールの店が、すべて消えます。\n元に戻せません。",
        conf2:"本当に削除しますか？\n「OK」を押すと、すぐに消えます。", busy:"削除しています…",
        relogin:"安全のため、アカウントを消す前に、もう一度ログインが必要です。\n\n「OK」を押すと、ログアウトします。ログインし直したら、5分以内に、もう一度「アカウントを削除」を押してください。",
        failed:"削除できませんでした。電波のよい所で、もう一度ためしてください。（アカウントは、まだ残っています）",
        done:"アカウントを削除しました。ご利用ありがとうございました。", needLogin:"ログインし直してから、もう一度ためしてください。" },
   en:{ btn:"Account", title:"Account & rules", signedIn:"Signed in as", privacy:"🔒 Privacy policy", del:"Delete my account",
-       delNote:"Deleting your account removes all your records (expenses, estimates, purchases, parts, schedule), your Market listings, the mosques and halal places you added, and your login account. This cannot be undone.",
-       conf1:"Delete your account?\n\nAll your records (expenses, estimates, purchases, parts, schedule), your Market listings, and the mosques and halal places you added will be deleted.\nThis cannot be undone.",
+       delNote:"Deleting your account removes all your records (expenses, estimates, purchases, parts, schedule, notes), your Market listings, the mosques and halal places you added, and your login account. This cannot be undone.",
+       conf1:"Delete your account?\n\nAll your records (expenses, estimates, purchases, parts, schedule, notes), your Market listings, and the mosques and halal places you added will be deleted.\nThis cannot be undone.",
        conf2:"Are you sure?\nIf you press OK, everything is deleted right away.", busy:"Deleting…",
        relogin:"For your safety, you need to log in again before deleting your account.\n\nPress OK to log out. After you log in again, press \"Delete my account\" again within 5 minutes.",
        failed:"Could not delete. Please try again where the signal is good. (Your account still exists.)",
        done:"Your account has been deleted. Thank you for using this app.", needLogin:"Please log in again and try once more." },
   ar:{ btn:"الحساب", title:"الحساب والقواعد", signedIn:"تم تسجيل الدخول باسم", privacy:"🔒 سياسة الخصوصية", del:"حذف حسابي",
-       delNote:"حذف الحساب يزيل كل سجلاتك (المصروفات، عروض الأسعار، المشتريات، القطع، المواعيد)، وإعلاناتك في السوق، والمساجد والأماكن الحلال التي أضفتها، وحساب الدخول. لا يمكن التراجع.",
-       conf1:"هل تريد حذف حسابك؟\n\nسيتم حذف كل سجلاتك (المصروفات، عروض الأسعار، المشتريات، القطع، المواعيد)، وإعلاناتك في السوق، والمساجد والأماكن الحلال التي أضفتها.\nلا يمكن التراجع.",
+       delNote:"حذف الحساب يزيل كل سجلاتك (المصروفات، عروض الأسعار، المشتريات، القطع، المواعيد، الملاحظات)، وإعلاناتك في السوق، والمساجد والأماكن الحلال التي أضفتها، وحساب الدخول. لا يمكن التراجع.",
+       conf1:"هل تريد حذف حسابك؟\n\nسيتم حذف كل سجلاتك (المصروفات، عروض الأسعار، المشتريات، القطع، المواعيد، الملاحظات)، وإعلاناتك في السوق، والمساجد والأماكن الحلال التي أضفتها.\nلا يمكن التراجع.",
        conf2:"هل أنت متأكد؟\nإذا ضغطت «موافق» فسيُحذف كل شيء فوراً.", busy:"جارٍ الحذف…",
        relogin:"لأمانك، يجب تسجيل الدخول مرة أخرى قبل حذف الحساب.\n\nاضغط «موافق» لتسجيل الخروج. بعد تسجيل الدخول من جديد، اضغط «حذف حسابي» مرة أخرى خلال 5 دقائق.",
        failed:"تعذّر الحذف. يرجى المحاولة مرة أخرى في مكان إشارته جيدة. (حسابك ما زال موجوداً.)",
        done:"تم حذف حسابك. شكراً لاستخدامك التطبيق.", needLogin:"يرجى تسجيل الدخول من جديد ثم المحاولة مرة أخرى." },
   ur:{ btn:"اکاؤنٹ", title:"اکاؤنٹ اور اصول", signedIn:"لاگ اِن:", privacy:"🔒 پرائیویسی پالیسی", del:"میرا اکاؤنٹ حذف کریں",
-       delNote:"اکاؤنٹ حذف کرنے سے آپ کا تمام ریکارڈ (اخراجات، تخمینے، خریداری، پرزے، شیڈول)، مارکیٹ کے اشتہارات، آپ کی شامل کردہ مساجد اور حلال جگہیں، اور لاگ اِن اکاؤنٹ ختم ہو جائیں گے۔ یہ واپس نہیں ہو سکتا۔",
-       conf1:"کیا آپ اپنا اکاؤنٹ حذف کرنا چاہتے ہیں؟\n\nآپ کا تمام ریکارڈ (اخراجات، تخمینے، خریداری، پرزے، شیڈول)، مارکیٹ کے اشتہارات، اور آپ کی شامل کردہ مساجد اور حلال جگہیں حذف ہو جائیں گی۔\nیہ واپس نہیں ہو سکتا۔",
+       delNote:"اکاؤنٹ حذف کرنے سے آپ کا تمام ریکارڈ (اخراجات، تخمینے، خریداری، پرزے، شیڈول، نوٹس)، مارکیٹ کے اشتہارات، آپ کی شامل کردہ مساجد اور حلال جگہیں، اور لاگ اِن اکاؤنٹ ختم ہو جائیں گے۔ یہ واپس نہیں ہو سکتا۔",
+       conf1:"کیا آپ اپنا اکاؤنٹ حذف کرنا چاہتے ہیں؟\n\nآپ کا تمام ریکارڈ (اخراجات، تخمینے، خریداری، پرزے، شیڈول، نوٹس)، مارکیٹ کے اشتہارات، اور آپ کی شامل کردہ مساجد اور حلال جگہیں حذف ہو جائیں گی۔\nیہ واپس نہیں ہو سکتا۔",
        conf2:"کیا آپ کو یقین ہے؟\n«OK» دبانے پر سب کچھ فوراً حذف ہو جائے گا۔", busy:"حذف ہو رہا ہے…",
        relogin:"آپ کی حفاظت کے لیے، اکاؤنٹ حذف کرنے سے پہلے دوبارہ لاگ اِن ضروری ہے۔\n\n«OK» دبائیں تو لاگ آؤٹ ہو جائے گا۔ دوبارہ لاگ اِن کے بعد 5 منٹ کے اندر پھر «میرا اکاؤنٹ حذف کریں» دبائیں۔",
        failed:"حذف نہیں ہو سکا۔ اچھے سگنل والی جگہ پر دوبارہ کوشش کریں۔ (آپ کا اکاؤنٹ ابھی موجود ہے۔)",
@@ -2103,9 +2126,231 @@ function gcalUrl(s){
     const endH = String(eh).padStart(2,"0");
     dates = d+"T"+startH+startM+"00/"+ed+"T"+endH+startM+"00";
   } else {
-    dates = d+"/"+d; // 終日
+    // 終日：Googleカレンダーは、終わりの日を「次の日」で書く決まり（1日だけの予定になる）
+    const nx = new Date(Number(s.date.slice(0,4)), Number(s.date.slice(5,7))-1, Number(s.date.slice(8,10))+1);
+    dates = d+"/"+nx.getFullYear()+String(nx.getMonth()+1).padStart(2,"0")+String(nx.getDate()).padStart(2,"0");
   }
   return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(s.text||"") + "&dates=" + dates;
+}
+
+// ====== メモ帳（自分のメモ。日付ではじまる行は、予定表に入れられる。予定表から、Googleカレンダーへ） ======
+const MEMO_MAX = 3000;
+const MEMOL = {
+  ja:{ tab:"メモ帳", title:"メモ帳",
+       ph:"自由に書けます。\n\n行の最初に日付を書くと、予定表に入れられます。\n例：12/20 14:00 車検",
+       warn:"パスワードや口座番号など、大切な情報は、書かないでください。",
+       auto:"自動で保存されます", typing:"書いています…", saving:"保存しています…", saved:"保存しました",
+       offline:"このスマホには保存しました。インターネットには、まだです。", retry:"保存し直す",
+       toSched:"📅 予定表に入れる", hint:"行の最初に日付（例：12/20）を書くと、ここから予定表に入れられます。予定表からは、Googleカレンダーにも入れられます。",
+       mTitle:"予定表に入れる", mLead:"日付ではじまる行です。入れたい行に、チェックを付けてください。メモの文字は、変わりません。",
+       add:"選んだ予定を入れる", none:"チェックが、1つもありません。", done:"予定表に入っています",
+       added:"{n}件、予定表に入れました。", gcalNote:"Googleカレンダーには、青いボタンで、1件ずつ入れられます（開いた画面で「保存」を押します）。",
+       open:"予定表を見る" },
+  en:{ tab:"Notes", title:"Notes",
+       ph:"Write anything.\n\nStart a line with a date to send it to Schedule.\nExample: 12/20 14:00 Car inspection  (month/day)",
+       warn:"Please do not write passwords, bank account numbers or other sensitive information.",
+       auto:"Saved automatically", typing:"Typing…", saving:"Saving…", saved:"Saved",
+       offline:"Saved on this phone. Not yet saved online.", retry:"Save again",
+       toSched:"📅 Send to Schedule", hint:"Start a line with a date (for example 12/20 = month/day) and you can send it to Schedule from here. From Schedule you can also add it to Google Calendar.",
+       mTitle:"Send to Schedule", mLead:"These lines start with a date. Tick the ones you want to add. Your note is not changed.",
+       add:"Add the ticked lines", none:"Nothing is ticked.", done:"In Schedule",
+       added:"Added {n} to Schedule.", gcalNote:"Use the blue buttons to add them to Google Calendar one by one (press Save on the screen that opens).",
+       open:"Open Schedule" },
+  ar:{ tab:"ملاحظات", title:"ملاحظات",
+       ph:"اكتب ما تشاء.\n\nابدأ السطر بتاريخ لإرساله إلى المواعيد.\nمثال: 12/20 14:00 فحص السيارة  (شهر/يوم)",
+       warn:"يرجى عدم كتابة كلمات المرور أو أرقام الحسابات البنكية أو أي معلومات حساسة.",
+       auto:"يُحفظ تلقائياً", typing:"جارٍ الكتابة…", saving:"جارٍ الحفظ…", saved:"تم الحفظ",
+       offline:"تم الحفظ على هذا الهاتف. لم يُحفظ على الإنترنت بعد.", retry:"احفظ مرة أخرى",
+       toSched:"📅 أرسل إلى المواعيد", hint:"ابدأ السطر بتاريخ (مثلاً 12/20 = شهر/يوم) لتتمكن من إرساله إلى المواعيد من هنا. ومن المواعيد يمكنك إضافته إلى تقويم Google.",
+       mTitle:"أرسل إلى المواعيد", mLead:"هذه الأسطر تبدأ بتاريخ. ضع علامة على ما تريد إضافته. لن تتغير ملاحظتك.",
+       add:"أضف الأسطر المحددة", none:"لم تحدد أي سطر.", done:"موجود في المواعيد",
+       added:"تمت إضافة {n} إلى المواعيد.", gcalNote:"استخدم الأزرار الزرقاء لإضافتها إلى تقويم Google واحداً واحداً (اضغط «حفظ» في الشاشة التي تفتح).",
+       open:"افتح المواعيد" },
+  ur:{ tab:"نوٹس", title:"نوٹس",
+       ph:"جو چاہیں لکھیں۔\n\nسطر کے شروع میں تاریخ لکھیں تو اسے شیڈول میں بھیج سکتے ہیں۔\nمثال: 12/20 14:00 گاڑی کا معائنہ  (مہینہ/دن)",
+       warn:"براہِ کرم پاس ورڈ، بینک اکاؤنٹ نمبر یا دوسری حساس معلومات نہ لکھیں۔",
+       auto:"خود بخود محفوظ ہوتا ہے", typing:"لکھا جا رہا ہے…", saving:"محفوظ ہو رہا ہے…", saved:"محفوظ ہو گیا",
+       offline:"اس فون میں محفوظ ہو گیا۔ انٹرنیٹ پر ابھی محفوظ نہیں ہوا۔", retry:"دوبارہ محفوظ کریں",
+       toSched:"📅 شیڈول میں بھیجیں", hint:"سطر کے شروع میں تاریخ لکھیں (مثلاً 12/20 = مہینہ/دن) تو یہاں سے شیڈول میں بھیج سکتے ہیں۔ شیڈول سے گوگل کیلنڈر میں بھی شامل کر سکتے ہیں۔",
+       mTitle:"شیڈول میں بھیجیں", mLead:"یہ سطریں تاریخ سے شروع ہوتی ہیں۔ جو شامل کرنی ہیں ان پر نشان لگائیں۔ آپ کا نوٹ تبدیل نہیں ہوگا۔",
+       add:"نشان زدہ سطریں شامل کریں", none:"کوئی سطر منتخب نہیں۔", done:"شیڈول میں موجود ہے",
+       added:"{n} شیڈول میں شامل ہو گئے۔", gcalNote:"نیلے بٹن سے ایک ایک کر کے گوگل کیلنڈر میں شامل کریں (کھلنے والی اسکرین پر «محفوظ کریں» دبائیں)۔",
+       open:"شیڈول کھولیں" }
+};
+Object.keys(MEMOL).forEach(function(k){ if(L[k]) L[k].tabMemo = MEMOL[k].tab; });
+function memoT(){ return MEMOL[lang] || MEMOL.en; }
+function cleanMemo(m){ return (m && typeof m==="object" && typeof m.text==="string" && m.text.trim()) ? { text:m.text.slice(0, MEMO_MAX), at:Number(m.at)||0 } : null; }
+function memoText(){ return (db.memo && typeof db.memo.text==="string") ? db.memo.text.slice(0, MEMO_MAX) : ""; }
+
+// --- 自動の保存 ---
+let memoTimer = null, memoDirty = false, memoState = "";   // "" / "typing" / "saving" / "saved" / "offline"
+function memoStateHtml(){
+  const M = memoT();
+  if(memoState==="typing") return esc(M.typing);
+  if(memoState==="saving") return esc(M.saving);
+  if(memoState==="saved") return esc(M.saved);
+  if(memoState==="offline") return '<span class="warn">'+esc(M.offline)+'</span> <button type="button" class="memoretry" onclick="retryMemo()">'+esc(M.retry)+'</button>';
+  return esc(M.auto);
+}
+function setMemoState(s){ memoState = s; const el = document.getElementById("memo_state"); if(el) el.innerHTML = memoStateHtml(); }
+function onMemoInput(el){
+  let v = el.value;
+  if(v.length > MEMO_MAX){ v = v.slice(0, MEMO_MAX); el.value = v; }
+  db.memo = { text:v, at:Date.now() };       // 画面を描き直しても消えないよう、すぐ、手元の記録に入れる
+  memoDirty = true; setMemoState("typing");
+  if(memoTimer) clearTimeout(memoTimer);
+  memoTimer = setTimeout(flushMemo, 800);     // 書くのが止まって 0.8 秒で、保存する
+  const c = document.getElementById("memo_count"); if(c) c.textContent = v.length + "/" + MEMO_MAX;
+  const n = memoDateLines(v).length, b = document.getElementById("memo_tosched");
+  if(b){ b.disabled = !n; b.textContent = memoT().toSched + (n ? " (" + n + ")" : ""); }
+}
+async function flushMemo(){
+  if(memoTimer){ clearTimeout(memoTimer); memoTimer = null; }
+  if(!memoDirty) return;
+  memoDirty = false;
+  if(db.memo && !String(db.memo.text||"").trim()) delete db.memo;   // 空にしたら、メモごと消す
+  setMemoState("saving");
+  const ok = await save();
+  if(memoDirty) return;                        // 保存している間に、また書いた → 次の保存に任せる
+  setMemoState(ok ? "saved" : "offline");
+}
+function retryMemo(){ memoDirty = true; flushMemo(); }
+document.addEventListener("visibilitychange", function(){ if(document.visibilityState==="hidden") flushMemo(); });
+window.addEventListener("pagehide", function(){ flushMemo(); });
+
+// --- 日付ではじまる行を読む ---
+// 数字と記号だけを、半角にそろえる（文字の数は変えない＝元の行の、同じ位置から、文字を取り出せる）
+function memoNorm(s){
+  const MAP = { "／":"/", "－":"-", "．":".", "：":":", "（":"(", "）":")", "　":" " };
+  return String(s==null ? "" : s)
+    .replace(/[０-９]/g, function(c){ return String(c.charCodeAt(0) - 0xFF10); })
+    .replace(/[٠-٩]/g, function(c){ return String(c.charCodeAt(0) - 0x0660); })
+    .replace(/[۰-۹]/g, function(c){ return String(c.charCodeAt(0) - 0x06F0); })
+    .replace(/[／－．：（）　]/g, function(c){ return MAP[c]; });
+}
+function memoYmd(y, mo, d){
+  const dt = new Date(y, mo-1, d);
+  if(dt.getFullYear()!==y || dt.getMonth()!==mo-1 || dt.getDate()!==d) return "";
+  return y + "-" + String(mo).padStart(2,"0") + "-" + String(d).padStart(2,"0");
+}
+// メモの中から、{ date:"YYYY-MM-DD", time:"HH:MM"か"", text } を取り出す。年がない日付は、今日からいちばん近い先の日。
+function memoDateLines(text, todayYmd){
+  const out = [], seen = {};
+  const today = /^\d{4}-\d{2}-\d{2}$/.test(todayYmd||"") ? todayYmd : todayStr();
+  const ty = Number(today.slice(0,4));
+  const lines = String(text==null ? "" : text).split(/\r?\n/);
+  for(let i=0; i<lines.length && out.length<50; i++){
+    const raw = lines[i], norm = memoNorm(raw);
+    const lead = /^[\s・･\-*•●○◦▪■□☐☑✓✔]+/.exec(norm);
+    let pos = lead ? lead[0].length : 0;             // 元の行の、どこまで読んだか
+    const s = norm.slice(pos);
+    let y = 0, mo = 0, d = 0;
+    let m = /^(\d{4})\s*(?:[\/\-.]|年)\s*(\d{1,2})\s*(?:[\/\-.]|月)\s*(\d{1,2})(?:\s*日)?/.exec(s);
+    if(m){ y = Number(m[1]); mo = Number(m[2]); d = Number(m[3]); }
+    else {
+      m = /^(\d{1,2})\s*(?:\/|月)\s*(\d{1,2})(?:\s*日)?/.exec(s);
+      if(!m) continue;
+      mo = Number(m[1]); d = Number(m[2]);
+      if(mo>12 && d>=1 && d<=12 && m[0].indexOf("月")<0){ const sw = mo; mo = d; d = sw; }   // 「20/12」は、日/月 と読む（月が 13 以上は、ありえないため）
+    }
+    let rest = s.slice(m[0].length); pos += m[0].length;
+    if(/^\d/.test(rest) || /^\/\s*\d/.test(rest)) continue;          // 「1/2/3」「12/205」などは、日付と見ない
+    const wk = /^\s*\([^)\d]{1,8}\)/.exec(rest);                       // 「(金)」「(Fri)」
+    if(wk){ rest = rest.slice(wk[0].length); pos += wk[0].length; }
+    let time = "";
+    let tm = /^\s*(\d{1,2})(?:\s*:\s*(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)(?![a-z])/i.exec(rest);
+    if(tm){
+      let h = Number(tm[1]); const mi = Number(tm[2]||0), pm = /^p/i.test(tm[3]);
+      if(h>=1 && h<=12 && mi<=59){ if(pm && h<12) h += 12; if(!pm && h===12) h = 0; time = String(h).padStart(2,"0")+":"+String(mi).padStart(2,"0"); pos += tm[0].length; }
+    } else {
+      tm = /^\s*(\d{1,2})\s*:\s*(\d{2})(?!\d)/.exec(rest) || /^\s*(\d{1,2})\s*時(?!間)\s*(?:(\d{1,2})\s*分?|(半))?/.exec(rest);   // 「2時間」は、時刻ではない
+      if(tm){
+        const h = Number(tm[1]), mi = tm[3] ? 30 : Number(tm[2]||0);
+        if(h<=23 && mi<=59){ time = String(h).padStart(2,"0")+":"+String(mi).padStart(2,"0"); pos += tm[0].length; }
+      }
+    }
+    // 予定の文字は、元の行から、そのまま取る（全角のかっこなどを、変えない）
+    const txt = raw.slice(pos).replace(/^[\s:：、,。]+/, "").replace(/^[-–—－]\s+/, "").trim().slice(0, 200);
+    if(!txt) continue;                                                  // 文字のない行は、出さない
+    let ymd = "";
+    if(y){ if(y<2000 || y>2100) continue; ymd = memoYmd(y, mo, d); }
+    else { ymd = memoYmd(ty, mo, d); if(!ymd || ymd < today) ymd = memoYmd(ty+1, mo, d); }
+    if(!ymd) continue;                                                  // ありえない日付（13/40 など）
+    const key = ymd + " " + time + " " + txt;
+    if(seen[key]) continue; seen[key] = 1;
+    out.push({ date:ymd, time:time, text:txt });
+  }
+  return out;
+}
+function memoSchedExists(it){ return (db.schedules||[]).some(function(s){ return s.date===it.date && String(s.text||"").trim()===it.text; }); }
+function memoDateLabel(it){
+  const y = Number(it.date.slice(0,4)), mo = Number(it.date.slice(5,7)), d = Number(it.date.slice(8,10));
+  const dt = new Date(y, mo-1, d), other = (y!==new Date().getFullYear());
+  let s = it.date;
+  if(lang==="ja"){ s = (other ? y+"/" : "") + mo + "/" + d + "（" + "日月火水木金土".charAt(dt.getDay()) + "）"; }
+  else {
+    try { s = dt.toLocaleDateString(lang==="ar" ? "ar-u-nu-latn" : (lang==="ur" ? "ur-u-nu-latn" : "en-US"),
+      other ? { weekday:"short", month:"short", day:"numeric", year:"numeric" } : { weekday:"short", month:"short", day:"numeric" }); } catch(_){}
+  }
+  return s + (it.time ? " " + it.time : "");
+}
+
+// --- 画面 ---
+function memoHtml(){
+  const M = memoT(), txt = memoText(), n = memoDateLines(txt).length;
+  return '<div class="listhead">'+esc(M.title)+'</div>'
+    + '<div class="card memocard">'
+    + '<textarea id="memo_area" class="memoarea" maxlength="'+MEMO_MAX+'" placeholder="'+esc(M.ph)+'" aria-label="'+esc(M.title)+'" oninput="onMemoInput(this)" onblur="flushMemo()">\n'+esc(txt)+'</textarea>'
+    + '<div class="memostat"><span id="memo_state">'+memoStateHtml()+'</span><span id="memo_count" dir="ltr">'+txt.length+'/'+MEMO_MAX+'</span></div>'
+    + '<button type="button" id="memo_tosched" class="memotosched" onclick="openMemoSched(0)"'+(n ? '' : ' disabled')+'>'+esc(M.toSched)+(n ? ' ('+n+')' : '')+'</button>'
+    + '<div class="govnote memohint">'+esc(M.hint)+'</div>'
+    + '</div>'
+    + '<div class="govnote">'+esc(M.warn)+'</div>';
+}
+// 予定表に入れる行を選ぶ画面（入れたあとは、同じ画面に、Googleカレンダーのボタンが出る）
+let memoJump = "";
+function openMemoSched(addedCount){
+  flushMemo();
+  const M = memoT(), items = memoDateLines(memoText());
+  let rows = "", fresh = 0; memoJump = "";
+  items.forEach(function(it, i){
+    const ex = memoSchedExists(it);
+    if(!ex) fresh++;
+    if(!memoJump || it.date < memoJump) memoJump = it.date;
+    rows += '<div class="memorow">'
+      + (ex ? '<span class="mrcheck" aria-hidden="true">✅</span>' : '<input type="checkbox" id="ms_'+i+'" checked aria-label="'+esc(it.text)+'">')
+      + '<div class="mrbody"><span class="chip sky">'+esc(memoDateLabel(it))+'</span>'+(ex ? ' <span class="mrdone">'+esc(M.done)+'</span>' : '')
+      + '<div class="mrtext">'+esc(it.text)+'</div>'
+      + (ex ? '<a class="gcalbtn" href="'+esc(gcalUrl(it))+'" target="_blank" rel="noopener">'+t("gcal")+'</a>' : '')
+      + '</div></div>';
+  });
+  openModal('<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
+    + '<div class="sheethead"><h2>'+esc(M.mTitle)+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
+    + (addedCount ? '<div class="memoadded">'+esc(M.added.replace("{n}", addedCount))+'</div><div class="govnote">'+esc(M.gcalNote)+'</div>'
+                  : '<div class="govnote">'+esc(fresh ? M.mLead : M.gcalNote)+'</div>')
+    + '<div class="memorows">'+rows+'</div>'
+    + (fresh ? '<button class="submit dark" id="ms_add" onclick="addMemoSched()">'+esc(M.add)+'</button>' : '')
+    + ((addedCount || !fresh) ? '<button class="submit memoopen" id="ms_open" onclick="openSchedFromMemo()">'+esc(M.open)+'</button>' : '')
+    + '</div></div>');
+}
+function addMemoSched(){
+  const M = memoT(), items = memoDateLines(memoText()), base = Date.now();
+  let n = 0;
+  db.schedules = db.schedules || [];
+  items.forEach(function(it, i){
+    const box = document.getElementById("ms_"+i);
+    if(!box || !box.checked || memoSchedExists(it)) return;
+    db.schedules.push({ id: base + n, date: it.date, time: it.time, text: it.text });
+    n++;
+  });
+  if(!n){ alert(M.none); return; }
+  try { requestNotify(); } catch(_){}
+  save(); closeModal(); openMemoSched(n);
+}
+// 予定表を、入れた予定のある月で開く
+function openSchedFromMemo(){
+  if(/^\d{4}-\d{2}-\d{2}$/.test(memoJump)){ ui.y = Number(memoJump.slice(0,4)); ui.m = Number(memoJump.slice(5,7)); }
+  closeModal(); setTab("schedule");
 }
 
 // ====== バックアップ（書き出し・復元） ======
@@ -2137,7 +2382,8 @@ function importData(input){
       const d = JSON.parse(ev.target.result);
       if(!d || typeof d!=="object") throw 0;
       if(!confirm(t("confImport"))) return;
-      db = { expenses:d.expenses||[], estimates:d.estimates||[], vehicles:d.vehicles||[], schedules:d.schedules||[] };
+      db = { expenses:d.expenses||[], estimates:d.estimates||[], vehicles:d.vehicles||[], schedules:d.schedules||[], parts:d.parts||[] };
+      const mm = cleanMemo(d.memo); if(mm) db.memo = mm;
       save(); closeModal(); alert(t("importDone")); render();
     } catch(e){ alert(t("importErr")); }
   };
