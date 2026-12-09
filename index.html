@@ -174,7 +174,6 @@
   .memostat .warn { color:#b45309; }
   .memoretry { border:1px solid #b45309; background:#fff; color:#b45309; border-radius:999px; padding:6px 12px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; margin-top:4px; }
   .memotosched { width:100%; min-height:48px; border:none; border-radius:12px; padding:10px; background:#dbeafe; color:#1d4ed8; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; }
-  .memotosched[disabled] { background:#f1f5f9; color:#94a3b8; cursor:default; }
   .memohint { margin:10px 0 0; }
   .memorows { margin-bottom:14px; }
   .memorow { display:flex; align-items:flex-start; gap:10px; padding:12px 0; border-bottom:1px solid #e2e8f0; }
@@ -186,6 +185,16 @@
   .memorow .gcalbtn { padding:13px 10px; font-size:14px; min-height:46px; box-sizing:border-box; }
   .memoadded { font-size:16px; font-weight:700; color:#047857; margin-bottom:10px; }
   .submit.memoopen { background:#eff6ff; color:#1d4ed8; margin-top:10px; }
+  .memotop { margin-bottom:16px; }
+  .memohead { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+  .memohead .mh-name { font-size:15px; font-weight:700; color:#1e293b; }
+  .mh-fold { flex:none; border:1px solid #cbd5e1; background:#fff; color:#475569; border-radius:999px; padding:0 14px; min-height:44px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; white-space:nowrap; }
+  .memoarea.small { min-height:120px; }
+  .memowarn { font-size:12px; color:#64748b; margin-top:8px; line-height:1.5; }
+  .memofold { display:flex; align-items:center; gap:8px; width:100%; min-height:52px; padding:8px 14px; margin-bottom:16px; border:none; cursor:pointer; font-family:inherit; text-align:start; font-size:14px; color:#1e293b; }
+  .memofold .mf-name { flex:none; font-weight:700; white-space:nowrap; }
+  .memofold .mf-pv { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#64748b; }
+  .memofold .mf-open { flex:none; white-space:nowrap; color:#1d4ed8; font-weight:600; font-size:13px; }
   .advlead { font-size:14px; line-height:1.6; color:#1e293b; padding:14px 16px; margin-bottom:12px; }
   .advlead .free { margin-top:8px; font-size:12.5px; color:#475569; background:#f1f5f9; border-radius:10px; padding:8px 10px; }
   .advcard { padding:16px; margin-bottom:12px; }
@@ -630,7 +639,7 @@ function useLocation(){
   // うまくいかなかったとき：ボタンを元に戻して、理由に合った案内を出す（1回だけ）
   function fail(denied){
     if(failed || seq!==locSeq) return;
-    failed = true; locBusy = false; render();
+    failed = true; locBusy = false; renderKeepMemo();
     alert(t(denied ? "locDenied" : "locFail"));
   }
   locBusy = true; render();
@@ -641,7 +650,7 @@ function useLocation(){
     if(seq===locSeq) locBusy = false;
     const tz = -new Date().getTimezoneOffset()/60;
     prayerLoc = { name:"", here:true, near:nearestCity(pos.coords.latitude,pos.coords.longitude), lat:pos.coords.latitude, lng:pos.coords.longitude, tz:tz };
-    savePrayerLoc(); render();
+    savePrayerLoc(); renderKeepMemo();
   }, function(err){
     clearTimeout(guard);
     fail(!!err && err.code===1);
@@ -667,7 +676,7 @@ function computePrayer(lat,lng,tz,dateObj){
   return { fajr:Tm(-18,-1), sunrise:Tm(-0.833,-1), dhuhr:dhuhr, asr:(asrT===null?null:dhuhr+asrT), maghrib:Tm(-0.833,1), isha:Tm(-17,1) };
 }
 function hm(h){ if(h===null||isNaN(h)) return "--:--"; h=fixH(h); let hh=Math.floor(h); let mm=Math.round((h-hh)*60); if(mm===60){mm=0;hh=(hh+1)%24;} return String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0"); }
-function setupPrayerTimer(){ if(prayerTimer) clearInterval(prayerTimer); prayerTimer=setInterval(function(){ if(currentUser && !isAdmin && ui.tab==="prayer"){ render(); } else { clearInterval(prayerTimer); prayerTimer=null; } }, 60000); }
+function setupPrayerTimer(){ if(prayerTimer) clearInterval(prayerTimer); prayerTimer=setInterval(function(){ if(currentUser && !isAdmin && ui.tab==="prayer"){ renderKeepMemo(); } else { clearInterval(prayerTimer); prayerTimer=null; } }, 60000); }
 function prayerHtml(){
   let h='';
   h += '<div class="card" style="padding:14px;margin-bottom:16px;">';
@@ -1037,7 +1046,7 @@ function render(){
 
   html += tabsHtml();
   html += groupBarHtml();
-  if(ui.tab==="prayer"){ html += prayerHtml(); html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; setupPrayerTimer(); return; }
+  if(ui.tab==="prayer"){ html += memoTopHtml(); html += '<div id="praybox">'+prayerHtml()+'</div>'; html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; setupPrayerTimer(); return; }
 
   if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="mosque" && ui.tab!=="halal" && ui.tab!=="memo"){
     html += '<div class="card monthnav">'
@@ -1170,7 +1179,7 @@ document.addEventListener("keydown", function(e){
 });
 function tabBtn(key,text){ var on = (ui.tab===key) || (groupOf(ui.tab)===key); return '<button type="button" class="tab'+(on?" on":"")+'" onclick="setTab(\''+key+'\')">'+text+'</button>'; }
 function setTab(t2){
-  if(ui.tab==="memo") flushMemo();   // メモ帳を出るとき、書きかけを保存する
+  flushMemo();   // ページを出るとき、書きかけのメモを保存する
   // まとまり（「お祈り・モスク」「自動車」）を選んだら、その中で前に見ていたページ（なければ、最初のページ）を開く
   if(TAB_GROUPS[t2]){ var g0 = t2, last = ui.lastIn ? ui.lastIn[g0] : ""; t2 = (groupOf(last)===g0) ? last : TAB_GROUPS[g0][0][0]; }
   var g1 = groupOf(t2); if(g1){ ui.lastIn = ui.lastIn || {}; ui.lastIn[g1] = t2; }
@@ -2137,6 +2146,7 @@ function gcalUrl(s){
 const MEMO_MAX = 3000;
 const MEMOL = {
   ja:{ tab:"メモ帳", title:"メモ帳",
+       fold:"小さくする", unfold:"開く", tap:"（押して、書く）", noLines:"日付ではじまる行が、まだ、ありません。",
        ph:"自由に書けます。\n\n行の最初に日付を書くと、予定表に入れられます。\n例：12/20 14:00 車検",
        warn:"パスワードや口座番号など、大切な情報は、書かないでください。",
        auto:"自動で保存されます", typing:"書いています…", saving:"保存しています…", saved:"保存しました",
@@ -2147,6 +2157,7 @@ const MEMOL = {
        added:"{n}件、予定表に入れました。", gcalNote:"Googleカレンダーには、青いボタンで、1件ずつ入れられます（開いた画面で「保存」を押します）。",
        open:"予定表を見る" },
   en:{ tab:"Notes", title:"Notes",
+       fold:"Hide", unfold:"Open", tap:"(tap to write)", noLines:"No line starts with a date yet.",
        ph:"Write anything.\n\nStart a line with a date to send it to Schedule.\nExample: 12/20 14:00 Car inspection  (month/day)",
        warn:"Please do not write passwords, bank account numbers or other sensitive information.",
        auto:"Saved automatically", typing:"Typing…", saving:"Saving…", saved:"Saved",
@@ -2157,6 +2168,7 @@ const MEMOL = {
        added:"Added {n} to Schedule.", gcalNote:"Use the blue buttons to add them to Google Calendar one by one (press Save on the screen that opens).",
        open:"Open Schedule" },
   ar:{ tab:"ملاحظات", title:"ملاحظات",
+       fold:"إخفاء", unfold:"فتح", tap:"(اضغط للكتابة)", noLines:"لا يوجد سطر يبدأ بتاريخ بعد.",
        ph:"اكتب ما تشاء.\n\nابدأ السطر بتاريخ لإرساله إلى المواعيد.\nمثال: 12/20 14:00 فحص السيارة  (شهر/يوم)",
        warn:"يرجى عدم كتابة كلمات المرور أو أرقام الحسابات البنكية أو أي معلومات حساسة.",
        auto:"يُحفظ تلقائياً", typing:"جارٍ الكتابة…", saving:"جارٍ الحفظ…", saved:"تم الحفظ",
@@ -2167,6 +2179,7 @@ const MEMOL = {
        added:"تمت إضافة {n} إلى المواعيد.", gcalNote:"استخدم الأزرار الزرقاء لإضافتها إلى تقويم Google واحداً واحداً (اضغط «حفظ» في الشاشة التي تفتح).",
        open:"افتح المواعيد" },
   ur:{ tab:"نوٹس", title:"نوٹس",
+       fold:"چھپائیں", unfold:"کھولیں", tap:"(لکھنے کے لیے دبائیں)", noLines:"ابھی کوئی سطر تاریخ سے شروع نہیں ہوتی۔",
        ph:"جو چاہیں لکھیں۔\n\nسطر کے شروع میں تاریخ لکھیں تو اسے شیڈول میں بھیج سکتے ہیں۔\nمثال: 12/20 14:00 گاڑی کا معائنہ  (مہینہ/دن)",
        warn:"براہِ کرم پاس ورڈ، بینک اکاؤنٹ نمبر یا دوسری حساس معلومات نہ لکھیں۔",
        auto:"خود بخود محفوظ ہوتا ہے", typing:"لکھا جا رہا ہے…", saving:"محفوظ ہو رہا ہے…", saved:"محفوظ ہو گیا",
@@ -2202,7 +2215,7 @@ function onMemoInput(el){
   memoTimer = setTimeout(flushMemo, 800);     // 書くのが止まって 0.8 秒で、保存する
   const c = document.getElementById("memo_count"); if(c) c.textContent = v.length + "/" + MEMO_MAX;
   const n = memoDateLines(v).length, b = document.getElementById("memo_tosched");
-  if(b){ b.disabled = !n; b.textContent = memoT().toSched + (n ? " (" + n + ")" : ""); }
+  if(b){ b.textContent = memoT().toSched + (n ? " (" + n + ")" : ""); }
 }
 async function flushMemo(){
   if(memoTimer){ clearTimeout(memoTimer); memoTimer = null; }
@@ -2302,16 +2315,60 @@ function memoHtml(){
     + '<div class="card memocard">'
     + '<textarea id="memo_area" class="memoarea" maxlength="'+MEMO_MAX+'" placeholder="'+esc(M.ph)+'" aria-label="'+esc(M.title)+'" oninput="onMemoInput(this)" onblur="flushMemo()">\n'+esc(txt)+'</textarea>'
     + '<div class="memostat"><span id="memo_state">'+memoStateHtml()+'</span><span id="memo_count" dir="ltr">'+txt.length+'/'+MEMO_MAX+'</span></div>'
-    + '<button type="button" id="memo_tosched" class="memotosched" onclick="openMemoSched(0)"'+(n ? '' : ' disabled')+'>'+esc(M.toSched)+(n ? ' ('+n+')' : '')+'</button>'
+    + memoSchedBtnHtml(n)
     + '<div class="govnote memohint">'+esc(M.hint)+'</div>'
     + '</div>'
     + '<div class="govnote">'+esc(M.warn)+'</div>';
+}
+function memoSchedBtnHtml(n){ return '<button type="button" id="memo_tosched" class="memotosched" onclick="openMemoSched(0)">'+esc(memoT().toSched)+(n ? ' ('+n+')' : '')+'</button>'; }
+// --- TOPページ（お祈りのページ）の上に出す、小さいメモ帳。中身は、メニューの「メモ帳」と同じ1枚 ---
+function memoFolded(){ if(ui.memoFold===undefined){ try { ui.memoFold = localStorage.getItem("car-memo-fold")==="1"; } catch(_){ ui.memoFold = false; } } return !!ui.memoFold; }
+function toggleMemoFold(){
+  flushMemo();
+  ui.memoFold = !memoFolded();
+  try { if(ui.memoFold) localStorage.setItem("car-memo-fold","1"); else localStorage.removeItem("car-memo-fold"); } catch(_){}
+  render();
+  const el = document.getElementById(ui.memoFold ? "memo_fold" : "memo_area");
+  if(el){ try { el.focus(); } catch(_){} }
+}
+function memoPreview(){
+  const lines = memoText().split(/\r?\n/);
+  for(let i=0; i<lines.length; i++){ const s = lines[i].trim(); if(s) return s.length>40 ? s.slice(0,40)+"…" : s; }
+  return "";
+}
+function memoTopHtml(){
+  const M = memoT(), txt = memoText(), n = memoDateLines(txt).length;
+  if(memoFolded()){
+    return '<button type="button" class="card memofold" id="memo_fold" onclick="toggleMemoFold()" aria-expanded="false">'
+      + '<span class="mf-name">📝 '+esc(M.title)+'</span><span class="mf-pv">'+esc(memoPreview() || M.tap)+'</span><span class="mf-open">'+esc(M.unfold)+' ▼</span></button>';
+  }
+  return '<div class="card memocard memotop">'
+    + '<div class="memohead"><span class="mh-name">📝 '+esc(M.title)+'</span>'
+    + '<button type="button" class="mh-fold" id="memo_fold" onclick="toggleMemoFold()" aria-expanded="true">'+esc(M.fold)+' ▲</button></div>'
+    + '<textarea id="memo_area" class="memoarea small" maxlength="'+MEMO_MAX+'" placeholder="'+esc(M.ph)+'" aria-label="'+esc(M.title)+'" oninput="onMemoInput(this)" onblur="flushMemo()">\n'+esc(txt)+'</textarea>'
+    + '<div class="memostat"><span id="memo_state">'+memoStateHtml()+'</span><span id="memo_count" dir="ltr">'+txt.length+'/'+MEMO_MAX+'</span></div>'
+    + memoSchedBtnHtml(n)
+    + '<div class="memowarn">'+esc(M.warn)+'</div>'
+    + '</div>';
+}
+// メモを書いている間は、お祈りの所だけを描き直す（ページ全体を描き直すと、書いている途中の文字入力が切れるため）
+function renderKeepMemo(){
+  const a = document.activeElement, box = document.getElementById("praybox");
+  if(ui.tab==="prayer" && a && a.id==="memo_area" && box){ box.innerHTML = prayerHtml(); return; }
+  render();
 }
 // 予定表に入れる行を選ぶ画面（入れたあとは、同じ画面に、Googleカレンダーのボタンが出る）
 let memoJump = "";
 function openMemoSched(addedCount){
   flushMemo();
   const M = memoT(), items = memoDateLines(memoText());
+  if(!items.length){                                   // 日付の行が、まだない → 書き方を案内する
+    openModal('<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
+      + '<div class="sheethead"><h2>'+esc(M.mTitle)+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
+      + '<div class="memoadded memonone" style="color:#b45309;">'+esc(M.noLines)+'</div><div class="govnote">'+esc(M.hint)+'</div>'
+      + '</div></div>');
+    return;
+  }
   let rows = "", fresh = 0; memoJump = "";
   items.forEach(function(it, i){
     const ex = memoSchedExists(it);
