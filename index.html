@@ -190,11 +190,6 @@
   .mh-fold { flex:none; border:1px solid #cbd5e1; background:#fff; color:#475569; border-radius:999px; padding:0 14px; min-height:44px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; white-space:nowrap; }
   .memoarea.small { min-height:120px; max-height:60vh; }
   .memowarn { font-size:12px; color:#64748b; margin-top:8px; line-height:1.5; }
-  .memokeep { width:100%; min-height:46px; margin-top:8px; border:1px solid #cbd5e1; border-radius:12px; padding:8px 10px; background:#fff; color:#1e293b; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; }
-  .keepopen { display:block; text-align:center; text-decoration:none; box-sizing:border-box; margin-top:0; }
-  .keepalt { margin-top:14px; }
-  .keepmsg { min-height:20px; margin-top:10px; font-size:14px; font-weight:700; color:#047857; }
-  .keepmsg.ng { color:#b45309; }
   .memofold { display:flex; align-items:center; gap:8px; width:100%; min-height:52px; padding:8px 14px; margin-bottom:16px; border:none; cursor:pointer; font-family:inherit; text-align:start; font-size:14px; color:#1e293b; }
   .memofold .mf-name { flex:none; font-weight:700; white-space:nowrap; }
   .memofold .mf-pv { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#64748b; }
@@ -2148,14 +2143,6 @@ function gcalUrl(s){
 const MEMO_MAX = 3000;
 const MEMOL = {
   ja:{ title:"メモ帳",
-       keepBtn:"💡 Google Keep に送る", keepTitle:"Google Keep に送る",
-       keepHow:"下のボタンを押すと、共有の画面が出ます。その中から「Keep メモ」（黄色い電球のマーク）を選んでください。このメモが、Google Keep の新しいメモになります。",
-       keepShare:"📤 共有の画面を開く", keepCopy:"📋 コピーして、Google Keep を開く",
-       keepAlt:"「Keep メモ」が出てこないときは、こちら。メモをコピーして、Google Keep を開きます。開いたら、貼り付けてください。",
-       keepAltOnly:"下のボタンを押すと、メモをコピーして、Google Keep を開きます。開いたら、貼り付けてください。",
-       keepCopied:"コピーしました。Google Keep に、貼り付けてください。", keepCopyFail:"コピーできませんでした。メモの文字を、長押しで選んで、コピーしてください。",
-       keepShareFail:"共有の画面を開けませんでした。下のボタンを使ってください。", keepEmpty:"メモが、まだ空です。",
-       keepNote:"自動では、つながりません。あとでメモを直したときは、もう一度送ってください。",
        fold:"小さくする", unfold:"開く", tap:"（押して、書く）", noLines:"日付ではじまる行が、まだ、ありません。",
        ph:"自由に書けます。\n\n行の最初に日付を書くと、予定表に入れられます。\n例：12/20 14:00 車検",
        warn:"パスワードや口座番号など、大切な情報は、書かないでください。",
@@ -2167,14 +2154,6 @@ const MEMOL = {
        added:"{n}件、予定表に入れました。", gcalNote:"Googleカレンダーには、青いボタンで、1件ずつ入れられます（開いた画面で「保存」を押します）。",
        open:"予定表を見る" },
   en:{ title:"Notes",
-       keepBtn:"💡 Send to Google Keep", keepTitle:"Send to Google Keep",
-       keepHow:"Press the button below to open the share screen, then choose “Keep Notes” (the yellow light-bulb icon). This note becomes a new note in Google Keep.",
-       keepShare:"📤 Open the share screen", keepCopy:"📋 Copy and open Google Keep",
-       keepAlt:"If “Keep Notes” is not shown, use this instead: it copies the note and opens Google Keep. Paste it there.",
-       keepAltOnly:"The button below copies the note and opens Google Keep. Paste it there.",
-       keepCopied:"Copied. Paste it in Google Keep.", keepCopyFail:"Could not copy. Please press and hold the note text to select and copy it.",
-       keepShareFail:"Could not open the share screen. Please use the button below.", keepEmpty:"The note is still empty.",
-       keepNote:"It does not sync automatically. If you change the note later, send it again.",
        fold:"Hide", unfold:"Open", tap:"(tap to write)", noLines:"No line starts with a date yet.",
        ph:"Write anything.\n\nStart a line with a date to send it to Schedule.\nExample: 12/20 14:00 Car inspection  (month/day)",
        warn:"Please do not write passwords, bank account numbers or other sensitive information.",
@@ -2186,14 +2165,6 @@ const MEMOL = {
        added:"Added {n} to Schedule.", gcalNote:"Use the blue buttons to add them to Google Calendar one by one (press Save on the screen that opens).",
        open:"Open Schedule" },
   ar:{ title:"ملاحظات",
-       keepBtn:"💡 أرسل إلى Google Keep", keepTitle:"أرسل إلى Google Keep",
-       keepHow:"اضغط الزر أدناه لفتح شاشة المشاركة، ثم اختر «Keep» (أيقونة المصباح الأصفر). ستصبح هذه الملاحظة ملاحظة جديدة في Google Keep.",
-       keepShare:"📤 افتح شاشة المشاركة", keepCopy:"📋 انسخ وافتح Google Keep",
-       keepAlt:"إذا لم يظهر «Keep»، استخدم هذا: ينسخ الملاحظة ويفتح Google Keep. الصقها هناك.",
-       keepAltOnly:"الزر أدناه ينسخ الملاحظة ويفتح Google Keep. الصقها هناك.",
-       keepCopied:"تم النسخ. الصقها في Google Keep.", keepCopyFail:"تعذّر النسخ. اضغط مطولاً على نص الملاحظة لتحديده ونسخه.",
-       keepShareFail:"تعذّر فتح شاشة المشاركة. استخدم الزر أدناه.", keepEmpty:"الملاحظة فارغة.",
-       keepNote:"لا تتم المزامنة تلقائياً. إذا عدّلت الملاحظة لاحقاً، أرسلها مرة أخرى.",
        fold:"إخفاء", unfold:"فتح", tap:"(اضغط للكتابة)", noLines:"لا يوجد سطر يبدأ بتاريخ بعد.",
        ph:"اكتب ما تشاء.\n\nابدأ السطر بتاريخ لإرساله إلى المواعيد.\nمثال: 12/20 14:00 فحص السيارة  (شهر/يوم)",
        warn:"يرجى عدم كتابة كلمات المرور أو أرقام الحسابات البنكية أو أي معلومات حساسة.",
@@ -2205,14 +2176,6 @@ const MEMOL = {
        added:"تمت إضافة {n} إلى المواعيد.", gcalNote:"استخدم الأزرار الزرقاء لإضافتها إلى تقويم Google واحداً واحداً (اضغط «حفظ» في الشاشة التي تفتح).",
        open:"افتح المواعيد" },
   ur:{ title:"نوٹس",
-       keepBtn:"💡 Google Keep میں بھیجیں", keepTitle:"Google Keep میں بھیجیں",
-       keepHow:"نیچے والا بٹن دبائیں تو شیئر اسکرین کھلے گی، پھر «Keep Notes» (پیلے بلب کا نشان) منتخب کریں۔ یہ نوٹ Google Keep میں نیا نوٹ بن جائے گا۔",
-       keepShare:"📤 شیئر اسکرین کھولیں", keepCopy:"📋 کاپی کریں اور Google Keep کھولیں",
-       keepAlt:"اگر «Keep Notes» نظر نہ آئے تو یہ استعمال کریں: نوٹ کاپی ہو کر Google Keep کھل جائے گا۔ وہاں پیسٹ کریں۔",
-       keepAltOnly:"نیچے والا بٹن نوٹ کاپی کر کے Google Keep کھولتا ہے۔ وہاں پیسٹ کریں۔",
-       keepCopied:"کاپی ہو گیا۔ Google Keep میں پیسٹ کریں۔", keepCopyFail:"کاپی نہیں ہو سکا۔ نوٹ کے متن کو دبا کر رکھیں، منتخب کریں اور کاپی کریں۔",
-       keepShareFail:"شیئر اسکرین نہیں کھل سکی۔ نیچے والا بٹن استعمال کریں۔", keepEmpty:"نوٹ ابھی خالی ہے۔",
-       keepNote:"یہ خود بخود ہم آہنگ نہیں ہوتا۔ بعد میں نوٹ بدلیں تو دوبارہ بھیجیں۔",
        fold:"چھپائیں", unfold:"کھولیں", tap:"(لکھنے کے لیے دبائیں)", noLines:"ابھی کوئی سطر تاریخ سے شروع نہیں ہوتی۔",
        ph:"جو چاہیں لکھیں۔\n\nسطر کے شروع میں تاریخ لکھیں تو اسے شیڈول میں بھیج سکتے ہیں۔\nمثال: 12/20 14:00 گاڑی کا معائنہ  (مہینہ/دن)",
        warn:"براہِ کرم پاس ورڈ، بینک اکاؤنٹ نمبر یا دوسری حساس معلومات نہ لکھیں۔",
@@ -2377,57 +2340,8 @@ function memoTopHtml(){
     + '<textarea id="memo_area" class="memoarea small" maxlength="'+MEMO_MAX+'" placeholder="'+esc(M.ph)+'" aria-label="'+esc(M.title)+'" oninput="onMemoInput(this)" onblur="flushMemo()">\n'+esc(txt)+'</textarea>'
     + '<div class="memostat"><span id="memo_state">'+memoStateHtml()+'</span><span id="memo_count" dir="ltr">'+txt.length+'/'+MEMO_MAX+'</span></div>'
     + memoSchedBtnHtml(n)
-    + '<button type="button" id="memo_keep" class="memokeep" onclick="openKeepSheet()">'+esc(M.keepBtn)+'</button>'
     + '<div class="memowarn">'+esc(M.warn)+'</div>'
     + '</div>';
-}
-// --- Google Keep（Google のメモ帳）へ送る ---
-// 自動では、つなげられない（Google は、個人のアカウント向けに、Keep をつなぐ仕組みを出していない）。
-// そこで、スマホの「共有」の画面で Keep を選んでもらうか、コピーして Keep を開いて貼り付けてもらう。
-const KEEP_URL = "https://keep.google.com/";
-function canShareText(){ return typeof navigator!=="undefined" && typeof navigator.share==="function"; }
-function openKeepSheet(){
-  flushMemo();
-  const M = memoT(), txt = memoText().trim();
-  if(!txt){ alert(M.keepEmpty); return; }
-  const share = canShareText();
-  openModal('<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
-    + '<div class="sheethead"><h2>'+esc(M.keepTitle)+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
-    + (share ? '<div class="govnote">'+esc(M.keepHow)+'</div><button class="submit dark" id="keep_share" onclick="shareMemoKeep()">'+esc(M.keepShare)+'</button>' : '')
-    + '<div class="govnote'+(share ? ' keepalt' : '')+'">'+esc(share ? M.keepAlt : M.keepAltOnly)+'</div>'
-    + '<a class="submit memoopen keepopen" id="keep_open" href="'+KEEP_URL+'" target="_blank" rel="noopener" onclick="copyMemoKeep()">'+esc(M.keepCopy)+'</a>'
-    + '<div id="keep_msg" class="keepmsg" role="status"></div>'
-    + '<div class="memowarn">'+esc(M.keepNote)+'</div>'
-    + '</div></div>');
-}
-function keepMsg(text, ok){ const el = document.getElementById("keep_msg"); if(el){ el.textContent = text; el.className = "keepmsg" + (ok ? "" : " ng"); } }
-function shareMemoKeep(){
-  const M = memoT(), txt = memoText().trim();
-  if(!txt || !canShareText()) return;
-  let p;
-  try { p = navigator.share({ title: M.title, text: txt }); } catch(e){ p = Promise.reject(e); }
-  Promise.resolve(p).then(function(){ closeModal(); }, function(e){
-    if(e && e.name==="AbortError") return;        // 共有の画面を、何も選ばずに閉じた
-    keepMsg(M.keepShareFail, false);
-  });
-}
-function memoCopyOld(txt){                         // 古いスマホ用の、コピーのしかた
-  try {
-    const ta = document.createElement("textarea"); ta.value = txt; ta.setAttribute("readonly", "");
-    ta.style.position = "fixed"; ta.style.top = "0"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select();
-    const ok = document.execCommand("copy"); ta.remove(); return !!ok;
-  } catch(e){ return false; }
-}
-// リンク（Google Keep を開く）を押したときに、メモをコピーする。リンクは、そのまま開く。
-function copyMemoKeep(){
-  const M = memoT(), txt = memoText().trim();
-  const done = function(ok){ keepMsg(ok ? M.keepCopied : M.keepCopyFail, ok); };
-  try {
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(function(){ done(true); }, function(){ done(memoCopyOld(txt)); });
-    } else { done(memoCopyOld(txt)); }
-  } catch(e){ done(memoCopyOld(txt)); }
 }
 // メモを書いている間は、お祈りの所だけを描き直す（ページ全体を描き直すと、書いている途中の文字入力が切れるため）
 function renderKeepMemo(){
