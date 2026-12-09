@@ -30,6 +30,9 @@
   .tabmenu.open { display:grid; }
   .tab { min-width:0; min-height:48px; text-align:center; border:none; background:#f1f5f9; border-radius:10px; padding:10px 6px; font-size:15px; font-weight:600; color:#334155; cursor:pointer; font-family:inherit; }
   .tab.on { background:#1e293b; color:#fff; }
+  .carbar { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:6px; margin-bottom:16px; }
+  .cartab { min-width:0; min-height:46px; border:none; background:#f1f5f9; border-radius:10px; padding:8px 4px; font-size:14px; font-weight:600; line-height:1.3; color:#334155; cursor:pointer; font-family:inherit; overflow-wrap:anywhere; }
+  .cartab.on { background:#1e293b; color:#fff; }
   .monthnav { display:flex; align-items:center; justify-content:space-between; padding:8px; margin-bottom:16px; }
   .monthnav button { border:none; background:none; padding:8px; border-radius:12px; color:#64748b; cursor:pointer; font-size:20px; }
   .monthnav button:hover { background:#f1f5f9; }
@@ -1009,6 +1012,7 @@ function render(){
   html += verifyBarHtml();
 
   html += tabsHtml();
+  if(isCarTab(ui.tab)) html += carBarHtml();
   if(ui.tab==="prayer"){ html += prayerHtml(); html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; setupPrayerTimer(); return; }
 
   if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="mosque" && ui.tab!=="halal"){
@@ -1085,10 +1089,24 @@ function render(){
 }
 
 // ====== タブのメニュー（ボタン1つにまとめる） ======
-var TAB_DEFS = [["prayer","tabPrayer"],["mosque","tabMosque"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["expense","tabExpense"],["estimate","tabEstimate"],["purchase","tabPurchase"],["parts","tabParts"],["rikuun","tabRikuun"],["advisors","tabAdvisors"]];
+// 「自動車」は、車の仕事のページ（CAR_TABS）をまとめた入口。メニューには「自動車」1つだけを出す。
+var TAB_DEFS = [["prayer","tabPrayer"],["mosque","tabMosque"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["car","tabCar"],["advisors","tabAdvisors"]];
+var CAR_TABS = [["rikuun","tabRikuun"],["purchase","tabPurchase"],["expense","tabExpense"],["estimate","tabEstimate"],["parts","tabParts"]];
+var CARL = { ja:"自動車", en:"Cars", ar:"السيارات", ur:"گاڑیاں" };
+Object.keys(CARL).forEach(function(k){ if(L[k]) L[k].tabCar = CARL[k]; });
+function isCarTab(k){ for(var i=0;i<CAR_TABS.length;i++){ if(CAR_TABS[i][0]===k) return true; } return false; }
+// 「自動車」の中の、5つのページを切りかえるボタン
+function carBarHtml(){
+  var h = '<div class="card carbar" role="group" aria-label="'+esc(t("tabCar"))+'">';
+  for(var i=0;i<CAR_TABS.length;i++){
+    var k = CAR_TABS[i][0], on = (ui.tab===k);
+    h += '<button type="button" class="cartab'+(on?" on":"")+'"'+(on?' aria-current="page"':"")+' onclick="setTab(\''+k+'\')">'+t(CAR_TABS[i][1])+'</button>';
+  }
+  return h + '</div>';
+}
 function tabsHtml(){
-  var cur = TAB_DEFS[0];
-  for(var i=0;i<TAB_DEFS.length;i++){ if(TAB_DEFS[i][0]===ui.tab){ cur = TAB_DEFS[i]; break; } }
+  var cur = TAB_DEFS[0], curKey = isCarTab(ui.tab) ? "car" : ui.tab;
+  for(var i=0;i<TAB_DEFS.length;i++){ if(TAB_DEFS[i][0]===curKey){ cur = TAB_DEFS[i]; break; } }
   var open = !!ui.menuOpen;
   var items = "";
   for(var j=0;j<TAB_DEFS.length;j++){ items += tabBtn(TAB_DEFS[j][0], t(TAB_DEFS[j][1])); }
@@ -1112,8 +1130,12 @@ document.addEventListener("click", function(e){
 document.addEventListener("keydown", function(e){
   if(e.key==="Escape" && ui.menuOpen){ setMenuOpen(false); var b=document.getElementById("tabmenubtn"); if(b) b.focus(); }
 });
-function tabBtn(key,text){ return '<button type="button" class="tab'+(ui.tab===key?" on":"")+'" onclick="setTab(\''+key+'\')">'+text+'</button>'; }
-function setTab(t2){ ui.tab=t2; ui.menuOpen=false; render(); if(t2==="market"){ loadMarket().then(function(){ if(ui.tab==="market") render(); }); } if(t2==="mosque"){ openMosqueTab(); } if(t2==="halal"){ openHalalTab(); } }
+function tabBtn(key,text){ var on = (ui.tab===key) || (key==="car" && isCarTab(ui.tab)); return '<button type="button" class="tab'+(on?" on":"")+'" onclick="setTab(\''+key+'\')">'+text+'</button>'; }
+function setTab(t2){
+  // 「自動車」を選んだら、前に見ていた車のページ（なければ、最初のページ）を開く
+  if(t2==="car"){ t2 = isCarTab(ui.carTab) ? ui.carTab : CAR_TABS[0][0]; }
+  if(isCarTab(t2)){ ui.carTab = t2; }
+  ui.tab=t2; ui.menuOpen=false; render(); if(t2==="market"){ loadMarket().then(function(){ if(ui.tab==="market") render(); }); } if(t2==="mosque"){ openMosqueTab(); } if(t2==="halal"){ openHalalTab(); } }
 
 // ====== 法人・税務・ビザ（相談できる専門家。無料の紹介） ======
 // - 連絡先は、ここ（アプリの中）に書く。データベースには置かない（だれかに書きかえられないように）。
