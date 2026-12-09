@@ -20,8 +20,10 @@
   .wxcredit { flex-basis:100%; text-align:center; font-size:11px; margin-top:2px; }
   .wxcredit span { display:inline-block; background:rgba(255,255,255,.78); color:#475569; border-radius:999px; padding:2px 10px; }
   .card { background:#fff; border-radius:16px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
-  .tabs { position:relative; padding:6px; margin-bottom:16px; }
-  .menubtn { width:100%; min-height:48px; display:flex; align-items:center; gap:10px; border:none; background:#1e293b; color:#fff; border-radius:10px; padding:10px 14px; font-size:16px; font-weight:700; text-align:start; cursor:pointer; font-family:inherit; }
+  .tabs { position:relative; padding:6px; margin-bottom:16px; display:flex; gap:6px; }
+  .menubtn { flex:1 1 0; min-width:0; min-height:48px; display:flex; align-items:center; gap:10px; border:none; background:#1e293b; color:#fff; border-radius:10px; padding:10px 14px; font-size:16px; font-weight:700; text-align:start; cursor:pointer; font-family:inherit; }
+  .homebtn { flex:0 0 auto; min-height:48px; padding:10px 12px; border:none; border-radius:10px; background:#e2e8f0; color:#1e293b; font-size:15px; font-weight:700; white-space:nowrap; cursor:pointer; font-family:inherit; }
+  .hometop { flex:0 0 100%; min-height:52px; margin-bottom:10px; padding:10px 12px; border:2px solid #1e293b; border-radius:14px; background:#fff; color:#1e293b; font-size:16px; font-weight:700; cursor:pointer; font-family:inherit; }
   .menubtn .mb-ico { font-size:20px; line-height:1; flex-shrink:0; }
   .menubtn .mb-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .menubtn .mb-caret { font-size:14px; opacity:.8; flex-shrink:0; transition:transform .15s; }
@@ -760,6 +762,7 @@ function resetPass(){
 }
 function bottomBarHtml(){
   return '<div class="bottombar">'
+    + (ui.tab!==HOME_TAB ? '<button type="button" class="hometop" onclick="goHome()">'+esc((HOMEL[lang]||HOMEL.en).l)+'</button>' : '')
     + '<button class="logoutbtn" onclick="exportListPDF()" title="PDF">📄</button>'
     + '<button class="logoutbtn" onclick="openBackup()">💾</button>'
     + '<button class="logoutbtn" id="accbtn" onclick="openAccountSheet()" aria-label="'+esc((ACCL[lang]||ACCL.en).btn)+'">⚙️ '+esc((ACCL[lang]||ACCL.en).btn)+'</button>'
@@ -1067,6 +1070,7 @@ function render(){
     html += itemListHtml(list, isEst);
   }
 
+  html += bottomBarHtml();   // 枠の中に入れる（下に余白ができて、固定の「追加」ボタンに隠れない）
   html += '</div>';
 
   html += '<div class="fab"><div class="fabinner">';
@@ -1085,7 +1089,6 @@ function render(){
   }
   html += '</div></div>';
 
-  html += bottomBarHtml();
   document.getElementById("app").innerHTML = html;
 }
 
@@ -1098,6 +1101,10 @@ var TAB_GROUPS = {
 };
 var MENUL = { ja:{ menu:"メニュー", car:"自動車" }, en:{ menu:"Menu", car:"Cars" }, ar:{ menu:"القائمة", car:"السيارات" }, ur:{ menu:"مینو", car:"گاڑیاں" } };
 Object.keys(MENUL).forEach(function(k){ if(L[k]){ L[k].menuLabel = MENUL[k].menu; L[k].tabCar = MENUL[k].car; } });
+// 「TOPページへ戻る」。TOP は、アプリを開いたときの最初のページ（お祈り）
+var HOME_TAB = "prayer";
+var HOMEL = { ja:{ s:"🏠 TOP", l:"🏠 TOPページへ戻る" }, en:{ s:"🏠 Home", l:"🏠 Back to Home" }, ar:{ s:"🏠 الرئيسية", l:"🏠 العودة إلى الرئيسية" }, ur:{ s:"🏠 ہوم", l:"🏠 ہوم پر واپس جائیں" } };
+function goHome(){ setTab(HOME_TAB); try { window.scrollTo(0, 0); } catch(e){} }
 // そのページが入っている、まとまりの名前（"pray" / "car"）。入っていなければ ""
 function groupOf(k){ for(var g in TAB_GROUPS){ var a = TAB_GROUPS[g]; for(var i=0;i<a.length;i++){ if(a[i][0]===k) return g; } } return ""; }
 // メニューに出す名前（「お祈り・モスク」は、2つの名前をつないで作る）
@@ -1121,6 +1128,7 @@ function tabsHtml(){
   return '<div class="card tabs">'
     + '<button type="button" id="tabmenubtn" class="menubtn" aria-haspopup="true" aria-controls="tabmenu" aria-expanded="'+open+'" onclick="toggleMenu()">'
     + '<span class="mb-ico" aria-hidden="true">☰</span><span class="mb-name">'+t("menuLabel")+'</span><span class="mb-caret" aria-hidden="true">▾</span></button>'
+    + (ui.tab!==HOME_TAB ? '<button type="button" class="homebtn" onclick="goHome()" aria-label="'+esc((HOMEL[lang]||HOMEL.en).l)+'">'+esc((HOMEL[lang]||HOMEL.en).s)+'</button>' : '')
     + '<div id="tabmenu" class="tabmenu'+(open?" open":"")+'">'+items+'</div>'
     + '</div>';
 }
