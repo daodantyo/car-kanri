@@ -283,6 +283,10 @@
   .mmeta { font-size:13px; color:#64748b; margin-top:2px; }
   .mowner { font-size:12px; color:#64748b; margin-top:6px; }
   .mbody .del { position:absolute; top:2px; inset-inline-end:2px; margin:0; }
+  .mktrisk { background:#fffbeb; border:1.5px solid #f59e0b; color:#78350f; border-radius:14px; padding:12px 14px; margin-bottom:12px; line-height:1.6; }
+  .mktrisk .rttl { font-weight:800; font-size:15.5px; margin-bottom:4px; color:#7c2d12; }
+  .mktrisk p { margin:0 0 4px; font-size:13.5px; }
+  .mktrisk p:last-child { margin-bottom:0; }
   .mktnote { background:#eff6ff; color:#1d4ed8; border-radius:12px; padding:10px 12px; font-size:13px; margin-bottom:12px; line-height:1.5; }
   .itemrow .mcat { width:auto; min-width:66px; max-width:92px; margin:0; padding:6px 8px; font-size:14px; min-height:44px; }
   .gsigninbtn { width:100%; display:flex; align-items:center; justify-content:center; gap:10px; border:1px solid #dadce0; background:#fff; border-radius:12px; padding:14px; font-size:16px; font-weight:600; color:#3c4043; cursor:pointer; font-family:inherit; }
@@ -3113,8 +3117,32 @@ function rikuunGo(kind){
   if(!rikuunPref){ alert(L2[lang]||L2.en); return; }
   openMaps(rikuunPref + " " + (kind==="kei" ? "軽自動車検査協会" : "運輸支局"));
 }
+// マーケットは、個人どうしの売り買い（自己責任）という説明
+const MKT_RISK = {
+  ja:{ t:"⚠️ 個人売買です（自己責任）",
+       b:["マーケットは、利用者どうしが、直接、売り買いをする場所です。",
+          "このアプリ（運営）は、売り買いに関わりません。品物・お金・約束について、責任を負いません。",
+          "品物とお金は、ご自分で、よく確かめてください。取引は、自己責任でお願いします。"] },
+  en:{ t:"⚠️ Person-to-person sales (at your own risk)",
+       b:["The Market is a place where users buy and sell directly with each other.",
+          "This app (the operator) is not a party to any sale and is not responsible for items, payments or promises.",
+          "Please check the item and the payment carefully yourself. All deals are at your own risk."] },
+  ar:{ t:"⚠️ بيع وشراء بين الأفراد (على مسؤوليتك)",
+       b:["السوق مكان يبيع ويشتري فيه المستخدمون مباشرةً فيما بينهم.",
+          "هذا التطبيق (الإدارة) ليس طرفًا في أي صفقة، ولا يتحمّل مسؤولية البضائع أو المدفوعات أو الوعود.",
+          "تحقّق بنفسك جيدًا من البضاعة ومن الدفع. جميع الصفقات على مسؤوليتك الشخصية."] },
+  ur:{ t:"⚠️ افراد کے درمیان خرید و فروخت (اپنی ذمہ داری پر)",
+       b:["مارکیٹ وہ جگہ ہے جہاں صارفین آپس میں براہِ راست خرید و فروخت کرتے ہیں۔",
+          "یہ ایپ (انتظامیہ) کسی سودے میں فریق نہیں ہے، اور سامان، ادائیگی یا وعدوں کی ذمہ دار نہیں ہے۔",
+          "سامان اور ادائیگی کو خود اچھی طرح جانچ لیں۔ تمام سودے آپ کی اپنی ذمہ داری پر ہیں۔"] }
+};
+function marketRiskHtml(){
+  const R = MKT_RISK[lang] || MKT_RISK.en;
+  return '<div class="mktrisk" id="mktrisk"><div class="rttl">'+esc(R.t)+'</div>'+R.b.map(function(x){ return '<p>'+esc(x)+'</p>'; }).join("")+'</div>';
+}
 function marketListHtml(){
-  let h = '<div class="mktnote">'+t("mktShareNote")+rulesLinkHtml()+'</div>';
+  let h = marketRiskHtml();
+  h += '<div class="mktnote">'+t("mktShareNote")+rulesLinkHtml()+'</div>';
   h += '<div class="mktfilter">'
     + '<select onchange="setMktArea(this.value)">'+areaOptionsHtml(mktFilterArea)+'</select>'
     + '<select onchange="setMktKind(this.value)">'
