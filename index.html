@@ -198,7 +198,6 @@
   .memohead .mh-name { font-size:15px; font-weight:700; color:#1e293b; }
   .mh-fold { flex:none; border:1px solid #cbd5e1; background:#fff; color:#475569; border-radius:999px; padding:0 14px; min-height:44px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; white-space:nowrap; }
   .memoarea.small { min-height:120px; max-height:60vh; }
-  .memowarn { font-size:12px; color:#64748b; margin-top:8px; line-height:1.5; }
   .memofold { display:flex; align-items:center; gap:8px; width:100%; min-height:52px; padding:8px 14px; margin-bottom:16px; border:none; cursor:pointer; font-family:inherit; text-align:start; font-size:14px; color:#1e293b; }
   .memofold .mf-name { flex:none; font-weight:700; white-space:nowrap; }
   .memofold .mf-pv { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#64748b; }
@@ -2629,7 +2628,6 @@ const MEMOL = {
   ja:{ title:"メモ帳",
        fold:"小さくする", unfold:"開く", tap:"（押して、書く）", noLines:"日付ではじまる行が、まだ、ありません。",
        ph:"自由に書けます。\n\n行の最初に日付を書くと、予定表に入れられます。\n例：12/20 14:00 車検",
-       warn:"パスワードや口座番号など、大切な情報は、書かないでください。",
        auto:"自動で保存されます", typing:"書いています…", saving:"保存しています…", saved:"保存しました",
        offline:"このスマホには保存しました。インターネットには、まだです。", retry:"保存し直す",
        toSched:"📅 予定表に入れる", hint:"行の最初に日付（例：12/20）を書くと、ここから予定表に入れられます。予定表からは、Googleカレンダーにも入れられます。",
@@ -2640,7 +2638,6 @@ const MEMOL = {
   en:{ title:"Notes",
        fold:"Hide", unfold:"Open", tap:"(tap to write)", noLines:"No line starts with a date yet.",
        ph:"Write anything.\n\nStart a line with a date to send it to Schedule.\nExample: 12/20 14:00 Car inspection  (month/day)",
-       warn:"Please do not write passwords, bank account numbers or other sensitive information.",
        auto:"Saved automatically", typing:"Typing…", saving:"Saving…", saved:"Saved",
        offline:"Saved on this phone. Not yet saved online.", retry:"Save again",
        toSched:"📅 Send to Schedule", hint:"Start a line with a date (for example 12/20 = month/day) and you can send it to Schedule from here. From Schedule you can also add it to Google Calendar.",
@@ -2651,7 +2648,6 @@ const MEMOL = {
   ar:{ title:"ملاحظات",
        fold:"إخفاء", unfold:"فتح", tap:"(اضغط للكتابة)", noLines:"لا يوجد سطر يبدأ بتاريخ بعد.",
        ph:"اكتب ما تشاء.\n\nابدأ السطر بتاريخ لإرساله إلى المواعيد.\nمثال: 12/20 14:00 فحص السيارة  (شهر/يوم)",
-       warn:"يرجى عدم كتابة كلمات المرور أو أرقام الحسابات البنكية أو أي معلومات حساسة.",
        auto:"يُحفظ تلقائياً", typing:"جارٍ الكتابة…", saving:"جارٍ الحفظ…", saved:"تم الحفظ",
        offline:"تم الحفظ على هذا الهاتف. لم يُحفظ على الإنترنت بعد.", retry:"احفظ مرة أخرى",
        toSched:"📅 أرسل إلى المواعيد", hint:"ابدأ السطر بتاريخ (مثلاً 12/20 = شهر/يوم) لتتمكن من إرساله إلى المواعيد من هنا. ومن المواعيد يمكنك إضافته إلى تقويم Google.",
@@ -2662,7 +2658,6 @@ const MEMOL = {
   ur:{ title:"نوٹس",
        fold:"چھپائیں", unfold:"کھولیں", tap:"(لکھنے کے لیے دبائیں)", noLines:"ابھی کوئی سطر تاریخ سے شروع نہیں ہوتی۔",
        ph:"جو چاہیں لکھیں۔\n\nسطر کے شروع میں تاریخ لکھیں تو اسے شیڈول میں بھیج سکتے ہیں۔\nمثال: 12/20 14:00 گاڑی کا معائنہ  (مہینہ/دن)",
-       warn:"براہِ کرم پاس ورڈ، بینک اکاؤنٹ نمبر یا دوسری حساس معلومات نہ لکھیں۔",
        auto:"خود بخود محفوظ ہوتا ہے", typing:"لکھا جا رہا ہے…", saving:"محفوظ ہو رہا ہے…", saved:"محفوظ ہو گیا",
        offline:"اس فون میں محفوظ ہو گیا۔ انٹرنیٹ پر ابھی محفوظ نہیں ہوا۔", retry:"دوبارہ محفوظ کریں",
        toSched:"📅 شیڈول میں بھیجیں", hint:"سطر کے شروع میں تاریخ لکھیں (مثلاً 12/20 = مہینہ/دن) تو یہاں سے شیڈول میں بھیج سکتے ہیں۔ شیڈول سے گوگل کیلنڈر میں بھی شامل کر سکتے ہیں۔",
@@ -2824,7 +2819,6 @@ function memoTopHtml(){
     + '<textarea id="memo_area" class="memoarea small" maxlength="'+MEMO_MAX+'" placeholder="'+esc(M.ph)+'" aria-label="'+esc(M.title)+'" oninput="onMemoInput(this)" onblur="flushMemo()">\n'+esc(txt)+'</textarea>'
     + '<div class="memostat"><span id="memo_state">'+memoStateHtml()+'</span><span id="memo_count" dir="ltr">'+txt.length+'/'+MEMO_MAX+'</span></div>'
     + memoSchedBtnHtml(n)
-    + '<div class="memowarn">'+esc(M.warn)+'</div>'
     + '</div>';
 }
 // メモを書いている間は、お祈りの所だけを描き直す（ページ全体を描き直すと、書いている途中の文字入力が切れるため）
