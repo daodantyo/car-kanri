@@ -277,7 +277,7 @@
   .mcard { background:#fff; border-radius:16px; box-shadow:0 1px 3px rgba(0,0,0,.06); overflow:hidden; margin-bottom:10px; }
   .mphoto { width:100%; max-height:220px; object-fit:cover; cursor:pointer; display:block; }
   .mbody { padding:12px 14px; position:relative; }
-  .mkind { display:inline-block; font-size:12px; font-weight:700; color:#fff; background:#1e293b; border-radius:999px; padding:2px 10px; margin-bottom:6px; }
+  .mkind { max-width:calc(100% - 104px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:top; display:inline-block; font-size:12px; font-weight:700; color:#fff; background:#1e293b; border-radius:999px; padding:2px 10px; margin-bottom:6px; }
   .mname { font-size:17px; font-weight:700; }
   .mprice { font-size:16px; font-weight:700; color:#0369a1; margin-top:2px; }
   .mmeta { font-size:13px; color:#64748b; margin-top:2px; }
@@ -3047,6 +3047,25 @@ function areaOptionsHtml(sel){
 }
 function setMktArea(v){ mktFilterArea = v; render(); }
 function setMktKind(v){ mktFilterKind = v; render(); }
+// マーケットの種類。car と part は、前からあるもの。ふやすときは、ここと MKT_KIND_L に足す
+const MKT_KINDS = ["car","part","bike","truck","tire","caracc","tool","appliance","phone","home","other"];
+const MKT_KIND_L = {
+  ja:{ bike:"バイク", truck:"トラック・重機", tire:"タイヤ・ホイール", caracc:"カー用品", tool:"工具・機械", appliance:"家電", phone:"スマホ・パソコン", home:"家具・生活用品", other:"その他" },
+  en:{ bike:"Motorcycle", truck:"Truck / machinery", tire:"Tires / wheels", caracc:"Car accessories", tool:"Tools", appliance:"Appliances", phone:"Phone / PC", home:"Furniture / home", other:"Other" },
+  ar:{ bike:"دراجة نارية", truck:"شاحنة / معدات", tire:"إطارات / جنوط", caracc:"إكسسوارات السيارة", tool:"عُدد / آلات", appliance:"أجهزة منزلية", phone:"هاتف / حاسوب", home:"أثاث / منزل", other:"أخرى" },
+  ur:{ bike:"موٹر سائیکل", truck:"ٹرک / مشینری", tire:"ٹائر / رِم", caracc:"گاڑی کا سامان", tool:"اوزار / مشینیں", appliance:"گھریلو آلات", phone:"فون / کمپیوٹر", home:"فرنیچر / گھریلو سامان", other:"دیگر" }
+};
+// 出品の種類を、きまった名前にそろえる（種類が無い古い出品は「車」。知らない種類は「その他」）
+function mktKindOf(m){ const k = m ? String(m.kind||"") : ""; if(!k) return "car"; return MKT_KINDS.indexOf(k) >= 0 ? k : "other"; }
+function mktKindName(k){
+  if(k==="car") return t("mktCar");
+  if(k==="part") return t("mktPart");
+  const L = MKT_KIND_L[lang] || MKT_KIND_L.en;
+  return L[k] || L.other;
+}
+function mktKindOptionsHtml(sel){
+  return MKT_KINDS.map(function(k){ return '<option value="'+k+'"'+(sel===k?" selected":"")+'>'+esc(mktKindName(k))+'</option>'; }).join("");
+}
 const ADMIN_EMAILS = ["dandan1340668@gmail.com"];
 function isAdminUser(){
   try {
@@ -3147,13 +3166,12 @@ function marketListHtml(){
     + '<select onchange="setMktArea(this.value)">'+areaOptionsHtml(mktFilterArea)+'</select>'
     + '<select onchange="setMktKind(this.value)">'
       + '<option value=""'+(mktFilterKind===""?" selected":"")+'>'+t("kindAll")+'</option>'
-      + '<option value="car"'+(mktFilterKind==="car"?" selected":"")+'>'+t("mktCar")+'</option>'
-      + '<option value="part"'+(mktFilterKind==="part"?" selected":"")+'>'+t("mktPart")+'</option>'
+      + mktKindOptionsHtml(mktFilterKind)
     + '</select></div>';
   const shown = market.filter(function(m){
     if(isBlockedOwner(m.owner) && m.owner!==currentUser) return false;
     if(mktFilterArea && (m.area||"")!==mktFilterArea) return false;
-    if(mktFilterKind && (m.kind||"")!==mktFilterKind) return false;
+    if(mktFilterKind && mktKindOf(m)!==mktFilterKind) return false;
     return true;
   });
   if(getBlockedOwners().length){ h += '<div class="mktnote">🚫 '+getBlockedOwners().length+' '+mktL("hiddenNote")+' <a href="#" onclick="unblockAllOwners();return false;">'+mktL("unhide")+'</a></div>'; }
@@ -3164,7 +3182,7 @@ function marketListHtml(){
     h += '<div class="mcard">'
       + (m.photo? '<img class="mphoto" src="'+m.photo+'" onclick="viewPhotoSrc(this.src)">':'')
       + '<div class="mbody">'
-      + '<div class="mkind">'+(m.kind==="part"?t("mktPart"):t("mktCar"))+'</div>'
+      + '<div class="mkind">'+esc(mktKindName(mktKindOf(m)))+'</div>'
       + '<div class="mname">'+esc(m.name)+'</div>'
       + (m.price? '<div class="mprice">'+yen(m.price)+'</div>':'')
       + (m.area? '<div class="mmeta">📍 '+esc(m.area)+'</div>':'')
@@ -3177,8 +3195,7 @@ function marketListHtml(){
 }
 function viewPhotoSrc(src){ if(!src) return; openModal('<div class="overlay" onclick="closeModal(event)" style="align-items:center;"><img src="'+src+'" style="max-width:92%;max-height:88vh;border-radius:12px;"></div>'); }
 
-function mkindSwHtml(){ return '<button type="button" class="'+(mformKind==="car"?"on":"")+'" onclick="setMKind(\'car\')">'+t("mktCar")+'</button><button type="button" class="'+(mformKind==="part"?"on":"")+'" onclick="setMKind(\'part\')">'+t("mktPart")+'</button>'; }
-function setMKind(k){ mformKind=k; const el=document.getElementById("mkindsw"); if(el) el.innerHTML=mkindSwHtml(); }
+function setMKind(k){ mformKind = MKT_KINDS.indexOf(k) >= 0 ? k : "other"; }
 function onPickMPhoto(input){
   const file=input.files && input.files[0]; if(!file) return;
   readImage(file, function(d){ mformPhoto=d; const el=document.getElementById("mphotoprev"); if(el) el.innerHTML='<div class="photoedit"><img src="'+d+'"><button type="button" onclick="clearMPhoto()">✕</button></div>'; }, 600, 0.6);
@@ -3193,13 +3210,13 @@ function openMForm(key){
     for(var i=0;i<market.length;i++){ if(market[i].key===key){ it = market[i]; break; } }
     if(it) mEditKey = key;
   }
-  mformKind = it ? (it.kind||"car") : "car";
+  mformKind = it ? mktKindOf(it) : "car";
   mformPhoto = it ? (it.photo||"") : "";
   var title = it ? (lang==="ja"?"出品を編集":(lang==="ar"?"تعديل الإعلان":(lang==="ur"?"اشتہار میں ترمیم":"Edit listing"))) : t("mktTitle");
   var btn = it ? (lang==="ja"?"変更を保存":(lang==="ar"?"حفظ التغييرات":(lang==="ur"?"تبدیلیاں محفوظ کریں":"Save changes"))) : t("mktSave");
   const html = '<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
     + '<div class="sheethead"><h2>'+title+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
-    + '<label>'+t("mktKind")+'</label><div class="doctypesw" id="mkindsw">'+mkindSwHtml()+'</div>'
+    + '<label>'+t("mktKind")+'</label><select id="m_kind" onchange="setMKind(this.value)">'+mktKindOptionsHtml(mformKind)+'</select>'
     + '<label>'+t("mktName")+'</label><input type="text" id="m_name" value="'+(it?esc(it.name||""):"")+'" placeholder="'+esc(t("phMktName"))+'">'
     + '<label>'+t("mktPrice")+'</label><div class="yeninput"><span>¥</span><input type="number" inputmode="numeric" id="m_price" value="'+(it&&it.price?it.price:"")+'" placeholder="0"></div>'
     + '<label>'+t("mktArea")+'</label><select id="m_area">'+areaOptionsHtml(it?(it.area||""):"")+'</select>'
@@ -3213,6 +3230,7 @@ function openMForm(key){
 async function submitMarket(){
   const name=(document.getElementById("m_name").value||"").trim();
   if(!name){ alert(t("alMktName")); return; }
+  const ksel = document.getElementById("m_kind"); if(ksel) setMKind(ksel.value);
   const base = { kind:mformKind, name:name, price:Number(document.getElementById("m_price").value)||0, area:(document.getElementById("m_area").value||"").trim(), contact:(document.getElementById("m_contact").value||"").trim(), photo:mformPhoto };
   if(mEditKey){
     await patchMarketItem(mEditKey, base);
