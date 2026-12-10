@@ -256,6 +256,19 @@
   .advcard .advbtn { display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:10px; text-decoration:none; border-radius:12px; padding:12px; font-size:15px; font-weight:700; min-height:48px; overflow-wrap:anywhere; }
   .advcard .advbtn.tel { background:#1e293b; color:#fff; }
   .advcard .advbtn.sub { background:#eff6ff; color:#1d4ed8; }
+  .procard .prochips { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .procard .advsub { margin-bottom:6px; }
+  .procard .prometa { font-size:13.5px; color:#475569; line-height:1.6; overflow-wrap:anywhere; }
+  .procard .prometa b { font-weight:600; color:#334155; }
+  .procard .pronote { margin-top:8px; font-size:14px; color:#1e293b; line-height:1.6; overflow-wrap:anywhere; }
+  .proacts { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; padding-top:10px; border-top:1px solid #f1f5f9; }
+  .proact { border:1px solid #e2e8f0; background:#fff; color:#475569; border-radius:10px; padding:8px 12px; min-height:44px; font-size:13px; font-weight:600; font-family:inherit; cursor:pointer; }
+  .profilter { padding:12px 16px 16px; margin-bottom:12px; }
+  .profilter select { margin-bottom:0; }
+  .projoin .jointtl { font-size:16px; font-weight:700; margin-bottom:4px; }
+  textarea.protext { display:block; width:100%; min-height:88px; border:1px solid #cbd5e1; border-radius:12px; padding:12px 16px; font-size:16px; line-height:1.5; font-family:inherit; margin-bottom:16px; resize:vertical; background:#fff; color:#1e293b; }
+  textarea.protext:focus { outline:none; border-color:#1d4ed8; box-shadow:0 0 0 3px rgba(29,78,216,.15); }
+  .prohint { font-size:12.5px; color:#475569; margin:-8px 0 14px; line-height:1.5; }
   .photos { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
   .photothumb { width:72px; height:72px; object-fit:cover; border-radius:8px; cursor:pointer; }
   .photoedit { position:relative; display:inline-block; margin:4px; }
@@ -1332,12 +1345,12 @@ function setTab(t2){
   // まとまり（「お祈り・モスク」「自動車」）を選んだら、その中で前に見ていたページ（なければ、最初のページ）を開く
   if(TAB_GROUPS[t2]){ var g0 = t2, last = ui.lastIn ? ui.lastIn[g0] : ""; t2 = (groupOf(last)===g0) ? last : TAB_GROUPS[g0][0][0]; }
   var g1 = groupOf(t2); if(g1){ ui.lastIn = ui.lastIn || {}; ui.lastIn[g1] = t2; }
-  ui.tab=t2; ui.menuOpen=false; render(); if(t2==="market"){ loadMarket().then(function(){ if(ui.tab==="market") render(); }); } if(t2==="mosque"){ openMosqueTab(); } if(t2==="halal"){ openHalalTab(); } }
+  ui.tab=t2; ui.menuOpen=false; render(); if(t2==="market"){ loadMarket().then(function(){ if(ui.tab==="market") render(); }); } if(t2==="mosque"){ openMosqueTab(); } if(t2==="halal"){ openHalalTab(); } if(t2==="advisors"){ openProsTab(); } }
 
 // ====== 法人・税務・ビザ（相談できる専門家。無料の紹介） ======
-// - 連絡先は、ここ（アプリの中）に書く。データベースには置かない（だれかに書きかえられないように）。
-// - 載せるのは、本人が「載せてよい」と言った先生だけ。このアプリは、紹介料を受け取らない。
-// - 1人も入っていないあいだは、メニューに「法人・税務・ビザ」を出さない。
+// - ADVISORS（下の表）は、運営が入れる先生。連絡先は、ここ（アプリの中）に書く。載せるのは、本人が「載せてよい」と言った先生だけ。
+// - 資格を持っている人が、自分で登録する一覧は、「専門家の登録」（下のほう。データベース /car-kanri/pros）。
+// - このアプリは、紹介料を受け取らない。
 // 1人ぶんの形:
 //   { name:"事務所や先生の名前", kind:"shiho|zeiri|kaikei|gyosei|bengo|other", langs:"日本語・English",
 //     tel:"03-0000-0000", mail:"name@example.com", web:"https://…", note:"ひとこと" }
@@ -1348,6 +1361,7 @@ const ADVL = {
        free:"無料の紹介です。このアプリは、紹介料を受け取っていません。相談や契約は、ご自分と先生の間で、行ってください。このアプリは、政府・役所のものではありません。",
        call:"電話する", mail:"メールする", web:"ホームページを見る", langs:"対応できる言葉",
        lead0:"会社づくり（法人）・税金（税務）・ビザ（在留資格）について、政府・役所などの公式ページを、まとめました。",
+       lead1:"会社づくり（法人）・税金（税務）・ビザ（在留資格）のことを相談できる専門家と、政府・役所などの公式ページです。",
        gov:"このアプリは、政府・役所のものではありません。",
        off:"公式のページ（政府・役所など）", offhint:"手続きの正しい情報は、公式のページでご確認ください。",
        offl:{ houmu:"法務局（会社の登記）", nta:"国税庁（法人の税金）", isa:"出入国在留管理庁（ビザ・在留資格）", jetro:"ジェトロ（外国の方の会社づくりの案内・英語）", mext:"文部科学省（国が認めた日本語学校）" },
@@ -1360,6 +1374,7 @@ const ADVL = {
        free:"This is a free introduction. This app receives no referral fee. Any consultation or contract is directly between you and the professional. This app is not affiliated with any government or government office.",
        call:"Call", mail:"Send email", web:"Visit website", langs:"Languages",
        lead0:"Official pages about setting up a company, taxes, and visas (status of residence) in Japan.",
+       lead1:"Professionals you can consult about setting up a company, taxes and visas (status of residence), and official pages in Japan.",
        gov:"This app is not affiliated with any government or government office.",
        off:"Official pages (government and public agencies)", offhint:"Please check the official pages for correct, up-to-date information. Some pages are in Japanese.",
        offl:{ houmu:"Legal Affairs Bureau (company registration)", nta:"National Tax Agency (corporate taxes)", isa:"Immigration Services Agency (visas / status of residence)", jetro:"JETRO (guide to setting up a business in Japan)", mext:"MEXT (government-accredited Japanese language schools)" },
@@ -1372,6 +1387,7 @@ const ADVL = {
        free:"هذا تعريف مجاني. هذا التطبيق لا يتقاضى أي عمولة. الاستشارة والتعاقد يكونان بينك وبين المختص مباشرة. هذا التطبيق غير تابع لأي جهة حكومية.",
        call:"اتصال", mail:"إرسال بريد إلكتروني", web:"زيارة الموقع", langs:"اللغات",
        lead0:"الصفحات الرسمية حول تأسيس الشركات والضرائب والتأشيرات (الإقامة) في اليابان.",
+       lead1:"مختصون يمكنك استشارتهم حول تأسيس الشركات والضرائب والتأشيرات (الإقامة)، والصفحات الرسمية في اليابان.",
        gov:"هذا التطبيق غير تابع لأي جهة حكومية.",
        off:"الصفحات الرسمية (الحكومة والجهات العامة)", offhint:"يرجى التحقق من الصفحات الرسمية للحصول على المعلومات الصحيحة. بعض الصفحات باللغة اليابانية.",
        offl:{ houmu:"مكتب الشؤون القانونية (تسجيل الشركات)", nta:"مصلحة الضرائب الوطنية (ضرائب الشركات)", isa:"وكالة خدمات الهجرة (التأشيرات والإقامة)", jetro:"جيترو JETRO (دليل تأسيس الأعمال في اليابان)", mext:"وزارة التعليم MEXT (مدارس اللغة اليابانية المعتمدة)" },
@@ -1384,6 +1400,7 @@ const ADVL = {
        free:"یہ مفت تعارف ہے۔ یہ ایپ کوئی کمیشن نہیں لیتی۔ مشاورت اور معاہدہ آپ اور ماہر کے درمیان براہِ راست ہوگا۔ یہ ایپ کسی سرکاری ادارے سے وابستہ نہیں ہے۔",
        call:"کال کریں", mail:"ای میل بھیجیں", web:"ویب سائٹ دیکھیں", langs:"زبانیں",
        lead0:"جاپان میں کمپنی بنانے، ٹیکس اور ویزا (رہائشی حیثیت) کے بارے میں سرکاری صفحات۔",
+       lead1:"کمپنی بنانے، ٹیکس اور ویزا (رہائشی حیثیت) کے بارے میں مشورہ دینے والے ماہرین، اور جاپان کے سرکاری صفحات۔",
        gov:"یہ ایپ کسی سرکاری ادارے سے وابستہ نہیں ہے۔",
        off:"سرکاری صفحات (حکومت اور سرکاری ادارے)", offhint:"درست معلومات کے لیے سرکاری صفحات ضرور دیکھیں۔ کچھ صفحات جاپانی زبان میں ہیں۔",
        offl:{ houmu:"لیگل افیئرز بیورو (کمپنی رجسٹریشن)", nta:"نیشنل ٹیکس ایجنسی (کمپنی کے ٹیکس)", isa:"امیگریشن سروسز ایجنسی (ویزا / رہائشی حیثیت)", jetro:"جیٹرو JETRO (جاپان میں کاروبار قائم کرنے کی رہنمائی)", mext:"وزارتِ تعلیم MEXT (منظور شدہ جاپانی زبان کے اسکول)" },
@@ -1443,12 +1460,321 @@ function advOfficialList(){
   // 日本語以外の人には、英語で読めるジェトロの案内を、いちばん上に出す
   return list.filter(function(o){ return o[0]==="jetro"; }).concat(list.filter(function(o){ return o[0]!=="jetro"; }));
 }
+// ====== 専門家の登録（資格を持っている人が、自分で登録する） ======
+// - 登録した内容は、みんなに見える（/car-kanri/pros）。運営は、資格を確かめていない。画面にも、そう書く。
+// - 1つのアカウントに、1つまで。自分の登録は、直す・消すができる。ほかの人の登録は、通報・非表示ができる。
+// - 登録できるのは、メールアドレスを確認ずみのアカウントだけ。
+const PROS_DB = FIREBASE_URL + "/car-kanri/pros.json";
+function proRef(key){ return FIREBASE_URL + "/car-kanri/pros/" + encodeURIComponent(key) + ".json"; }
+const PRO_KINDS = ["gyosei","zeiri","shiho","kaikei","bengo"];
+const PRO_MAX = 300, PRO_NAME_MAX = 60, PRO_REG_MAX = 30, PRO_LANG_MAX = 60, PRO_NOTE_MAX = 200, PRO_WEB_MAX = 200, PRO_MAIL_MAX = 100, PRO_TEL_MAX = 24;
+const PROL = {
+  ja:{ head:"登録している専門家（{n}人）", filter:"資格でしぼる", all:"すべての資格", selfChip:"本人が登録（資格は未確認）", regno:"登録番号",
+       loading:"読み込んでいます…", none:"まだ、だれも登録していません。", noneKind:"この資格の人は、まだ登録していません。",
+       note:"この一覧は、専門家が自分で登録したものです。運営は、資格を確かめていません。相談する前・お金を払う前に、登録番号を、その資格の会（行政書士会・税理士会など）の公式サイトで、確かめてください。相談や契約は、ご自分と専門家の間で、行ってください。このアプリは、紹介料を受け取っていません。",
+       loadErr:"専門家の一覧を、読み込めませんでした。電波のよい所で、もう一度開いてください。",
+       joinTitle:"資格を持っている方へ", joinBody:"行政書士・税理士・司法書士・公認会計士・弁護士の方は、ここに、無料で登録できます。登録した内容は、このアプリを使う人みんなに見えます。",
+       joinBtn:"＋ 専門家として登録する", editBtn:"✏️ 自分の登録を直す", formTitle:"専門家として登録する", formTitleEdit:"登録を直す",
+       fKind:"資格", chooseKind:"えらんでください", fName:"名前（事務所の名前でもよい）", phName:"例: ○○行政書士事務所", fRegno:"登録番号", phRegno:"例: 12345678",
+       fPref:"事務所の都道府県", fLangs:"対応できる言葉", phLangs:"例: 日本語・English・اردو",
+       fTel:"電話番号", fMail:"メールアドレス", fWeb:"ホームページ（https:// から）", contactHint:"電話・メール・ホームページのうち、1つ以上を入れてください。",
+       fNote:"ひとこと（できること など）", phNote:"例: ビザの更新、会社の設立。英語で相談できます。",
+       declare:"わたしは、この資格を持っています。書いた内容は、本当です。自分（自分の事務所）の情報です。",
+       rule:"資格を持っている本人だけが、登録してください。ほかの人を、かってに登録しないでください。うその登録は、運営が消します。入れた内容（名前・登録番号・連絡先）は、このアプリを使う人みんなに見えます。",
+       save:"登録する", saveEdit:"直した内容を保存する", sending:"送っています…",
+       alKind:"資格をえらんでください。", alName:"名前を入れてください。", alRegno:"登録番号を入れてください。", alLangs:"対応できる言葉を入れてください。",
+       alContact:"電話・メール・ホームページのうち、1つ以上を入れてください。", alTel:"電話番号を、数字で入れてください。", alMail:"メールアドレスを、正しく入れてください。", alWeb:"ホームページは、https:// から始まるアドレスを入れてください。",
+       alDeclare:"いちばん下のチェックを入れてください。", alVerify:"先に、メールアドレスの確認をしてください。（確認メールのリンクを押してから、もう一度ためしてください）",
+       added:"登録しました。ありがとうございます。", saved:"保存しました。", failed:"登録できませんでした。電波のよい所で、もう一度ためしてください。",
+       edit:"直す", confDel:"この登録を、削除しますか？", confDelAdmin:"【管理者】ほかの人の登録を削除します。よろしいですか？", confReport:"この登録を、うそ・不適切として通報しますか？" },
+  en:{ head:"Registered professionals ({n})", filter:"Filter by qualification", all:"All qualifications", selfChip:"Self-registered (qualification not verified)", regno:"Registration no.",
+       loading:"Loading…", none:"No one has registered yet.", noneKind:"No one with this qualification has registered yet.",
+       note:"These professionals registered themselves. The operator has not verified their qualifications. Before you consult or pay, check the registration number on the official website of that profession's association. Any consultation or contract is directly between you and the professional. This app receives no referral fee.",
+       loadErr:"The list of professionals could not be loaded. Please open this page again where the signal is good.",
+       joinTitle:"For qualified professionals", joinBody:"If you are a Gyosei-shoshi, Zeirishi, Shiho-shoshi, CPA or Bengoshi, you can register here for free. What you enter is shown to everyone who uses this app.",
+       joinBtn:"+ Register as a professional", editBtn:"✏️ Edit my registration", formTitle:"Register as a professional", formTitleEdit:"Edit registration",
+       fKind:"Qualification", chooseKind:"Please choose", fName:"Name (or office name)", phName:"e.g. ABC Gyosei-shoshi Office", fRegno:"Registration number", phRegno:"e.g. 12345678",
+       fPref:"Prefecture of your office", fLangs:"Languages you can work in", phLangs:"e.g. Japanese, English, Urdu",
+       fTel:"Phone number", fMail:"Email address", fWeb:"Website (starts with https://)", contactHint:"Enter at least one of: phone, email, website.",
+       fNote:"A few words (what you can help with)", phNote:"e.g. Visa renewal, company setup. Consultation in English.",
+       declare:"I hold this qualification. What I wrote is true, and it is my own (my office's) information.",
+       rule:"Only the qualified person may register. Do not register someone else. False registrations are removed by the operator. What you enter (name, registration number, contact) is shown to everyone who uses this app.",
+       save:"Register", saveEdit:"Save changes", sending:"Sending…",
+       alKind:"Please choose a qualification.", alName:"Please enter a name.", alRegno:"Please enter your registration number.", alLangs:"Please enter the languages you can work in.",
+       alContact:"Please enter at least one of: phone, email, website.", alTel:"Please enter the phone number in digits.", alMail:"Please enter a correct email address.", alWeb:"The website must start with https://",
+       alDeclare:"Please tick the box at the bottom.", alVerify:"Please verify your email address first. (Tap the link in the email we sent, then try again.)",
+       added:"Registered. Thank you.", saved:"Saved.", failed:"Could not register. Please try again where the signal is good.",
+       edit:"Edit", confDel:"Delete this registration?", confDelAdmin:"[Admin] Delete a registration made by another user. Are you sure?", confReport:"Report this registration as false or inappropriate?" },
+  ar:{ head:"المختصون المسجّلون ({n})", filter:"التصفية حسب المؤهل", all:"كل المؤهلات", selfChip:"تسجيل ذاتي (لم يتم التحقق من المؤهل)", regno:"رقم التسجيل",
+       loading:"جارٍ التحميل…", none:"لم يسجّل أحد بعد.", noneKind:"لم يسجّل أحد بهذا المؤهل بعد.",
+       note:"هؤلاء المختصون سجّلوا أنفسهم. لم تتحقق الإدارة من مؤهلاتهم. قبل الاستشارة أو الدفع، تحقّق من رقم التسجيل في الموقع الرسمي لنقابة تلك المهنة. الاستشارة والتعاقد يكونان بينك وبين المختص مباشرة. هذا التطبيق لا يتقاضى أي عمولة.",
+       loadErr:"تعذّر تحميل قائمة المختصين. يرجى فتح الصفحة مرة أخرى عند توفر إشارة جيدة.",
+       joinTitle:"للمختصين المؤهلين", joinBody:"إذا كنت كاتبًا إداريًا (غيوسي-شوشي) أو محاسبًا ضريبيًا أو كاتبًا قضائيًا أو محاسبًا قانونيًا أو محاميًا، يمكنك التسجيل هنا مجانًا. ما تكتبه يظهر لكل من يستخدم هذا التطبيق.",
+       joinBtn:"+ التسجيل كمختص", editBtn:"✏️ تعديل تسجيلي", formTitle:"التسجيل كمختص", formTitleEdit:"تعديل التسجيل",
+       fKind:"المؤهل", chooseKind:"يرجى الاختيار", fName:"الاسم (أو اسم المكتب)", phName:"مثال: ABC Gyosei-shoshi Office", fRegno:"رقم التسجيل", phRegno:"مثال: 12345678",
+       fPref:"محافظة المكتب", fLangs:"اللغات التي تعمل بها", phLangs:"مثال: اليابانية، الإنجليزية، العربية",
+       fTel:"رقم الهاتف", fMail:"البريد الإلكتروني", fWeb:"الموقع الإلكتروني (يبدأ بـ https://)", contactHint:"أدخل واحدًا على الأقل: الهاتف أو البريد الإلكتروني أو الموقع.",
+       fNote:"نبذة قصيرة (ما يمكنك المساعدة فيه)", phNote:"مثال: تجديد التأشيرة، تأسيس الشركات. استشارة بالإنجليزية.",
+       declare:"أنا أحمل هذا المؤهل. ما كتبته صحيح، وهو معلوماتي (أو معلومات مكتبي).",
+       rule:"التسجيل لصاحب المؤهل نفسه فقط. لا تسجّل شخصًا آخر. تحذف الإدارة التسجيلات الكاذبة. ما تكتبه (الاسم، رقم التسجيل، وسيلة الاتصال) يظهر لكل من يستخدم هذا التطبيق.",
+       save:"تسجيل", saveEdit:"حفظ التعديلات", sending:"جارٍ الإرسال…",
+       alKind:"يرجى اختيار المؤهل.", alName:"يرجى إدخال الاسم.", alRegno:"يرجى إدخال رقم التسجيل.", alLangs:"يرجى إدخال اللغات التي تعمل بها.",
+       alContact:"أدخل واحدًا على الأقل: الهاتف أو البريد الإلكتروني أو الموقع.", alTel:"يرجى إدخال رقم الهاتف بالأرقام.", alMail:"يرجى إدخال بريد إلكتروني صحيح.", alWeb:"يجب أن يبدأ الموقع بـ https://",
+       alDeclare:"يرجى وضع علامة في المربع في الأسفل.", alVerify:"يرجى تأكيد بريدك الإلكتروني أولاً. (اضغط على الرابط في رسالتنا ثم حاول مرة أخرى.)",
+       added:"تم التسجيل. شكرًا لك.", saved:"تم الحفظ.", failed:"تعذّر التسجيل. يرجى المحاولة مرة أخرى عند توفر إشارة جيدة.",
+       edit:"تعديل", confDel:"هل تريد حذف هذا التسجيل؟", confDelAdmin:"[المشرف] حذف تسجيل أضافه مستخدم آخر. هل أنت متأكد؟", confReport:"هل تريد الإبلاغ عن هذا التسجيل ككاذب أو غير لائق؟" },
+  ur:{ head:"رجسٹرڈ ماہرین ({n})", filter:"اہلیت کے لحاظ سے فلٹر", all:"تمام اہلیتیں", selfChip:"خود رجسٹرڈ (اہلیت کی تصدیق نہیں ہوئی)", regno:"رجسٹریشن نمبر",
+       loading:"لوڈ ہو رہا ہے…", none:"ابھی تک کسی نے رجسٹر نہیں کیا۔", noneKind:"اس اہلیت کے کسی فرد نے ابھی رجسٹر نہیں کیا۔",
+       note:"ان ماہرین نے خود کو رجسٹر کیا ہے۔ انتظامیہ نے ان کی اہلیت کی تصدیق نہیں کی۔ مشورہ لینے یا رقم دینے سے پہلے، رجسٹریشن نمبر اس پیشے کی ایسوسی ایشن کی سرکاری ویب سائٹ پر چیک کریں۔ مشاورت اور معاہدہ آپ اور ماہر کے درمیان براہِ راست ہوگا۔ یہ ایپ کوئی کمیشن نہیں لیتی۔",
+       loadErr:"ماہرین کی فہرست لوڈ نہیں ہو سکی۔ اچھے سگنل والی جگہ پر یہ صفحہ دوبارہ کھولیں۔",
+       joinTitle:"اہل ماہرین کے لیے", joinBody:"اگر آپ ایڈمنسٹریٹو اسکریونر (گیوسی شوشی)، ٹیکس اکاؤنٹنٹ، جوڈیشل اسکریونر، سرٹیفائیڈ پبلک اکاؤنٹنٹ یا وکیل ہیں تو یہاں مفت رجسٹر کر سکتے ہیں۔ آپ جو لکھیں گے وہ اس ایپ کے تمام صارفین کو نظر آئے گا۔",
+       joinBtn:"+ بطور ماہر رجسٹر کریں", editBtn:"✏️ اپنی رجسٹریشن میں ترمیم", formTitle:"بطور ماہر رجسٹر کریں", formTitleEdit:"رجسٹریشن میں ترمیم",
+       fKind:"اہلیت", chooseKind:"منتخب کریں", fName:"نام (یا دفتر کا نام)", phName:"مثال: ABC Gyosei-shoshi Office", fRegno:"رجسٹریشن نمبر", phRegno:"مثال: 12345678",
+       fPref:"دفتر کا صوبہ", fLangs:"جن زبانوں میں آپ کام کر سکتے ہیں", phLangs:"مثال: جاپانی، انگریزی، اردو",
+       fTel:"فون نمبر", fMail:"ای میل", fWeb:"ویب سائٹ (https:// سے شروع)", contactHint:"فون، ای میل یا ویب سائٹ میں سے کم از کم ایک درج کریں۔",
+       fNote:"مختصر تعارف (آپ کس کام میں مدد کر سکتے ہیں)", phNote:"مثال: ویزا کی تجدید، کمپنی کا قیام۔ انگریزی میں مشاورت۔",
+       declare:"میرے پاس یہ اہلیت ہے۔ میں نے جو لکھا ہے وہ درست ہے، اور یہ میری (میرے دفتر کی) معلومات ہیں۔",
+       rule:"صرف اہلیت رکھنے والا شخص خود رجسٹر کرے۔ کسی اور کو رجسٹر نہ کریں۔ جھوٹی رجسٹریشن انتظامیہ ہٹا دیتی ہے۔ آپ جو لکھیں گے (نام، رجسٹریشن نمبر، رابطہ) وہ اس ایپ کے تمام صارفین کو نظر آئے گا۔",
+       save:"رجسٹر کریں", saveEdit:"تبدیلیاں محفوظ کریں", sending:"بھیجا جا رہا ہے…",
+       alKind:"اہلیت منتخب کریں۔", alName:"نام درج کریں۔", alRegno:"رجسٹریشن نمبر درج کریں۔", alLangs:"وہ زبانیں درج کریں جن میں آپ کام کر سکتے ہیں۔",
+       alContact:"فون، ای میل یا ویب سائٹ میں سے کم از کم ایک درج کریں۔", alTel:"فون نمبر ہندسوں میں درج کریں۔", alMail:"درست ای میل درج کریں۔", alWeb:"ویب سائٹ https:// سے شروع ہونی چاہیے۔",
+       alDeclare:"سب سے نیچے والے خانے پر نشان لگائیں۔", alVerify:"پہلے اپنی ای میل کی تصدیق کریں۔ (ہماری ای میل میں لنک دبائیں، پھر دوبارہ کوشش کریں۔)",
+       added:"رجسٹر ہو گیا۔ شکریہ۔", saved:"محفوظ ہو گیا۔", failed:"رجسٹر نہیں ہو سکا۔ اچھے سگنل والی جگہ پر دوبارہ کوشش کریں۔",
+       edit:"ترمیم", confDel:"کیا یہ رجسٹریشن حذف کریں؟", confDelAdmin:"[ایڈمن] کسی اور صارف کی رجسٹریشن حذف کی جائے گی۔ کیا آپ کو یقین ہے؟", confReport:"کیا اس رجسٹریشن کو جھوٹی یا نامناسب کے طور پر رپورٹ کریں؟" }
+};
+let pros = [], prosState = "";   // "" = まだ読んでいない / "loading" / "ok" / "err"
+let proSending = false, proKindFilter = "";
+function proNfkc(v){ let x = String(v==null ? "" : v); try{ x = x.normalize("NFKC"); }catch(e){} return x; }
+// 連絡先は、形が正しいものだけを通す（おかしいものは、空にする）
+function proTel(v){
+  const s = msqClean(proNfkc(v), PRO_TEL_MAX);
+  if(!s || !/^[0-9+\-\s()]+$/.test(s)) return "";
+  const n = s.replace(/[^0-9]/g,"");
+  return (n.length>=8 && n.length<=15) ? s : "";
+}
+function proMail(v){ const s = msqClean(proNfkc(v), PRO_MAIL_MAX); return /^[^\s@<>"'`]+@[^\s@<>"'`]+\.[^\s@<>"'`]+$/.test(s) ? s : ""; }
+function proWeb(v){ const s = msqClean(proNfkc(v), PRO_WEB_MAX); return /^https:\/\/[^\s<>"'`\\]+\.[^\s<>"'`\\]+$/.test(s) ? s : ""; }
+// 1件ぶんを、きれいにして返す。足りない・おかしいときは null（一覧に出さない）
+function proClean(v){
+  if(!v || typeof v!=="object") return null;
+  const kind = String(v.kind||"");
+  if(PRO_KINDS.indexOf(kind)<0) return null;
+  const name = msqClean(v.name, PRO_NAME_MAX), regno = msqClean(proNfkc(v.regno), PRO_REG_MAX), langs = msqClean(v.langs, PRO_LANG_MAX), note = msqClean(v.note, PRO_NOTE_MAX);
+  if(name.length<2 || regno.length<3 || langs.length<2) return null;
+  if(typeof v.pref!=="string" || msqPrefs().indexOf(v.pref)<0) return null;
+  const tel = proTel(v.tel), mail = proMail(v.mail), web = proWeb(v.web);
+  if(!tel && !mail && !web) return null;
+  return { kind:kind, name:name, regno:regno, pref:v.pref, langs:langs, tel:tel, mail:mail, web:web, note:note };
+}
+function proParse(d){
+  const out = [];
+  if(!d || typeof d!=="object") return out;
+  Object.keys(d).forEach(function(k){
+    if(!/^[-\w]{1,40}$/.test(k)) return;
+    const c = proClean(d[k]);
+    if(!c) return;
+    c.key = k; c.owner = msqClean(d[k].owner, 80); c.ts = Number(d[k].ts)||0;
+    out.push(c);
+  });
+  out.sort(function(x,y){ return (y.ts-x.ts) || (x.key<y.key ? -1 : (x.key>y.key ? 1 : 0)); });   // 新しい登録が上
+  return out.slice(0, PRO_MAX);
+}
+async function loadPros(){
+  if(prosState==="loading") return;
+  prosState = "loading";
+  try {
+    const r = await fetch(PROS_DB);
+    if(!r.ok) throw new Error("http " + r.status);
+    pros = proParse(await r.json());
+    prosState = "ok";
+  } catch(e){ prosState = "err"; }
+}
+function openProsTab(){ loadPros().then(function(){ if(ui.tab==="advisors") render(); }); }
+function proByKey(key){ for(let i=0;i<pros.length;i++){ if(pros[i].key===key) return pros[i]; } return null; }
+function myPro(){ if(!currentUser) return null; for(let i=0;i<pros.length;i++){ if(pros[i].owner===currentUser) return pros[i]; } return null; }
+function setProKind(v){ proKindFilter = (PRO_KINDS.indexOf(v)>=0 ? v : ""); render(); }
+function proEmailOk(){ try { const u = fbAuth.currentUser; return !!(u && u.emailVerified); } catch(e){ return false; } }
+function openProForm(){
+  if(!currentUser) return;
+  if(!rulesAgreed()){ needRules(openProForm); return; }
+  const P = PROL[lang] || PROL.en, T = ADVL[lang] || ADVL.en, M = MSQL[lang] || MSQL.en;
+  if(!proEmailOk()){ alert(P.alVerify); return; }
+  // 一覧をまだ読めていないときは、先に読む（もう登録があるかどうかを、知るため）
+  if(prosState!=="ok"){ loadPros().then(function(){ if(prosState==="ok"){ openProForm(); } else { alert(P.loadErr); } }); return; }
+  const mine = myPro() || {};
+  const has = !!mine.key;
+  let kopts = '<option value="">'+esc(P.chooseKind)+'</option>';
+  PRO_KINDS.forEach(function(k){ kopts += '<option value="'+k+'"'+(mine.kind===k?" selected":"")+'>'+esc(T.kind[k])+'</option>'; });
+  let popts = '<option value="">'+esc(M.choose)+'</option>';
+  JP_AREAS.forEach(function(g){
+    popts += '<optgroup label="'+esc(g.g)+'">';
+    g.ja.forEach(function(p){ popts += '<option value="'+esc(p)+'"'+(mine.pref===p?" selected":"")+'>'+esc(p)+'</option>'; });
+    popts += '</optgroup>';
+  });
+  const val = function(k){ return esc(mine[k]||""); };
+  proSending = false;
+  openModal('<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
+    + '<div class="sheethead"><h2>'+esc(has ? P.formTitleEdit : P.formTitle)+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
+    + '<div class="govnote">'+esc(P.rule)+'</div>'
+    + '<label for="pr_kind">'+esc(P.fKind)+'</label><select id="pr_kind">'+kopts+'</select>'
+    + '<label for="pr_name">'+esc(P.fName)+'</label><input type="text" id="pr_name" maxlength="'+PRO_NAME_MAX+'" dir="auto" autocomplete="off" placeholder="'+esc(P.phName)+'" value="'+val("name")+'">'
+    + '<label for="pr_regno">'+esc(P.fRegno)+'</label><input type="text" id="pr_regno" maxlength="'+PRO_REG_MAX+'" dir="auto" autocomplete="off" placeholder="'+esc(P.phRegno)+'" value="'+val("regno")+'">'
+    + '<label for="pr_pref">'+esc(P.fPref)+'</label><select id="pr_pref">'+popts+'</select>'
+    + '<label for="pr_langs">'+esc(P.fLangs)+'</label><input type="text" id="pr_langs" maxlength="'+PRO_LANG_MAX+'" dir="auto" autocomplete="off" placeholder="'+esc(P.phLangs)+'" value="'+val("langs")+'">'
+    + '<label for="pr_tel">'+esc(P.fTel)+'</label><input type="tel" id="pr_tel" maxlength="'+PRO_TEL_MAX+'" dir="ltr" autocomplete="off" placeholder="03-0000-0000" value="'+val("tel")+'">'
+    + '<label for="pr_mail">'+esc(P.fMail)+'</label><input type="email" id="pr_mail" maxlength="'+PRO_MAIL_MAX+'" dir="ltr" autocomplete="off" placeholder="name@example.com" value="'+val("mail")+'">'
+    + '<label for="pr_web">'+esc(P.fWeb)+'</label><input type="url" id="pr_web" maxlength="'+PRO_WEB_MAX+'" dir="ltr" autocomplete="off" placeholder="https://" value="'+val("web")+'">'
+    + '<div class="prohint">'+esc(P.contactHint)+'</div>'
+    + '<label for="pr_note">'+esc(P.fNote)+'</label><textarea class="protext" id="pr_note" maxlength="'+PRO_NOTE_MAX+'" dir="auto" placeholder="'+esc(P.phNote)+'">'+val("note")+'</textarea>'
+    + '<label class="chk"><input type="checkbox" id="pr_ok"><span>'+esc(P.declare)+'</span></label>'
+    + '<button class="submit dark" id="pr_save" onclick="submitPro()">'+esc(has ? P.saveEdit : P.save)+'</button>'
+    + '</div></div>');
+}
+async function submitPro(){
+  const P = PROL[lang] || PROL.en, M = MSQL[lang] || MSQL.en;
+  if(proSending || !currentUser) return;
+  if(!document.getElementById("pr_name")) return;
+  const g = function(id){ const e = document.getElementById(id); return e ? String(e.value||"") : ""; };
+  const kind = g("pr_kind"), pref = g("pr_pref");
+  const name = msqClean(g("pr_name"), PRO_NAME_MAX), regno = msqClean(proNfkc(g("pr_regno")), PRO_REG_MAX), langs = msqClean(g("pr_langs"), PRO_LANG_MAX), note = msqClean(g("pr_note"), PRO_NOTE_MAX);
+  const telRaw = msqClean(g("pr_tel"), 60), mailRaw = msqClean(g("pr_mail"), 300), webRaw = msqClean(g("pr_web"), 600);
+  if(PRO_KINDS.indexOf(kind)<0){ alert(P.alKind); return; }
+  if(name.length<2){ alert(P.alName); return; }
+  if(regno.length<3){ alert(P.alRegno); return; }
+  if(msqPrefs().indexOf(pref)<0){ alert(M.alPref); return; }
+  if(langs.length<2){ alert(P.alLangs); return; }
+  const tel = proTel(telRaw), mail = proMail(mailRaw), web = proWeb(webRaw);
+  if(telRaw && !tel){ alert(P.alTel); return; }
+  if(mailRaw && !mail){ alert(P.alMail); return; }
+  if(webRaw && !web){ alert(P.alWeb); return; }
+  if(!tel && !mail && !web){ alert(P.alContact); return; }
+  const okBox = document.getElementById("pr_ok");
+  if(!okBox || !okBox.checked){ alert(P.alDeclare); return; }
+  if(!proEmailOk()){ alert(P.alVerify); return; }
+  const mine = myPro();
+  const body = { kind:kind, name:name, regno:regno, pref:pref, langs:langs, tel:tel, mail:mail, web:web, note:note, owner:currentUser, ts:(mine && mine.ts) ? mine.ts : Date.now() };
+  if(mine) body.edited = Date.now();
+  const btn = document.getElementById("pr_save");
+  proSending = true;
+  if(btn){ btn.disabled = true; btn.textContent = P.sending; }
+  let ok = false;
+  try {
+    const r = mine
+      ? await fetch(proRef(mine.key), { method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) })
+      : await fetch(PROS_DB, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) });
+    ok = r.ok;
+  } catch(e){ ok = false; }
+  proSending = false;
+  if(!ok){
+    if(btn){ btn.disabled = false; btn.textContent = mine ? P.saveEdit : P.save; }
+    alert(P.failed);
+    return;
+  }
+  closeModal();
+  proKindFilter = "";
+  await loadPros();
+  if(ui.tab==="advisors") render();
+  alert(mine ? P.saved : P.added);
+}
+async function removePro(key){
+  const P = PROL[lang] || PROL.en, M = MSQL[lang] || MSQL.en;
+  const u = proByKey(key);
+  if(!u) return;
+  const mine = !!u.owner && u.owner===currentUser;
+  if(!mine && !isAdminUser()) return;
+  if(!confirm(mine ? P.confDel : P.confDelAdmin)) return;
+  let ok = false;
+  try { const r = await fetch(proRef(key), { method:"DELETE" }); ok = r.ok; } catch(e){ ok = false; }
+  if(!ok){ alert(M.delFailed); return; }
+  await loadPros();
+  if(ui.tab==="advisors") render();
+}
+async function reportPro(key){
+  const P = PROL[lang] || PROL.en, M = MSQL[lang] || MSQL.en;
+  const u = proByKey(key);
+  if(!u) return;
+  if(!confirm(P.confReport)) return;
+  let ok = false;
+  try {
+    const r = await fetch(FIREBASE_URL + "/car-kanri/reports.json", { method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ kind:"pro", itemKey:key, itemName:u.name, itemPlace:u.pref, owner:u.owner||"", reporter:currentUser||"", ts:Date.now() }) });
+    ok = r.ok;
+  } catch(e){ ok = false; }
+  alert(ok ? M.doneReport : M.reportFailed);
+}
+function hideProOwner(key){
+  const M = MSQL[lang] || MSQL.en;
+  const u = proByKey(key);
+  if(!u || !u.owner || u.owner===currentUser) return;
+  if(!confirm(M.confHide)) return;
+  const a = getBlockedOwners();
+  if(a.indexOf(u.owner)<0) a.push(u.owner);
+  saveBlockedOwners(a);
+  render();
+}
+function prosHtml(){
+  const P = PROL[lang] || PROL.en, T = ADVL[lang] || ADVL.en, M = MSQL[lang] || MSQL.en;
+  if(prosState===""){ openProsTab(); }
+  const ja = (lang==="ja");
+  const blocked = getBlockedOwners();
+  const hiddenOwners = [];
+  const visible = pros.filter(function(u){
+    if(u.owner && u.owner!==currentUser && blocked.indexOf(u.owner)>=0){ if(hiddenOwners.indexOf(u.owner)<0) hiddenOwners.push(u.owner); return false; }
+    return true;
+  });
+  const list = visible.filter(function(u){ return !proKindFilter || u.kind===proKindFilter; });
+  const waiting = (prosState==="" || prosState==="loading") && !pros.length;
+  let h = '<div class="listhead" id="proshead">'+esc(P.head.replace("{n}", String(list.length)))+'</div>';
+  if(visible.length){
+    let o = '<option value="">'+esc(P.all)+'</option>';
+    PRO_KINDS.forEach(function(k){ o += '<option value="'+k+'"'+(proKindFilter===k?" selected":"")+'>'+esc(T.kind[k])+'</option>'; });
+    h += '<div class="card profilter"><label for="pro_filter">'+esc(P.filter)+'</label><select id="pro_filter" onchange="setProKind(this.value)">'+o+'</select></div>';
+  }
+  if(prosState==="err"){ h += '<div class="govnote">⚠️ '+esc(P.loadErr)+'</div>'; }
+  if(hiddenOwners.length){ h += '<div class="mktnote">🚫 '+esc(M.hiddenNote.replace("{n}", String(hiddenOwners.length)))+' <a href="#" onclick="unblockAllOwners();return false;">'+esc(M.unhide)+'</a></div>'; }
+  if(!list.length && prosState!=="err"){ h += '<div class="empty" id="prosempty" style="margin-bottom:12px;">'+esc(waiting ? P.loading : (visible.length ? P.noneKind : P.none))+'</div>'; }
+  list.forEach(function(u){
+    const mine = (!!u.owner && u.owner===currentUser);
+    const telN = u.tel.replace(/[^0-9+]/g,"");
+    const place = ja ? u.pref : (PREF_EN[u.pref]||u.pref);
+    let act = "";
+    if(mine){
+      act = '<button class="proact" onclick="openProForm()">✏️ '+esc(P.edit)+'</button><button class="proact" onclick="removePro(\''+u.key+'\')">🗑 '+esc(M.del)+'</button>';
+    } else if(isAdminUser()){
+      act = '<button class="proact" onclick="removePro(\''+u.key+'\')">🗑 '+esc(M.del)+'</button>';
+    } else {
+      act = '<button class="proact" onclick="reportPro(\''+u.key+'\')">🚩 '+esc(M.report)+'</button>'
+          + (u.owner ? '<button class="proact" onclick="hideProOwner(\''+u.key+'\')">🚫 '+esc(M.hide)+'</button>' : '');
+    }
+    h += '<div class="card advcard procard">'
+      + '<div class="prochips"><span class="chip sky">'+esc(T.kind[u.kind])+'</span><span class="chip amber">'+esc(P.selfChip)+'</span></div>'
+      + '<div class="advname" dir="auto">'+esc(u.name)+'</div>'
+      + (T.role[u.kind] ? '<div class="advsub">'+esc(T.role[u.kind])+'</div>' : '')
+      + '<div class="prometa"><b>'+esc(P.regno)+'</b>: <span dir="auto">'+esc(u.regno)+'</span></div>'
+      + '<div class="prometa">📍 '+esc(place)+'</div>'
+      + '<div class="prometa"><b>'+esc(T.langs)+'</b>: <span dir="auto">'+esc(u.langs)+'</span></div>'
+      + (u.note ? '<div class="pronote" dir="auto">'+esc(u.note)+'</div>' : '')
+      + (telN.length>=8 ? '<a class="advbtn tel" href="tel:'+esc(telN)+'"><span>📞 '+esc(T.call)+'</span><span dir="ltr">'+esc(u.tel)+'</span></a>' : '')
+      + (u.mail ? '<a class="advbtn sub" href="mailto:'+esc(u.mail)+'">✉️ '+esc(T.mail)+'</a>' : '')
+      + (u.web ? '<a class="advbtn sub" href="'+esc(u.web)+'" target="_blank" rel="noopener nofollow">🌐 '+esc(T.web)+'</a>' : '')
+      + '<div class="proacts">'+act+'</div>'
+      + '</div>';
+  });
+  h += '<div class="govnote" id="prosnote">'+esc(P.note)+'</div>';
+  h += '<div class="card advcard projoin">'
+    + '<div class="jointtl">'+esc(P.joinTitle)+'</div>'
+    + '<div class="advsub">'+esc(P.joinBody)+'</div>'
+    + '<button class="addrow msqadd" id="pro_join" onclick="openProForm()">'+esc(myPro() ? P.editBtn : P.joinBtn)+'</button>'
+    + rulesLinkHtml()
+    + '</div>';
+  return h;
+}
 function advisorsHtml(){
   const T = ADVL[lang] || ADVL.en;
   const has = ADVISORS.some(function(a){ return a && a.name; });
   let h = has
     ? '<div class="card advlead">'+esc(T.lead)+'<div class="free">'+esc(T.free)+'</div></div>'
-    : '<div class="card advlead">'+esc(T.lead0)+'<div class="free">'+esc(T.gov)+'</div></div>';
+    : '<div class="card advlead">'+esc(T.lead1)+'<div class="free">'+esc(T.gov)+'</div></div>';
   h += schoolDeskHtml(T);
   ADVISORS.forEach(function(a){
     if(!a || !a.name) return;
@@ -1466,6 +1792,7 @@ function advisorsHtml(){
       + (web?'<a class="advbtn sub" href="'+esc(web)+'" target="_blank" rel="noopener">🌐 '+esc(T.web)+'</a>':'')
       + '</div>';
   });
+  h += prosHtml();   // 資格を持っている人が、自分で登録した一覧
   h += '<div class="card advoff"><div class="offttl">'+esc(T.off)+'</div>';
   advOfficialList().forEach(function(o){
     h += '<a href="'+esc(lang!=="ja" && o[2] ? o[2] : o[1])+'" target="_blank" rel="noopener">📋 '+esc(T.offl[o[0]])+'</a>';
@@ -2116,29 +2443,29 @@ const PRIVACY_URL = "/privacy.html";   // このサイトの中のページ。�
 function privacyUrl(){ return /^(https:\/\/|\/)[^\s<>"']+$/.test(PRIVACY_URL) ? PRIVACY_URL : ""; }
 const ACCL = {
   ja:{ btn:"アカウント", title:"アカウントと、きまり", signedIn:"ログイン中:", privacy:"🔒 プライバシーポリシー", del:"アカウントを削除",
-       delNote:"アカウントを削除すると、あなたの記録（経費・見積・仕入れ・部品・予定・メモ帳）、マーケットの出品、あなたが追加したモスクとハラールの店、ログイン用のアカウントが、すべて消えます。元に戻せません。",
-       conf1:"アカウントを削除しますか？\n\nあなたの記録（経費・見積・仕入れ・部品・予定・メモ帳）、マーケットの出品、あなたが追加したモスクとハラールの店が、すべて消えます。\n元に戻せません。",
+       delNote:"アカウントを削除すると、あなたの記録（経費・見積・仕入れ・部品・予定・メモ帳）、マーケットの出品、あなたが追加したモスクとハラールの店、専門家としての登録、ログイン用のアカウントが、すべて消えます。元に戻せません。",
+       conf1:"アカウントを削除しますか？\n\nあなたの記録（経費・見積・仕入れ・部品・予定・メモ帳）、マーケットの出品、あなたが追加したモスクとハラールの店、専門家としての登録が、すべて消えます。\n元に戻せません。",
        conf2:"本当に削除しますか？\n「OK」を押すと、すぐに消えます。", busy:"削除しています…",
        relogin:"安全のため、アカウントを消す前に、もう一度ログインが必要です。\n\n「OK」を押すと、ログアウトします。ログインし直したら、5分以内に、もう一度「アカウントを削除」を押してください。",
        failed:"削除できませんでした。電波のよい所で、もう一度ためしてください。（アカウントは、まだ残っています）",
        done:"アカウントを削除しました。ご利用ありがとうございました。", needLogin:"ログインし直してから、もう一度ためしてください。" },
   en:{ btn:"Account", title:"Account & rules", signedIn:"Signed in as", privacy:"🔒 Privacy policy", del:"Delete my account",
-       delNote:"Deleting your account removes all your records (expenses, estimates, purchases, parts, schedule, notes), your Market listings, the mosques and halal places you added, and your login account. This cannot be undone.",
-       conf1:"Delete your account?\n\nAll your records (expenses, estimates, purchases, parts, schedule, notes), your Market listings, and the mosques and halal places you added will be deleted.\nThis cannot be undone.",
+       delNote:"Deleting your account removes all your records (expenses, estimates, purchases, parts, schedule, notes), your Market listings, the mosques and halal places you added, your registration as a professional, and your login account. This cannot be undone.",
+       conf1:"Delete your account?\n\nAll your records (expenses, estimates, purchases, parts, schedule, notes), your Market listings, the mosques and halal places you added, and your registration as a professional will be deleted.\nThis cannot be undone.",
        conf2:"Are you sure?\nIf you press OK, everything is deleted right away.", busy:"Deleting…",
        relogin:"For your safety, you need to log in again before deleting your account.\n\nPress OK to log out. After you log in again, press \"Delete my account\" again within 5 minutes.",
        failed:"Could not delete. Please try again where the signal is good. (Your account still exists.)",
        done:"Your account has been deleted. Thank you for using this app.", needLogin:"Please log in again and try once more." },
   ar:{ btn:"الحساب", title:"الحساب والقواعد", signedIn:"تم تسجيل الدخول باسم", privacy:"🔒 سياسة الخصوصية", del:"حذف حسابي",
-       delNote:"حذف الحساب يزيل كل سجلاتك (المصروفات، عروض الأسعار، المشتريات، القطع، المواعيد، الملاحظات)، وإعلاناتك في السوق، والمساجد والأماكن الحلال التي أضفتها، وحساب الدخول. لا يمكن التراجع.",
-       conf1:"هل تريد حذف حسابك؟\n\nسيتم حذف كل سجلاتك (المصروفات، عروض الأسعار، المشتريات، القطع، المواعيد، الملاحظات)، وإعلاناتك في السوق، والمساجد والأماكن الحلال التي أضفتها.\nلا يمكن التراجع.",
+       delNote:"حذف الحساب يزيل كل سجلاتك (المصروفات، عروض الأسعار، المشتريات، القطع، المواعيد، الملاحظات)، وإعلاناتك في السوق، والمساجد والأماكن الحلال التي أضفتها، وتسجيلك كمختص، وحساب الدخول. لا يمكن التراجع.",
+       conf1:"هل تريد حذف حسابك؟\n\nسيتم حذف كل سجلاتك (المصروفات، عروض الأسعار، المشتريات، القطع، المواعيد، الملاحظات)، وإعلاناتك في السوق، والمساجد والأماكن الحلال التي أضفتها، وتسجيلك كمختص.\nلا يمكن التراجع.",
        conf2:"هل أنت متأكد؟\nإذا ضغطت «موافق» فسيُحذف كل شيء فوراً.", busy:"جارٍ الحذف…",
        relogin:"لأمانك، يجب تسجيل الدخول مرة أخرى قبل حذف الحساب.\n\nاضغط «موافق» لتسجيل الخروج. بعد تسجيل الدخول من جديد، اضغط «حذف حسابي» مرة أخرى خلال 5 دقائق.",
        failed:"تعذّر الحذف. يرجى المحاولة مرة أخرى في مكان إشارته جيدة. (حسابك ما زال موجوداً.)",
        done:"تم حذف حسابك. شكراً لاستخدامك التطبيق.", needLogin:"يرجى تسجيل الدخول من جديد ثم المحاولة مرة أخرى." },
   ur:{ btn:"اکاؤنٹ", title:"اکاؤنٹ اور اصول", signedIn:"لاگ اِن:", privacy:"🔒 پرائیویسی پالیسی", del:"میرا اکاؤنٹ حذف کریں",
-       delNote:"اکاؤنٹ حذف کرنے سے آپ کا تمام ریکارڈ (اخراجات، تخمینے، خریداری، پرزے، شیڈول، نوٹس)، مارکیٹ کے اشتہارات، آپ کی شامل کردہ مساجد اور حلال جگہیں، اور لاگ اِن اکاؤنٹ ختم ہو جائیں گے۔ یہ واپس نہیں ہو سکتا۔",
-       conf1:"کیا آپ اپنا اکاؤنٹ حذف کرنا چاہتے ہیں؟\n\nآپ کا تمام ریکارڈ (اخراجات، تخمینے، خریداری، پرزے، شیڈول، نوٹس)، مارکیٹ کے اشتہارات، اور آپ کی شامل کردہ مساجد اور حلال جگہیں حذف ہو جائیں گی۔\nیہ واپس نہیں ہو سکتا۔",
+       delNote:"اکاؤنٹ حذف کرنے سے آپ کا تمام ریکارڈ (اخراجات، تخمینے، خریداری، پرزے، شیڈول، نوٹس)، مارکیٹ کے اشتہارات، آپ کی شامل کردہ مساجد اور حلال جگہیں، بطور ماہر آپ کی رجسٹریشن، اور لاگ اِن اکاؤنٹ ختم ہو جائیں گے۔ یہ واپس نہیں ہو سکتا۔",
+       conf1:"کیا آپ اپنا اکاؤنٹ حذف کرنا چاہتے ہیں؟\n\nآپ کا تمام ریکارڈ (اخراجات، تخمینے، خریداری، پرزے، شیڈول، نوٹس)، مارکیٹ کے اشتہارات، آپ کی شامل کردہ مساجد اور حلال جگہیں، اور بطور ماہر آپ کی رجسٹریشن حذف ہو جائیں گی۔\nیہ واپس نہیں ہو سکتا۔",
        conf2:"کیا آپ کو یقین ہے؟\n«OK» دبانے پر سب کچھ فوراً حذف ہو جائے گا۔", busy:"حذف ہو رہا ہے…",
        relogin:"آپ کی حفاظت کے لیے، اکاؤنٹ حذف کرنے سے پہلے دوبارہ لاگ اِن ضروری ہے۔\n\n«OK» دبائیں تو لاگ آؤٹ ہو جائے گا۔ دوبارہ لاگ اِن کے بعد 5 منٹ کے اندر پھر «میرا اکاؤنٹ حذف کریں» دبائیں۔",
        failed:"حذف نہیں ہو سکا۔ اچھے سگنل والی جگہ پر دوبارہ کوشش کریں۔ (آپ کا اکاؤنٹ ابھی موجود ہے۔)",
@@ -2202,6 +2529,7 @@ async function deleteMyAccount(){
     await deleteOwnedIn("market", uid);
     await deleteOwnedIn("mosques", uid);
     await deleteOwnedIn("halal", uid);
+    await deleteOwnedIn("pros", uid);
     // 3. 自分の記録
     const r = await fetch(dataPath(uid), { method:"DELETE" });
     if(!r.ok) throw new Error("delete data");
