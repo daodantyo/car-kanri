@@ -230,6 +230,13 @@
   .rulelink a { color:#4338ca; font-weight:600; display:inline-block; padding:14px 8px; }
   .mktnote .rulelink { margin-top:4px; text-align:start; }
   .mktnote .rulelink a { color:#1d4ed8; padding:14px 0; }
+  .rsvcard { padding:16px; margin-bottom:16px; }
+  .rsvttl { font-size:16px; font-weight:700; color:#1e293b; margin-bottom:2px; }
+  .rsvbtn { display:block; box-sizing:border-box; width:100%; min-height:64px; margin-top:10px; padding:12px 12px; border-radius:16px; text-align:center; text-decoration:none; color:#fff; background:#1e293b; line-height:1.4; overflow-wrap:anywhere; }
+  .rsvbtn.kei { background:#0369a1; }
+  .rsvbtn b { display:block; font-size:17px; font-weight:700; text-wrap:balance; word-break:auto-phrase; }
+  .rsvbtn span { display:block; margin-top:2px; font-size:12.5px; font-weight:500; opacity:.92; }
+  .rsvnote { margin-top:12px; font-size:13px; line-height:1.6; color:#475569; }
   .offlink { display:flex; align-items:center; min-height:44px; padding:5px 0; line-height:1.4; color:#4338ca; font-size:14px; overflow-wrap:anywhere; }
   .rulelead { font-size:14px; color:#334155; line-height:1.6; margin-bottom:10px; }
   .rulelist { margin:0 0 12px; padding-inline-start:22px; font-size:14.5px; line-height:1.6; color:#0f172a; }
@@ -2719,27 +2726,45 @@ function isAdminUser(){
 let rikuunPref = "";
 function setRikuunPref(v){ rikuunPref = v; render(); }
 function openMaps(q){ window.open("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q), "_blank"); }
+// 車検（検査）の予約の、公式サイト。普通車＝自動車技術総合機構、軽自動車＝軽自動車検査協会
+var RSV_STD_URL = "https://www.reserve.naltec.go.jp/";
+var RSV_KEI_URL = "https://www.kei-reserve.jp/";
 function rikuunHtml(){
   var L = {
     ja:{ t:"陸運局・軽自動車検査協会", pref:"都道府県を選ぶ", normal:"普通車（運輸支局）を地図で探す", kei:"軽自動車（軽自動車検査協会）を地図で探す",
          off:"公式の一覧を見る", off1:"国土交通省（全国運輸支局等のご案内）", off2:"軽自動車検査協会（全国の事務所・支所）",
          note:"普通車は運輸支局、軽自動車は軽自動車検査協会が窓口です。住所や受付時間は変わることがあるため、公式ページでご確認ください。", sel:"先に都道府県を選んでください。",
-         gov:"このアプリは、政府・役所のアプリではありません。国土交通省・軽自動車検査協会とは、関係ありません。" },
+         gov:"このアプリは、政府・役所のアプリではありません。国土交通省・自動車技術総合機構・軽自動車検査協会とは、関係ありません。",
+         rsv:"車検（検査）の予約", rsv1:"普通車の検査を予約する", rsv1s:"公式：自動車検査インターネット予約システム", rsv2:"軽自動車の検査を予約する", rsv2s:"公式：軽自動車検査予約システム",
+         rsvNote:"予約は、公式サイトで行います。はじめての方は、公式サイトで、アカウント登録が必要です。" },
     en:{ t:"Vehicle registration offices", pref:"Select prefecture", normal:"Find Transport Branch Office (standard cars) on map", kei:"Find Kei Car Inspection Org. on map",
          off:"Official lists", off1:"MLIT (nationwide transport branch offices)", off2:"Light Motor Vehicle Inspection Organization",
          note:"Standard cars: Transport Branch Office. Kei cars: Light Motor Vehicle Inspection Organization. Please check official pages for current addresses and hours.", sel:"Please select a prefecture first.",
-         gov:"This app is not a government app. It is not affiliated with MLIT or the Light Motor Vehicle Inspection Organization." },
+         gov:"This app is not a government app. It is not affiliated with MLIT, NALTEC or the Light Motor Vehicle Inspection Organization.",
+         rsv:"Book a vehicle inspection (shaken)", rsv1:"Book for standard cars", rsv1s:"Official site: NALTEC inspection reservation system", rsv2:"Book for kei cars", rsv2s:"Official site: kei car inspection reservation system",
+         rsvNote:"Booking is done on the official sites. First-time users need to register an account there." },
     ar:{ t:"مكاتب تسجيل المركبات", pref:"اختر المحافظة", normal:"ابحث عن مكتب النقل (سيارات عادية) على الخريطة", kei:"ابحث عن منظمة فحص السيارات الخفيفة",
          off:"القوائم الرسمية", off1:"وزارة النقل (MLIT)", off2:"منظمة فحص السيارات الخفيفة",
          note:"يرجى التحقق من الصفحات الرسمية للعناوين وأوقات العمل.", sel:"يرجى اختيار المحافظة أولاً.",
-         gov:"هذا التطبيق ليس تطبيقًا حكوميًا، وغير تابع لوزارة النقل (MLIT) ولا لمنظمة فحص السيارات الخفيفة." },
+         gov:"هذا التطبيق ليس تطبيقًا حكوميًا، وغير تابع لوزارة النقل (MLIT) ولا لـ NALTEC ولا لمنظمة فحص السيارات الخفيفة.",
+         rsv:"حجز فحص المركبة (شاكن)", rsv1:"حجز فحص السيارات العادية", rsv1s:"الموقع الرسمي: نظام حجز الفحص (NALTEC)", rsv2:"حجز فحص السيارات الخفيفة (كي)", rsv2s:"الموقع الرسمي: نظام حجز فحص السيارات الخفيفة",
+         rsvNote:"يتم الحجز في المواقع الرسمية. يجب على المستخدم الجديد إنشاء حساب هناك." },
     ur:{ t:"گاڑی رجسٹریشن دفاتر", pref:"صوبہ منتخب کریں", normal:"ٹرانسپورٹ برانچ آفس (عام گاڑیاں) نقشے پر", kei:"کے-کار انسپیکشن تنظیم نقشے پر",
          off:"سرکاری فہرست", off1:"MLIT (سرکاری)", off2:"کے-کار انسپیکشن تنظیم",
          note:"پتہ اور اوقات تبدیل ہو سکتے ہیں، سرکاری صفحہ ضرور دیکھیں۔", sel:"پہلے صوبہ منتخب کریں۔",
-         gov:"یہ ایپ سرکاری ایپ نہیں ہے۔ اس کا MLIT یا کے-کار انسپیکشن تنظیم سے کوئی تعلق نہیں ہے۔" }
+         gov:"یہ ایپ سرکاری ایپ نہیں ہے۔ اس کا MLIT، NALTEC یا کے-کار انسپیکشن تنظیم سے کوئی تعلق نہیں ہے۔",
+         rsv:"گاڑی کے معائنے (شاکن) کی بکنگ", rsv1:"عام گاڑیوں کے معائنے کی بکنگ", rsv1s:"سرکاری سائٹ: معائنہ بکنگ سسٹم (NALTEC)", rsv2:"کے-کار کے معائنے کی بکنگ", rsv2s:"سرکاری سائٹ: کے-کار معائنہ بکنگ سسٹم",
+         rsvNote:"بکنگ سرکاری سائٹ پر ہوتی ہے۔ پہلی بار استعمال کرنے والوں کو وہاں اکاؤنٹ بنانا ہوگا۔" }
   };
   var x = L[lang] || L.en;
   var h = '<div class="listhead">'+x.t+'</div>';
+  // 車検（検査）の予約：公式の予約サイトを、新しいタブで開く（このアプリの中では、予約しない）
+  h += '<div class="card rsvcard" id="rsvcard">'
+    + '<div class="rsvttl">📅 '+x.rsv+'</div>'
+    + '<a class="rsvbtn" id="rsv_std" href="'+RSV_STD_URL+'" target="_blank" rel="noopener"><b>🚗 '+x.rsv1+'</b><span>'+x.rsv1s+'</span></a>'
+    + '<a class="rsvbtn kei" id="rsv_kei" href="'+RSV_KEI_URL+'" target="_blank" rel="noopener"><b>🚙 '+x.rsv2+'</b><span>'+x.rsv2s+'</span></a>'
+    + '<div class="rsvnote">'+x.rsvNote+'</div>'
+    + '</div>';
   h += '<div class="card" style="padding:16px;margin-bottom:16px;">'
     + '<label>'+x.pref+'</label>'
     + '<select onchange="setRikuunPref(this.value)">'+areaOptionsHtml(rikuunPref)+'</select>'
