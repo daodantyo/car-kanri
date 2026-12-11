@@ -38,6 +38,8 @@
   .carbar.two { grid-template-columns:repeat(2,1fr); }
   .carbar.one { grid-template-columns:1fr; }
   #praybox { margin-bottom:22px; }
+  #nearbox { margin-bottom:22px; }
+  .msqnear .chip.sky { font-weight:700; }
   .carbar.one .cartab { min-height:54px; font-size:17px; font-weight:700; }
   .wxcard { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding:12px 14px; margin-bottom:16px; color:#1e293b; }
   .wxcard .wxttl { flex-basis:100%; font-size:13px; font-weight:600; color:#475569; }
@@ -1927,8 +1929,11 @@ const PREF_EN = { "北海道":"Hokkaido","青森県":"Aomori","岩手県":"Iwate
   "徳島県":"Tokushima","香川県":"Kagawa","愛媛県":"Ehime","高知県":"Kochi",
   "福岡県":"Fukuoka","佐賀県":"Saga","長崎県":"Nagasaki","熊本県":"Kumamoto","大分県":"Oita","宮崎県":"Miyazaki","鹿児島県":"Kagoshima","沖縄県":"Okinawa" };
 const MSQL = {
-  ja:{ tab:"モスク", title:"モスクの一覧", near:"📍 近くのモスクを地図で探す", pref:"都道府県でしぼる", map:"地図", count:"{n}件",
-       none:"この都道府県のモスクは、一覧にありません。上の「近くのモスクを地図で探す」を使ってください。",
+  ja:{ tab:"モスク", title:"モスクの一覧", pref:"都道府県でしぼる", map:"地図", count:"{n}件",
+       none:"この都道府県のモスクは、一覧にありません。知っているモスクがあれば、「＋ モスクを追加する」で入れてください。",
+       nearTitle:"📍 近くのモスク", nearHint:"上の「{b}」を押すと、近くのモスクが、ここに出ます。", km:"約{n}km",
+       nearNote:"現在地から近い順です。距離は、モスクがある市・区までの、だいたいの数字です（モスクそのものまでの距離では、ありません）。市・区が分からないモスクは、ここには出ません。",
+       nearFar:"100km以内のモスクは、一覧にありません。いちばん近いモスクを出しています。", nearNone:"近くのモスクは、一覧にありません。この一覧は、日本のモスクだけです。",
        note:"この一覧は、ウィキペディア「日本のモスクの一覧」（2026年7月4日の版）をもとに作りました。日本のすべてのモスクは、入っていません。場所や開いている時間は、変わることがあります。行く前に、地図やモスクのページで、確かめてください。このアプリは、どのモスクとも関係ありません。",
        src:"出どころ: ウィキペディア（CC BY-SA 4.0）",
        add:"＋ モスクを追加する", addTitle:"モスクを追加", fName:"モスクの名前", phName:"例: ○○モスク / ○○ Masjid", fPref:"都道府県", choose:"えらんでください",
@@ -1941,8 +1946,11 @@ const MSQL = {
        hide:"非表示", confHide:"この人が追加したものを、今後、表示しないようにしますか？", hiddenNote:"{n}人が追加したものを、かくしています。", unhide:"表示に戻す",
        loadErr:"利用者が追加したモスクを、読み込めませんでした。下は、もとの一覧だけです。",
        userNote:"「利用者が追加」と書いてあるモスクは、このアプリを使う人が入れたものです。運営は、中身を確かめていません。" },
-  en:{ tab:"Mosques", title:"Mosques in Japan", near:"📍 Find mosques near me on the map", pref:"Filter by prefecture", map:"Map", count:"{n} places",
-       none:"No mosque in this prefecture is on the list. Please use \"Find mosques near me\" above.",
+  en:{ tab:"Mosques", title:"Mosques in Japan", pref:"Filter by prefecture", map:"Map", count:"{n} places",
+       none:"No mosque in this prefecture is on the list. If you know one, please add it with \"+ Add a mosque\".",
+       nearTitle:"📍 Mosques near you", nearHint:"Press \"{b}\" above to see the mosques near you here.", km:"about {n} km",
+       nearNote:"Sorted by distance from your location. Distances are rough: they are measured to the city or ward where the mosque is, not to the mosque itself. Mosques whose city is not known are not shown here.",
+       nearFar:"No mosque on the list is within 100 km. These are the nearest ones.", nearNone:"No mosque near you is on the list. This list covers mosques in Japan only.",
        note:"This list is based on the Japanese Wikipedia page \"List of mosques in Japan\" (version of July 4, 2026). It does not include every mosque in Japan. Locations and opening hours may change. Please check the map or the mosque's own page before you go. This app is not affiliated with any mosque.",
        src:"Source: Wikipedia (CC BY-SA 4.0)",
        add:"+ Add a mosque", addTitle:"Add a mosque", fName:"Mosque name", phName:"e.g. ABC Masjid", fPref:"Prefecture", choose:"Please select",
@@ -1955,8 +1963,11 @@ const MSQL = {
        hide:"Hide", confHide:"Hide everything added by this user from now on?", hiddenNote:"Entries from {n} user(s) are hidden.", unhide:"Show again",
        loadErr:"Could not load the mosques added by users. Only the original list is shown below.",
        userNote:"Mosques marked \"Added by a user\" were entered by people who use this app. The operator has not checked them." },
-  ar:{ tab:"المساجد", title:"المساجد في اليابان", near:"📍 ابحث عن المساجد القريبة على الخريطة", pref:"تصفية حسب المحافظة", map:"الخريطة", count:"{n} مسجد",
-       none:"لا يوجد مسجد في هذه المحافظة ضمن القائمة. يرجى استخدام «ابحث عن المساجد القريبة» أعلاه.",
+  ar:{ tab:"المساجد", title:"المساجد في اليابان", pref:"تصفية حسب المحافظة", map:"الخريطة", count:"{n} مسجد",
+       none:"لا يوجد مسجد في هذه المحافظة ضمن القائمة. إذا كنت تعرف مسجداً فأضفه من «+ إضافة مسجد».",
+       nearTitle:"📍 المساجد القريبة منك", nearHint:"اضغط «{b}» أعلاه لتظهر هنا المساجد القريبة منك.", km:"حوالي {n} كم",
+       nearNote:"مرتبة حسب القرب من موقعك. المسافات تقريبية: تُقاس إلى المدينة أو الحي الذي يقع فيه المسجد، لا إلى المسجد نفسه. المساجد التي لا تُعرف مدينتها لا تظهر هنا.",
+       nearFar:"لا يوجد في القائمة مسجد ضمن 100 كم. هذه أقرب المساجد.", nearNone:"لا يوجد في القائمة مسجد قريب منك. هذه القائمة تخص المساجد في اليابان فقط.",
        note:"هذه القائمة مبنية على صفحة ويكيبيديا اليابانية «قائمة المساجد في اليابان» (نسخة 4 يوليو 2026). لا تشمل جميع المساجد في اليابان. قد تتغير المواقع وأوقات الفتح. يرجى التحقق من الخريطة أو صفحة المسجد قبل الذهاب. هذا التطبيق غير تابع لأي مسجد.",
        src:"المصدر: ويكيبيديا (CC BY-SA 4.0)",
        add:"+ إضافة مسجد", addTitle:"إضافة مسجد", fName:"اسم المسجد", phName:"مثال: مسجد ABC", fPref:"المحافظة", choose:"يرجى الاختيار",
@@ -1969,8 +1980,11 @@ const MSQL = {
        hide:"إخفاء", confHide:"هل تريد إخفاء كل ما أضافه هذا المستخدم من الآن؟", hiddenNote:"تم إخفاء إدخالات {n} مستخدم.", unhide:"إظهار مرة أخرى",
        loadErr:"تعذّر تحميل المساجد التي أضافها المستخدمون. تظهر أدناه القائمة الأصلية فقط.",
        userNote:"المساجد التي عليها «أضافه مستخدم» أدخلها مستخدمو هذا التطبيق. لم تتحقق الإدارة منها." },
-  ur:{ tab:"مساجد", title:"جاپان کی مساجد", near:"📍 نقشے پر قریبی مساجد تلاش کریں", pref:"صوبے کے لحاظ سے", map:"نقشہ", count:"{n} مساجد",
-       none:"اس صوبے کی کوئی مسجد فہرست میں نہیں ہے۔ اوپر «قریبی مساجد تلاش کریں» استعمال کریں۔",
+  ur:{ tab:"مساجد", title:"جاپان کی مساجد", pref:"صوبے کے لحاظ سے", map:"نقشہ", count:"{n} مساجد",
+       none:"اس صوبے کی کوئی مسجد فہرست میں نہیں ہے۔ اگر آپ کوئی مسجد جانتے ہیں تو «+ مسجد شامل کریں» سے شامل کریں۔",
+       nearTitle:"📍 آپ کے قریب مساجد", nearHint:"اوپر «{b}» دبائیں تو آپ کے قریب کی مساجد یہاں نظر آئیں گی۔", km:"تقریباً {n} کلومیٹر",
+       nearNote:"آپ کے مقام سے قریب ترین پہلے۔ فاصلے اندازاً ہیں: یہ اُس شہر یا وارڈ تک ناپے گئے ہیں جہاں مسجد ہے، خود مسجد تک نہیں۔ جن مساجد کا شہر معلوم نہیں، وہ یہاں نہیں دکھائی جاتیں۔",
+       nearFar:"فہرست میں 100 کلومیٹر کے اندر کوئی مسجد نہیں۔ یہ قریب ترین مساجد ہیں۔", nearNone:"آپ کے قریب کوئی مسجد فہرست میں نہیں۔ یہ فہرست صرف جاپان کی مساجد کی ہے۔",
        note:"یہ فہرست جاپانی ویکیپیڈیا کے صفحے «جاپان کی مساجد کی فہرست» (4 جولائی 2026 کا نسخہ) پر مبنی ہے۔ اس میں جاپان کی تمام مساجد شامل نہیں ہیں۔ مقامات اور اوقات بدل سکتے ہیں۔ جانے سے پہلے نقشہ یا مسجد کا صفحہ ضرور دیکھیں۔ یہ ایپ کسی مسجد سے وابستہ نہیں ہے۔",
        src:"ماخذ: ویکیپیڈیا (CC BY-SA 4.0)",
        add:"+ مسجد شامل کریں", addTitle:"مسجد شامل کریں", fName:"مسجد کا نام", phName:"مثال: ABC مسجد", fPref:"صوبہ (پریفیکچر)", choose:"منتخب کریں",
@@ -1988,7 +2002,6 @@ Object.keys(MSQL).forEach(function(k){ if(L[k]) L[k].tabMosque = MSQL[k].tab; })
 let mosquePref = "";
 function setMosquePref(v){ mosquePref = v; render(); }
 function mosqueGo(i){ const m = MOSQUES[i]; if(m) openMaps(m[2] + " " + m[0] + (m[1]||"")); }
-function mosqueNear(){ openMaps("モスク"); }
 
 // ---- 利用者が追加したモスク ----
 // 置き場所: /car-kanri/mosques（アプリを使う人が、読める・書ける場所）。入れるのは、名前・都道府県・市区町村だけ。
@@ -2136,6 +2149,113 @@ function hideUserMosqueOwner(key){
   saveBlockedOwners(a);
   render();
 }
+// ---- 近くのモスク（「現在地を使う」を押したあとに、モスクの一覧の上に出す）----
+// 現在地は、端末の中だけで使う（どこにも送らない）。
+// MSQ_GEO: モスクがある市・区の位置（緯度・経度。役所の場所）。モスクそのものの位置では、ない。
+//   だから、距離は「だいたい」。画面にも、そう書く。
+//   出どころ: ウィキペディア日本語版の、各市区町村のページの座標（2026年12月11日に取得）。
+//   札幌市北区と仙台市青葉区は、区のページに座標がなかったので、市のページの座標（市役所）を入れた。
+//   成増モスクは、市・区が入っていない（もとの一覧の場所が、うたがわしいため）ので、近くのモスクには出ない。
+//   はじめから入っているモスク（MOSQUES）の市・区だけが入っている。モスクを足したら、ここにも足す。
+const MSQ_GEO = {
+  "兵庫県神戸市中央区":[34.69,135.19], "東京都渋谷区":[35.66,139.70], "東京都目黒区":[35.64,139.70], "東京都港区":[35.66,139.75], "埼玉県春日部市":[35.98,139.75],
+  "群馬県伊勢崎市":[36.31,139.20], "千葉県山武市":[35.60,140.41], "神奈川県海老名市":[35.45,139.39], "千葉県市川市":[35.72,139.93], "愛知県名古屋市中村区":[35.18,136.87],
+  "埼玉県戸田市":[35.82,139.68], "東京都豊島区":[35.73,139.72], "富山県射水市":[36.73,137.08], "埼玉県八潮市":[35.82,139.84], "東京都台東区":[35.71,139.78],
+  "栃木県足利市":[36.34,139.45], "茨城県つくば市":[36.08,140.08], "愛知県安城市":[34.96,137.08], "千葉県白井市":[35.79,140.06], "静岡県富士市":[35.16,138.68],
+  "大阪府大阪市西淀川区":[34.71,135.46], "東京都八王子市":[35.67,139.32], "岐阜県各務原市":[35.40,136.85], "新潟県新潟市北区":[37.91,139.22], "群馬県館林市":[36.24,139.54],
+  "愛媛県新居浜市":[33.96,133.28], "埼玉県越谷市":[35.89,139.79], "栃木県小山市":[36.31,139.80], "福島県いわき市":[37.05,140.89], "京都府京都市上京区":[35.03,135.76],
+  "神奈川県横浜市都筑区":[35.54,139.57], "埼玉県所沢市":[35.80,139.47], "愛知県豊田市":[35.08,137.16], "愛知県名古屋市港区":[35.11,136.89], "静岡県浜松市":[34.71,137.73],
+  "長野県埴科郡坂城町":[36.46,138.18], "茨城県小美玉市":[36.24,140.35], "茨城県水戸市":[36.37,140.47], "大阪府茨木市":[34.82,135.57], "宮城県仙台市青葉区":[38.27,140.87],
+  "茨城県ひたちなか市":[36.40,140.53], "北海道札幌市北区":[43.06,141.35], "愛知県春日井市":[35.25,136.97], "茨城県結城市":[36.29,139.87], "徳島県徳島市":[34.07,134.55],
+  "岐阜県岐阜市":[35.43,136.76], "北海道小樽市":[43.19,140.99], "埼玉県坂戸市":[35.96,139.40], "大分県別府市":[33.28,131.49], "岡山県岡山市北区":[34.66,133.92],
+  "栃木県鹿沼市":[36.57,139.75], "愛知県一宮市":[35.30,136.80], "福岡県福岡市東区":[33.62,130.42], "三重県津市":[34.72,136.51], "茨城県坂東市":[36.05,139.89],
+  "茨城県日立市":[36.60,140.65], "新潟県新潟市西区":[37.87,138.97], "千葉県千葉市":[35.61,140.11], "埼玉県川越市":[35.93,139.49], "愛知県瀬戸市":[35.22,137.08],
+  "福井県福井市":[36.06,136.22], "埼玉県さいたま市":[35.86,139.65], "愛知県海部郡飛島村":[35.08,136.79], "千葉県木更津市":[35.38,139.92], "広島県東広島市":[34.43,132.74],
+  "愛知県豊橋市":[34.77,137.39], "熊本県熊本市中央区":[32.80,130.71], "群馬県桐生市":[36.41,139.33], "島根県松江市":[35.47,133.05], "東京都大田区":[35.56,139.72],
+  "石川県金沢市":[36.56,136.66], "鳥取県鳥取市":[35.49,134.22], "富山県富山市":[36.70,137.21], "鹿児島県鹿児島市":[31.60,130.56], "沖縄県那覇市":[26.21,127.68]
+};
+const MSQ_NEAR_KM = 100, MSQ_NEAR_MAX = 5;   // 近く: 100km まで、5件まで
+const MSQ_FAR_KM = 600, MSQ_FAR_MAX = 3;     // 100km 以内になければ: 600km まで、3件まで
+function geoKm(lat1, lng1, lat2, lng2){
+  const dLat = pdg(lat2-lat1), dLng = pdg(lng2-lng1);
+  const a = Math.sin(dLat/2)*Math.sin(dLat/2) + dcos(lat1)*dcos(lat2)*Math.sin(dLng/2)*Math.sin(dLng/2);
+  return 6371*2*Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+// 都道府県と市区町村の名前から、位置をさがす（分からなければ null）。
+// 利用者が入れた市区町村は、書き方がいろいろなので、同じ都道府県の中で、名前が重なるものをさがす。
+function msqGeoOf(pref, city){
+  if(typeof pref!=="string" || typeof city!=="string" || !pref || !city) return null;
+  if(Object.prototype.hasOwnProperty.call(MSQ_GEO, pref+city)) return MSQ_GEO[pref+city];
+  const c = msqSame(city);
+  if(c.length<2) return null;
+  let hit = null;
+  Object.keys(MSQ_GEO).some(function(k){
+    if(k.indexOf(pref)!==0) return false;
+    const kc = msqSame(k.slice(pref.length));
+    if(kc===c || kc.indexOf(c)===0 || (c.length>=3 && (kc.indexOf(c)>=0 || c.indexOf(kc)>=0))){ hit = MSQ_GEO[k]; return true; }
+    return false;
+  });
+  return hit;
+}
+// 現在地から近いモスク。現在地を使っていないときは null。
+function nearMosqueList(){
+  const p = prayerLoc;
+  if(!p || !p.here || typeof p.lat!=="number" || typeof p.lng!=="number" || !isFinite(p.lat) || !isFinite(p.lng)) return null;
+  const blocked = getBlockedOwners(), all = [];
+  MOSQUES.forEach(function(m, i){
+    const g = msqGeoOf(m[0], m[1]);
+    if(g) all.push({ km:geoKm(p.lat, p.lng, g[0], g[1]), n:i, m:m, i:i, u:null });
+  });
+  userMosques.forEach(function(u, j){
+    if(u.owner && u.owner!==currentUser && blocked.indexOf(u.owner)>=0) return;
+    const g = msqGeoOf(u.pref, u.city);
+    if(g) all.push({ km:geoKm(p.lat, p.lng, g[0], g[1]), n:MOSQUES.length + j, m:null, i:-1, u:u });
+  });
+  all.sort(function(a, b){ return (a.km - b.km) || (a.n - b.n); });
+  const near = all.filter(function(x){ return x.km<=MSQ_NEAR_KM; }).slice(0, MSQ_NEAR_MAX);
+  if(near.length) return { far:false, list:near };
+  return { far:true, list:all.filter(function(x){ return x.km<=MSQ_FAR_KM; }).slice(0, MSQ_FAR_MAX) };
+}
+// 距離の出し方（細かい数字にしない: 市・区までの、だいたいの距離だから）
+function msqKmText(km){
+  const T = MSQL[lang] || MSQL.en;
+  let n;
+  if(km<1) n = 1;
+  else if(km<20) n = Math.round(km);
+  else if(km<100) n = Math.round(km/5)*5;
+  else n = Math.round(km/10)*10;
+  return T.km.replace("{n}", String(n));
+}
+function nearMosqueHtml(){
+  const T = MSQL[lang] || MSQL.en, ja = (lang==="ja");
+  let h = '<div class="listhead" id="nearhead">'+esc(T.nearTitle)+'</div>';
+  const r = nearMosqueList();
+  if(!r) return h + '<div class="govnote" id="nearhint">'+esc(T.nearHint.replace("{b}", t("useLocation")))+'</div>';
+  if(!r.list.length) return h + '<div class="govnote" id="nearnone">'+esc(T.nearNone)+'</div>';
+  if(r.far) h += '<div class="govnote" id="nearfar">'+esc(T.nearFar)+'</div>';
+  r.list.forEach(function(x){
+    const km = '<span class="chip sky" dir="auto">'+esc(msqKmText(x.km))+'</span>';
+    if(x.u){
+      const u = x.u;
+      const place = ja ? (u.pref + (u.city ? " " + u.city : "")) : ((PREF_EN[u.pref]||u.pref) + (u.city ? " · " + u.city : ""));
+      h += '<div class="row msq msqnear msquser"><div class="msqmid">'
+        + '<div class="msqname" dir="auto">'+esc(u.name)+'</div>'
+        + '<div class="msqsub" dir="auto">'+esc(place)+'</div>'
+        + '<div class="msqtag">'+km+' <span class="chip amber">'+esc(T.userChip)+'</span></div>'
+        + '</div><button class="msqbtn" onclick="mosqueGoUser(\''+u.key+'\')">📍 '+esc(T.map)+'</button></div>';
+      return;
+    }
+    const m = x.m;
+    h += '<div class="row msq msqnear"><div class="msqmid">'
+      + '<div class="msqname">'+esc(ja ? m[2] : m[3])+'</div>'
+      + (ja ? '<div class="msqsub">'+esc(m[0]+(m[1]?" "+m[1]:""))+'</div>'
+            : '<div class="msqsub">'+esc(PREF_EN[m[0]]||m[0])+'</div><div class="msqsub msqja" lang="ja">'+esc(m[2]+"（"+m[0]+(m[1]||"")+"）")+'</div>')
+      + '<div class="msqtag">'+km+'</div>'
+      + '</div><button class="msqbtn" onclick="mosqueGo('+x.i+')">📍 '+esc(T.map)+'</button></div>';
+  });
+  h += '<div class="govnote" id="nearnote" style="margin-top:12px;margin-bottom:0;">'+esc(T.nearNote)+'</div>';
+  return h;
+}
 function mosqueHtml(){
   const T = MSQL[lang] || MSQL.en;
   if(userMosquesState===""){ openMosqueTab(); }
@@ -2150,10 +2270,10 @@ function mosqueHtml(){
   });
   const list = rows.filter(function(x){ return !mosquePref || x.pref===mosquePref; })
     .sort(function(a,b){ return (order.indexOf(a.pref) - order.indexOf(b.pref)) || (a.n - b.n); });
-  let h = '<div class="listhead" id="msqhead">'+esc(T.title)+'</div>';
+  let h = '<div id="nearbox">'+nearMosqueHtml()+'</div>';
+  h += '<div class="listhead" id="msqhead">'+esc(T.title)+'</div>';
   h += '<div class="card" style="padding:16px;margin-bottom:12px;">'
-    + '<button class="submit dark" id="msq_near" onclick="mosqueNear()">'+esc(T.near)+'</button>'
-    + '<label style="margin-top:14px;">'+esc(T.pref)+'</label>'
+    + '<label>'+esc(T.pref)+'</label>'
     + '<select id="msq_pref" onchange="setMosquePref(this.value)">'+areaOptionsHtml(mosquePref)+'</select>'
     + '<button class="addrow msqadd" onclick="openMosqueForm()">'+esc(T.add)+'</button>'
     + rulesLinkHtml()
