@@ -36,6 +36,15 @@
   .cartab { min-width:0; min-height:46px; border:none; background:#f1f5f9; border-radius:10px; padding:8px 4px; font-size:14px; font-weight:600; line-height:1.3; color:#334155; cursor:pointer; font-family:inherit; overflow-wrap:anywhere; }
   .cartab.on { background:#1e293b; color:#fff; }
   .carbar.two { grid-template-columns:repeat(2,1fr); }
+  .carbar.one { grid-template-columns:1fr; }
+  #praybox { margin-bottom:22px; }
+  .carbar.one .cartab { min-height:54px; font-size:17px; font-weight:700; }
+  .wxcard { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding:12px 14px; margin-bottom:16px; color:#1e293b; }
+  .wxcard .wxttl { flex-basis:100%; font-size:13px; font-weight:600; color:#475569; }
+  .wxcard .wxe { font-size:26px; line-height:1; }
+  .wxcard .wxl { font-size:16px; font-weight:700; }
+  .wxcard b { font-size:20px; font-weight:800; }
+  .wxcard .wxp { font-size:13px; color:#475569; margin-inline-start:auto; }
   .monthnav { display:flex; align-items:center; justify-content:space-between; padding:8px; margin-bottom:16px; }
   .monthnav button { border:none; background:none; min-width:48px; min-height:44px; padding:0; border-radius:12px; color:#334155; cursor:pointer; font-size:26px; line-height:1; font-family:inherit; }
   .monthnav button:hover { background:#f1f5f9; }
@@ -847,9 +856,16 @@ function computePrayer(lat,lng,tz,dateObj){
   return { fajr:Tm(-18,-1), sunrise:Tm(-0.833,-1), dhuhr:dhuhr, asr:(asrT===null?null:dhuhr+asrT), maghrib:Tm(-0.833,1), isha:Tm(-17,1) };
 }
 function hm(h){ if(h===null||isNaN(h)) return "--:--"; h=fixH(h); let hh=Math.floor(h); let mm=Math.round((h-hh)*60); if(mm===60){mm=0;hh=(hh+1)%24;} return String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0"); }
-function setupPrayerTimer(){ if(prayerTimer) clearInterval(prayerTimer); prayerTimer=setInterval(function(){ if(currentUser && !isAdmin && ui.tab==="prayer"){ renderKeepMemo(); } else { clearInterval(prayerTimer); prayerTimer=null; } }, 60000); }
+function setupPrayerTimer(){ if(prayerTimer) clearInterval(prayerTimer); prayerTimer=setInterval(function(){ if(currentUser && !isAdmin && ui.tab===PRAY_TAB){ refreshPrayBox(); } else { clearInterval(prayerTimer); prayerTimer=null; } }, 60000); }
+// お祈りの所だけを、描き直す（都市をえらんでいる最中は、さわらない）
+function refreshPrayBox(){
+  const box = document.getElementById("praybox"); if(!box || ui.tab!==PRAY_TAB) return;
+  const a = document.activeElement; if(a && a.tagName==="SELECT" && box.contains(a)) return;
+  box.innerHTML = prayerHtml();
+}
+// お祈りの所（「モスク」のページの上の部分）：場所 → いまの天気 → お祈りの時間
 function prayerHtml(){
-  let h='';
+  let h='<div class="listhead" id="prayhead">'+t("tabPrayer")+'</div>';
   h += '<div class="card" style="padding:14px;margin-bottom:16px;">';
   h += '<label>'+t("chooseCity")+'</label>';
   h += '<select onchange="pickCity(this.value)"><option value="">—</option>';
@@ -857,6 +873,8 @@ function prayerHtml(){
   h += '</select>';
   h += '<button id="locbtn" class="submit dark" style="margin-top:4px;'+(locBusy?'opacity:.6;cursor:default;':'')+'"'+(locBusy?' disabled':'')+' onclick="useLocation()">📍 '+t(locBusy?"locating":"useLocation")+'</button>';
   h += '</div>';
+  const w = wxNow();   // 天気（出せないときは、出さない）
+  if(w) h += '<div class="card wxcard" id="wxcard"><span class="wxttl">'+esc((WXL[lang]||WXL.en).ttl)+'</span><span class="wxe">'+w.e+'</span><span class="wxl">'+esc(w.label)+'</span><b dir="ltr">'+w.temp+(lang==="ja"?"℃":"°C")+'</b><span class="wxp">'+esc(w.place)+'</span></div>';
   if(!prayerLoc) return h;
   const now=new Date();
   const T=computePrayer(prayerLoc.lat,prayerLoc.lng,prayerLoc.tz,now);
@@ -1125,10 +1143,10 @@ function curList(){
 // 天気は、このサイトの /api/weather から、都市ぜんぶの分を、まとめてもらう（利用者の場所は、どこにも送らない）。
 // 配信元は MET Norway（ノルウェー気象研究所）。出すのは、いまの時刻の予報の値（1時間ごと）。
 const WXL = {
-  ja:{ clear:"晴れ", fair:"晴れ", partly:"晴れ時々くもり", cloudy:"くもり", fog:"霧", rain:"雨", showers:"にわか雨", sleet:"みぞれ", snow:"雪", thunder:"雷雨", credit:"天気データ: MET Norway（ノルウェー気象研究所）" },
-  en:{ clear:"Clear", fair:"Fair", partly:"Partly cloudy", cloudy:"Cloudy", fog:"Fog", rain:"Rain", showers:"Showers", sleet:"Sleet", snow:"Snow", thunder:"Thunderstorm", credit:"Weather data: MET Norway" },
-  ar:{ clear:"صافٍ", fair:"صحو", partly:"غائم جزئياً", cloudy:"غائم", fog:"ضباب", rain:"مطر", showers:"زخات مطر", sleet:"مطر ثلجي", snow:"ثلج", thunder:"عاصفة رعدية", credit:"بيانات الطقس: MET Norway" },
-  ur:{ clear:"صاف", fair:"صاف", partly:"جزوی ابر آلود", cloudy:"ابر آلود", fog:"دھند", rain:"بارش", showers:"بوچھاڑ", sleet:"برفانی بارش", snow:"برف باری", thunder:"گرج چمک", credit:"موسم کا ڈیٹا: MET Norway" }
+  ja:{ clear:"晴れ", fair:"晴れ", partly:"晴れ時々くもり", cloudy:"くもり", fog:"霧", rain:"雨", showers:"にわか雨", sleet:"みぞれ", snow:"雪", thunder:"雷雨", ttl:"いまの天気", credit:"天気データ: MET Norway（ノルウェー気象研究所）" },
+  en:{ clear:"Clear", fair:"Fair", partly:"Partly cloudy", cloudy:"Cloudy", fog:"Fog", rain:"Rain", showers:"Showers", sleet:"Sleet", snow:"Snow", thunder:"Thunderstorm", ttl:"Weather now", credit:"Weather data: MET Norway" },
+  ar:{ clear:"صافٍ", fair:"صحو", partly:"غائم جزئياً", cloudy:"غائم", fog:"ضباب", rain:"مطر", showers:"زخات مطر", sleet:"مطر ثلجي", snow:"ثلج", thunder:"عاصفة رعدية", ttl:"الطقس الآن", credit:"بيانات الطقس: MET Norway" },
+  ur:{ clear:"صاف", fair:"صاف", partly:"جزوی ابر آلود", cloudy:"ابر آلود", fog:"دھند", rain:"بارش", showers:"بوچھاڑ", sleet:"برفانی بارش", snow:"برف باری", thunder:"گرج چمک", ttl:"ابھی کا موسم", credit:"موسم کا ڈیٹا: MET Norway" }
 };
 const WX_KEY = "car-wx-v1";
 let wx = null, wxTried = 0, wxBusy = false, infoTimer = null, infoBarLast = "";
@@ -1184,7 +1202,7 @@ function fetchWx(){
   wxBusy = true; wxTried = Date.now();
   const again = function(){ wxTried = Date.now() - 25*60*1000; };   // うまくいかなかったら、5分後にもう一度
   fetch("/api/weather").then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
-    if(d && Array.isArray(d.cities) && d.cities.length){ wx=d; try{ localStorage.setItem(WX_KEY, JSON.stringify(d)); }catch(_){} refreshInfoBar(); }
+    if(d && Array.isArray(d.cities) && d.cities.length){ wx=d; try{ localStorage.setItem(WX_KEY, JSON.stringify(d)); }catch(_){} refreshInfoBar(); refreshPrayBox(); }
     else again();
   }).catch(again).then(function(){ wxBusy=false; });
 }
@@ -1212,8 +1230,8 @@ function render(){
   html += cloudBarHtml();
 
   html += tabsHtml();
-  html += groupBarHtml();
-  if(ui.tab==="prayer"){ html += memoTopHtml(); html += '<div id="praybox">'+prayerHtml()+'</div>'; html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; memoFit(); setupPrayerTimer(); return; }
+  html += (ui.tab===HOME_TAB ? mosqueBtnHtml() : groupBarHtml());
+  if(ui.tab===HOME_TAB){ html += memoTopHtml(); html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; memoFit(); return; }
 
   if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="mosque" && ui.tab!=="halal"){
     html += '<div class="card monthnav">'
@@ -1233,6 +1251,7 @@ function render(){
   } else if(ui.tab==="advisors"){
     html += advisorsHtml();
   } else if(ui.tab==="mosque"){
+    html += '<div id="praybox">'+prayerHtml()+'</div>';   // お祈りの時間・場所・天気
     html += mosqueHtml();
   } else if(ui.tab==="halal"){
     html += halalHtml();
@@ -1286,19 +1305,25 @@ function render(){
   html += '</div></div>';
 
   document.getElementById("app").innerHTML = html;
+  if(ui.tab===PRAY_TAB) setupPrayerTimer();
 }
 
 // ====== タブのメニュー（ボタン1つにまとめる） ======
 // メニューに出すのは、TAB_DEFS の6つ。「お祈り・モスク」と「自動車」は、いくつかのページをまとめた入口（TAB_GROUPS）。
 var TAB_DEFS = [["pray","tabPray"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["car","tabCar"],["advisors","tabAdvisors"]];
 var TAB_GROUPS = {
-  pray: [["prayer","tabPrayer"],["mosque","tabMosque"]],
+  pray: [["mosque","tabMosque"]],
   car:  [["rikuun","tabRikuun"],["purchase","tabPurchase"],["expense","tabExpense"],["estimate","tabEstimate"],["parts","tabParts"]]
 };
 var MENUL = { ja:{ menu:"メニュー", car:"自動車" }, en:{ menu:"Menu", car:"Cars" }, ar:{ menu:"القائمة", car:"السيارات" }, ur:{ menu:"مینو", car:"گاڑیاں" } };
 Object.keys(MENUL).forEach(function(k){ if(L[k]){ L[k].menuLabel = MENUL[k].menu; L[k].tabCar = MENUL[k].car; } });
-// 「TOPページへ戻る」。TOP は、アプリを開いたときの最初のページ（お祈り）
-var HOME_TAB = "prayer";
+// 「TOPページへ戻る」。TOP は、アプリを開いたときの最初のページ（「モスク」のボタンと、メモ帳）。
+// お祈りの時間・場所・天気は、「モスク」のページ（PRAY_TAB）に、モスクの一覧といっしょに出す。
+var HOME_TAB = "prayer", PRAY_TAB = "mosque";
+// TOP に出す、「モスク」のボタン（押すと、お祈りの時間・場所・天気・モスクの一覧のページへ）
+function mosqueBtnHtml(){
+  return '<div class="card carbar one"><button type="button" class="cartab on" id="go_mosque" onclick="setTab(PRAY_TAB)">🕌 '+esc(t("tabMosque"))+'</button></div>';
+}
 var HOMEL = { ja:{ s:"🏠 TOP", l:"🏠 TOPページへ戻る" }, en:{ s:"🏠 Home", l:"🏠 Back to Home" }, ar:{ s:"🏠 الرئيسية", l:"🏠 العودة إلى الرئيسية" }, ur:{ s:"🏠 ہوم", l:"🏠 ہوم پر واپس جائیں" } };
 function goHome(){ setTab(HOME_TAB); try { window.scrollTo(0, 0); } catch(e){} }
 // そのページが入っている、まとまりの名前（"pray" / "car"）。入っていなければ ""
@@ -1309,6 +1334,7 @@ function menuText(key, tkey){ if(key==="pray") return t("tabPrayer") + (lang==="
 function groupBarHtml(){
   var g = groupOf(ui.tab); if(!g) return "";
   var a = TAB_GROUPS[g], label = "";
+  if(a.length < 2) return "";   // ページが1つだけのまとまりには、切りかえのボタンを出さない
   for(var d=0;d<TAB_DEFS.length;d++){ if(TAB_DEFS[d][0]===g) label = menuText(g, TAB_DEFS[d][1]); }
   var h = '<div class="card carbar'+(a.length===2?" two":"")+'" role="group" aria-label="'+esc(label)+'">';
   for(var i=0;i<a.length;i++){
@@ -2124,17 +2150,17 @@ function mosqueHtml(){
   });
   const list = rows.filter(function(x){ return !mosquePref || x.pref===mosquePref; })
     .sort(function(a,b){ return (order.indexOf(a.pref) - order.indexOf(b.pref)) || (a.n - b.n); });
-  let h = '<div class="listhead">'+esc(T.title)+'</div>';
+  let h = '<div class="listhead" id="msqhead">'+esc(T.title)+'</div>';
   h += '<div class="card" style="padding:16px;margin-bottom:12px;">'
-    + '<button class="submit dark" onclick="mosqueNear()">'+esc(T.near)+'</button>'
+    + '<button class="submit dark" id="msq_near" onclick="mosqueNear()">'+esc(T.near)+'</button>'
     + '<label style="margin-top:14px;">'+esc(T.pref)+'</label>'
-    + '<select onchange="setMosquePref(this.value)">'+areaOptionsHtml(mosquePref)+'</select>'
+    + '<select id="msq_pref" onchange="setMosquePref(this.value)">'+areaOptionsHtml(mosquePref)+'</select>'
     + '<button class="addrow msqadd" onclick="openMosqueForm()">'+esc(T.add)+'</button>'
     + rulesLinkHtml()
     + '</div>';
   if(userMosquesState==="err"){ h += '<div class="govnote">⚠️ '+esc(T.loadErr)+'</div>'; }
   if(hiddenOwners.length){ h += '<div class="mktnote">🚫 '+esc(T.hiddenNote.replace("{n}", String(hiddenOwners.length)))+' <a href="#" onclick="unblockAllOwners();return false;">'+esc(T.unhide)+'</a></div>'; }
-  h += '<div class="listhead">'+esc(T.count.replace("{n}", String(list.length)))+'</div>';
+  h += '<div class="listhead" id="msqcount">'+esc(T.count.replace("{n}", String(list.length)))+'</div>';
   if(!list.length){ h += '<div class="empty" style="margin-bottom:12px;">'+esc(T.none)+'</div>'; }
   list.forEach(function(x){
     if(x.u){
@@ -2821,10 +2847,10 @@ function memoTopHtml(){
     + memoSchedBtnHtml(n)
     + '</div>';
 }
-// メモを書いている間は、お祈りの所だけを描き直す（ページ全体を描き直すと、書いている途中の文字入力が切れるため）
+// メモを書いている間は、TOPページを描き直さない（描き直すと、書いている途中の文字入力が切れるため）
 function renderKeepMemo(){
-  const a = document.activeElement, box = document.getElementById("praybox");
-  if(ui.tab==="prayer" && a && a.id==="memo_area" && box){ box.innerHTML = prayerHtml(); return; }
+  const a = document.activeElement;
+  if(ui.tab===HOME_TAB && a && a.id==="memo_area") return;
   render();
 }
 // 予定表に入れる行を選ぶ画面（入れたあとは、同じ画面に、Googleカレンダーのボタンが出る）
