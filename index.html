@@ -14,7 +14,6 @@
   .logo img, .loginlogo img { width:100%; height:100%; display:block; border-radius:inherit; object-fit:cover; }
   .logo, .loginlogo { overflow:hidden; flex:none; }
   .appname { white-space:nowrap; }
-  .jpflag { display:inline-block; width:1.3em; height:.87em; margin-left:.4em; border-radius:2px; vertical-align:-.06em; background:radial-gradient(circle at 50% 50%, #bc002d 0, #bc002d 29%, #fff 31%); box-shadow:0 0 0 1px rgba(15,23,42,.28); }
   .logo { width:40px; height:40px; border-radius:12px; background:#1e293b; color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; }
   .infobar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 12px; background:#1e293b; color:#fff; border-radius:12px; padding:9px 14px; margin-bottom:10px; font-size:14px; font-weight:700; line-height:1.35; min-height:40px; }
   .infobar .iwx { display:flex; align-items:center; gap:6px; margin-inline-start:auto; font-weight:600; }
@@ -599,7 +598,7 @@ let lang = "en";
 try { const lg = localStorage.getItem("car-lang"); if(lg==="en"||lg==="ja"||lg==="ar"||lg==="ur") lang = lg; } catch(_){}
 function t(k){ return (L[lang] && L[lang][k]!=null) ? L[lang][k] : (L.ja[k]||k); }
 function td(k){ const dl=(lang==="ar"||lang==="ur")?"en":lang; return (L[dl] && L[dl][k]!=null) ? L[dl][k] : (L.en[k]||L.ja[k]||k); }
-function appNameHtml(){ return '<span class="appname" dir="ltr">'+esc(t("appTitle"))+'<span class="jpflag" role="img" aria-label="Japan"></span></span>'; }
+function appNameHtml(){ return '<span class="appname" dir="ltr">'+esc(t("appTitle"))+'</span>'; }
 var APP_ICON_HTML = '<img src="/icon-192.png" alt="" width="40" height="40" decoding="sync">';
 function langSwHtml(){ return '<button class="'+(lang==="en"?"on":"")+'" onclick="setLang(\'en\')">EN</button>'
   + '<button class="'+(lang==="ar"?"on":"")+'" onclick="setLang(\'ar\')">ع</button>'
