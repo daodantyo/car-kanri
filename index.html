@@ -36,6 +36,20 @@
   .tabmenu.open { display:grid; }
   .tab { min-width:0; min-height:48px; text-align:center; border:none; background:#f1f5f9; border-radius:10px; padding:10px 6px; font-size:15px; font-weight:600; color:#334155; cursor:pointer; font-family:inherit; }
   .tab.on { background:#1e293b; color:#fff; }
+  /* サポートメニュー（TOPページに出す、メニューの一覧） */
+  .supmenu { padding:6px 6px 8px; margin-bottom:16px; }
+  .suphead { margin:0; padding:12px 10px 11px; font-size:17px; font-weight:800; line-height:1.3; color:#015e30; display:flex; align-items:center; gap:9px; text-shadow:none; white-space:normal; }
+  .suphead::before { content:""; flex:none; width:5px; height:20px; border-radius:3px; background:#015e30; }
+  .suprow { width:100%; min-height:66px; display:flex; align-items:center; gap:12px; margin:0; padding:9px 10px; border:none; border-top:1px solid #eef2f6; border-radius:0; background:#fff; color:#0f172a; text-align:start; cursor:pointer; font-family:inherit; }
+  .suprow:last-child { border-radius:0 0 12px 12px; }
+  .suprow:active { background:#f1f5f9; }
+  .supico { flex:none; width:46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:24px; line-height:1; background:#f1f5f9; }
+  .supico.s-pray { background:#dcfce7; } .supico.s-halal { background:#ffedd5; } .supico.s-market { background:#dbeafe; }
+  .supico.s-schedule { background:#fef9c3; } .supico.s-car { background:#e2e8f0; } .supico.s-advisors { background:#ede9fe; }
+  .suptxt { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .suptxt b { font-size:16px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
+  .suptxt small { font-size:12.5px; line-height:1.45; color:#64748b; overflow-wrap:anywhere; }
+  .supgo { flex:none; font-size:24px; line-height:1; color:#94a3b8; }   /* 「›」は、右から左の言葉では、自動で「‹」の向きになる */
   .carbar { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:6px; margin-bottom:16px; }
   .cartab { min-width:0; min-height:46px; border:none; background:#f1f5f9; border-radius:10px; padding:8px 4px; font-size:14px; font-weight:600; line-height:1.3; color:#334155; cursor:pointer; font-family:inherit; overflow-wrap:anywhere; }
   .cartab.on { background:#1e293b; color:#fff; }
@@ -1368,8 +1382,8 @@ function render(){
   html += verifyBarHtml();
   html += cloudBarHtml();
 
-  html += tabsHtml();
-  html += (ui.tab===HOME_TAB ? mosqueBtnHtml() : groupBarHtml());
+  // TOP は、サポートメニューの一覧。ほかのページは、「メニュー」のボタン（押すと開く）と、まとまりのボタン。
+  html += (ui.tab===HOME_TAB ? supportMenuHtml() : tabsHtml() + groupBarHtml());
   if(ui.tab===HOME_TAB){ html += memoTopHtml(); html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; memoFit(); return; }
 
   if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="mosque" && ui.tab!=="halal"){
@@ -1454,14 +1468,36 @@ var TAB_GROUPS = {
   pray: [["mosque","tabMosque"]],
   car:  [["rikuun","tabRikuun"],["purchase","tabPurchase"],["expense","tabExpense"],["estimate","tabEstimate"],["parts","tabParts"]]
 };
-var MENUL = { ja:{ menu:"メニュー", car:"自動車" }, en:{ menu:"Menu", car:"Cars" }, ar:{ menu:"القائمة", car:"السيارات" }, ur:{ menu:"مینو", car:"گاڑیاں" } };
+var MENUL = { ja:{ menu:"メニュー", car:"自動車", support:"サポートメニュー" }, en:{ menu:"Menu", car:"Cars", support:"Support menu" }, ar:{ menu:"القائمة", car:"السيارات", support:"قائمة الدعم" }, ur:{ menu:"مینو", car:"گاڑیاں", support:"سپورٹ مینو" } };
 Object.keys(MENUL).forEach(function(k){ if(L[k]){ L[k].menuLabel = MENUL[k].menu; L[k].tabCar = MENUL[k].car; } });
 // 「TOPページへ戻る」。TOP は、アプリを開いたときの最初のページ（「モスク」のボタンと、メモ帳）。
 // お祈りの時間・場所・天気は、「モスク」のページ（PRAY_TAB）に、モスクの一覧といっしょに出す。
 var HOME_TAB = "prayer", PRAY_TAB = "mosque";
-// TOP に出す、「モスク」のボタン（押すと、お祈りの時間・場所・天気・モスクの一覧のページへ）
-function mosqueBtnHtml(){
-  return '<div class="card carbar one"><button type="button" class="cartab on" id="go_mosque" onclick="setTab(PRAY_TAB)">🕌 '+esc(t("tabMosque"))+'</button></div>';
+// TOP に出す、「サポートメニュー」の一覧（メニューの6つを、絵と、ひとことの説明つきで、ならべる）。
+// 説明は、もう ある言葉を つないで作る（新しい翻訳を、ふやさないため）。
+var SUP_ICO = { pray:"🕌", halal:"🍛", market:"🛒", schedule:"📅", car:"🚗", advisors:"💼" };
+function supSub(key){
+  var sep = (lang==="ja") ? "・" : " · ";
+  function w(T, k){ var o = T[lang] || T.en; return (o && o[k]) ? o[k] : ((T.en && T.en[k]) || ""); }
+  var a = [];
+  if(key==="pray") a = [t("prayerTitle"), w(RMDL, "name")];
+  else if(key==="halal") a = [w(HLL, "kindRest"), w(HLL, "kindShop")];
+  else if(key==="market") a = [t("tabCar"), t("tabParts"), w(MKT_KIND_L, "appliance")];
+  else if(key==="car") a = TAB_GROUPS.car.map(function(x){ return t(x[1]); });
+  else if(key==="advisors") a = [(w(ADVL, "kind") || {}).other || "", w(ADVL, "deskChip")];
+  return a.filter(function(x){ return !!x; }).join(sep);
+}
+function supportMenuHtml(){
+  var h = '<div class="card supmenu" id="supmenu"><h2 class="suphead">'+esc((MENUL[lang]||MENUL.en).support || MENUL.en.support)+'</h2>';
+  for(var j=0;j<TAB_DEFS.length;j++){
+    var k = TAB_DEFS[j][0], sub = supSub(k);
+    // 「お祈り・モスク」の行の id は、前の「モスク」のボタンと同じ（go_mosque）にしておく
+    h += '<button type="button" class="suprow" id="'+(k==="pray" ? "go_mosque" : "sup_"+k)+'" data-k="'+k+'" onclick="setTab(\''+k+'\')">'
+      + '<span class="supico s-'+k+'" aria-hidden="true">'+SUP_ICO[k]+'</span>'
+      + '<span class="suptxt"><b>'+esc(menuText(k, TAB_DEFS[j][1]))+'</b>'+(sub ? '<small>'+esc(sub)+'</small>' : '')+'</span>'
+      + '<span class="supgo" aria-hidden="true">›</span></button>';
+  }
+  return h + '</div>';
 }
 var HOMEL = { ja:{ s:"🏠 TOP", l:"🏠 TOPページへ戻る" }, en:{ s:"🏠 Home", l:"🏠 Back to Home" }, ar:{ s:"🏠 الرئيسية", l:"🏠 العودة إلى الرئيسية" }, ur:{ s:"🏠 ہوم", l:"🏠 ہوم پر واپس جائیں" } };
 function goHome(){ setTab(HOME_TAB); try { window.scrollTo(0, 0); } catch(e){} }
