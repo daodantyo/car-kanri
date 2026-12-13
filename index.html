@@ -52,7 +52,7 @@
   .suprow:active { background:#f1f5f9; }
   .supico { flex:none; width:46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:24px; line-height:1; background:#f1f5f9; }
   .supico.s-pray { background:#dcfce7; } .supico.s-halal { background:#ffedd5; } .supico.s-market { background:#dbeafe; }
-  .supico.s-schedule { background:#fef9c3; } .supico.s-car { background:#e2e8f0; } .supico.s-advisors { background:#ede9fe; } .supico.s-study { background:#ccfbf1; }
+  .supico.s-schedule { background:#fef9c3; } .supico.s-car { background:#e2e8f0; } .supico.s-advisors { background:#ede9fe; } .supico.s-study { background:#ccfbf1; } .supico.s-apply { background:#fce7f3; }
   .suptxt { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
   .suptxt b { font-size:16px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
   .suptxt small { font-size:12.5px; line-height:1.45; color:#64748b; overflow-wrap:anywhere; }
@@ -301,6 +301,15 @@
   .advcard .advbtn { display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:10px; text-decoration:none; border-radius:12px; padding:12px; font-size:15px; font-weight:700; min-height:48px; overflow-wrap:anywhere; }
   .advcard .advbtn.tel { background:#1e293b; color:#fff; }
   .advcard .advbtn.sub { background:#eff6ff; color:#1d4ed8; }
+  .advcard button.advbtn { width:100%; border:none; font-family:inherit; cursor:pointer; }
+  .advcard .advbtn.apply { background:#0f766e; color:#fff; }
+  .applysteps { margin:10px 0 2px; padding-inline-start:24px; font-size:14px; line-height:1.7; color:#1e293b; }
+  .req { color:#b91c1c; font-weight:700; }
+  .submit.applysend { margin-bottom:10px; font-size:17px; line-height:1.35; }
+  .submit.applysend.wa { background:#075e54; } .submit.applysend.mail { background:#1e293b; } .submit.applysend.line { background:#07803a; }
+  .submit.applyback { background:#eff6ff; color:#1d4ed8; margin-top:10px; }
+  .applyto { font-size:14px; color:#1e293b; margin-bottom:10px; overflow-wrap:anywhere; }
+  .applytext { white-space:pre-wrap; overflow-wrap:anywhere; font-size:14px; line-height:1.6; color:#1e293b; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:12px; margin-bottom:14px; }
   .procard .prochips { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
   .procard .advsub { margin-bottom:6px; }
   .procard .prometa { font-size:13.5px; color:#475569; line-height:1.6; overflow-wrap:anywhere; }
@@ -1400,7 +1409,7 @@ function render(){
   if(ui.tab!==HOME_TAB) html += tabsHtml() + groupBarHtml();
   if(ui.tab===HOME_TAB){ html += memoTopHtml(); html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; memoFit(); return; }
 
-  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="study" && ui.tab!=="mosque" && ui.tab!=="halal"){
+  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="study" && ui.tab!=="apply" && ui.tab!=="mosque" && ui.tab!=="halal"){
     html += '<div class="card monthnav">'
       + '<button onclick="moveMonth(-1)" aria-label="'+esc((MONTHNAVL[lang]||MONTHNAVL.en).prev)+'">‹</button>'
       + '<div class="monthlabel">'+label+'</div>'
@@ -1419,6 +1428,8 @@ function render(){
     html += advisorsHtml();
   } else if(ui.tab==="study"){
     html += studyHtml();
+  } else if(ui.tab==="apply"){
+    html += applyHtml();
   } else if(ui.tab==="mosque"){
     html += '<div id="praybox">'+prayerHtml()+'</div>';   // お祈りの時間・場所・天気
     html += mosqueHtml();
@@ -1462,7 +1473,7 @@ function render(){
     html += '<button class="addbtn dark" onclick="openSForm()">'+t("addSchedule")+'</button>';
   } else if(ui.tab==="parts"){
     html += '<button class="addbtn dark" onclick="openPForm()">'+t("addParts")+'</button>';
-  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="study" || ui.tab==="mosque" || ui.tab==="halal"){
+  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="study" || ui.tab==="apply" || ui.tab==="mosque" || ui.tab==="halal"){
     html += '';
   } else if(ui.tab==="market"){
     html += '<button class="addbtn dark" onclick="openMForm()">'+t("mktAdd")+'</button>';
@@ -1478,8 +1489,10 @@ function render(){
 }
 
 // ====== タブのメニュー（ボタン1つにまとめる） ======
-// メニューに出すのは、TAB_DEFS の7つ。「お祈り・モスク」と「自動車」は、いくつかのページをまとめた入口（TAB_GROUPS）。
-var TAB_DEFS = [["pray","tabPray"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["car","tabCar"],["advisors","tabAdvisors"],["study","tabStudy"]];
+// メニューに出すのは、TAB_DEFS の7つ（応募を受け取る連絡先が入っているときは、「留学生の応募」も出て、8つ）。「お祈り・モスク」と「自動車」は、いくつかのページをまとめた入口（TAB_GROUPS）。
+var TAB_DEFS = [["pray","tabPray"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["car","tabCar"],["advisors","tabAdvisors"],["study","tabStudy"],["apply","tabApply"]];
+// いま、メニューに出すもの（「留学生の応募」は、送り先の連絡先が入っているときだけ）
+function tabDefs(){ return TAB_DEFS.filter(function(d){ return d[0]!=="apply" || applyOn(); }); }
 var TAB_GROUPS = {
   pray: [["mosque","tabMosque"]],
   car:  [["rikuun","tabRikuun"],["purchase","tabPurchase"],["expense","tabExpense"],["estimate","tabEstimate"],["parts","tabParts"]]
@@ -1491,7 +1504,7 @@ Object.keys(MENUL).forEach(function(k){ if(L[k]){ L[k].menuLabel = MENUL[k].menu
 var HOME_TAB = "prayer", PRAY_TAB = "mosque";
 // TOP に出す、「サポートメニュー」の一覧（メニューの7つを、絵と、ひとことの説明つきで、ならべる）。
 // 説明は、もう ある言葉を つないで作る（新しい翻訳を、ふやさないため）。
-var SUP_ICO = { pray:"🕌", halal:"🍛", market:"🛒", schedule:"📅", car:"🚗", advisors:"💼", study:"🎓" };
+var SUP_ICO = { pray:"🕌", halal:"🍛", market:"🛒", schedule:"📅", car:"🚗", advisors:"💼", study:"🎓", apply:"📝" };
 function supSub(key){
   var sep = (lang==="ja") ? "・" : " · ";
   function w(T, k){ var o = T[lang] || T.en; return (o && o[k]) ? o[k] : ((T.en && T.en[k]) || ""); }
@@ -1502,6 +1515,7 @@ function supSub(key){
   else if(key==="car") a = TAB_GROUPS.car.map(function(x){ return t(x[1]); });
   else if(key==="advisors") a = [(w(ADVL, "kind") || {}).other || ""];
   else if(key==="study") a = [w(STUL, "sub")];
+  else if(key==="apply") a = [w(APPL, "sub")];
   return a.filter(function(x){ return !!x; }).join(sep);
 }
 // TOP のメニュー: ボタン（言語ボタンの左）と、押すと下に開く一覧。開け閉めは、ほかのページの「メニュー」と同じ（toggleMenu）。
@@ -1511,12 +1525,13 @@ function supportMenuHtml(){
   var h = '<button type="button" id="supbtn" class="supbtn" aria-haspopup="true" aria-controls="supmenu" aria-expanded="'+open+'" onclick="toggleMenu()">'
     + '<span class="sb-ico" aria-hidden="true">☰</span><span class="sb-name">'+name+'</span><span class="sb-caret" aria-hidden="true">▾</span></button>'
     + '<div id="supmenu" class="card supmenu'+(open ? " open" : "")+'" role="group" aria-label="'+name+'">';
-  for(var j=0;j<TAB_DEFS.length;j++){
-    var k = TAB_DEFS[j][0], sub = supSub(k);
+  var defs = tabDefs();
+  for(var j=0;j<defs.length;j++){
+    var k = defs[j][0], sub = supSub(k);
     // 「お祈り・モスク」の行の id は、前の「モスク」のボタンと同じ（go_mosque）にしておく
     h += '<button type="button" class="suprow" id="'+(k==="pray" ? "go_mosque" : "sup_"+k)+'" data-k="'+k+'" onclick="setTab(\''+k+'\')">'
       + '<span class="supico s-'+k+'" aria-hidden="true">'+SUP_ICO[k]+'</span>'
-      + '<span class="suptxt"><b>'+esc(menuText(k, TAB_DEFS[j][1]))+'</b>'+(sub ? '<small>'+esc(sub)+'</small>' : '')+'</span>'
+      + '<span class="suptxt"><b>'+esc(menuText(k, defs[j][1]))+'</b>'+(sub ? '<small>'+esc(sub)+'</small>' : '')+'</span>'
       + '<span class="supgo" aria-hidden="true">›</span></button>';
   }
   return h + '</div>';
@@ -1526,7 +1541,7 @@ function goHome(){ setTab(HOME_TAB); try { window.scrollTo(0, 0); } catch(e){} }
 // そのページが入っている、まとまりの名前（"pray" / "car"）。入っていなければ ""
 function groupOf(k){ for(var g in TAB_GROUPS){ var a = TAB_GROUPS[g]; for(var i=0;i<a.length;i++){ if(a[i][0]===k) return g; } } return ""; }
 // メニューに出す名前（「お祈り・モスク」は、2つの名前をつないで作る）
-function menuText(key, tkey){ if(key==="pray") return t("tabPrayer") + (lang==="ja" ? "・" : " · ") + t("tabMosque"); if(key==="study") return (STUL[lang] || STUL.en).tab; return t(tkey); }
+function menuText(key, tkey){ if(key==="pray") return t("tabPrayer") + (lang==="ja" ? "・" : " · ") + t("tabMosque"); if(key==="study") return (STUL[lang] || STUL.en).tab; if(key==="apply") return (APPL[lang] || APPL.en).tab; return t(tkey); }
 // まとまりの中のページを切りかえるボタン（まとまりの外のページでは、出さない）
 function groupBarHtml(){
   var g = groupOf(ui.tab); if(!g) return "";
@@ -1543,7 +1558,8 @@ function groupBarHtml(){
 function tabsHtml(){
   var open = !!ui.menuOpen;
   var items = "";
-  for(var j=0;j<TAB_DEFS.length;j++){ items += tabBtn(TAB_DEFS[j][0], menuText(TAB_DEFS[j][0], TAB_DEFS[j][1])); }
+  var defs = tabDefs();
+  for(var j=0;j<defs.length;j++){ items += tabBtn(defs[j][0], menuText(defs[j][0], defs[j][1])); }
   return '<div class="card tabs">'
     + '<button type="button" id="tabmenubtn" class="menubtn" aria-haspopup="true" aria-controls="tabmenu" aria-expanded="'+open+'" onclick="toggleMenu()">'
     + '<span class="mb-ico" aria-hidden="true">☰</span><span class="mb-name">'+t("menuLabel")+'</span><span class="mb-caret" aria-hidden="true">▾</span></button>'
@@ -1648,7 +1664,10 @@ const ADV_OFFICIAL = [
 // 留学・学校の紹介（このアプリを作っている会社のサービス）。「留学・学校」のページに出す。連絡先が1つも入っていない間は、この枠は出さない。
 //   line: LINE の ID（"abc123"）・公式アカウントの ID（"@abc123"）・友だち追加のアドレス（"https://lin.ee/…"）のどれか
 //   wa:   WhatsApp の電話番号（"090-1234-5678" か、国番号つきの "+81 90 1234 5678"）
-const SCHOOL_DESK = { line:"", wa:"" };
+//   mail: メールアドレス（"name@example.com"）
+// 「留学生の応募」のフォームも、ここの連絡先に送る（下の APPL）。
+const SCHOOL_DESK = { line:"", wa:"", mail:"" };
+function deskMailAddr(v){ v = String(v||"").trim(); return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(v) ? v : ""; }
 function deskLineUrl(v){
   v = String(v||"").trim();
   if(/^https:\/\/(line\.me|lin\.ee|page\.line\.me)\/[^\s<>"']+$/.test(v)) return v;
@@ -1666,18 +1685,20 @@ function deskWaUrl(v){
 }
 function schoolDeskHtml(T){
   const d = SCHOOL_DESK || {};
-  const line = deskLineUrl(d.line), wa = deskWaUrl(d.wa);
-  if(!line && !wa) return "";
+  const line = deskLineUrl(d.line), wa = deskWaUrl(d.wa), mail = deskMailAddr(d.mail);
+  if(!line && !wa && !mail) return "";
   return '<div class="card advcard advdesk">'
     + '<div><span class="chip sky">'+esc(T.deskChip)+'</span></div>'
     + '<div class="advname">'+esc(T.deskTitle)+'</div>'
     + '<div class="advsub">'+esc(T.deskBody)+'</div>'
+    + '<button type="button" class="advbtn apply" id="desk_apply" onclick="setTab(\'apply\')">📝 '+esc((APPL[lang]||APPL.en).tab)+'</button>'
     + (line?'<a class="advbtn line" href="'+esc(line)+'" target="_blank" rel="noopener">💬 '+esc(T.deskLine)+'</a>':'')
     + (wa?'<a class="advbtn wa" href="'+esc(wa)+'" target="_blank" rel="noopener">📲 '+esc(T.deskWa)+'</a>':'')
+    + (mail?'<a class="advbtn sub" href="mailto:'+esc(mail)+'">✉️ '+esc(T.mail)+'</a>':'')
     + '<div class="free">'+esc(T.deskNote)+'</div>'
     + '</div>';
 }
-function schoolDeskOn(){ const d = SCHOOL_DESK || {}; return !!(deskLineUrl(d.line) || deskWaUrl(d.wa)); }
+function schoolDeskOn(){ const d = SCHOOL_DESK || {}; return !!(deskLineUrl(d.line) || deskWaUrl(d.wa) || deskMailAddr(d.mail)); }
 function advOfficialList(){
   const list = ADV_OFFICIAL;
   if(lang==="ja") return list;
@@ -1722,6 +1743,210 @@ function studyHtml(){
   });
   h += '<div class="offhint">'+esc(T.offhint)+'</div></div>';
   return h;
+}
+// ====== 留学生の応募（メニューの8つ目。送り先の連絡先〔上の SCHOOL_DESK〕が入っているときだけ、出る） ======
+// - フォームに書いた内容を、応募する人が、自分の WhatsApp・メール・LINE で、合同会社SHEER に送る。
+// - このアプリは、応募の内容を、保存しない（データベースにも、端末にも）。書いている間だけ、画面の中に持つ（applyDraft）。
+const APPLY_MAX = { name:60, nat:40, area:60, msg:300 };
+// えらぶ項目。[目印, 送る文に書く日本語, 送る文に書く英語]（送る文は、受け取る人が読むので、いつも 日本語＋英語）
+const APPLY_OPTS = {
+  where: [["jp","日本","In Japan"],["out","日本以外","Outside Japan"]],
+  jp:    [["none","まだ勉強していない","Not yet"],["basic","少しできる（N5〜N4）","Basic (N5–N4)"],["n3","N3 くらい","Around N3"],["n2","N2 以上","N2 or higher"]],
+  start: [["apr","4月","April"],["jul","7月","July"],["oct","10月","October"],["jan","1月","January"],["und","まだ決めていない","Not decided"]]
+};
+const APPL = {
+  ja:{ tab:"留学生の応募", sub:"学校紹介の申し込みフォーム",
+       lead:"日本で勉強したい方は、ここから、学校の紹介に応募できます。合同会社SHEER が、学校を紹介します。",
+       step1:"フォームに、書きます。", step2:"あなたの WhatsApp・メールなどで、送ります。", step3:"合同会社SHEER から、返事が届きます。",
+       open:"応募フォームをひらく", title:"留学生の応募フォーム",
+       fName:"お名前", phName:"例: Ahmad Rahman", fNat:"国籍", phNat:"例: インドネシア",
+       fWhere:"いま、住んでいる所", fJp:"日本語のレベル", fStart:"入学したい時期",
+       fArea:"勉強したい地域（書かなくてもよい）", phArea:"例: 東京、大阪", fMsg:"メッセージ（書かなくてもよい）", phMsg:"聞きたいこと、希望など",
+       o:{ jp:"日本", out:"日本以外", none:"まだ勉強していない", basic:"少しできる（N5〜N4）", n3:"N3 くらい", n2:"N2 以上", apr:"4月", jul:"7月", oct:"10月", jan:"1月", und:"まだ決めていない" },
+       agree:"この内容を、学校の紹介のために、合同会社SHEER に送ります。",
+       sendWa:"WhatsAppで送る", sendMail:"メールで送る", sendLine:"コピーして、LINEをひらく",
+       note:"ボタンを押すと、あなたの WhatsApp やメールなどが、ひらきます。内容を確かめて、送信してください。このアプリは、応募の内容を保存しません。",
+       alReq:"「*」のついた所を、すべて入れてください。", alAgree:"チェックを入れてから、送ってください。",
+       doneTitle:"送る画面を、ひらきました",
+       doneBody:"ひらいたアプリで、内容を確かめて、送信ボタンを押してください。ひらかないときは、下のボタンで内容をコピーして、下の送り先に送ってください。",
+       doneLine:"内容を、コピーしました。LINE で「友だち追加」をしてから、トークに貼りつけて、送ってください。",
+       to:"送り先", copy:"内容をコピーする", copied:"コピーしました", back:"フォームにもどる" },
+  en:{ tab:"Student application", sub:"Apply for a school introduction",
+       lead:"If you want to study in Japan, you can apply here for a school introduction. SHEER LLC will introduce schools to you.",
+       step1:"Fill in the form.", step2:"Send it with your own WhatsApp, e-mail, etc.", step3:"SHEER LLC will reply to you.",
+       open:"Open the application form", title:"Student application form",
+       fName:"Your name", phName:"e.g. Ahmad Rahman", fNat:"Nationality", phNat:"e.g. Indonesia",
+       fWhere:"Where you live now", fJp:"Japanese level", fStart:"When you want to start",
+       fArea:"Area where you want to study (optional)", phArea:"e.g. Tokyo, Osaka", fMsg:"Message (optional)", phMsg:"Questions, wishes, etc.",
+       o:{ jp:"Japan", out:"Outside Japan", none:"I have not studied yet", basic:"Basic (N5–N4)", n3:"Around N3", n2:"N2 or higher", apr:"April", jul:"July", oct:"October", jan:"January", und:"Not decided yet" },
+       agree:"I will send this information to SHEER LLC for a school introduction.",
+       sendWa:"Send with WhatsApp", sendMail:"Send by e-mail", sendLine:"Copy and open LINE",
+       note:"When you press a button, your WhatsApp, e-mail app, etc. opens. Check the text and send it. This app does not save your application.",
+       alReq:"Please fill in all the items marked “*”.", alAgree:"Please tick the box before sending.",
+       doneTitle:"The sending screen is open",
+       doneBody:"In the app that opened, check the text and press Send. If nothing opened, copy the text with the button below and send it to the address below.",
+       doneLine:"The text has been copied. Add us as a friend on LINE, then paste the text in the chat and send it.",
+       to:"Send to", copy:"Copy the text", copied:"Copied", back:"Back to the form" },
+  ar:{ tab:"تقديم الطلاب", sub:"طلب التعريف بالمدارس",
+       lead:"إذا كنت ترغب في الدراسة في اليابان، يمكنك التقديم من هنا لطلب التعريف بالمدارس. شركة SHEER LLC ستعرّفك بالمدارس.",
+       step1:"املأ النموذج.", step2:"أرسله عبر واتساب أو بريدك الإلكتروني أو غيرهما.", step3:"سيصلك رد من شركة SHEER LLC.",
+       open:"فتح نموذج التقديم", title:"نموذج تقديم الطلاب",
+       fName:"الاسم", phName:"مثال: Ahmad Rahman", fNat:"الجنسية", phNat:"مثال: إندونيسيا",
+       fWhere:"مكان إقامتك الحالي", fJp:"مستوى اللغة اليابانية", fStart:"متى تريد أن تبدأ الدراسة",
+       fArea:"المنطقة التي تريد الدراسة فيها (اختياري)", phArea:"مثال: طوكيو، أوساكا", fMsg:"رسالة (اختياري)", phMsg:"أسئلتك، رغباتك، وغير ذلك",
+       o:{ jp:"اليابان", out:"خارج اليابان", none:"لم أدرسها بعد", basic:"مبتدئ (N5–N4)", n3:"حوالي N3", n2:"N2 أو أعلى", apr:"أبريل", jul:"يوليو", oct:"أكتوبر", jan:"يناير", und:"لم أقرر بعد" },
+       agree:"سأرسل هذه المعلومات إلى شركة SHEER LLC من أجل التعريف بالمدارس.",
+       sendWa:"إرسال عبر واتساب", sendMail:"إرسال بالبريد الإلكتروني", sendLine:"نسخ وفتح LINE",
+       note:"عند الضغط على الزر يُفتح واتساب أو البريد الإلكتروني أو غيرهما على جهازك. راجع النص ثم أرسله. هذا التطبيق لا يحفظ طلبك.",
+       alReq:"يرجى تعبئة جميع الخانات التي عليها علامة «*».", alAgree:"يرجى وضع علامة في المربع قبل الإرسال.",
+       doneTitle:"تم فتح شاشة الإرسال",
+       doneBody:"في التطبيق الذي فُتح، راجع النص واضغط زر الإرسال. إذا لم يُفتح شيء، انسخ النص بالزر أدناه وأرسله إلى العنوان أدناه.",
+       doneLine:"تم نسخ النص. أضفنا كصديق في LINE، ثم الصق النص في المحادثة وأرسله.",
+       to:"المرسل إليه", copy:"نسخ النص", copied:"تم النسخ", back:"العودة إلى النموذج" },
+  ur:{ tab:"طلبہ کی درخواست", sub:"اسکول کے تعارف کی درخواست",
+       lead:"اگر آپ جاپان میں تعلیم حاصل کرنا چاہتے ہیں تو یہاں سے اسکول کے تعارف کے لیے درخواست دے سکتے ہیں۔ SHEER LLC آپ کو اسکولوں کا تعارف کرائے گی۔",
+       step1:"فارم بھریں۔", step2:"اپنے واٹس ایپ، ای میل وغیرہ سے بھیجیں۔", step3:"SHEER LLC کی طرف سے آپ کو جواب ملے گا۔",
+       open:"درخواست فارم کھولیں", title:"طلبہ کی درخواست کا فارم",
+       fName:"آپ کا نام", phName:"مثال: Ahmad Rahman", fNat:"قومیت", phNat:"مثال: انڈونیشیا",
+       fWhere:"آپ ابھی کہاں رہتے ہیں", fJp:"جاپانی زبان کی سطح", fStart:"آپ کب سے پڑھنا چاہتے ہیں",
+       fArea:"جس علاقے میں پڑھنا چاہتے ہیں (اختیاری)", phArea:"مثال: ٹوکیو، اوساکا", fMsg:"پیغام (اختیاری)", phMsg:"سوالات، خواہشات وغیرہ",
+       o:{ jp:"جاپان", out:"جاپان سے باہر", none:"ابھی تک نہیں سیکھی", basic:"ابتدائی (N5–N4)", n3:"تقریباً N3", n2:"N2 یا اس سے اوپر", apr:"اپریل", jul:"جولائی", oct:"اکتوبر", jan:"جنوری", und:"ابھی فیصلہ نہیں کیا" },
+       agree:"میں یہ معلومات اسکول کے تعارف کے لیے SHEER LLC کو بھیجوں گا/گی۔",
+       sendWa:"واٹس ایپ سے بھیجیں", sendMail:"ای میل سے بھیجیں", sendLine:"کاپی کریں اور LINE کھولیں",
+       note:"بٹن دبانے پر آپ کا واٹس ایپ، ای میل وغیرہ کھلے گا۔ متن دیکھ کر بھیج دیں۔ یہ ایپ آپ کی درخواست محفوظ نہیں کرتی۔",
+       alReq:"براہِ کرم «*» والے تمام خانے بھریں۔", alAgree:"بھیجنے سے پہلے خانے پر نشان لگائیں۔",
+       doneTitle:"بھیجنے کی اسکرین کھل گئی ہے",
+       doneBody:"جو ایپ کھلی ہے اس میں متن دیکھیں اور بھیجنے کا بٹن دبائیں۔ اگر کچھ نہ کھلے تو نیچے کے بٹن سے متن کاپی کریں اور نیچے دیے گئے پتے پر بھیجیں۔",
+       doneLine:"متن کاپی ہو گیا ہے۔ LINE پر ہمیں دوست کے طور پر شامل کریں، پھر چیٹ میں متن پیسٹ کر کے بھیجیں۔",
+       to:"بھیجنے کا پتہ", copy:"متن کاپی کریں", copied:"کاپی ہو گیا", back:"فارم پر واپس جائیں" }
+};
+// 送り先（入っているものだけ）。順番は、WhatsApp → メール → LINE
+function applyWays(){
+  const d = SCHOOL_DESK || {}, a = [];
+  const wa = deskWaUrl(d.wa), mail = deskMailAddr(d.mail), line = deskLineUrl(d.line);
+  if(wa) a.push({ k:"wa", url:wa, to:"+" + wa.replace(/^.*\//, "") });
+  if(mail) a.push({ k:"mail", url:"mailto:" + mail, to:mail });
+  if(line) a.push({ k:"line", url:line, to:String(d.line||"").trim() });
+  return a;
+}
+function applyOn(){ return applyWays().length > 0; }
+let applyDraft = null, applyLast = null;
+function applyHtml(){
+  const T = ADVL[lang] || ADVL.en, A = APPL[lang] || APPL.en;
+  let h = '<div class="card advlead">'+esc(A.lead)+'<div class="free">'+esc(T.gov)+'</div></div>';
+  if(!applyOn()) return h;
+  h += '<div class="card advcard advdesk">'
+    + '<div><span class="chip sky">'+esc(T.deskChip)+'</span></div>'
+    + '<div class="advname">'+esc(A.tab)+'</div>'
+    + '<ol class="applysteps"><li>'+esc(A.step1)+'</li><li>'+esc(A.step2)+'</li><li>'+esc(A.step3)+'</li></ol>'
+    + '<button type="button" class="advbtn apply" id="apply_open" onclick="openApplyForm()">📝 '+esc(A.open)+'</button>'
+    + '<div class="free">'+esc(T.deskNote)+'</div>'
+    + '</div>';
+  return h;
+}
+function applyOpt(grp, v){ const a = APPLY_OPTS[grp]; for(let i=0;i<a.length;i++){ if(a[i][0]===v) return a[i]; } return null; }
+function openApplyForm(){
+  if(!applyOn()) return;
+  const A = APPL[lang] || APPL.en, M = MSQL[lang] || MSQL.en, d = applyDraft || {};
+  const star = ' <span class="req" aria-hidden="true">*</span>';
+  const val = function(k){ return esc(d[k]||""); };
+  const sel = function(id, grp, cur){
+    let o = '<option value="">'+esc(M.choose)+'</option>';
+    APPLY_OPTS[grp].forEach(function(x){ o += '<option value="'+x[0]+'"'+(cur===x[0]?" selected":"")+'>'+esc(A.o[x[0]])+'</option>'; });
+    return '<select id="'+id+'" aria-required="true">'+o+'</select>';
+  };
+  const ico = { wa:"📲", mail:"✉️", line:"💬" }, lab = { wa:A.sendWa, mail:A.sendMail, line:A.sendLine };
+  let btns = "";
+  applyWays().forEach(function(w){ btns += '<button type="button" class="submit applysend '+w.k+'" id="ap_'+w.k+'" onclick="applySend(\''+w.k+'\')">'+ico[w.k]+' '+esc(lab[w.k])+'</button>'; });
+  const m0 = document.getElementById("modal"); if(m0) m0.remove();
+  openModal('<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
+    + '<div class="sheethead"><h2>'+esc(A.title)+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
+    + '<label for="ap_name">'+esc(A.fName)+star+'</label><input type="text" id="ap_name" maxlength="'+APPLY_MAX.name+'" dir="auto" autocomplete="name" placeholder="'+esc(A.phName)+'" value="'+val("name")+'" aria-required="true">'
+    + '<label for="ap_nat">'+esc(A.fNat)+star+'</label><input type="text" id="ap_nat" maxlength="'+APPLY_MAX.nat+'" dir="auto" autocomplete="off" placeholder="'+esc(A.phNat)+'" value="'+val("nat")+'" aria-required="true">'
+    + '<label for="ap_where">'+esc(A.fWhere)+star+'</label>'+sel("ap_where", "where", d.where)
+    + '<label for="ap_jp">'+esc(A.fJp)+star+'</label>'+sel("ap_jp", "jp", d.jp)
+    + '<label for="ap_start">'+esc(A.fStart)+star+'</label>'+sel("ap_start", "start", d.start)
+    + '<label for="ap_area">'+esc(A.fArea)+'</label><input type="text" id="ap_area" maxlength="'+APPLY_MAX.area+'" dir="auto" autocomplete="off" placeholder="'+esc(A.phArea)+'" value="'+val("area")+'">'
+    + '<label for="ap_msg">'+esc(A.fMsg)+'</label><textarea class="protext" id="ap_msg" maxlength="'+APPLY_MAX.msg+'" dir="auto" placeholder="'+esc(A.phMsg)+'">'+val("msg")+'</textarea>'
+    + '<label class="chk"><input type="checkbox" id="ap_ok"><span>'+esc(A.agree)+'</span></label>'
+    + btns
+    + '<div class="govnote" style="margin:4px 0 0;">'+esc(A.note)+'</div>'
+    + '</div></div>');
+}
+function applyRead(){
+  const g = function(id){ const e = document.getElementById(id); return e ? String(e.value||"") : ""; };
+  return { name:msqClean(g("ap_name"), APPLY_MAX.name), nat:msqClean(g("ap_nat"), APPLY_MAX.nat), where:g("ap_where"), jp:g("ap_jp"), start:g("ap_start"),
+           area:msqClean(g("ap_area"), APPLY_MAX.area), msg:msqClean(g("ap_msg"), APPLY_MAX.msg) };
+}
+function applyValid(d){ return !!(d && d.name.length>=2 && d.nat.length>=2 && applyOpt("where", d.where) && applyOpt("jp", d.jp) && applyOpt("start", d.start)); }
+// 送る文。受け取る人（合同会社SHEER）が読むので、見出しとえらんだ項目は、いつも 日本語＋英語で書く。
+function applyText(d){
+  const two = function(grp, v){ const o = applyOpt(grp, v); return o ? o[1] + " / " + o[2] : ""; };
+  let ln = ""; for(let i=0;i<LANGS.length;i++){ if(LANGS[i][0]===lang) ln = LANGS[i][1]; }
+  const a = ["【留学生の応募 / Student application】",
+    "名前 / Name: " + d.name,
+    "国籍 / Nationality: " + d.nat,
+    "いま住んでいる所 / Lives in: " + two("where", d.where),
+    "日本語 / Japanese level: " + two("jp", d.jp),
+    "入学したい時期 / Start: " + two("start", d.start)];
+  if(d.area) a.push("勉強したい地域 / Area: " + d.area);
+  if(d.msg) a.push("メッセージ / Message: " + d.msg);
+  a.push("アプリの言語 / App language: " + (ln || lang));
+  a.push("（MUSLIM SUPPORT JAPAN アプリから）");
+  return a.join("\n");
+}
+function applyUrl(w, d, text){
+  if(w.k==="wa") return w.url + "?text=" + encodeURIComponent(text);
+  if(w.k==="mail") return w.url + "?subject=" + encodeURIComponent("留学生の応募 / Student application: " + d.name) + "&body=" + encodeURIComponent(text);
+  return w.url;
+}
+// 外のアプリ（WhatsApp・メール・LINE）をひらく
+function applyGo(url, sameTab){
+  if(sameTab){ try { location.href = url; } catch(e){} return; }
+  try { const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.style.display = "none"; document.body.appendChild(a); a.click(); a.remove(); }
+  catch(e){ try { location.href = url; } catch(_){} }
+}
+function applyCopy(text){
+  const old = function(){
+    try { const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.top = "0"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); } catch(e){}
+  };
+  try { if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).catch(old); return; } } catch(e){}
+  old();
+}
+function applySend(kind){
+  if(!document.getElementById("ap_name")) return;
+  const A = APPL[lang] || APPL.en, d = applyRead();
+  applyDraft = d;   // 書いた内容は、画面の中にだけ、持っておく（もどったときのため）。保存は、しない。
+  if(!applyValid(d)){ alert(A.alReq); return; }
+  const okBox = document.getElementById("ap_ok");
+  if(!okBox || !okBox.checked){ alert(A.alAgree); return; }
+  let w = null; applyWays().forEach(function(x){ if(x.k===kind) w = x; });
+  if(!w) return;
+  const text = applyText(d), url = applyUrl(w, d, text);
+  if(kind==="line") applyCopy(text);
+  applyLast = { kind:kind, text:text, to:w.to };
+  applyDoneHtml();
+  applyGo(url, kind==="mail");
+}
+// 送るボタンを押したあとの画面（送る文・送り先・コピーのボタン）
+function applyDoneHtml(){
+  const A = APPL[lang] || APPL.en, x = applyLast, m = document.getElementById("modal");
+  if(!x || !m) return;
+  m.innerHTML = '<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
+    + '<div class="sheethead"><h2>'+esc(A.doneTitle)+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
+    + '<div class="govnote">'+esc(x.kind==="line" ? A.doneLine : A.doneBody)+'</div>'
+    + '<div class="applyto">'+esc(A.to)+': <b dir="ltr">'+esc(x.to)+'</b></div>'
+    + '<div class="applytext" id="ap_text" dir="auto">'+esc(x.text)+'</div>'
+    + '<button type="button" class="submit dark" id="ap_copy" onclick="applyCopyBtn()">📋 '+esc(A.copy)+'</button>'
+    + '<button type="button" class="submit applyback" id="ap_back" onclick="openApplyForm()">'+esc(A.back)+'</button>'
+    + '</div></div>';
+}
+function applyCopyBtn(){
+  const A = APPL[lang] || APPL.en, b = document.getElementById("ap_copy");
+  if(!applyLast) return;
+  applyCopy(applyLast.text);
+  if(b) b.textContent = "✓ " + A.copied;
 }
 // ====== 専門家の登録（資格を持っている人が、自分で登録する） ======
 // - 登録した内容は、みんなに見える（/car-kanri/pros）。運営は、資格を確かめていない。画面にも、そう書く。
@@ -3831,7 +4056,7 @@ function exportRowsPDF(kind){
   }).catch(function(){ if(el.parentNode) document.body.removeChild(el); alert(t("alPdfErr")); });
 }
 // 言葉の表の一覧（/lang/xx.js の中身を入れる先）
-var I18N_ROOTS = { CATS:CATS, L:L, MISCL:MISCL, CLOUDL:CLOUDL, RMDL:RMDL, LOGINL:LOGINL, WXL:WXL, MONTHNAVL:MONTHNAVL, MENUL:MENUL, HOMEL:HOMEL, ADVL:ADVL, PROL:PROL, MSQL:MSQL, HLL:HLL, RULL:RULL, ACCL:ACCL, GCAL_AUTO:GCAL_AUTO, MEMOL:MEMOL, MKT_KIND_L:MKT_KIND_L, RIKL:RIKL, RIK_PICKL:RIK_PICKL, MKT_RISK:MKT_RISK, MKT_L:MKT_L, STUL:STUL };
+var I18N_ROOTS = { CATS:CATS, L:L, MISCL:MISCL, CLOUDL:CLOUDL, RMDL:RMDL, LOGINL:LOGINL, WXL:WXL, MONTHNAVL:MONTHNAVL, MENUL:MENUL, HOMEL:HOMEL, ADVL:ADVL, PROL:PROL, MSQL:MSQL, HLL:HLL, RULL:RULL, ACCL:ACCL, GCAL_AUTO:GCAL_AUTO, MEMOL:MEMOL, MKT_KIND_L:MKT_KIND_L, RIKL:RIKL, RIK_PICKL:RIK_PICKL, MKT_RISK:MKT_RISK, MKT_L:MKT_L, STUL:STUL, APPL:APPL };
 // 保存してある言葉が、あとから読み込む言葉のとき：もう読み込んであれば、すぐ入れる。まだなら、読み込んでから描き直す
 if(XLANG[lang] && !applyLangPack(lang)){ loadLangPack(lang, function(ok){ if(ok) redrawAll(); }); }
 applyDir();
