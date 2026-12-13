@@ -13,8 +13,9 @@
   .head { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
   .logo img, .loginlogo img { width:100%; height:100%; display:block; border-radius:inherit; object-fit:cover; }
   .logo, .loginlogo { overflow:hidden; flex:none; }
+  .logo img { transform:scale(1.2); }   /* マークを、白いわくの中で、少し大きく見せる */
   .appname { white-space:nowrap; }
-  .logo { width:40px; height:40px; border-radius:12px; background:#1e293b; color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; }
+  .logo { width:40px; height:40px; border-radius:12px; background:#fff; color:#015e30; display:flex; align-items:center; justify-content:center; font-size:22px; box-shadow:0 1px 3px rgba(15,23,42,.22); }
   .infobar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 12px; background:#1e293b; color:#fff; border-radius:12px; padding:9px 14px; margin-bottom:10px; font-size:14px; font-weight:700; line-height:1.35; min-height:40px; }
   .infobar .iwx { display:flex; align-items:center; gap:6px; margin-inline-start:auto; font-weight:600; }
   .infobar .iwx b { font-size:16px; font-weight:700; }
@@ -168,6 +169,8 @@
   .loginlogo { width:56px; height:56px; border-radius:16px; background:#1e293b; color:#fff; display:flex; align-items:center; justify-content:center; font-size:30px; margin:0 auto 16px; }
   .logintitle { text-align:center; font-size:20px; font-weight:700; margin-bottom:20px; }
   .logintitle .appname { font-size:clamp(14px, 4.8vw, 20px); }
+  .loginbrand { text-align:center; margin:4px 0 20px; font-size:18px; font-weight:700; color:#015e30; }
+  .loginbrand img { width:min(220px, 76%); height:auto; display:inline-block; vertical-align:top; }
   .loginpriv { text-align:center; margin-top:8px; }
   .loginpriv a { display:inline-block; padding:14px 10px; font-size:13px; line-height:1.4; color:#64748b; text-decoration:underline; }
   .loginlinks { text-align:center; margin-top:6px; }
@@ -1099,8 +1102,7 @@ function showLogin(msg){
   document.getElementById("app").innerHTML =
     '<div class="loginwrap"><div class="logincard">'
     + '<div class="lbadge blogin">'+x.login+'</div>'
-    + '<div class="loginlogo">'+APP_ICON_HTML+'</div>'
-    + '<div class="logintitle">'+appNameHtml()+'</div>'
+    + '<div class="loginbrand"><img src="/logo.png" alt="'+esc(t("appTitle"))+'" width="720" height="609" decoding="sync"></div>'
     + (msg? '<div class="loginerr">'+esc(msg)+'</div>':'')
     + '<input type="email" id="em_email" placeholder="'+x.email+'" autocomplete="username" style="margin-bottom:8px;">'
     + '<input type="password" id="em_pass" placeholder="'+x.pass+'" autocomplete="current-password" style="margin-bottom:12px;">'
