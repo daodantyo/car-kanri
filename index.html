@@ -303,13 +303,23 @@
   .advcard .advbtn.sub { background:#eff6ff; color:#1d4ed8; }
   .advcard button.advbtn { width:100%; border:none; font-family:inherit; cursor:pointer; }
   .advcard .advbtn.apply { background:#0f766e; color:#fff; }
+  .advcard .advbtn.danger { background:#fff; color:#b91c1c; border:1px solid #fecaca; }
   .applysteps { margin:10px 0 2px; padding-inline-start:24px; font-size:14px; line-height:1.7; color:#1e293b; }
   .req { color:#b91c1c; font-weight:700; }
-  .submit.applysend { margin-bottom:10px; font-size:17px; line-height:1.35; }
-  .submit.applysend.wa { background:#075e54; } .submit.applysend.mail { background:#1e293b; } .submit.applysend.line { background:#07803a; }
-  .submit.applyback { background:#eff6ff; color:#1d4ed8; margin-top:10px; }
-  .applyto { font-size:14px; color:#1e293b; margin-bottom:10px; overflow-wrap:anywhere; }
-  .applytext { white-space:pre-wrap; overflow-wrap:anywhere; font-size:14px; line-height:1.6; color:#1e293b; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:12px; margin-bottom:14px; }
+  .submit.applygo { background:#0f766e; }
+  .applydate { font-size:13px; color:#475569; margin:8px 0 2px; }
+  .applyrows { margin:8px 0 2px; font-size:14px; line-height:1.5; }
+  .applyrows dt { color:#64748b; font-size:12.5px; margin-top:6px; }
+  .applyrows dd { margin:0; color:#1e293b; overflow-wrap:anywhere; }
+  .applywait { font-size:14px; line-height:1.6; color:#475569; }
+  .applylink { display:block; width:100%; margin:0 0 12px; padding:12px; min-height:48px; border:none; border-radius:12px; background:rgba(255,255,255,.88); color:#1d4ed8; font-size:14px; font-weight:600; font-family:inherit; cursor:pointer; text-decoration:underline; }
+  .applyitem { border-top:1px solid #e2e8f0; margin-top:12px; padding-top:12px; }
+  .applyhead { display:flex; justify-content:space-between; gap:8px; align-items:baseline; font-size:15px; overflow-wrap:anywhere; }
+  .applyhead span { font-size:12.5px; color:#64748b; flex:none; }
+  .applydel { margin-top:8px; min-height:44px; padding:8px 12px; border:1px solid #fecaca; border-radius:10px; background:#fff; color:#b91c1c; font-size:13px; font-weight:600; font-family:inherit; cursor:pointer; }
+  .applycount { font-size:13px; font-weight:600; color:#475569; margin-inline-start:6px; }
+  .applysent { text-align:center; font-size:15px; line-height:1.6; color:#1e293b; margin:6px 0 18px; }
+  .applysent .big { font-size:44px; line-height:1.2; }
   .procard .prochips { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
   .procard .advsub { margin-bottom:6px; }
   .procard .prometa { font-size:13.5px; color:#475569; line-height:1.6; overflow-wrap:anywhere; }
@@ -1489,10 +1499,9 @@ function render(){
 }
 
 // ====== タブのメニュー（ボタン1つにまとめる） ======
-// メニューに出すのは、TAB_DEFS の7つ（応募を受け取る連絡先が入っているときは、「留学生の応募」も出て、8つ）。「お祈り・モスク」と「自動車」は、いくつかのページをまとめた入口（TAB_GROUPS）。
+// メニューに出すのは、TAB_DEFS の8つ。「お祈り・モスク」と「自動車」は、いくつかのページをまとめた入口（TAB_GROUPS）。
 var TAB_DEFS = [["pray","tabPray"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["car","tabCar"],["advisors","tabAdvisors"],["study","tabStudy"],["apply","tabApply"]];
-// いま、メニューに出すもの（「留学生の応募」は、送り先の連絡先が入っているときだけ）
-function tabDefs(){ return TAB_DEFS.filter(function(d){ return d[0]!=="apply" || applyOn(); }); }
+function tabDefs(){ return TAB_DEFS; }
 var TAB_GROUPS = {
   pray: [["mosque","tabMosque"]],
   car:  [["rikuun","tabRikuun"],["purchase","tabPurchase"],["expense","tabExpense"],["estimate","tabEstimate"],["parts","tabParts"]]
@@ -1587,7 +1596,7 @@ function setTab(t2){
   // まとまり（「お祈り・モスク」「自動車」）を選んだら、その中で前に見ていたページ（なければ、最初のページ）を開く
   if(TAB_GROUPS[t2]){ var g0 = t2, last = ui.lastIn ? ui.lastIn[g0] : ""; t2 = (groupOf(last)===g0) ? last : TAB_GROUPS[g0][0][0]; }
   var g1 = groupOf(t2); if(g1){ ui.lastIn = ui.lastIn || {}; ui.lastIn[g1] = t2; }
-  ui.tab=t2; ui.menuOpen=false; render(); if(t2==="market"){ loadMarket().then(function(){ if(ui.tab==="market") render(); }); } if(t2==="mosque"){ openMosqueTab(); } if(t2==="halal"){ openHalalTab(); } if(t2==="advisors"){ openProsTab(); } }
+  ui.tab=t2; ui.menuOpen=false; render(); if(t2==="market"){ loadMarket().then(function(){ if(ui.tab==="market") render(); }); } if(t2==="mosque"){ openMosqueTab(); } if(t2==="halal"){ openHalalTab(); } if(t2==="advisors"){ openProsTab(); } if(t2==="apply"){ openApplyTab(); } }
 
 // ====== 法人・税務・ビザ（相談できる専門家。無料の紹介） ======
 // - ADVISORS（下の表）は、運営が入れる先生。連絡先は、ここ（アプリの中）に書く。載せるのは、本人が「載せてよい」と言った先生だけ。
@@ -1665,7 +1674,6 @@ const ADV_OFFICIAL = [
 //   line: LINE の ID（"abc123"）・公式アカウントの ID（"@abc123"）・友だち追加のアドレス（"https://lin.ee/…"）のどれか
 //   wa:   WhatsApp の電話番号（"090-1234-5678" か、国番号つきの "+81 90 1234 5678"）
 //   mail: メールアドレス（"name@example.com"）
-// 「留学生の応募」のフォームも、ここの連絡先に送る（下の APPL）。
 const SCHOOL_DESK = { line:"", wa:"", mail:"" };
 function deskMailAddr(v){ v = String(v||"").trim(); return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(v) ? v : ""; }
 function deskLineUrl(v){
@@ -1691,7 +1699,6 @@ function schoolDeskHtml(T){
     + '<div><span class="chip sky">'+esc(T.deskChip)+'</span></div>'
     + '<div class="advname">'+esc(T.deskTitle)+'</div>'
     + '<div class="advsub">'+esc(T.deskBody)+'</div>'
-    + '<button type="button" class="advbtn apply" id="desk_apply" onclick="setTab(\'apply\')">📝 '+esc((APPL[lang]||APPL.en).tab)+'</button>'
     + (line?'<a class="advbtn line" href="'+esc(line)+'" target="_blank" rel="noopener">💬 '+esc(T.deskLine)+'</a>':'')
     + (wa?'<a class="advbtn wa" href="'+esc(wa)+'" target="_blank" rel="noopener">📲 '+esc(T.deskWa)+'</a>':'')
     + (mail?'<a class="advbtn sub" href="mailto:'+esc(mail)+'">✉️ '+esc(T.mail)+'</a>':'')
@@ -1734,9 +1741,16 @@ const STU_OFFICIAL = [
   ["isa",  "https://www.moj.go.jp/isa/applications/status/student.html", "https://www.moj.go.jp/isa/applications/status/student.html?hl=en"]
 ];
 function studyHtml(){
-  const T = ADVL[lang] || ADVL.en, U = STUL[lang] || STUL.en;
-  let h = '<div class="card advlead">'+esc(schoolDeskOn() ? U.lead1 : U.lead0)+'<div class="free">'+esc(T.gov)+'</div></div>';
-  h += schoolDeskHtml(T);   // 学校の紹介（連絡先が入っているときだけ、出る）
+  const T = ADVL[lang] || ADVL.en, U = STUL[lang] || STUL.en, A = APPL[lang] || APPL.en;
+  let h = '<div class="card advlead">'+esc(U.lead1)+'<div class="free">'+esc(T.gov)+'</div></div>';
+  // 留学生の応募（学校の紹介の申し込み）への入口
+  h += '<div class="card advcard advdesk" id="study_apply">'
+    + '<div><span class="chip sky">'+esc(T.deskChip)+'</span></div>'
+    + '<div class="advname">'+esc(A.tab)+'</div>'
+    + '<div class="advsub">'+esc(A.lead)+'</div>'
+    + '<button type="button" class="advbtn apply" id="desk_apply" onclick="setTab(\'apply\')">📝 '+esc(A.open)+'</button>'
+    + '</div>';
+  h += schoolDeskHtml(T);   // 問い合わせ先（連絡先が入っているときだけ、出る）
   h += '<div class="card advoff"><div class="offttl">'+esc(T.off)+'</div>';
   STU_OFFICIAL.forEach(function(o){
     h += '<a href="'+esc(lang!=="ja" && o[2] ? o[2] : o[1])+'" target="_blank" rel="noopener">📋 '+esc(o[0]==="sij" ? U.sij : T.offl[o[0]])+'</a>';
@@ -1744,121 +1758,197 @@ function studyHtml(){
   h += '<div class="offhint">'+esc(T.offhint)+'</div></div>';
   return h;
 }
-// ====== 留学生の応募（メニューの8つ目。送り先の連絡先〔上の SCHOOL_DESK〕が入っているときだけ、出る） ======
-// - フォームに書いた内容を、応募する人が、自分の WhatsApp・メール・LINE で、合同会社SHEER に送る。
-// - このアプリは、応募の内容を、保存しない（データベースにも、端末にも）。書いている間だけ、画面の中に持つ（applyDraft）。
-const APPLY_MAX = { name:60, nat:40, area:60, msg:300 };
-// えらぶ項目。[目印, 送る文に書く日本語, 送る文に書く英語]（送る文は、受け取る人が読むので、いつも 日本語＋英語）
-const APPLY_OPTS = {
-  where: [["jp","日本","In Japan"],["out","日本以外","Outside Japan"]],
-  jp:    [["none","まだ勉強していない","Not yet"],["basic","少しできる（N5〜N4）","Basic (N5–N4)"],["n3","N3 くらい","Around N3"],["n2","N2 以上","N2 or higher"]],
-  start: [["apr","4月","April"],["jul","7月","July"],["oct","10月","October"],["jan","1月","January"],["und","まだ決めていない","Not decided"]]
-};
+// ====== 留学生の応募（メニューの8つ目） ======
+// - フォームに書いた内容は、/api/apply に送って、鍵つきの場所にしまう（api/apply.js）。見られるのは、本人と、管理者（合同会社SHEER）だけ。
+// - 1人につき、1つ。送ったあとで、直す・取り消すが、できる。アカウントを消すと、応募も消える。
+// - 端末には、内容を保存しない。「前に送った」という印（car-apply-<利用者の番号>）だけ、端末に置く。
+const APPLY_API = "/api/apply";
+const APPLY_MAX = { name:60, nat:40, area:60, msg:300, contact:100 };   // api/apply.js の MAX と、同じにする
+const APPLY_OPTS = { where:["jp","out"], jp:["none","basic","n3","n2"], start:["apr","jul","oct","jan","und"] };   // api/apply.js の OPTS と、同じにする
 const APPL = {
   ja:{ tab:"留学生の応募", sub:"学校紹介の申し込みフォーム",
        lead:"日本で勉強したい方は、ここから、学校の紹介に応募できます。合同会社SHEER が、学校を紹介します。",
-       step1:"フォームに、書きます。", step2:"あなたの WhatsApp・メールなどで、送ります。", step3:"合同会社SHEER から、返事が届きます。",
+       step1:"フォームに、書きます。", step2:"「送信する」を、押します。", step3:"合同会社SHEER から、あなたの連絡先に、連絡が届きます。",
        open:"応募フォームをひらく", title:"留学生の応募フォーム",
        fName:"お名前", phName:"例: Ahmad Rahman", fNat:"国籍", phNat:"例: インドネシア",
        fWhere:"いま、住んでいる所", fJp:"日本語のレベル", fStart:"入学したい時期",
-       fArea:"勉強したい地域（書かなくてもよい）", phArea:"例: 東京、大阪", fMsg:"メッセージ（書かなくてもよい）", phMsg:"聞きたいこと、希望など",
+       fArea:"勉強したい地域", phArea:"例: 東京、大阪", fMsg:"メッセージ", phMsg:"聞きたいこと、希望など", opt:"書かなくてもよい",
+       fContact:"連絡先", phContact:"例: WhatsApp +62 812 0000 0000", contactHint:"WhatsApp の番号・メールアドレス・LINE の ID など。返事は、ここに届きます。",
        o:{ jp:"日本", out:"日本以外", none:"まだ勉強していない", basic:"少しできる（N5〜N4）", n3:"N3 くらい", n2:"N2 以上", apr:"4月", jul:"7月", oct:"10月", jan:"1月", und:"まだ決めていない" },
-       agree:"この内容を、学校の紹介のために、合同会社SHEER に送ります。",
-       sendWa:"WhatsAppで送る", sendMail:"メールで送る", sendLine:"コピーして、LINEをひらく",
-       note:"ボタンを押すと、あなたの WhatsApp やメールなどが、ひらきます。内容を確かめて、送信してください。このアプリは、応募の内容を保存しません。",
+       agree:"この内容を、学校の紹介のために、合同会社SHEER に送ることに、同意します。",
+       send:"送信する", sending:"送信しています…",
+       note:"送った内容を見られるのは、あなたと、合同会社SHEER だけです。ほかの利用者には、見えません。あとで、直すことも、取り消すことも、できます。",
        alReq:"「*」のついた所を、すべて入れてください。", alAgree:"チェックを入れてから、送ってください。",
-       doneTitle:"送る画面を、ひらきました",
-       doneBody:"ひらいたアプリで、内容を確かめて、送信ボタンを押してください。ひらかないときは、下のボタンで内容をコピーして、下の送り先に送ってください。",
-       doneLine:"内容を、コピーしました。LINE で「友だち追加」をしてから、トークに貼りつけて、送ってください。",
-       to:"送り先", copy:"内容をコピーする", copied:"コピーしました", back:"フォームにもどる" },
+       fail:"送れませんでした。少し待ってから、もう一度ためしてください。",
+       sentTitle:"応募を、受け取りました", sentBody:"ありがとうございます。合同会社SHEER から、書いていただいた連絡先に、連絡します。",
+       mineTitle:"あなたの応募", mineDate:"送った日", mineShow:"前に送った応募を見る", mineNone:"まだ、応募はありません。",
+       mineErr:"読み込めませんでした。電波のよい所で、もう一度ためしてください。",
+       edit:"内容を直す", withdraw:"応募を取り消す", withdrawConf:"応募を取り消しますか？ 送った内容は、消えます。", withdrawn:"応募を取り消しました。" },
   en:{ tab:"Student application", sub:"Apply for a school introduction",
        lead:"If you want to study in Japan, you can apply here for a school introduction. SHEER LLC will introduce schools to you.",
-       step1:"Fill in the form.", step2:"Send it with your own WhatsApp, e-mail, etc.", step3:"SHEER LLC will reply to you.",
+       step1:"Fill in the form.", step2:"Press “Send”.", step3:"SHEER LLC will contact you at the contact you wrote.",
        open:"Open the application form", title:"Student application form",
        fName:"Your name", phName:"e.g. Ahmad Rahman", fNat:"Nationality", phNat:"e.g. Indonesia",
        fWhere:"Where you live now", fJp:"Japanese level", fStart:"When you want to start",
-       fArea:"Area where you want to study (optional)", phArea:"e.g. Tokyo, Osaka", fMsg:"Message (optional)", phMsg:"Questions, wishes, etc.",
+       fArea:"Area where you want to study", phArea:"e.g. Tokyo, Osaka", fMsg:"Message", phMsg:"Questions, wishes, etc.", opt:"optional",
+       fContact:"Contact", phContact:"e.g. WhatsApp +62 812 0000 0000", contactHint:"A WhatsApp number, e-mail address, LINE ID, etc. We will reply here.",
        o:{ jp:"Japan", out:"Outside Japan", none:"I have not studied yet", basic:"Basic (N5–N4)", n3:"Around N3", n2:"N2 or higher", apr:"April", jul:"July", oct:"October", jan:"January", und:"Not decided yet" },
-       agree:"I will send this information to SHEER LLC for a school introduction.",
-       sendWa:"Send with WhatsApp", sendMail:"Send by e-mail", sendLine:"Copy and open LINE",
-       note:"When you press a button, your WhatsApp, e-mail app, etc. opens. Check the text and send it. This app does not save your application.",
+       agree:"I agree to send this information to SHEER LLC for a school introduction.",
+       send:"Send", sending:"Sending…",
+       note:"Only you and SHEER LLC can see what you send. Other users cannot see it. You can edit it or withdraw it later.",
        alReq:"Please fill in all the items marked “*”.", alAgree:"Please tick the box before sending.",
-       doneTitle:"The sending screen is open",
-       doneBody:"In the app that opened, check the text and press Send. If nothing opened, copy the text with the button below and send it to the address below.",
-       doneLine:"The text has been copied. Add us as a friend on LINE, then paste the text in the chat and send it.",
-       to:"Send to", copy:"Copy the text", copied:"Copied", back:"Back to the form" },
+       fail:"Could not send. Please wait a little and try again.",
+       sentTitle:"We received your application", sentBody:"Thank you. SHEER LLC will contact you at the contact you wrote.",
+       mineTitle:"Your application", mineDate:"Sent on", mineShow:"See the application I sent before", mineNone:"You have not applied yet.",
+       mineErr:"Could not load. Please try again where the signal is good.",
+       edit:"Edit", withdraw:"Withdraw the application", withdrawConf:"Withdraw your application? What you sent will be deleted.", withdrawn:"Your application has been withdrawn." },
   ar:{ tab:"تقديم الطلاب", sub:"طلب التعريف بالمدارس",
        lead:"إذا كنت ترغب في الدراسة في اليابان، يمكنك التقديم من هنا لطلب التعريف بالمدارس. شركة SHEER LLC ستعرّفك بالمدارس.",
-       step1:"املأ النموذج.", step2:"أرسله عبر واتساب أو بريدك الإلكتروني أو غيرهما.", step3:"سيصلك رد من شركة SHEER LLC.",
+       step1:"املأ النموذج.", step2:"اضغط «إرسال».", step3:"ستتواصل معك شركة SHEER LLC عبر وسيلة الاتصال التي كتبتها.",
        open:"فتح نموذج التقديم", title:"نموذج تقديم الطلاب",
        fName:"الاسم", phName:"مثال: Ahmad Rahman", fNat:"الجنسية", phNat:"مثال: إندونيسيا",
        fWhere:"مكان إقامتك الحالي", fJp:"مستوى اللغة اليابانية", fStart:"متى تريد أن تبدأ الدراسة",
-       fArea:"المنطقة التي تريد الدراسة فيها (اختياري)", phArea:"مثال: طوكيو، أوساكا", fMsg:"رسالة (اختياري)", phMsg:"أسئلتك، رغباتك، وغير ذلك",
+       fArea:"المنطقة التي تريد الدراسة فيها", phArea:"مثال: طوكيو، أوساكا", fMsg:"رسالة", phMsg:"أسئلتك، رغباتك، وغير ذلك", opt:"اختياري",
+       fContact:"وسيلة الاتصال", phContact:"مثال: WhatsApp +62 812 0000 0000", contactHint:"رقم واتساب أو بريد إلكتروني أو معرّف LINE وغير ذلك. سنردّ عليك هنا.",
        o:{ jp:"اليابان", out:"خارج اليابان", none:"لم أدرسها بعد", basic:"مبتدئ (N5–N4)", n3:"حوالي N3", n2:"N2 أو أعلى", apr:"أبريل", jul:"يوليو", oct:"أكتوبر", jan:"يناير", und:"لم أقرر بعد" },
-       agree:"سأرسل هذه المعلومات إلى شركة SHEER LLC من أجل التعريف بالمدارس.",
-       sendWa:"إرسال عبر واتساب", sendMail:"إرسال بالبريد الإلكتروني", sendLine:"نسخ وفتح LINE",
-       note:"عند الضغط على الزر يُفتح واتساب أو البريد الإلكتروني أو غيرهما على جهازك. راجع النص ثم أرسله. هذا التطبيق لا يحفظ طلبك.",
+       agree:"أوافق على إرسال هذه المعلومات إلى شركة SHEER LLC من أجل التعريف بالمدارس.",
+       send:"إرسال", sending:"جارٍ الإرسال…",
+       note:"لا يرى ما ترسله إلا أنت وشركة SHEER LLC. لا يراه المستخدمون الآخرون. يمكنك تعديله أو سحبه لاحقًا.",
        alReq:"يرجى تعبئة جميع الخانات التي عليها علامة «*».", alAgree:"يرجى وضع علامة في المربع قبل الإرسال.",
-       doneTitle:"تم فتح شاشة الإرسال",
-       doneBody:"في التطبيق الذي فُتح، راجع النص واضغط زر الإرسال. إذا لم يُفتح شيء، انسخ النص بالزر أدناه وأرسله إلى العنوان أدناه.",
-       doneLine:"تم نسخ النص. أضفنا كصديق في LINE، ثم الصق النص في المحادثة وأرسله.",
-       to:"المرسل إليه", copy:"نسخ النص", copied:"تم النسخ", back:"العودة إلى النموذج" },
+       fail:"تعذّر الإرسال. يرجى الانتظار قليلًا ثم المحاولة مرة أخرى.",
+       sentTitle:"استلمنا طلبك", sentBody:"شكرًا لك. ستتواصل معك شركة SHEER LLC عبر وسيلة الاتصال التي كتبتها.",
+       mineTitle:"طلبك", mineDate:"تاريخ الإرسال", mineShow:"عرض الطلب الذي أرسلته سابقًا", mineNone:"لم تقدّم طلبًا بعد.",
+       mineErr:"تعذّر التحميل. يرجى المحاولة مرة أخرى في مكان إشارته جيدة.",
+       edit:"تعديل", withdraw:"سحب الطلب", withdrawConf:"هل تريد سحب طلبك؟ سيُحذف ما أرسلته.", withdrawn:"تم سحب طلبك." },
   ur:{ tab:"طلبہ کی درخواست", sub:"اسکول کے تعارف کی درخواست",
        lead:"اگر آپ جاپان میں تعلیم حاصل کرنا چاہتے ہیں تو یہاں سے اسکول کے تعارف کے لیے درخواست دے سکتے ہیں۔ SHEER LLC آپ کو اسکولوں کا تعارف کرائے گی۔",
-       step1:"فارم بھریں۔", step2:"اپنے واٹس ایپ، ای میل وغیرہ سے بھیجیں۔", step3:"SHEER LLC کی طرف سے آپ کو جواب ملے گا۔",
+       step1:"فارم بھریں۔", step2:"«بھیجیں» دبائیں۔", step3:"SHEER LLC آپ کے لکھے ہوئے رابطے پر آپ سے رابطہ کرے گی۔",
        open:"درخواست فارم کھولیں", title:"طلبہ کی درخواست کا فارم",
        fName:"آپ کا نام", phName:"مثال: Ahmad Rahman", fNat:"قومیت", phNat:"مثال: انڈونیشیا",
        fWhere:"آپ ابھی کہاں رہتے ہیں", fJp:"جاپانی زبان کی سطح", fStart:"آپ کب سے پڑھنا چاہتے ہیں",
-       fArea:"جس علاقے میں پڑھنا چاہتے ہیں (اختیاری)", phArea:"مثال: ٹوکیو، اوساکا", fMsg:"پیغام (اختیاری)", phMsg:"سوالات، خواہشات وغیرہ",
+       fArea:"جس علاقے میں پڑھنا چاہتے ہیں", phArea:"مثال: ٹوکیو، اوساکا", fMsg:"پیغام", phMsg:"سوالات، خواہشات وغیرہ", opt:"اختیاری",
+       fContact:"رابطہ", phContact:"مثال: WhatsApp +62 812 0000 0000", contactHint:"واٹس ایپ نمبر، ای میل ایڈریس، LINE آئی ڈی وغیرہ۔ جواب یہیں آئے گا۔",
        o:{ jp:"جاپان", out:"جاپان سے باہر", none:"ابھی تک نہیں سیکھی", basic:"ابتدائی (N5–N4)", n3:"تقریباً N3", n2:"N2 یا اس سے اوپر", apr:"اپریل", jul:"جولائی", oct:"اکتوبر", jan:"جنوری", und:"ابھی فیصلہ نہیں کیا" },
-       agree:"میں یہ معلومات اسکول کے تعارف کے لیے SHEER LLC کو بھیجوں گا/گی۔",
-       sendWa:"واٹس ایپ سے بھیجیں", sendMail:"ای میل سے بھیجیں", sendLine:"کاپی کریں اور LINE کھولیں",
-       note:"بٹن دبانے پر آپ کا واٹس ایپ، ای میل وغیرہ کھلے گا۔ متن دیکھ کر بھیج دیں۔ یہ ایپ آپ کی درخواست محفوظ نہیں کرتی۔",
+       agree:"میں اسکول کے تعارف کے لیے یہ معلومات SHEER LLC کو بھیجنے پر متفق ہوں۔",
+       send:"بھیجیں", sending:"بھیجا جا رہا ہے…",
+       note:"آپ کی بھیجی ہوئی معلومات صرف آپ اور SHEER LLC دیکھ سکتے ہیں۔ دوسرے صارفین نہیں دیکھ سکتے۔ آپ بعد میں اسے درست یا واپس لے سکتے ہیں۔",
        alReq:"براہِ کرم «*» والے تمام خانے بھریں۔", alAgree:"بھیجنے سے پہلے خانے پر نشان لگائیں۔",
-       doneTitle:"بھیجنے کی اسکرین کھل گئی ہے",
-       doneBody:"جو ایپ کھلی ہے اس میں متن دیکھیں اور بھیجنے کا بٹن دبائیں۔ اگر کچھ نہ کھلے تو نیچے کے بٹن سے متن کاپی کریں اور نیچے دیے گئے پتے پر بھیجیں۔",
-       doneLine:"متن کاپی ہو گیا ہے۔ LINE پر ہمیں دوست کے طور پر شامل کریں، پھر چیٹ میں متن پیسٹ کر کے بھیجیں۔",
-       to:"بھیجنے کا پتہ", copy:"متن کاپی کریں", copied:"کاپی ہو گیا", back:"فارم پر واپس جائیں" }
+       fail:"بھیجا نہیں جا سکا۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔",
+       sentTitle:"آپ کی درخواست مل گئی", sentBody:"شکریہ۔ SHEER LLC آپ کے لکھے ہوئے رابطے پر آپ سے رابطہ کرے گی۔",
+       mineTitle:"آپ کی درخواست", mineDate:"بھیجنے کی تاریخ", mineShow:"پہلے بھیجی ہوئی درخواست دیکھیں", mineNone:"آپ نے ابھی تک درخواست نہیں دی۔",
+       mineErr:"لوڈ نہیں ہو سکا۔ اچھے سگنل والی جگہ پر دوبارہ کوشش کریں۔",
+       edit:"درست کریں", withdraw:"درخواست واپس لیں", withdrawConf:"کیا آپ اپنی درخواست واپس لینا چاہتے ہیں؟ بھیجی ہوئی معلومات حذف ہو جائیں گی۔", withdrawn:"آپ کی درخواست واپس لے لی گئی۔" }
 };
-// 送り先（入っているものだけ）。順番は、WhatsApp → メール → LINE
-function applyWays(){
-  const d = SCHOOL_DESK || {}, a = [];
-  const wa = deskWaUrl(d.wa), mail = deskMailAddr(d.mail), line = deskLineUrl(d.line);
-  if(wa) a.push({ k:"wa", url:wa, to:"+" + wa.replace(/^.*\//, "") });
-  if(mail) a.push({ k:"mail", url:"mailto:" + mail, to:mail });
-  if(line) a.push({ k:"line", url:line, to:String(d.line||"").trim() });
-  return a;
+// 管理者だけに出る言葉（日本語と英語だけ）
+const APPLY_ADMIN_L = {
+  ja:{ title:"応募の一覧", only:"管理者だけに見えます", n:"{n}件", none:"まだ、応募はありません。", reload:"読み込み直す", more:"もっと見る",
+       del:"この応募を消す", delConf:"{name} さんの応募を、消しますか？ 元に戻せません。", err:"読み込めませんでした。もう一度、ためしてください。", lang:"アプリの言語" },
+  en:{ title:"Applications", only:"Only the admin can see this", n:"{n}", none:"No applications yet.", reload:"Reload", more:"Show more",
+       del:"Delete this application", delConf:"Delete the application from {name}? This cannot be undone.", err:"Could not load. Please try again.", lang:"App language" }
+};
+let applyFor = null, applyDraft = null, applySending = false;
+let applyMine = { st:"", item:null };                        // 自分の応募。st: ""（まだ読んでいない）/ loading / ok / err
+let applyAdmin = { st:"", items:[], total:0, more:false };   // 管理者の一覧
+// 利用者が変わったら、前の人の分を、画面から捨てる
+function applySync(){
+  if(applyFor!==currentUser){ applyFor = currentUser; applyDraft = null; applySending = false; applyMine = { st:"", item:null }; applyAdmin = { st:"", items:[], total:0, more:false }; }
 }
-function applyOn(){ return applyWays().length > 0; }
-let applyDraft = null, applyLast = null;
+// 「この端末から、前に送った」という印（内容は、端末に置かない）
+function applyFlag(v){
+  const k = "car-apply-" + currentUser;
+  try { if(v===undefined) return localStorage.getItem(k)==="1"; if(v) localStorage.setItem(k, "1"); else localStorage.removeItem(k); } catch(_){}
+  return false;
+}
+// /api/apply を呼ぶ。ログインの証明（ID トークン）を付ける。status: 0＝ログインの証明がない / -1＝つながらない
+async function applyCall(method, query, body){
+  let tok = "";
+  try { const u = fbAuth.currentUser; if(u && u.uid===currentUser) tok = await u.getIdToken(); } catch(e){}
+  if(!tok) return { status:0, data:null };
+  try {
+    const o = { method:method, headers:{ "Authorization":"Bearer " + tok }, cache:"no-store" };
+    if(body){ o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(body); }
+    const r = await fetch(APPLY_API + (query || ""), o);
+    let d = null; try { d = await r.json(); } catch(e){}
+    return { status:r.status, data:d };
+  } catch(e){ return { status:-1, data:null }; }
+}
+function openApplyTab(){
+  applySync();
+  if(applyMine.st==="" && applyFlag()) loadApplyMine();
+  if(isAdminUser() && applyAdmin.st==="") loadApplyAdmin(0);
+}
+async function loadApplyMine(){
+  applySync();
+  const who = currentUser;
+  applyMine = { st:"loading", item:null };
+  if(ui.tab==="apply") render();
+  const x = await applyCall("GET", "");
+  if(who!==currentUser) return;
+  if(x.status===200 && x.data){ applyMine = { st:"ok", item:x.data.item || null }; applyFlag(!!applyMine.item); }
+  else applyMine = { st:"err", item:null };
+  if(ui.tab==="apply") render();
+}
+function applyDay(ms){ const d = new Date(Number(ms) || 0); return d.getFullYear() + "/" + (d.getMonth()+1) + "/" + d.getDate(); }
+function applyOptLabel(A){ return (lang==="ja") ? "（" + A.opt + "）" : " (" + A.opt + ")"; }
+// 1件ぶんを、「見出し: 中身」の形でならべる（空の項目は、出さない）
+function applyRowsHtml(it, A, withLang){
+  const o = A.o || {};
+  const rows = [[A.fNat, it.nat], [A.fWhere, o[it.where] || ""], [A.fJp, o[it.jp] || ""], [A.fStart, o[it.start] || ""], [A.fArea, it.area], [A.fMsg, it.msg], [A.fContact, it.contact]];
+  if(!withLang) rows.unshift([A.fName, it.name]);   // 管理者の一覧では、名前は、上の見出しに出している
+  if(withLang){ let ln = ""; for(let i=0;i<LANGS.length;i++){ if(LANGS[i][0]===it.lang) ln = LANGS[i][1]; } rows.push([(APPLY_ADMIN_L[lang==="ja" ? "ja" : "en"]).lang, ln]); }
+  let h = '<dl class="applyrows">';
+  rows.forEach(function(r){ if(r[1]) h += '<dt>'+esc(r[0])+'</dt><dd dir="auto">'+esc(r[1])+'</dd>'; });
+  return h + '</dl>';
+}
 function applyHtml(){
-  const T = ADVL[lang] || ADVL.en, A = APPL[lang] || APPL.en;
+  applySync();
+  const T = ADVL[lang] || ADVL.en, A = APPL[lang] || APPL.en, P = PROL[lang] || PROL.en;
+  const it = applyMine.item;
   let h = '<div class="card advlead">'+esc(A.lead)+'<div class="free">'+esc(T.gov)+'</div></div>';
-  if(!applyOn()) return h;
   h += '<div class="card advcard advdesk">'
     + '<div><span class="chip sky">'+esc(T.deskChip)+'</span></div>'
     + '<div class="advname">'+esc(A.tab)+'</div>'
     + '<ol class="applysteps"><li>'+esc(A.step1)+'</li><li>'+esc(A.step2)+'</li><li>'+esc(A.step3)+'</li></ol>'
-    + '<button type="button" class="advbtn apply" id="apply_open" onclick="openApplyForm()">📝 '+esc(A.open)+'</button>'
+    + (it ? '' : '<button type="button" class="advbtn apply" id="apply_open" onclick="openApplyForm()">📝 '+esc(A.open)+'</button>')
     + '<div class="free">'+esc(T.deskNote)+'</div>'
     + '</div>';
+  // 自分の応募
+  if(applyMine.st==="loading"){
+    h += '<div class="card advcard" id="apply_mine"><div class="applywait">'+esc(P.loading)+'</div></div>';
+  } else if(it){
+    h += '<div class="card advcard" id="apply_mine">'
+      + '<div><span class="chip emerald">'+esc(A.mineTitle)+'</span></div>'
+      + '<div class="applydate">'+esc(A.mineDate)+': <span dir="ltr">'+esc(applyDay(it.edited || it.ts))+'</span></div>'
+      + applyRowsHtml(it, A, false)
+      + '<button type="button" class="advbtn apply" id="apply_edit" onclick="openApplyForm()">✏️ '+esc(A.edit)+'</button>'
+      + '<button type="button" class="advbtn danger" id="apply_withdraw" onclick="applyWithdraw()">'+esc(A.withdraw)+'</button>'
+      + '</div>';
+  } else if(applyMine.st==="err"){
+    h += '<div class="card advcard" id="apply_mine"><div class="applywait">'+esc(A.mineErr)+'</div>'
+      + '<button type="button" class="advbtn sub" id="apply_mine_show" onclick="loadApplyMine()">'+esc(A.mineShow)+'</button></div>';
+  } else if(applyMine.st==="ok"){
+    h += '<div class="card advcard" id="apply_mine"><div class="applywait">'+esc(A.mineNone)+'</div></div>';
+  } else {
+    h += '<button type="button" class="applylink" id="apply_mine_show" onclick="loadApplyMine()">'+esc(A.mineShow)+'</button>';
+  }
+  if(isAdminUser()) h += applyAdminHtml();
   return h;
 }
-function applyOpt(grp, v){ const a = APPLY_OPTS[grp]; for(let i=0;i<a.length;i++){ if(a[i][0]===v) return a[i]; } return null; }
 function openApplyForm(){
-  if(!applyOn()) return;
-  const A = APPL[lang] || APPL.en, M = MSQL[lang] || MSQL.en, d = applyDraft || {};
+  applySync();
+  const A = APPL[lang] || APPL.en, M = MSQL[lang] || MSQL.en;
+  let u = null; try { u = fbAuth.currentUser; } catch(e){}
+  if(!u || u.uid!==currentUser){ alert((ACCL[lang] || ACCL.en).needLogin); return; }
+  const d = applyDraft || applyMine.item || { contact:String(u.email || "") };
   const star = ' <span class="req" aria-hidden="true">*</span>';
-  const val = function(k){ return esc(d[k]||""); };
+  const val = function(k){ return esc(d[k] || ""); };
   const sel = function(id, grp, cur){
     let o = '<option value="">'+esc(M.choose)+'</option>';
-    APPLY_OPTS[grp].forEach(function(x){ o += '<option value="'+x[0]+'"'+(cur===x[0]?" selected":"")+'>'+esc(A.o[x[0]])+'</option>'; });
+    APPLY_OPTS[grp].forEach(function(k){ o += '<option value="'+k+'"'+(cur===k?" selected":"")+'>'+esc(A.o[k])+'</option>'; });
     return '<select id="'+id+'" aria-required="true">'+o+'</select>';
   };
-  const ico = { wa:"📲", mail:"✉️", line:"💬" }, lab = { wa:A.sendWa, mail:A.sendMail, line:A.sendLine };
-  let btns = "";
-  applyWays().forEach(function(w){ btns += '<button type="button" class="submit applysend '+w.k+'" id="ap_'+w.k+'" onclick="applySend(\''+w.k+'\')">'+ico[w.k]+' '+esc(lab[w.k])+'</button>'; });
   const m0 = document.getElementById("modal"); if(m0) m0.remove();
+  applySending = false;
   openModal('<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
     + '<div class="sheethead"><h2>'+esc(A.title)+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
     + '<label for="ap_name">'+esc(A.fName)+star+'</label><input type="text" id="ap_name" maxlength="'+APPLY_MAX.name+'" dir="auto" autocomplete="name" placeholder="'+esc(A.phName)+'" value="'+val("name")+'" aria-required="true">'
@@ -1866,87 +1956,118 @@ function openApplyForm(){
     + '<label for="ap_where">'+esc(A.fWhere)+star+'</label>'+sel("ap_where", "where", d.where)
     + '<label for="ap_jp">'+esc(A.fJp)+star+'</label>'+sel("ap_jp", "jp", d.jp)
     + '<label for="ap_start">'+esc(A.fStart)+star+'</label>'+sel("ap_start", "start", d.start)
-    + '<label for="ap_area">'+esc(A.fArea)+'</label><input type="text" id="ap_area" maxlength="'+APPLY_MAX.area+'" dir="auto" autocomplete="off" placeholder="'+esc(A.phArea)+'" value="'+val("area")+'">'
-    + '<label for="ap_msg">'+esc(A.fMsg)+'</label><textarea class="protext" id="ap_msg" maxlength="'+APPLY_MAX.msg+'" dir="auto" placeholder="'+esc(A.phMsg)+'">'+val("msg")+'</textarea>'
+    + '<label for="ap_area">'+esc(A.fArea + applyOptLabel(A))+'</label><input type="text" id="ap_area" maxlength="'+APPLY_MAX.area+'" dir="auto" autocomplete="off" placeholder="'+esc(A.phArea)+'" value="'+val("area")+'">'
+    + '<label for="ap_msg">'+esc(A.fMsg + applyOptLabel(A))+'</label><textarea class="protext" id="ap_msg" maxlength="'+APPLY_MAX.msg+'" dir="auto" placeholder="'+esc(A.phMsg)+'">'+val("msg")+'</textarea>'
+    + '<label for="ap_contact">'+esc(A.fContact)+star+'</label><input type="text" id="ap_contact" maxlength="'+APPLY_MAX.contact+'" dir="ltr" autocomplete="off" placeholder="'+esc(A.phContact)+'" value="'+val("contact")+'" aria-required="true">'
+    + '<div class="prohint">'+esc(A.contactHint)+'</div>'
     + '<label class="chk"><input type="checkbox" id="ap_ok"><span>'+esc(A.agree)+'</span></label>'
-    + btns
-    + '<div class="govnote" style="margin:4px 0 0;">'+esc(A.note)+'</div>'
+    + '<button type="button" class="submit applygo" id="ap_send" onclick="applySubmit()">'+esc(A.send)+'</button>'
+    + '<div class="govnote" style="margin:12px 0 0;">'+esc(A.note)+'</div>'
     + '</div></div>');
 }
 function applyRead(){
-  const g = function(id){ const e = document.getElementById(id); return e ? String(e.value||"") : ""; };
+  const g = function(id){ const e = document.getElementById(id); return e ? String(e.value || "") : ""; };
   return { name:msqClean(g("ap_name"), APPLY_MAX.name), nat:msqClean(g("ap_nat"), APPLY_MAX.nat), where:g("ap_where"), jp:g("ap_jp"), start:g("ap_start"),
-           area:msqClean(g("ap_area"), APPLY_MAX.area), msg:msqClean(g("ap_msg"), APPLY_MAX.msg) };
+           area:msqClean(g("ap_area"), APPLY_MAX.area), msg:msqClean(g("ap_msg"), APPLY_MAX.msg), contact:msqClean(g("ap_contact"), APPLY_MAX.contact) };
 }
-function applyValid(d){ return !!(d && d.name.length>=2 && d.nat.length>=2 && applyOpt("where", d.where) && applyOpt("jp", d.jp) && applyOpt("start", d.start)); }
-// 送る文。受け取る人（合同会社SHEER）が読むので、見出しとえらんだ項目は、いつも 日本語＋英語で書く。
-function applyText(d){
-  const two = function(grp, v){ const o = applyOpt(grp, v); return o ? o[1] + " / " + o[2] : ""; };
-  let ln = ""; for(let i=0;i<LANGS.length;i++){ if(LANGS[i][0]===lang) ln = LANGS[i][1]; }
-  const a = ["【留学生の応募 / Student application】",
-    "名前 / Name: " + d.name,
-    "国籍 / Nationality: " + d.nat,
-    "いま住んでいる所 / Lives in: " + two("where", d.where),
-    "日本語 / Japanese level: " + two("jp", d.jp),
-    "入学したい時期 / Start: " + two("start", d.start)];
-  if(d.area) a.push("勉強したい地域 / Area: " + d.area);
-  if(d.msg) a.push("メッセージ / Message: " + d.msg);
-  a.push("アプリの言語 / App language: " + (ln || lang));
-  a.push("（MUSLIM SUPPORT JAPAN アプリから）");
-  return a.join("\n");
+function applyValid(d){
+  return !!(d && d.name.length>=2 && d.nat.length>=2 && d.contact.length>=3
+    && APPLY_OPTS.where.indexOf(d.where)>=0 && APPLY_OPTS.jp.indexOf(d.jp)>=0 && APPLY_OPTS.start.indexOf(d.start)>=0);
 }
-function applyUrl(w, d, text){
-  if(w.k==="wa") return w.url + "?text=" + encodeURIComponent(text);
-  if(w.k==="mail") return w.url + "?subject=" + encodeURIComponent("留学生の応募 / Student application: " + d.name) + "&body=" + encodeURIComponent(text);
-  return w.url;
-}
-// 外のアプリ（WhatsApp・メール・LINE）をひらく
-function applyGo(url, sameTab){
-  if(sameTab){ try { location.href = url; } catch(e){} return; }
-  try { const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.style.display = "none"; document.body.appendChild(a); a.click(); a.remove(); }
-  catch(e){ try { location.href = url; } catch(_){} }
-}
-function applyCopy(text){
-  const old = function(){
-    try { const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.top = "0"; ta.style.opacity = "0";
-          document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); } catch(e){}
-  };
-  try { if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).catch(old); return; } } catch(e){}
-  old();
-}
-function applySend(kind){
-  if(!document.getElementById("ap_name")) return;
+async function applySubmit(){
+  if(applySending || !document.getElementById("ap_name")) return;
   const A = APPL[lang] || APPL.en, d = applyRead();
-  applyDraft = d;   // 書いた内容は、画面の中にだけ、持っておく（もどったときのため）。保存は、しない。
+  applyDraft = d;   // 書いた内容は、画面の中にだけ、持っておく（送れなかったときのため）
   if(!applyValid(d)){ alert(A.alReq); return; }
   const okBox = document.getElementById("ap_ok");
   if(!okBox || !okBox.checked){ alert(A.alAgree); return; }
-  let w = null; applyWays().forEach(function(x){ if(x.k===kind) w = x; });
-  if(!w) return;
-  const text = applyText(d), url = applyUrl(w, d, text);
-  if(kind==="line") applyCopy(text);
-  applyLast = { kind:kind, text:text, to:w.to };
-  applyDoneHtml();
-  applyGo(url, kind==="mail");
+  const btn = document.getElementById("ap_send"), who = currentUser;
+  applySending = true;
+  if(btn){ btn.disabled = true; btn.textContent = A.sending; }
+  const x = await applyCall("POST", "", { name:d.name, nat:d.nat, where:d.where, jp:d.jp, start:d.start, area:d.area, msg:d.msg, contact:d.contact, lang:lang });
+  applySending = false;
+  if(who!==currentUser) return;
+  if(x.status===200 && x.data && x.data.ok){
+    applyMine = { st:"ok", item:x.data.item || null };
+    applyDraft = null;
+    applyFlag(true);
+    const m = document.getElementById("modal");
+    if(m && document.getElementById("ap_name")){
+      m.innerHTML = '<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
+        + '<div class="sheethead"><h2>'+esc(A.sentTitle)+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
+        + '<div class="applysent" id="ap_sent"><div class="big" aria-hidden="true">✅</div>'+esc(A.sentBody)+'</div>'
+        + '<button type="button" class="submit dark" id="ap_close" onclick="closeModal()">'+esc(t("close"))+'</button>'
+        + '</div></div>';
+    }
+    if(ui.tab==="apply") render();
+    if(isAdminUser() && applyAdmin.st!=="") loadApplyAdmin(0);
+    return;
+  }
+  const b2 = document.getElementById("ap_send");
+  if(b2){ b2.disabled = false; b2.textContent = A.send; }
+  alert((x.status===0 || x.status===401) ? (ACCL[lang] || ACCL.en).needLogin : A.fail);
 }
-// 送るボタンを押したあとの画面（送る文・送り先・コピーのボタン）
-function applyDoneHtml(){
-  const A = APPL[lang] || APPL.en, x = applyLast, m = document.getElementById("modal");
-  if(!x || !m) return;
-  m.innerHTML = '<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
-    + '<div class="sheethead"><h2>'+esc(A.doneTitle)+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
-    + '<div class="govnote">'+esc(x.kind==="line" ? A.doneLine : A.doneBody)+'</div>'
-    + '<div class="applyto">'+esc(A.to)+': <b dir="ltr">'+esc(x.to)+'</b></div>'
-    + '<div class="applytext" id="ap_text" dir="auto">'+esc(x.text)+'</div>'
-    + '<button type="button" class="submit dark" id="ap_copy" onclick="applyCopyBtn()">📋 '+esc(A.copy)+'</button>'
-    + '<button type="button" class="submit applyback" id="ap_back" onclick="openApplyForm()">'+esc(A.back)+'</button>'
-    + '</div></div>';
+async function applyWithdraw(){
+  const A = APPL[lang] || APPL.en;
+  if(applySending) return;
+  if(!confirm(A.withdrawConf)) return;
+  const who = currentUser;
+  applySending = true;
+  const x = await applyCall("DELETE", "");
+  applySending = false;
+  if(who!==currentUser) return;
+  if(x.status===200){
+    applyMine = { st:"ok", item:null }; applyDraft = null; applyFlag(false);
+    if(ui.tab==="apply") render();
+    alert(A.withdrawn);
+    if(isAdminUser() && applyAdmin.st!=="") loadApplyAdmin(0);
+  } else {
+    alert((x.status===0 || x.status===401) ? (ACCL[lang] || ACCL.en).needLogin : A.fail);
+  }
 }
-function applyCopyBtn(){
-  const A = APPL[lang] || APPL.en, b = document.getElementById("ap_copy");
-  if(!applyLast) return;
-  applyCopy(applyLast.text);
-  if(b) b.textContent = "✓ " + A.copied;
+// ---- 管理者: みんなの応募 ----
+function applyAdminHtml(){
+  const G = APPLY_ADMIN_L[lang==="ja" ? "ja" : "en"], A = APPL[lang] || APPL.en, P = PROL[lang] || PROL.en;
+  const st = applyAdmin.st, items = applyAdmin.items || [];
+  let h = '<div class="card advcard" id="apply_admin">'
+    + '<div><span class="chip amber">'+esc(G.only)+'</span></div>'
+    + '<div class="advname">'+esc(G.title)+(st==="ok" ? '<span class="applycount">'+esc(G.n.replace("{n}", String(applyAdmin.total)))+'</span>' : '')+'</div>';
+  if(st==="err") h += '<div class="applywait">'+esc(G.err)+'</div>';
+  else if(st==="ok" && !items.length) h += '<div class="applywait">'+esc(G.none)+'</div>';
+  else if(st!=="ok" && !items.length) h += '<div class="applywait">'+esc(P.loading)+'</div>';
+  items.forEach(function(it){
+    const safe = /^[A-Za-z0-9_-]{1,128}$/.test(String(it.uid || ""));
+    h += '<div class="applyitem">'
+      + '<div class="applyhead"><b dir="auto">'+esc(it.name)+'</b><span dir="ltr">'+esc(applyDay(it.edited || it.ts))+'</span></div>'
+      + applyRowsHtml(it, A, true)
+      + (safe ? '<button type="button" class="applydel" onclick="applyAdminDel(\''+it.uid+'\')">🗑 '+esc(G.del)+'</button>' : '')
+      + '</div>';
+  });
+  if(st==="ok" && applyAdmin.more) h += '<button type="button" class="advbtn sub" id="apply_admin_more" onclick="loadApplyAdmin('+items.length+')">'+esc(G.more)+'</button>';
+  h += '<button type="button" class="advbtn sub" id="apply_admin_reload" onclick="loadApplyAdmin(0)">🔄 '+esc(G.reload)+'</button>';
+  return h + '</div>';
+}
+async function loadApplyAdmin(skip){
+  applySync();
+  if(!isAdminUser()) return;
+  const who = currentUser;
+  skip = (skip > 0) ? Math.floor(skip) : 0;
+  const keep = skip ? (applyAdmin.items || []) : [];
+  applyAdmin = { st:"loading", items:keep, total:applyAdmin.total, more:false };
+  if(ui.tab==="apply") render();
+  const x = await applyCall("GET", "?all=1" + (skip ? "&skip=" + skip : ""));
+  if(who!==currentUser) return;
+  if(x.status===200 && x.data && Array.isArray(x.data.items)) applyAdmin = { st:"ok", items:keep.concat(x.data.items), total:Number(x.data.total) || 0, more:!!x.data.more };
+  else applyAdmin = { st:"err", items:[], total:0, more:false };
+  if(ui.tab==="apply") render();
+}
+async function applyAdminDel(uid){
+  const G = APPLY_ADMIN_L[lang==="ja" ? "ja" : "en"];
+  let it = null; (applyAdmin.items || []).forEach(function(x){ if(x.uid===uid) it = x; });
+  if(!it || !isAdminUser()) return;
+  if(!confirm(G.delConf.replace("{name}", it.name))) return;
+  const x = await applyCall("DELETE", "?uid=" + encodeURIComponent(uid));
+  if(x.status===200) loadApplyAdmin(0); else alert(G.err);
 }
 // ====== 専門家の登録（資格を持っている人が、自分で登録する） ======
 // - 登録した内容は、みんなに見える（/car-kanri/pros）。運営は、資格を確かめていない。画面にも、そう書く。
@@ -2933,11 +3054,13 @@ async function deleteMyAccount(){
     await deleteOwnedIn("mosques", uid);
     await deleteOwnedIn("halal", uid);
     await deleteOwnedIn("pros", uid);
+    // 2b. 留学生の応募（鍵つきの場所。あれば、消える）
+    { const x = await applyCall("DELETE", ""); if(x.status!==200) throw new Error("delete apply"); }
     // 3. 自分の記録
     const r = await fetch(dataPath(uid), { method:"DELETE" });
     if(!r.ok) throw new Error("delete data");
     // 4. この端末に残っている写し
-    ["car-photos-", "car-pray-", "car-rules-ok-", "car-unsynced-"].forEach(function(k){ try { localStorage.removeItem(k + uid); } catch(_){} });
+    ["car-photos-", "car-pray-", "car-rules-ok-", "car-unsynced-", "car-apply-"].forEach(function(k){ try { localStorage.removeItem(k + uid); } catch(_){} });
     try { localStorage.removeItem(KEY + "_" + uid); } catch(_){}
     delete rulesMem[uid];
     // 5. ログイン用のアカウント
