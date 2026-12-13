@@ -38,8 +38,12 @@
   .tab.on { background:#1e293b; color:#fff; }
   /* サポートメニュー（TOPページに出す、メニューの一覧） */
   .supmenu { padding:6px 6px 8px; margin-bottom:16px; }
-  .suphead { margin:0; padding:12px 10px 11px; font-size:17px; font-weight:800; line-height:1.3; color:#015e30; display:flex; align-items:center; gap:9px; text-shadow:none; white-space:normal; }
+  .suph { margin:0; font-size:inherit; font-weight:inherit; }
+  .suphead { width:100%; min-height:56px; margin:0; padding:6px 6px 6px 10px; border:none; border-radius:12px; background:none; color:#015e30; display:flex; align-items:center; gap:9px; text-align:start; cursor:pointer; font-family:inherit; }
   .suphead::before { content:""; flex:none; width:5px; height:20px; border-radius:3px; background:#015e30; }
+  .suphead .sf-name { flex:1; min-width:0; font-size:17px; font-weight:800; line-height:1.3; overflow-wrap:anywhere; }
+  .suphead .sf-lab { flex:none; display:inline-flex; align-items:center; min-height:44px; padding:0 14px; border:1px solid #cbd5e1; border-radius:999px; background:#fff; color:#475569; font-size:13px; font-weight:600; white-space:nowrap; }
+  .supmenu.folded { padding-bottom:6px; }
   .suprow { width:100%; min-height:66px; display:flex; align-items:center; gap:12px; margin:0; padding:9px 10px; border:none; border-top:1px solid #eef2f6; border-radius:0; background:#fff; color:#0f172a; text-align:start; cursor:pointer; font-family:inherit; }
   .suprow:last-child { border-radius:0 0 12px 12px; }
   .suprow:active { background:#f1f5f9; }
@@ -1487,8 +1491,24 @@ function supSub(key){
   else if(key==="advisors") a = [(w(ADVL, "kind") || {}).other || "", w(ADVL, "deskChip")];
   return a.filter(function(x){ return !!x; }).join(sep);
 }
+// 一覧は、閉じられる（見出しを押す。メモ帳の「小さくする」と同じ言葉）。閉じたか・開いたかは、このスマホに覚える。
+function supFolded(){ if(ui.supFold===undefined){ try { ui.supFold = localStorage.getItem("car-sup-fold")==="1"; } catch(_){ ui.supFold = false; } } return !!ui.supFold; }
+function supFoldLabel(){ var M = memoT(); return supFolded() ? (M.unfold + " ▼") : (M.fold + " ▲"); }
+function toggleSupMenu(){
+  ui.supFold = !supFolded();
+  try { if(ui.supFold) localStorage.setItem("car-sup-fold","1"); else localStorage.removeItem("car-sup-fold"); } catch(_){}
+  // 画面を描き直さずに、その場で切りかえる（書きかけのメモを、そのままにするため）
+  var box = document.getElementById("supmenu"), btn = document.getElementById("sup_fold"), list = document.getElementById("suplist");
+  if(box) box.classList.toggle("folded", ui.supFold);
+  if(list) list.hidden = ui.supFold;
+  if(btn){ btn.setAttribute("aria-expanded", ui.supFold ? "false" : "true"); var lab = btn.querySelector(".sf-lab"); if(lab) lab.textContent = supFoldLabel(); }
+}
 function supportMenuHtml(){
-  var h = '<div class="card supmenu" id="supmenu"><h2 class="suphead">'+esc((MENUL[lang]||MENUL.en).support || MENUL.en.support)+'</h2>';
+  var fold = supFolded();
+  var h = '<div class="card supmenu'+(fold ? " folded" : "")+'" id="supmenu">'
+    + '<h2 class="suph"><button type="button" class="suphead" id="sup_fold" aria-expanded="'+(fold ? "false" : "true")+'" aria-controls="suplist" onclick="toggleSupMenu()">'
+    + '<span class="sf-name">'+esc((MENUL[lang]||MENUL.en).support || MENUL.en.support)+'</span><span class="sf-lab">'+esc(supFoldLabel())+'</span></button></h2>'
+    + '<div id="suplist"'+(fold ? " hidden" : "")+'>';
   for(var j=0;j<TAB_DEFS.length;j++){
     var k = TAB_DEFS[j][0], sub = supSub(k);
     // 「お祈り・モスク」の行の id は、前の「モスク」のボタンと同じ（go_mosque）にしておく
@@ -1497,7 +1517,7 @@ function supportMenuHtml(){
       + '<span class="suptxt"><b>'+esc(menuText(k, TAB_DEFS[j][1]))+'</b>'+(sub ? '<small>'+esc(sub)+'</small>' : '')+'</span>'
       + '<span class="supgo" aria-hidden="true">›</span></button>';
   }
-  return h + '</div>';
+  return h + '</div></div>';
 }
 var HOMEL = { ja:{ s:"🏠 TOP", l:"🏠 TOPページへ戻る" }, en:{ s:"🏠 Home", l:"🏠 Back to Home" }, ar:{ s:"🏠 الرئيسية", l:"🏠 العودة إلى الرئيسية" }, ur:{ s:"🏠 ہوم", l:"🏠 ہوم پر واپس جائیں" } };
 function goHome(){ setTab(HOME_TAB); try { window.scrollTo(0, 0); } catch(e){} }
