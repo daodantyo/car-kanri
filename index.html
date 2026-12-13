@@ -156,10 +156,10 @@
   .docpay { margin-top:20px; border:1px solid #cbd5e1; border-radius:8px; padding:12px; font-size:14px; }
   .docmemo { margin-top:16px; font-size:12px; color:#64748b; }
 
-  .langsw { display:flex; gap:2px; background:#e2e8f0; border-radius:999px; padding:3px; }
-  .langsw button { position:relative; border:none; background:none; border-radius:999px; min-width:40px; min-height:40px; padding:0 10px; font-size:13px; font-weight:600; color:#475569; cursor:pointer; font-family:inherit; white-space:nowrap; }
-  .langsw button::after { content:""; position:absolute; inset:-5px 0; }
-  .langsw button.on { background:#fff; color:#1e293b; box-shadow:0 1px 2px rgba(0,0,0,.12); }
+  .langsw { display:inline-flex; align-items:center; gap:6px; background:#e2e8f0; border-radius:999px; padding:3px 3px 3px 12px; }
+  [dir="rtl"] .langsw { padding:3px 12px 3px 3px; }
+  .langsw .lgico { font-size:17px; line-height:1; }
+  .langsel { width:auto; max-width:210px; min-height:42px; margin:0; border:none; border-radius:999px; padding:0 14px; font-size:15px; font-weight:600; color:#1e293b; background-color:#fff; box-shadow:0 1px 2px rgba(0,0,0,.12); cursor:pointer; font-family:inherit; }
   .head .langsw { margin-inline-start:auto; }
   .logoutbtn { border:1px solid #cbd5e1; background:#fff; border-radius:999px; min-width:44px; min-height:44px; padding:0 14px; font-size:13px; font-weight:600; color:#475569; cursor:pointer; font-family:inherit; white-space:nowrap; }
   .loginwrap { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 20px; }
@@ -332,8 +332,6 @@
     .head { gap:6px; margin-bottom:12px; }
     .head > div:not(.logo) { width:100%; margin-left:0 !important; justify-content:flex-end; gap:5px !important; }
     .logoutbtn { padding:0 12px; }
-    .langsw { gap:1px; padding:2px; }
-    .langsw button { min-width:38px; padding:0 7px; }
   }
   .bottombar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:22px; padding-top:16px; border-top:1px solid rgba(148,163,184,.4); }
   .bottombar .hometop, .bottombar .wxcredit { grid-column:1 / -1; }
@@ -360,6 +358,7 @@
 <meta name="theme-color" content="#1e293b">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="/manifest.json">
+<script>(function(){ try{ var l = localStorage.getItem("car-lang"); if(/^(id|bn|ms|tr|fa|uz)$/.test(l)) document.write('<script src="/lang/'+l+'.js"><\/script>'); }catch(e){} })();</script>
 <link rel="apple-touch-icon" href="/icon-192.png">
 <script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); }
@@ -389,7 +388,7 @@ const CATS = [
 ];
 const catOf = k => CATS.find(c=>c.key===k) || CATS[0];
 function catColor(nm){ const p=["sky","amber","emerald","violet"]; nm=String(nm||""); let h=0; for(let i=0;i<nm.length;i++){h=(h+nm.charCodeAt(i))%4;} return p[h]; }
-const catLabel = c => lang==="ur" ? c.ur : (lang==="ar" ? c.ar : (lang==="en" ? c.en : c.ja));
+const catLabel = c => c[lang] || c.en;
 const catDoc = c => lang==="ja" ? c.ja : c.en;
 const yen = n => "¥" + Number(n||0).toLocaleString("ja-JP");
 const kmf = n => Number(n||0).toLocaleString("ja-JP") + " km";
@@ -598,18 +597,75 @@ const L = {
     pFajr:"فجر", pSunrise:"طلوعِ آفتاب", pDhuhr:"ظہر", pAsr:"عصر", pMaghrib:"مغرب", pIsha:"عشاء"
   }
 };
+// 言葉の一覧（ならび順＝画面の一覧の順。英語が最初、日本語が最後）
+var LANGS = [["en","English"],["ar","العربية"],["ur","اردو"],["id","Bahasa Indonesia"],["bn","বাংলা"],["ms","Bahasa Melayu"],["tr","Türkçe"],["fa","فارسی"],["uz","Oʻzbekcha"],["ja","日本語"]];
+var RTL_LANGS = { ar:1, ur:1, fa:1 };
+// 日付を書くときの形（数字は、どの言葉でも 0-9）
+var DATE_LOC = { en:"en-US", ar:"ar-u-ca-gregory-nu-latn", ur:"ur-u-ca-gregory-nu-latn", id:"id-ID", bn:"bn-BD-u-ca-gregory-nu-latn", ms:"ms-MY", tr:"tr-TR", fa:"fa-IR-u-ca-gregory-nu-latn", uz:"uz-Latn-UZ" };
+// あとから読み込む言葉（/lang/xx.js）。読み込むまでは、英語で出る
+var XLANG = { id:1, bn:1, ms:1, tr:1, fa:1, uz:1 };
+function isLang(l){ for(var i=0;i<LANGS.length;i++){ if(LANGS[i][0]===l) return true; } return false; }
 let lang = "en";
-try { const lg = localStorage.getItem("car-lang"); if(lg==="en"||lg==="ja"||lg==="ar"||lg==="ur") lang = lg; } catch(_){}
-function t(k){ return (L[lang] && L[lang][k]!=null) ? L[lang][k] : (L.ja[k]||k); }
-function td(k){ const dl=(lang==="ar"||lang==="ur")?"en":lang; return (L[dl] && L[dl][k]!=null) ? L[dl][k] : (L.en[k]||L.ja[k]||k); }
+try { const lg = localStorage.getItem("car-lang"); if(isLang(lg)) lang = lg; } catch(_){}
+function t(k){ return (L[lang] && L[lang][k]!=null) ? L[lang][k] : (L.en[k]!=null ? L.en[k] : (L.ja[k]||k)); }
+function td(k){ const dl=(lang==="ja")?"ja":"en"; return (L[dl] && L[dl][k]!=null) ? L[dl][k] : (L.en[k]||L.ja[k]||k); }
+// 画面のあちこちで使う、短い文（ログイン・出品など）
+var MISCL = {
+  ja:{ m1:"プライバシーポリシー", m2:"Google でログイン", m3:"パスワードの再設定", m4:"登録したメールアドレスを入れてください。再設定用のメールをお送りします。", m5:"再設定メールを送る", m6:"← ログインに戻る", m7:"メールアドレスと、6文字以上のパスワードを決めてください。", m8:"はじめての方はこちら（新規登録）", m9:"パスワードを忘れた方", m10:"パスワード再設定のメールを送りました。メールを開いて新しいパスワードを決めてください。", m11:"メールアドレスが未確認です。届いたメールのリンクを押してください。", m12:"確認メールを再送", m13:"確認メールを送りました。メールを開いてリンクを押してください。（届かないときは迷惑メールもご確認ください）", m14:"確認メールを送りました。メールを開いてリンクを押すと、メールアドレスの確認が完了します。", m15:"出品を編集", m16:"変更を保存" },
+  en:{ m1:"Privacy policy", m2:"Sign in with Google", m3:"Reset password", m4:"Enter your registered email. We'll send you a reset link.", m5:"Send reset email", m6:"← Back to log in", m7:"Enter your email and a password of 6+ characters.", m8:"New here? Create an account", m9:"Forgot password?", m10:"Password reset email sent. Open it to set a new password.", m11:"Your email is not verified. Please tap the link in the email we sent.", m12:"Resend email", m13:"Verification email sent.", m14:"Verification email sent. Open your email and tap the link.", m15:"Edit listing", m16:"Save changes" },
+  ar:{ m1:"سياسة الخصوصية", m2:"تسجيل الدخول عبر Google", m3:"إعادة تعيين كلمة المرور", m4:"أدخل بريدك الإلكتروني المسجل. سنرسل لك رسالة لإعادة التعيين.", m5:"إرسال رسالة إعادة التعيين", m6:"← العودة لتسجيل الدخول", m7:"أدخل بريدك الإلكتروني وكلمة مرور من 6 أحرف على الأقل.", m8:"مستخدم جديد؟ أنشئ حسابًا", m9:"نسيت كلمة المرور؟", m10:"تم إرسال رسالة إعادة تعيين كلمة المرور.", m11:"لم يتم تأكيد بريدك الإلكتروني. اضغط على الرابط في رسالتنا.", m12:"إعادة الإرسال", m13:"تم إرسال رسالة التحقق.", m14:"تم إرسال رسالة التحقق. افتح بريدك واضغط على الرابط.", m15:"تعديل الإعلان", m16:"حفظ التغييرات" },
+  ur:{ m1:"پرائیویسی پالیسی", m2:"Google سے سائن ان کریں", m3:"پاس ورڈ ری سیٹ", m4:"اپنی رجسٹرڈ ای میل درج کریں۔ ہم ری سیٹ ای میل بھیجیں گے۔", m5:"ری سیٹ ای میل بھیجیں", m6:"← لاگ ان پر واپس", m7:"اپنی ای میل اور کم از کم 6 حروف کا پاس ورڈ درج کریں۔", m8:"نیا اکاؤنٹ بنائیں", m9:"پاس ورڈ بھول گئے؟", m10:"پاس ورڈ ری سیٹ ای میل بھیج دی گئی۔", m11:"آپ کی ای میل تصدیق شدہ نہیں۔ ای میل میں لنک دبائیں۔", m12:"دوبارہ بھیجیں", m13:"تصدیقی ای میل بھیج دی گئی۔", m14:"تصدیقی ای میل بھیج دی گئی۔ اپنی ای میل کھول کر لنک دبائیں۔", m15:"اشتہار میں ترمیم", m16:"تبدیلیاں محفوظ کریں" }
+};
+function mx(k){ return (MISCL[lang] && MISCL[lang][k]!=null) ? MISCL[lang][k] : MISCL.en[k]; }
 function appNameHtml(){ return '<span class="appname" dir="ltr">'+esc(t("appTitle"))+'</span>'; }
 var APP_ICON_HTML = '<img src="/icon-192.png" alt="" width="40" height="40" decoding="sync">';
-function langSwHtml(){ return '<button class="'+(lang==="en"?"on":"")+'" onclick="setLang(\'en\')">EN</button>'
-  + '<button class="'+(lang==="ar"?"on":"")+'" onclick="setLang(\'ar\')">ع</button>'
-  + '<button class="'+(lang==="ur"?"on":"")+'" onclick="setLang(\'ur\')">اردو</button>'
-  + '<button class="'+(lang==="ja"?"on":"")+'" onclick="setLang(\'ja\')">日本語</button>'; }
-function setLang(l){ lang=l; try{ localStorage.setItem("car-lang",l);}catch(_){} applyDir(); if(currentUser===null){ showLogin(); } else if(isAdmin){ showAdmin(); } else { render(); } }
-function applyDir(){ document.documentElement.dir = (lang==="ar"||lang==="ur")?"rtl":"ltr"; document.documentElement.lang = lang; }
+function langSwHtml(){
+  var h = '<span class="lgico" aria-hidden="true">🌐</span><select class="langsel" aria-label="Language" onchange="setLang(this.value)">';
+  LANGS.forEach(function(a){ h += '<option value="'+a[0]+'"'+(lang===a[0]?' selected':'')+' lang="'+a[0]+'">'+esc(a[1])+'</option>'; });
+  return h + '</select>';
+}
+// ====== あとから読み込む言葉 ======
+var langDone = {}, langSeq = 0;
+// 読み込んだ言葉（window.__LP[l]）を、言葉の表に入れる。足りない文は、英語で出る
+function applyLangPack(l){
+  if(langDone[l]) return true;
+  var P = (window.__LP || {})[l]; if(!Array.isArray(P)) return false;
+  P.forEach(function(e){
+    try{
+      var path = e[0], val = e[1], node = I18N_ROOTS[path[0]];
+      for(var i=1;i<path.length && node;i++) node = node[path[i]];
+      if(!node || typeof node!=="object" || node.en===undefined) return;
+      if(typeof node.en==="string"){ if(typeof val==="string" && val) node[l] = val; }
+      else if(val && typeof val==="object" && !Array.isArray(val)){ node[l] = Object.assign({}, node.en, val); }
+    }catch(_){}
+  });
+  langDone[l] = true; return true;
+}
+function loadLangPack(l, cb){
+  if(!XLANG[l] || applyLangPack(l)){ cb(true); return; }
+  var s = document.createElement("script"); var done = false;
+  function fin(ok){ if(done) return; done = true; cb(ok); }
+  s.src = "/lang/" + l + ".js"; s.async = true;
+  s.onload = function(){ fin(applyLangPack(l)); };
+  s.onerror = function(){ fin(false); };
+  setTimeout(function(){ fin(applyLangPack(l)); }, 15000);
+  document.head.appendChild(s);
+}
+function redrawAll(){ applyDir(); if(currentUser===null){ showLogin(); } else if(isAdmin){ showAdmin(); } else { render(); } }
+function setLang(l){
+  if(!isLang(l)) return;
+  var seq = ++langSeq;
+  if(XLANG[l] && !applyLangPack(l)){
+    loadLangPack(l, function(ok){
+      if(seq!==langSeq) return;                       // そのあいだに、別の言葉が選ばれた
+      if(!ok){ alert("Could not load this language. Please check your connection and try again."); redrawAll(); return; }
+      lang = l; try{ localStorage.setItem("car-lang",l);}catch(_){} redrawAll();
+    });
+    return;
+  }
+  lang=l; try{ localStorage.setItem("car-lang",l);}catch(_){} redrawAll();
+}
+function applyDir(){ document.documentElement.dir = RTL_LANGS[lang] ? "rtl" : "ltr"; document.documentElement.lang = lang; }
 function monthLabel(y,m){ return lang==="ja" ? (y+"年"+m+"月") : (MONTHS_EN[m-1]+" "+y); }
 
 // ====== データ ======
@@ -919,7 +975,7 @@ function ramadanInfo(now){
 }
 function rmdDateText(x){   // x は、UTC の 0時でつくった日付
   if(lang==="ja") return x.getUTCFullYear()+"年"+(x.getUTCMonth()+1)+"月"+x.getUTCDate()+"日（"+"日月火水木金土".charAt(x.getUTCDay())+"）";
-  const loc = lang==="ar" ? "ar-u-ca-gregory-nu-latn" : (lang==="ur" ? "ur-u-ca-gregory-nu-latn" : "en-US");
+  const loc = DATE_LOC[lang] || "en-US";
   try { return new Intl.DateTimeFormat(loc, {timeZone:"UTC", weekday:"short", year:"numeric", month:"short", day:"numeric"}).format(x); } catch(_){ return x.toISOString().slice(0,10); }
 }
 // ラマダンの枠。T = きょうのお祈りの時間（場所を選んでいないときは null）
@@ -976,24 +1032,24 @@ function prayerHtml(){
 function loginPrivacyHtml(){
   var p = ""; try { p = privacyUrl(); } catch(e){}
   if(!p) return "";
-  var lb = lang==="ja"?"プライバシーポリシー":(lang==="ar"?"سياسة الخصوصية":(lang==="ur"?"پرائیویسی پالیسی":"Privacy policy"));
+  var lb = mx("m1");
   return '<div class="loginpriv"><a href="'+esc(p)+'" target="_blank" rel="noopener">🔒 '+lb+'</a></div>';
 }
+var LOGINL = {
+  ja:{ email:"メールアドレス", pass:"パスワード", login:"ログイン", signup:"新規登録", or:"または", toSignup:"アカウントがない方はこちら（新規登録）", toLogin:"アカウントをお持ちの方はこちら（ログイン）", hintLogin:"登録済みの方はこちら", hintSignup:"はじめての方はこちら（パスワードは6文字以上）" },
+  en:{ email:"Email", pass:"Password", login:"Log in", signup:"Sign up", or:"or", toSignup:"New here? Create an account", toLogin:"Already have an account? Log in", hintLogin:"For registered users", hintSignup:"First time here (password: 6+ characters)" },
+  ar:{ email:"البريد الإلكتروني", pass:"كلمة المرور", login:"تسجيل الدخول", signup:"إنشاء حساب", or:"أو", toSignup:"مستخدم جديد؟ أنشئ حسابًا", toLogin:"لديك حساب؟ سجّل الدخول", hintLogin:"للمستخدمين المسجلين", hintSignup:"مستخدم جديد (كلمة المرور: 6 أحرف على الأقل)" },
+  ur:{ email:"ای میل", pass:"پاس ورڈ", login:"لاگ ان", signup:"نیا اکاؤنٹ", or:"یا", toSignup:"نیا اکاؤنٹ بنائیں", toLogin:"پہلے سے اکاؤنٹ ہے؟ لاگ ان کریں", hintLogin:"رجسٹرڈ صارفین کے لیے", hintSignup:"پہلی بار (پاس ورڈ: کم از کم 6 حروف)" }
+};
 function showLogin(msg){
-  var gtxt = lang==="ja"?"Google でログイン":(lang==="ar"?"تسجيل الدخول عبر Google":(lang==="ur"?"Google سے سائن ان کریں":"Sign in with Google"));
-  var L = {
-    ja:{ email:"メールアドレス", pass:"パスワード", login:"ログイン", signup:"新規登録", or:"または", toSignup:"アカウントがない方はこちら（新規登録）", toLogin:"アカウントをお持ちの方はこちら（ログイン）", hintLogin:"登録済みの方はこちら", hintSignup:"はじめての方はこちら（パスワードは6文字以上）" },
-    en:{ email:"Email", pass:"Password", login:"Log in", signup:"Sign up", or:"or", toSignup:"New here? Create an account", toLogin:"Already have an account? Log in", hintLogin:"For registered users", hintSignup:"First time here (password: 6+ characters)" },
-    ar:{ email:"البريد الإلكتروني", pass:"كلمة المرور", login:"تسجيل الدخول", signup:"إنشاء حساب", or:"أو", toSignup:"مستخدم جديد؟ أنشئ حسابًا", toLogin:"لديك حساب؟ سجّل الدخول", hintLogin:"للمستخدمين المسجلين", hintSignup:"مستخدم جديد (كلمة المرور: 6 أحرف على الأقل)" },
-    ur:{ email:"ای میل", pass:"پاس ورڈ", login:"لاگ ان", signup:"نیا اکاؤنٹ", or:"یا", toSignup:"نیا اکاؤنٹ بنائیں", toLogin:"پہلے سے اکاؤنٹ ہے؟ لاگ ان کریں", hintLogin:"رجسٹرڈ صارفین کے لیے", hintSignup:"پہلی بار (پاس ورڈ: کم از کم 6 حروف)" }
-  };
-  var x = L[lang] || L.en;
+  var gtxt = mx("m2");
+  var x = LOGINL[lang] || LOGINL.en;
   var mode = (window._authMode==="signup") ? "signup" : ((window._authMode==="reset") ? "reset" : "login");
   if(mode==="reset"){
-    var rTitle = lang==="ja"?"パスワードの再設定":(lang==="ar"?"إعادة تعيين كلمة المرور":(lang==="ur"?"پاس ورڈ ری سیٹ":"Reset password"));
-    var rHint = lang==="ja"?"登録したメールアドレスを入れてください。再設定用のメールをお送りします。":(lang==="ar"?"أدخل بريدك الإلكتروني المسجل. سنرسل لك رسالة لإعادة التعيين.":(lang==="ur"?"اپنی رجسٹرڈ ای میل درج کریں۔ ہم ری سیٹ ای میل بھیجیں گے۔":"Enter your registered email. We'll send you a reset link."));
-    var rBtn = lang==="ja"?"再設定メールを送る":(lang==="ar"?"إرسال رسالة إعادة التعيين":(lang==="ur"?"ری سیٹ ای میل بھیجیں":"Send reset email"));
-    var rBack = lang==="ja"?"← ログインに戻る":(lang==="ar"?"← العودة لتسجيل الدخول":(lang==="ur"?"← لاگ ان پر واپس":"← Back to log in"));
+    var rTitle = mx("m3");
+    var rHint = mx("m4");
+    var rBtn = mx("m5");
+    var rBack = mx("m6");
     document.getElementById("app").innerHTML =
       '<div class="loginwrap"><div class="logincard creset">'
       + '<div class="lbadge breset">'+rTitle+'</div>'
@@ -1009,8 +1065,8 @@ function showLogin(msg){
     return;
   }
   if(mode==="signup"){
-    var sHint = lang==="ja"?"メールアドレスと、6文字以上のパスワードを決めてください。":(lang==="ar"?"أدخل بريدك الإلكتروني وكلمة مرور من 6 أحرف على الأقل.":(lang==="ur"?"اپنی ای میل اور کم از کم 6 حروف کا پاس ورڈ درج کریں۔":"Enter your email and a password of 6+ characters."));
-    var sBack = lang==="ja"?"← ログインに戻る":(lang==="ar"?"← العودة لتسجيل الدخول":(lang==="ur"?"← لاگ ان پر واپس":"← Back to log in"));
+    var sHint = mx("m7");
+    var sBack = mx("m6");
     document.getElementById("app").innerHTML =
       '<div class="loginwrap"><div class="logincard csignup">'
       + '<div class="lbadge bsignup">'+x.signup+'</div>'
@@ -1035,8 +1091,8 @@ function showLogin(msg){
     + '<input type="email" id="em_email" placeholder="'+x.email+'" autocomplete="username" style="margin-bottom:8px;">'
     + '<input type="password" id="em_pass" placeholder="'+x.pass+'" autocomplete="current-password" style="margin-bottom:12px;">'
     + '<button class="submit dark" onclick="emailAuth()">'+x.login+'</button>'
-    + '<div class="loginlinks"><a class="loginlink" href="javascript:void(0)" onclick="setAuthMode(\'signup\')">'+(lang==="ja"?"はじめての方はこちら（新規登録）":(lang==="ar"?"مستخدم جديد؟ أنشئ حسابًا":(lang==="ur"?"نیا اکاؤنٹ بنائیں":"New here? Create an account")))+'</a></div>'
-    + ('<div class="loginlinks" style="margin-top:-4px;"><a class="loginlink sub" href="javascript:void(0)" onclick="setAuthMode(\'reset\')">'+(lang==="ja"?"パスワードを忘れた方":(lang==="ar"?"نسيت كلمة المرور؟":(lang==="ur"?"پاس ورڈ بھول گئے؟":"Forgot password?")))+'</a></div>')
+    + '<div class="loginlinks"><a class="loginlink" href="javascript:void(0)" onclick="setAuthMode(\'signup\')">'+(mx("m8"))+'</a></div>'
+    + ('<div class="loginlinks" style="margin-top:-4px;"><a class="loginlink sub" href="javascript:void(0)" onclick="setAuthMode(\'reset\')">'+(mx("m9"))+'</a></div>')
     + '<div style="text-align:center;margin-top:8px;"><span class="langsw" style="display:inline-flex;">'+langSwHtml()+'</span></div>'
     + loginPrivacyHtml()
     + '</div></div>';
@@ -1045,10 +1101,7 @@ function resetPass(){
   var email = (document.getElementById("em_email").value||"").trim();
   if(!email){ showLogin(lang==="ja"?"先にメールアドレスを入れてください。":"Please enter your email first."); return; }
   fbAuth.sendPasswordResetEmail(email).then(function(){
-    alert(lang==="ja" ? "パスワード再設定のメールを送りました。メールを開いて新しいパスワードを決めてください。"
-      : (lang==="ar" ? "تم إرسال رسالة إعادة تعيين كلمة المرور."
-      : (lang==="ur" ? "پاس ورڈ ری سیٹ ای میل بھیج دی گئی۔"
-      : "Password reset email sent. Open it to set a new password.")));
+    alert(mx("m10"));
     window._authMode = "login"; showLogin();
   }).catch(function(e){
     var code = (e && e.code) || "";
@@ -1069,11 +1122,8 @@ function verifyBarHtml(){
   try {
     var u = fbAuth.currentUser;
     if(!u || u.emailVerified || !u.email) return "";
-    var msg = lang==="ja" ? "メールアドレスが未確認です。届いたメールのリンクを押してください。"
-      : (lang==="ar" ? "لم يتم تأكيد بريدك الإلكتروني. اضغط على الرابط في رسالتنا."
-      : (lang==="ur" ? "آپ کی ای میل تصدیق شدہ نہیں۔ ای میل میں لنک دبائیں۔"
-      : "Your email is not verified. Please tap the link in the email we sent."));
-    var btn = lang==="ja" ? "確認メールを再送" : (lang==="ar" ? "إعادة الإرسال" : (lang==="ur" ? "دوبارہ بھیجیں" : "Resend email"));
+    var msg = mx("m11");
+    var btn = mx("m12");
     return '<div class="verifybar">'+esc(msg)+' <button onclick="resendVerify()">'+btn+'</button></div>';
   } catch(e){ return ""; }
 }
@@ -1081,8 +1131,7 @@ function resendVerify(){
   var u = fbAuth.currentUser;
   if(!u){ return; }
   u.sendEmailVerification().then(function(){
-    alert(lang==="ja" ? "確認メールを送りました。メールを開いてリンクを押してください。（届かないときは迷惑メールもご確認ください）"
-      : (lang==="ar" ? "تم إرسال رسالة التحقق." : (lang==="ur" ? "تصدیقی ای میل بھیج دی گئی۔" : "Verification email sent.")));
+    alert(mx("m13"));
   }).catch(function(err){
     alert((lang==="ja"?"送信できませんでした：":"Could not send: ")+((err&&(err.code||err.message))||"error"));
   });
@@ -1100,10 +1149,7 @@ function emailAuth(){
   p.then(function(cred){
     if(mode==="signup" && cred && cred.user){
       cred.user.sendEmailVerification().then(function(){
-        alert(lang==="ja" ? "確認メールを送りました。メールを開いてリンクを押すと、メールアドレスの確認が完了します。"
-          : (lang==="ar" ? "تم إرسال رسالة التحقق. افتح بريدك واضغط على الرابط."
-          : (lang==="ur" ? "تصدیقی ای میل بھیج دی گئی۔ اپنی ای میل کھول کر لنک دبائیں۔"
-          : "Verification email sent. Open your email and tap the link.")));
+        alert(mx("m14"));
       }).catch(function(err){
         alert((lang==="ja"?"確認メールを送れませんでした：":"Could not send verification email: ")+((err&&(err.code||err.message))||"error"));
       });
@@ -1232,7 +1278,7 @@ try { const r = JSON.parse(localStorage.getItem(WX_KEY)||"null"); if(r && Array.
 function todayText(){
   const d = new Date();
   if(lang==="ja") return (d.getMonth()+1)+"月"+d.getDate()+"日（"+"日月火水木金土".charAt(d.getDay())+"）";
-  const loc = lang==="ar" ? "ar-u-ca-gregory-nu-latn" : (lang==="ur" ? "ur-u-ca-gregory-nu-latn" : "en-US");
+  const loc = DATE_LOC[lang] || "en-US";
   try { return new Intl.DateTimeFormat(loc, {weekday:"short", month:"short", day:"numeric"}).format(d); } catch(_){ return d.toDateString(); }
 }
 // MET Norway の天気の名前（例: partlycloudy_night）→ 絵文字と、言葉の種類
@@ -2798,7 +2844,7 @@ function memoDateLabel(it){
   let s = it.date;
   if(lang==="ja"){ s = (other ? y+"/" : "") + mo + "/" + d + "（" + "日月火水木金土".charAt(dt.getDay()) + "）"; }
   else {
-    try { s = dt.toLocaleDateString(lang==="ar" ? "ar-u-nu-latn" : (lang==="ur" ? "ur-u-nu-latn" : "en-US"),
+    try { s = dt.toLocaleDateString(DATE_LOC[lang] || "en-US",
       other ? { weekday:"short", month:"short", day:"numeric", year:"numeric" } : { weekday:"short", month:"short", day:"numeric" }); } catch(_){}
   }
   return s + (it.time ? " " + it.time : "");
@@ -3094,8 +3140,7 @@ function openMaps(q){ window.open("https://www.google.com/maps/search/?api=1&que
 // 車検（検査）の予約の、公式サイト。普通車＝自動車技術総合機構、軽自動車＝軽自動車検査協会
 var RSV_STD_URL = "https://www.reserve.naltec.go.jp/";
 var RSV_KEI_URL = "https://www.kei-reserve.jp/";
-function rikuunHtml(){
-  var L = {
+var RIKL = {
     ja:{ t:"陸運局・軽自動車検査協会", pref:"都道府県を選ぶ", normal:"普通車（運輸支局）を地図で探す", kei:"軽自動車（軽自動車検査協会）を地図で探す",
          off:"公式の一覧を見る", off1:"国土交通省（全国運輸支局等のご案内）", off2:"軽自動車検査協会（全国の事務所・支所）",
          note:"普通車は運輸支局、軽自動車は軽自動車検査協会が窓口です。住所や受付時間は変わることがあるため、公式ページでご確認ください。", sel:"先に都道府県を選んでください。",
@@ -3121,7 +3166,8 @@ function rikuunHtml(){
          rsv:"گاڑی کے معائنے (شاکن) کی بکنگ", rsv1:"عام گاڑیوں کے معائنے کی بکنگ", rsv1s:"سرکاری سائٹ: معائنہ بکنگ سسٹم (NALTEC)", rsv2:"کے-کار کے معائنے کی بکنگ", rsv2s:"سرکاری سائٹ: کے-کار معائنہ بکنگ سسٹم",
          rsvNote:"بکنگ سرکاری سائٹ پر ہوتی ہے۔ پہلی بار استعمال کرنے والوں کو وہاں اکاؤنٹ بنانا ہوگا۔" }
   };
-  var x = L[lang] || L.en;
+function rikuunHtml(){
+  var x = RIKL[lang] || RIKL.en;
   var h = '<div class="listhead">'+x.t+'</div>';
   // 車検（検査）の予約：公式の予約サイトを、新しいタブで開く（このアプリの中では、予約しない）
   h += '<div class="card rsvcard" id="rsvcard">'
@@ -3145,9 +3191,9 @@ function rikuunHtml(){
   h += '<div class="govnote">'+x.gov+'</div>';
   return h;
 }
+var RIK_PICKL = { ja:"先に都道府県を選んでください。", en:"Please select a prefecture first.", ar:"يرجى اختيار المحافظة أولاً.", ur:"پہلے صوبہ منتخب کریں۔" };
 function rikuunGo(kind){
-  var L2 = { ja:"先に都道府県を選んでください。", en:"Please select a prefecture first.", ar:"يرجى اختيار المحافظة أولاً.", ur:"پہلے صوبہ منتخب کریں۔" };
-  if(!rikuunPref){ alert(L2[lang]||L2.en); return; }
+  if(!rikuunPref){ alert(RIK_PICKL[lang]||RIK_PICKL.en); return; }
   openMaps(rikuunPref + " " + (kind==="kei" ? "軽自動車検査協会" : "運輸支局"));
 }
 // マーケットは、個人どうしの売り買い（自己責任）という説明
@@ -3226,8 +3272,8 @@ function openMForm(key){
   }
   mformKind = it ? mktKindOf(it) : "car";
   mformPhoto = it ? (it.photo||"") : "";
-  var title = it ? (lang==="ja"?"出品を編集":(lang==="ar"?"تعديل الإعلان":(lang==="ur"?"اشتہار میں ترمیم":"Edit listing"))) : t("mktTitle");
-  var btn = it ? (lang==="ja"?"変更を保存":(lang==="ar"?"حفظ التغييرات":(lang==="ur"?"تبدیلیاں محفوظ کریں":"Save changes"))) : t("mktSave");
+  var title = it ? (mx("m15")) : t("mktTitle");
+  var btn = it ? (mx("m16")) : t("mktSave");
   const html = '<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
     + '<div class="sheethead"><h2>'+title+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
     + '<label>'+t("mktKind")+'</label><select id="m_kind" onchange="setMKind(this.value)">'+mktKindOptionsHtml(mformKind)+'</select>'
@@ -3500,7 +3546,7 @@ function itemsEditorHtml(){
 function paperHtml(){
   const isQ = doc.type==="quote";
   const { sub, tax, grand } = docCalc();
-  const dl = (lang==="ar"||lang==="ur") ? "en" : lang;
+  const dl = (lang==="ja") ? "ja" : "en";
   const title = isQ ? td("pTitleQuote") : td("pTitleInvoice");
   const lead = isQ ? td("pLeadQuote") : td("pLeadInvoice");
   const no = (isQ?"Q-":"I-") + todayStr().split("-").join("");
@@ -3678,6 +3724,11 @@ function exportRowsPDF(kind){
     if(el.parentNode) document.body.removeChild(el);
   }).catch(function(){ if(el.parentNode) document.body.removeChild(el); alert(t("alPdfErr")); });
 }
+// 言葉の表の一覧（/lang/xx.js の中身を入れる先）
+var I18N_ROOTS = { CATS:CATS, L:L, MISCL:MISCL, CLOUDL:CLOUDL, RMDL:RMDL, LOGINL:LOGINL, WXL:WXL, MONTHNAVL:MONTHNAVL, MENUL:MENUL, HOMEL:HOMEL, ADVL:ADVL, PROL:PROL, MSQL:MSQL, HLL:HLL, RULL:RULL, ACCL:ACCL, GCAL_AUTO:GCAL_AUTO, MEMOL:MEMOL, MKT_KIND_L:MKT_KIND_L, RIKL:RIKL, RIK_PICKL:RIK_PICKL, MKT_RISK:MKT_RISK, MKT_L:MKT_L };
+// 保存してある言葉が、あとから読み込む言葉のとき：もう読み込んであれば、すぐ入れる。まだなら、読み込んでから描き直す
+if(XLANG[lang] && !applyLangPack(lang)){ loadLangPack(lang, function(ok){ if(ok) redrawAll(); }); }
+applyDir();
 let accountLinkDone = false;
 fbAuth.getRedirectResult().catch(function(e){
   if(e && e.message){ setTimeout(function(){ if(!fbAuth.currentUser) showLogin(e.message); }, 800); }
