@@ -13,6 +13,11 @@
 //
 // 管理者 = _admin.js のメールアドレスで、メールの確認がすんでいる人（index.html の ADMIN_EMAILS と同じ）。
 // 記録（ログ）には、応募の中身を、書かない。
+//
+// 使いすぎを、おさえる（Vercel Blob の無料の枠は、1か月に、読み出し 1万回・書き込みと一覧 2千回まで。こえると、その月は、止まる）:
+//   - 1人が、1時間に、読める回数・送れる回数を、かぎる（こえたら 429）。取り消し（DELETE）は、数えない（回数の枠を使わない。アカウントの削除でも使うので、止めない）。
+//   - 管理者の一覧は、10件ずつ。1回読んだ応募は、中身が変わるまで、読み直さない。
+//   - 数えているのは、サーバーの1台ごと（台が入れかわると、数え直し）。わざと大量に送る人を、完全には、止められない。
 
 const blob = require("@vercel/blob");
 const { verifyIdToken } = require("./_fbauth");
@@ -23,10 +28,25 @@ const MAX = { name: 60, nat: 40, area: 60, msg: 300, contact: 100 };
 const OPTS = { where: ["jp", "out"], jp: ["none", "basic", "n3", "n2"], start: ["apr", "jul", "oct", "jan", "und"] };
 const LANGS = ["en", "ar", "ur", "id", "bn", "ms", "tr", "fa", "uz", "ja"];
 const BODY_MAX = 8192;      // 送られてくる文の大きさ（これより大きいものは、断る）
-const LIST_MAX = 50;        // 管理者に、1回で返す件数
+const LIST_MAX = 10;        // 管理者に、1回で返す件数（少なくして、読み出しの回数を、おさえる）
 const WAIT_MS = 15 * 1000;  // 同じ人が、つづけて送り直せるまでの時間
 const PREFIX = "apply/";
 const PATH_RE = /^apply\/[A-Za-z0-9_-]{1,128}\.json$/;
+const HOUR_MS = 3600 * 1000;
+// 1時間あたりの上限（このサーバー1台で）。ふつうの使い方では、当たらない
+const LIMITS = { uidReads: 12, uidSaves: 4, allReads: 240, allSaves: 40, allLists: 40 };
+const marks = new Map();    // "r:<番号>" "s:<番号>" "R" "S" "L" → [使った時刻…]
+const recMemo = new Map();  // 管理者の一覧用: しまってある場所 → { ver: 中身の印（しまった時刻・大きさ・etag）, rec: 中身 }
+
+// 1時間に max 回まで。使えるなら、1回ぶん数えて true
+function allow(key, max, now) {
+  let a = marks.get(key);
+  if (!a) { if (marks.size >= 5000) marks.clear(); a = []; marks.set(key, a); }
+  while (a.length && now - a[0] >= HOUR_MS) a.shift();
+  if (a.length >= max) return false;
+  a.push(now);
+  return true;
+}
 
 function send(res, status, obj) {
   res.statusCode = status;
@@ -105,18 +125,32 @@ module.exports = async function (req, res) {
     if (q.has("all") || q.has("uid")) {
       if (!admin) return send(res, 403, { error: "admin" });
       if (method === "GET" && q.has("all")) {
+        if (!allow("L", LIMITS.allLists, Date.now())) return send(res, 429, { error: "wait" });
         const r = await blob.list({ prefix: PREFIX, limit: 1000 });
         const all = (r.blobs || []).filter(function (b) { return PATH_RE.test(b.pathname); })
           .sort(function (a, b) { return new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime(); });
         const skip = Math.max(0, Math.min(100000, parseInt(q.get("skip") || "0", 10) || 0));
         const part = all.slice(skip, skip + LIST_MAX);
-        const items = (await Promise.all(part.map(function (b) { return readPath(b.pathname); }))).filter(Boolean);
+        if (!r.hasMore) {   // もう無い応募（取り消されたもの）は、おぼえているぶんも、捨てる
+          const live = new Set(all.map(function (b) { return b.pathname; }));
+          Array.from(recMemo.keys()).forEach(function (k) { if (!live.has(k)) recMemo.delete(k); });
+        }
+        const items = (await Promise.all(part.map(async function (b) {
+          const ver = new Date(b.uploadedAt).getTime() + "|" + b.size + "|" + (b.etag || "");
+          const hit = recMemo.get(b.pathname);
+          if (hit && hit.ver === ver) return hit.rec;        // 中身が変わっていないものは、読み直さない
+          const rec = await readPath(b.pathname);
+          if (recMemo.size >= 500) recMemo.clear();
+          recMemo.set(b.pathname, { ver: ver, rec: rec });
+          return rec;
+        }))).filter(Boolean);
         return send(res, 200, { total: all.length, more: !!r.hasMore || skip + LIST_MAX < all.length, items: items });
       }
       if (method === "DELETE" && q.has("uid")) {
         const uid = String(q.get("uid") || "");
         if (!uidOk(uid)) return send(res, 400, { error: "uid" });
         await blob.del(pathOf(uid));
+        recMemo.delete(pathOf(uid));
         return send(res, 200, { ok: true });
       }
       return send(res, 400, { error: "query" });
@@ -125,16 +159,21 @@ module.exports = async function (req, res) {
     // 3. 自分の応募
     const mine = pathOf(who.uid);
     if (method === "GET") {
+      const t = Date.now();
+      if (!allow("r:" + who.uid, LIMITS.uidReads, t) || !allow("R", LIMITS.allReads, t)) return send(res, 429, { error: "wait" });
       return send(res, 200, { item: await readPath(mine) });
     }
-    if (method === "DELETE") {
+    if (method === "DELETE") {   // 回数は、数えない（アカウントの削除でも使う。消すのは、枠を使わない）
       await blob.del(mine);
+      recMemo.delete(mine);
       return send(res, 200, { ok: true });
     }
     // POST: 送る・直す
     const input = await readBody(req);
     if (!input) return send(res, 400, { error: "body" });
     const now = Date.now();
+    if (!makeRecord(input, who.uid, null, now)) return send(res, 400, { error: "fields" });   // おかしな内容は、入れ物を見る前に、断る
+    if (!allow("s:" + who.uid, LIMITS.uidSaves, now) || !allow("S", LIMITS.allSaves, now)) return send(res, 429, { error: "wait" });
     const old = await readPath(mine);
     if (old && now - Math.max(old.ts, old.edited) < WAIT_MS) return send(res, 429, { error: "wait" });
     const rec = makeRecord(input, who.uid, old, now);
@@ -146,3 +185,5 @@ module.exports = async function (req, res) {
     return send(res, 503, { error: "storage" });
   }
 };
+// 試験用（数えたもの・おぼえたものを、空にする）
+module.exports._test = { reset: function () { marks.clear(); recMemo.clear(); }, LIMITS: LIMITS, LIST_MAX: LIST_MAX };

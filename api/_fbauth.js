@@ -14,8 +14,9 @@ const PROJECT = "shift-app-fa13d";   // index.html の firebaseConfig.projectId 
 const CERT_URL = "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
 const SKEW_SEC = 60;                 // 時計のずれを、60秒まで許す
 const TOKEN_MAX = 4096;              // これより長いトークンは、見ない
+const REFETCH_MIN_MS = 60 * 1000;    // 「知らない鍵の番号」のために、公開鍵を取り直すのは、1分に1回まで（でたらめなトークンを大量に送られても、Google に、何度も取りに行かない）
 
-let certMemo = null;                 // { until, map }  Google の公開鍵（しばらく、おぼえておく）
+let certMemo = null;                 // { until, map, at }  Google の公開鍵（しばらく、おぼえておく）
 
 async function loadCerts(force, fetchImpl) {
   const now = Date.now();
@@ -28,7 +29,7 @@ async function loadCerts(force, fetchImpl) {
   const cc = String((r.headers && r.headers.get && r.headers.get("cache-control")) || "");
   const m = /max-age=(\d+)/.exec(cc);
   if (m) keep = Math.max(60, Math.min(24 * 3600, Number(m[1])));
-  certMemo = { until: now + keep * 1000, map: map };
+  certMemo = { until: now + keep * 1000, map: map, at: now };
   return map;
 }
 
@@ -62,7 +63,8 @@ async function verifyIdToken(token, opts) {
   let map;
   try {
     map = await loadCerts(false, opts.fetch);
-    if (!Object.prototype.hasOwnProperty.call(map, head.kid)) map = await loadCerts(true, opts.fetch);   // 鍵が入れかわった直後かもしれないので、1回だけ取り直す
+    // 鍵が入れかわった直後かもしれないので、取り直す（ただし、1分に1回まで）
+    if (!Object.prototype.hasOwnProperty.call(map, head.kid) && certMemo && Date.now() - certMemo.at >= REFETCH_MIN_MS) map = await loadCerts(true, opts.fetch);
   } catch (e) { return null; }
   if (!Object.prototype.hasOwnProperty.call(map, head.kid)) return null;
   const pem = map[head.kid];
