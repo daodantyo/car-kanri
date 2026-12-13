@@ -232,6 +232,16 @@
   .submit.hlshop { margin-top:10px; background:#065f46; }
   .submit.msqgo { margin-top:10px; background:#065f46; }
   .msqgonote { font-size:12.5px; color:#64748b; margin-top:8px; line-height:1.5; text-align:center; }
+  .rmd { padding:14px 16px; margin-bottom:16px; border-inline-start:6px solid #065f46; }
+  .rmdhead { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 12px; font-size:16px; font-weight:700; color:#065f46; }
+  .rmdhead b { font-size:22px; font-weight:800; color:#0f172a; }
+  .rmdsub { font-size:14px; color:#334155; margin-top:6px; line-height:1.5; }
+  .rmdrow { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px; }
+  .rmdbox { background:#ecfdf5; border-radius:12px; padding:10px 12px; }
+  .rmdbox span { display:block; font-size:14px; font-weight:700; color:#065f46; line-height:1.4; }
+  .rmdbox b { display:block; font-size:22px; font-weight:800; color:#0f172a; margin-top:2px; }
+  .rmdbox small { display:block; font-size:12.5px; color:#475569; line-height:1.4; }
+  .rmdnote { font-size:12.5px; color:#64748b; margin-top:10px; line-height:1.5; }
   .msq .msqtag .chip { margin-bottom:2px; }
   .rulelink { margin-top:10px; text-align:center; font-size:13px; }
   .rulelink a { color:#4338ca; font-weight:600; display:inline-block; padding:14px 8px; }
@@ -865,7 +875,70 @@ function refreshPrayBox(){
   const a = document.activeElement; if(a && a.tagName==="SELECT" && box.contains(a)) return;
   box.innerHTML = prayerHtml();
 }
-// お祈りの所（「モスク」のページの上の部分）：場所（都市・現在地・近くのモスク）→ お祈りの時間（天気は、いちばん上の帯だけ）
+// ====== ラマダン ======
+// ヒジュラ暦は、端末の計算（ウンム・アル＝クラー暦）。月の見え方で、1日ずれることがあるので、画面にも、そう書く。
+var RMDL = {
+  ja:{ name:"ラマダン", until:"あと {n}日", from:"{d} ごろから", day:"{n}日目", suhoor:"サフール", suhoorSub:"ファジュルまで", iftar:"イフタール", iftarSub:"マグリブ",
+       pick:"都市を選ぶと、サフールとイフタールの時間が出ます。", note:"日にちは、計算です。月の見え方で、1日ずれることがあります。近くのモスクのお知らせで、確かめてください。" },
+  en:{ name:"Ramadan", until:"in {n} days", until1:"in 1 day", from:"Expected to start around {d}", day:"Day {n}", suhoor:"Suhoor", suhoorSub:"until Fajr", iftar:"Iftar", iftarSub:"at Maghrib",
+       pick:"Choose a city to see the Suhoor and Iftar times.", note:"Dates are calculated. They may differ by one day depending on the moon sighting. Please check with your local mosque." },
+  ar:{ name:"رمضان", until:"الأيام المتبقية: {n}", from:"يبدأ تقريبًا في {d}", day:"اليوم {n}", suhoor:"السحور", suhoorSub:"حتى الفجر", iftar:"الإفطار", iftarSub:"عند المغرب",
+       pick:"اختر مدينة لعرض وقت السحور والإفطار.", note:"التواريخ محسوبة، وقد تختلف يومًا واحدًا حسب رؤية الهلال. يُرجى التأكد من المسجد القريب منك." },
+  ur:{ name:"رمضان", until:"{n} دن باقی", from:"تقریباً {d} سے شروع", day:"روزہ {n}", suhoor:"سحری", suhoorSub:"فجر تک", iftar:"افطار", iftarSub:"مغرب پر",
+       pick:"سحری اور افطار کا وقت دیکھنے کے لیے شہر منتخب کریں۔", note:"تاریخیں حساب سے ہیں۔ چاند نظر آنے کے مطابق ایک دن کا فرق ہو سکتا ہے۔ اپنی قریبی مسجد سے تصدیق کریں۔" }
+};
+var rmdFmt = null, rmdCache = null;
+// 西暦の年・月・日 → ヒジュラ暦の {y,m,d}。計算できない端末では null（そのときは、何も出さない）
+function hijriOf(y,m,d){
+  try{
+    if(rmdFmt===null){
+      const f = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", {timeZone:"UTC", year:"numeric", month:"numeric", day:"numeric"});
+      rmdFmt = (f.resolvedOptions().calendar==="islamic-umalqura") ? f : false;
+    }
+    if(!rmdFmt) return null;
+    const o = {};
+    rmdFmt.formatToParts(new Date(Date.UTC(y,m-1,d))).forEach(function(p){ if(p.type==="year"||p.type==="month"||p.type==="day") o[p.type]=parseInt(p.value,10); });
+    if(!(o.year>0 && o.month>=1 && o.month<=12 && o.day>=1 && o.day<=30)) return null;
+    return { y:o.year, m:o.month, d:o.day };
+  }catch(_){ return null; }
+}
+// きょうが、ラマダンの中か（on・何日目）、まだなら、あと何日で、いつからか。1日に1回だけ計算する
+function ramadanInfo(now){
+  const y=now.getFullYear(), m=now.getMonth()+1, d=now.getDate(), key=y+"-"+m+"-"+d;
+  if(rmdCache && rmdCache.key===key) return rmdCache.v;
+  let v = null; const h = hijriOf(y,m,d);
+  if(h){
+    if(h.m===9) v = { on:true, day:h.d };
+    else for(let i=1;i<=360;i++){
+      const x = new Date(Date.UTC(y,m-1,d+i)); const g = hijriOf(x.getUTCFullYear(), x.getUTCMonth()+1, x.getUTCDate());
+      if(!g) break;
+      if(g.m===9){ v = { on:false, days:i, start:x }; break; }
+    }
+  }
+  rmdCache = { key:key, v:v }; return v;
+}
+function rmdDateText(x){   // x は、UTC の 0時でつくった日付
+  if(lang==="ja") return x.getUTCFullYear()+"年"+(x.getUTCMonth()+1)+"月"+x.getUTCDate()+"日（"+"日月火水木金土".charAt(x.getUTCDay())+"）";
+  const loc = lang==="ar" ? "ar-u-ca-gregory-nu-latn" : (lang==="ur" ? "ur-u-ca-gregory-nu-latn" : "en-US");
+  try { return new Intl.DateTimeFormat(loc, {timeZone:"UTC", weekday:"short", year:"numeric", month:"short", day:"numeric"}).format(x); } catch(_){ return x.toISOString().slice(0,10); }
+}
+// ラマダンの枠。T = きょうのお祈りの時間（場所を選んでいないときは null）
+function ramadanHtml(T){
+  const r = ramadanInfo(new Date()); if(!r) return "";
+  const R = RMDL[lang] || RMDL.en;
+  let h = '<div class="card rmd'+(r.on?" on":"")+'" id="rmdcard">';
+  if(r.on){
+    h += '<div class="rmdhead"><span>🌙 '+esc(R.name)+'</span><b>'+esc(R.day.replace("{n}", String(r.day)))+'</b></div>';
+    if(T) h += '<div class="rmdrow"><div class="rmdbox"><span>'+esc(R.suhoor)+'</span><b dir="ltr">'+hm(T.fajr)+'</b><small>'+esc(R.suhoorSub)+'</small></div>'
+            + '<div class="rmdbox"><span>'+esc(R.iftar)+'</span><b dir="ltr">'+hm(T.maghrib)+'</b><small>'+esc(R.iftarSub)+'</small></div></div>';
+    else h += '<div class="rmdsub">'+esc(R.pick)+'</div>';
+  } else {
+    h += '<div class="rmdhead"><span>🌙 '+esc(R.name)+'</span><b>'+esc(((r.days===1 && R.until1) ? R.until1 : R.until).replace("{n}", String(r.days)))+'</b></div>';
+    h += '<div class="rmdsub">'+esc(R.from.replace("{d}", rmdDateText(r.start)))+'</div>';
+  }
+  return h + '<div class="rmdnote">'+esc(R.note)+'</div></div>';
+}
+// お祈りの所（「モスク」のページの上の部分）：場所（都市・現在地・近くのモスク）→ ラマダン → お祈りの時間（天気は、いちばん上の帯だけ）
 function prayerHtml(){
   let h='<div class="listhead" id="prayhead">'+esc(menuText("pray"))+'</div>';
   h += '<div class="card" style="padding:14px;margin-bottom:16px;">';
@@ -879,9 +952,10 @@ function prayerHtml(){
   h += '<div class="msqgonote" id="msqmapnote">'+esc((MSQL[lang]||MSQL.en).mapNote)+'</div>';
   h += '</div>';
   // 天気は、いちばん上の帯（日付のとなり）に出す。ここには、出さない
-  if(!prayerLoc) return h;
+  if(!prayerLoc) return h + ramadanHtml(null);
   const now=new Date();
   const T=computePrayer(prayerLoc.lat,prayerLoc.lng,prayerLoc.tz,now);
+  h += ramadanHtml(T);   // ラマダン（あと何日／何日目・サフール・イフタール）
   const utcH=now.getUTCHours()+now.getUTCMinutes()/60;
   const localH=fixH(utcH+prayerLoc.tz);
   const only=[["pFajr",T.fajr],["pDhuhr",T.dhuhr],["pAsr",T.asr],["pMaghrib",T.maghrib],["pIsha",T.isha]];
