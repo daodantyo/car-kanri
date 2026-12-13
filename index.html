@@ -601,7 +601,22 @@ const L = {
 var LANGS = [["en","English"],["ar","العربية"],["ur","اردو"],["id","Bahasa Indonesia"],["bn","বাংলা"],["ms","Bahasa Melayu"],["tr","Türkçe"],["fa","فارسی"],["uz","Oʻzbekcha"],["ja","日本語"]];
 var RTL_LANGS = { ar:1, ur:1, fa:1 };
 // 日付を書くときの形（数字は、どの言葉でも 0-9）
-var DATE_LOC = { en:"en-US", ar:"ar-u-ca-gregory-nu-latn", ur:"ur-u-ca-gregory-nu-latn", id:"id-ID", bn:"bn-BD-u-ca-gregory-nu-latn", ms:"ms-MY", tr:"tr-TR", fa:"fa-IR-u-ca-gregory-nu-latn", uz:"uz-Latn-UZ" };
+var DATE_LOC = { en:"en-US", ar:"ar-u-ca-gregory-nu-latn", ur:"ur-u-ca-gregory-nu-latn", id:"id-ID", bn:"bn-BD-u-ca-gregory-nu-latn", ms:"ms-MY", tr:"tr-TR", fa:"fa-IR-u-ca-gregory-nu-latn" };
+// 日付（曜日・月・日）を、いまの言葉で書く（日本語は、べつに書く）。
+// ウズベク語は、月と曜日の名前を、ここに持つ（端末が、名前を持っていないことがあるため）。
+// ほかの言葉で、端末が名前を持っていないとき（"M02" のようになる）は、英語で書く。
+var UZ_MON = ["yan","fev","mar","apr","may","iyn","iyl","avg","sen","okt","noy","dek"], UZ_WD = ["Yak","Dush","Sesh","Chor","Pay","Jum","Shan"];
+function fmtDay(dt, utc, withYear){
+  if(lang==="uz"){
+    const g = utc ? [dt.getUTCDay(), dt.getUTCDate(), dt.getUTCMonth(), dt.getUTCFullYear()] : [dt.getDay(), dt.getDate(), dt.getMonth(), dt.getFullYear()];
+    return UZ_WD[g[0]] + ", " + g[1] + "-" + UZ_MON[g[2]] + (withYear ? ", " + g[3] : "");
+  }
+  const o = { weekday:"short", month:"short", day:"numeric" }; if(withYear) o.year = "numeric"; if(utc) o.timeZone = "UTC";
+  let s = "";
+  try { s = new Intl.DateTimeFormat(DATE_LOC[lang] || "en-US", o).format(dt); } catch(_){}
+  if(!s || /(^|[^A-Za-z])M\d\d([^0-9]|$)/.test(s)){ try { s = new Intl.DateTimeFormat("en-US", o).format(dt); } catch(_){ s = ""; } }
+  return s;
+}
 // あとから読み込む言葉（/lang/xx.js）。読み込むまでは、英語で出る
 var XLANG = { id:1, bn:1, ms:1, tr:1, fa:1, uz:1 };
 function isLang(l){ for(var i=0;i<LANGS.length;i++){ if(LANGS[i][0]===l) return true; } return false; }
@@ -975,8 +990,7 @@ function ramadanInfo(now){
 }
 function rmdDateText(x){   // x は、UTC の 0時でつくった日付
   if(lang==="ja") return x.getUTCFullYear()+"年"+(x.getUTCMonth()+1)+"月"+x.getUTCDate()+"日（"+"日月火水木金土".charAt(x.getUTCDay())+"）";
-  const loc = DATE_LOC[lang] || "en-US";
-  try { return new Intl.DateTimeFormat(loc, {timeZone:"UTC", weekday:"short", year:"numeric", month:"short", day:"numeric"}).format(x); } catch(_){ return x.toISOString().slice(0,10); }
+  return fmtDay(x, true, true) || x.toISOString().slice(0,10);
 }
 // ラマダンの枠。T = きょうのお祈りの時間（場所を選んでいないときは null）
 function ramadanHtml(T){
@@ -1278,8 +1292,7 @@ try { const r = JSON.parse(localStorage.getItem(WX_KEY)||"null"); if(r && Array.
 function todayText(){
   const d = new Date();
   if(lang==="ja") return (d.getMonth()+1)+"月"+d.getDate()+"日（"+"日月火水木金土".charAt(d.getDay())+"）";
-  const loc = DATE_LOC[lang] || "en-US";
-  try { return new Intl.DateTimeFormat(loc, {weekday:"short", month:"short", day:"numeric"}).format(d); } catch(_){ return d.toDateString(); }
+  return fmtDay(d, false, false) || d.toDateString();
 }
 // MET Norway の天気の名前（例: partlycloudy_night）→ 絵文字と、言葉の種類
 function wxKind(code){
@@ -2843,10 +2856,7 @@ function memoDateLabel(it){
   const dt = new Date(y, mo-1, d), other = (y!==new Date().getFullYear());
   let s = it.date;
   if(lang==="ja"){ s = (other ? y+"/" : "") + mo + "/" + d + "（" + "日月火水木金土".charAt(dt.getDay()) + "）"; }
-  else {
-    try { s = dt.toLocaleDateString(DATE_LOC[lang] || "en-US",
-      other ? { weekday:"short", month:"short", day:"numeric", year:"numeric" } : { weekday:"short", month:"short", day:"numeric" }); } catch(_){}
-  }
+  else { s = fmtDay(dt, false, other) || s; }
   return s + (it.time ? " " + it.time : "");
 }
 
