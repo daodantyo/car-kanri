@@ -42,12 +42,6 @@
   .carbar.one { grid-template-columns:1fr; }
   #praybox { margin-bottom:22px; }
   .carbar.one .cartab { min-height:54px; font-size:17px; font-weight:700; }
-  .wxcard { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding:12px 14px; margin-bottom:16px; color:#1e293b; }
-  .wxcard .wxttl { flex-basis:100%; font-size:13px; font-weight:600; color:#475569; }
-  .wxcard .wxe { font-size:26px; line-height:1; }
-  .wxcard .wxl { font-size:16px; font-weight:700; }
-  .wxcard b { font-size:20px; font-weight:800; }
-  .wxcard .wxp { font-size:13px; color:#475569; margin-inline-start:auto; }
   .monthnav { display:flex; align-items:center; justify-content:space-between; padding:8px; margin-bottom:16px; }
   .monthnav button { border:none; background:none; min-width:48px; min-height:44px; padding:0; border-radius:12px; color:#334155; cursor:pointer; font-size:26px; line-height:1; font-family:inherit; }
   .monthnav button:hover { background:#f1f5f9; }
@@ -871,7 +865,7 @@ function refreshPrayBox(){
   const a = document.activeElement; if(a && a.tagName==="SELECT" && box.contains(a)) return;
   box.innerHTML = prayerHtml();
 }
-// お祈りの所（「モスク」のページの上の部分）：場所（都市・現在地・近くのモスク）→ いまの天気 → お祈りの時間
+// お祈りの所（「モスク」のページの上の部分）：場所（都市・現在地・近くのモスク）→ お祈りの時間（天気は、いちばん上の帯だけ）
 function prayerHtml(){
   let h='<div class="listhead" id="prayhead">'+esc(menuText("pray"))+'</div>';
   h += '<div class="card" style="padding:14px;margin-bottom:16px;">';
@@ -884,8 +878,7 @@ function prayerHtml(){
   h += '<button id="msq_near" class="submit hlbtn msqgo" onclick="mosqueNear()">'+esc(mosqueNearLabel())+'</button>';
   h += '<div class="msqgonote" id="msqmapnote">'+esc((MSQL[lang]||MSQL.en).mapNote)+'</div>';
   h += '</div>';
-  const w = wxNow();   // 天気（出せないときは、出さない）
-  if(w) h += '<div class="card wxcard" id="wxcard"><span class="wxttl">'+esc((WXL[lang]||WXL.en).ttl)+'</span><span class="wxe">'+w.e+'</span><span class="wxl">'+esc(w.label)+'</span><b dir="ltr">'+w.temp+(lang==="ja"?"℃":"°C")+'</b><span class="wxp">'+esc(w.place)+'</span></div>';
+  // 天気は、いちばん上の帯（日付のとなり）に出す。ここには、出さない
   if(!prayerLoc) return h;
   const now=new Date();
   const T=computePrayer(prayerLoc.lat,prayerLoc.lng,prayerLoc.tz,now);
@@ -1154,10 +1147,10 @@ function curList(){
 // 天気は、このサイトの /api/weather から、都市ぜんぶの分を、まとめてもらう（利用者の場所は、どこにも送らない）。
 // 配信元は MET Norway（ノルウェー気象研究所）。出すのは、いまの時刻の予報の値（1時間ごと）。
 const WXL = {
-  ja:{ clear:"晴れ", fair:"晴れ", partly:"晴れ時々くもり", cloudy:"くもり", fog:"霧", rain:"雨", showers:"にわか雨", sleet:"みぞれ", snow:"雪", thunder:"雷雨", ttl:"いまの天気", credit:"天気データ: MET Norway（ノルウェー気象研究所）" },
-  en:{ clear:"Clear", fair:"Fair", partly:"Partly cloudy", cloudy:"Cloudy", fog:"Fog", rain:"Rain", showers:"Showers", sleet:"Sleet", snow:"Snow", thunder:"Thunderstorm", ttl:"Weather now", credit:"Weather data: MET Norway" },
-  ar:{ clear:"صافٍ", fair:"صحو", partly:"غائم جزئياً", cloudy:"غائم", fog:"ضباب", rain:"مطر", showers:"زخات مطر", sleet:"مطر ثلجي", snow:"ثلج", thunder:"عاصفة رعدية", ttl:"الطقس الآن", credit:"بيانات الطقس: MET Norway" },
-  ur:{ clear:"صاف", fair:"صاف", partly:"جزوی ابر آلود", cloudy:"ابر آلود", fog:"دھند", rain:"بارش", showers:"بوچھاڑ", sleet:"برفانی بارش", snow:"برف باری", thunder:"گرج چمک", ttl:"ابھی کا موسم", credit:"موسم کا ڈیٹا: MET Norway" }
+  ja:{ clear:"晴れ", fair:"晴れ", partly:"晴れ時々くもり", cloudy:"くもり", fog:"霧", rain:"雨", showers:"にわか雨", sleet:"みぞれ", snow:"雪", thunder:"雷雨", credit:"天気データ: MET Norway（ノルウェー気象研究所）" },
+  en:{ clear:"Clear", fair:"Fair", partly:"Partly cloudy", cloudy:"Cloudy", fog:"Fog", rain:"Rain", showers:"Showers", sleet:"Sleet", snow:"Snow", thunder:"Thunderstorm", credit:"Weather data: MET Norway" },
+  ar:{ clear:"صافٍ", fair:"صحو", partly:"غائم جزئياً", cloudy:"غائم", fog:"ضباب", rain:"مطر", showers:"زخات مطر", sleet:"مطر ثلجي", snow:"ثلج", thunder:"عاصفة رعدية", credit:"بيانات الطقس: MET Norway" },
+  ur:{ clear:"صاف", fair:"صاف", partly:"جزوی ابر آلود", cloudy:"ابر آلود", fog:"دھند", rain:"بارش", showers:"بوچھاڑ", sleet:"برفانی بارش", snow:"برف باری", thunder:"گرج چمک", credit:"موسم کا ڈیٹا: MET Norway" }
 };
 const WX_KEY = "car-wx-v1";
 let wx = null, wxTried = 0, wxBusy = false, infoTimer = null, infoBarLast = "";
@@ -1213,7 +1206,7 @@ function fetchWx(){
   wxBusy = true; wxTried = Date.now();
   const again = function(){ wxTried = Date.now() - 25*60*1000; };   // うまくいかなかったら、5分後にもう一度
   fetch("/api/weather").then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
-    if(d && Array.isArray(d.cities) && d.cities.length){ wx=d; try{ localStorage.setItem(WX_KEY, JSON.stringify(d)); }catch(_){} refreshInfoBar(); refreshPrayBox(); }
+    if(d && Array.isArray(d.cities) && d.cities.length){ wx=d; try{ localStorage.setItem(WX_KEY, JSON.stringify(d)); }catch(_){} refreshInfoBar(); }
     else again();
   }).catch(again).then(function(){ wxBusy=false; });
 }
