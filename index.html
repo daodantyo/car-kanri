@@ -34,6 +34,7 @@
   .menubtn[aria-expanded="true"] .mb-caret { transform:rotate(180deg); }
   .tabmenu { display:none; position:absolute; left:0; right:0; top:calc(100% + 6px); z-index:30; grid-template-columns:1fr 1fr; gap:6px; padding:8px; background:#fff; border-radius:16px; box-shadow:0 8px 24px rgba(15,23,42,.22); }
   .tabmenu.open { display:grid; }
+  .tabmenu .tab:last-child:nth-child(odd) { grid-column:1 / -1; }   /* 数が奇数のとき、最後の1つは、横いっぱい */
   .tab { min-width:0; min-height:48px; text-align:center; border:none; background:#f1f5f9; border-radius:10px; padding:10px 6px; font-size:15px; font-weight:600; color:#334155; cursor:pointer; font-family:inherit; }
   .tab.on { background:#1e293b; color:#fff; }
   /* サポートメニュー（TOPページ。言語ボタンの左のボタンを押すと、下に一覧が開く） */
@@ -51,7 +52,7 @@
   .suprow:active { background:#f1f5f9; }
   .supico { flex:none; width:46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:24px; line-height:1; background:#f1f5f9; }
   .supico.s-pray { background:#dcfce7; } .supico.s-halal { background:#ffedd5; } .supico.s-market { background:#dbeafe; }
-  .supico.s-schedule { background:#fef9c3; } .supico.s-car { background:#e2e8f0; } .supico.s-advisors { background:#ede9fe; }
+  .supico.s-schedule { background:#fef9c3; } .supico.s-car { background:#e2e8f0; } .supico.s-advisors { background:#ede9fe; } .supico.s-study { background:#ccfbf1; }
   .suptxt { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
   .suptxt b { font-size:16px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
   .suptxt small { font-size:12.5px; line-height:1.45; color:#64748b; overflow-wrap:anywhere; }
@@ -1399,7 +1400,7 @@ function render(){
   if(ui.tab!==HOME_TAB) html += tabsHtml() + groupBarHtml();
   if(ui.tab===HOME_TAB){ html += memoTopHtml(); html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; memoFit(); return; }
 
-  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="mosque" && ui.tab!=="halal"){
+  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="study" && ui.tab!=="mosque" && ui.tab!=="halal"){
     html += '<div class="card monthnav">'
       + '<button onclick="moveMonth(-1)" aria-label="'+esc((MONTHNAVL[lang]||MONTHNAVL.en).prev)+'">‹</button>'
       + '<div class="monthlabel">'+label+'</div>'
@@ -1416,6 +1417,8 @@ function render(){
     html += rikuunHtml();
   } else if(ui.tab==="advisors"){
     html += advisorsHtml();
+  } else if(ui.tab==="study"){
+    html += studyHtml();
   } else if(ui.tab==="mosque"){
     html += '<div id="praybox">'+prayerHtml()+'</div>';   // お祈りの時間・場所・天気
     html += mosqueHtml();
@@ -1459,7 +1462,7 @@ function render(){
     html += '<button class="addbtn dark" onclick="openSForm()">'+t("addSchedule")+'</button>';
   } else if(ui.tab==="parts"){
     html += '<button class="addbtn dark" onclick="openPForm()">'+t("addParts")+'</button>';
-  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="mosque" || ui.tab==="halal"){
+  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="study" || ui.tab==="mosque" || ui.tab==="halal"){
     html += '';
   } else if(ui.tab==="market"){
     html += '<button class="addbtn dark" onclick="openMForm()">'+t("mktAdd")+'</button>';
@@ -1475,8 +1478,8 @@ function render(){
 }
 
 // ====== タブのメニュー（ボタン1つにまとめる） ======
-// メニューに出すのは、TAB_DEFS の6つ。「お祈り・モスク」と「自動車」は、いくつかのページをまとめた入口（TAB_GROUPS）。
-var TAB_DEFS = [["pray","tabPray"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["car","tabCar"],["advisors","tabAdvisors"]];
+// メニューに出すのは、TAB_DEFS の7つ。「お祈り・モスク」と「自動車」は、いくつかのページをまとめた入口（TAB_GROUPS）。
+var TAB_DEFS = [["pray","tabPray"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["car","tabCar"],["advisors","tabAdvisors"],["study","tabStudy"]];
 var TAB_GROUPS = {
   pray: [["mosque","tabMosque"]],
   car:  [["rikuun","tabRikuun"],["purchase","tabPurchase"],["expense","tabExpense"],["estimate","tabEstimate"],["parts","tabParts"]]
@@ -1486,9 +1489,9 @@ Object.keys(MENUL).forEach(function(k){ if(L[k]){ L[k].menuLabel = MENUL[k].menu
 // 「TOPページへ戻る」。TOP は、アプリを開いたときの最初のページ（「モスク」のボタンと、メモ帳）。
 // お祈りの時間・場所・天気は、「モスク」のページ（PRAY_TAB）に、モスクの一覧といっしょに出す。
 var HOME_TAB = "prayer", PRAY_TAB = "mosque";
-// TOP に出す、「サポートメニュー」の一覧（メニューの6つを、絵と、ひとことの説明つきで、ならべる）。
+// TOP に出す、「サポートメニュー」の一覧（メニューの7つを、絵と、ひとことの説明つきで、ならべる）。
 // 説明は、もう ある言葉を つないで作る（新しい翻訳を、ふやさないため）。
-var SUP_ICO = { pray:"🕌", halal:"🍛", market:"🛒", schedule:"📅", car:"🚗", advisors:"💼" };
+var SUP_ICO = { pray:"🕌", halal:"🍛", market:"🛒", schedule:"📅", car:"🚗", advisors:"💼", study:"🎓" };
 function supSub(key){
   var sep = (lang==="ja") ? "・" : " · ";
   function w(T, k){ var o = T[lang] || T.en; return (o && o[k]) ? o[k] : ((T.en && T.en[k]) || ""); }
@@ -1497,7 +1500,8 @@ function supSub(key){
   else if(key==="halal") a = [w(HLL, "kindRest"), w(HLL, "kindShop")];
   else if(key==="market") a = [t("tabCar"), t("tabParts"), w(MKT_KIND_L, "appliance")];
   else if(key==="car") a = TAB_GROUPS.car.map(function(x){ return t(x[1]); });
-  else if(key==="advisors") a = [(w(ADVL, "kind") || {}).other || "", w(ADVL, "deskChip")];
+  else if(key==="advisors") a = [(w(ADVL, "kind") || {}).other || ""];
+  else if(key==="study") a = [w(STUL, "sub")];
   return a.filter(function(x){ return !!x; }).join(sep);
 }
 // TOP のメニュー: ボタン（言語ボタンの左）と、押すと下に開く一覧。開け閉めは、ほかのページの「メニュー」と同じ（toggleMenu）。
@@ -1522,7 +1526,7 @@ function goHome(){ setTab(HOME_TAB); try { window.scrollTo(0, 0); } catch(e){} }
 // そのページが入っている、まとまりの名前（"pray" / "car"）。入っていなければ ""
 function groupOf(k){ for(var g in TAB_GROUPS){ var a = TAB_GROUPS[g]; for(var i=0;i<a.length;i++){ if(a[i][0]===k) return g; } } return ""; }
 // メニューに出す名前（「お祈り・モスク」は、2つの名前をつないで作る）
-function menuText(key, tkey){ if(key==="pray") return t("tabPrayer") + (lang==="ja" ? "・" : " · ") + t("tabMosque"); return t(tkey); }
+function menuText(key, tkey){ if(key==="pray") return t("tabPrayer") + (lang==="ja" ? "・" : " · ") + t("tabMosque"); if(key==="study") return (STUL[lang] || STUL.en).tab; return t(tkey); }
 // まとまりの中のページを切りかえるボタン（まとまりの外のページでは、出さない）
 function groupBarHtml(){
   var g = groupOf(ui.tab); if(!g) return "";
@@ -1639,10 +1643,9 @@ const ADV_OFFICIAL = [
   ["houmu", "https://houmukyoku.moj.go.jp/homu/COMMERCE_11-1.html", ""],
   ["nta",   "https://www.nta.go.jp/users/hojin/index.htm", "https://www.nta.go.jp/english/taxes/corporation/index.htm"],
   ["isa",   "https://www.moj.go.jp/isa/applications/procedures/index.html", "https://www.moj.go.jp/isa/applications/procedures/index.html?hl=en"],
-  ["mext",  "https://www.mext.go.jp/a_menu/nihongo_kyoiku/1420729_00022.htm", ""],
   ["jetro", "https://www.jetro.go.jp/en/invest/setting_up/guide.html", ""]
 ];
-// 留学・学校の紹介（このアプリを作っている会社のサービス）。連絡先が1つも入っていない間は、出さない。
+// 留学・学校の紹介（このアプリを作っている会社のサービス）。「留学・学校」のページに出す。連絡先が1つも入っていない間は、この枠は出さない。
 //   line: LINE の ID（"abc123"）・公式アカウントの ID（"@abc123"）・友だち追加のアドレス（"https://lin.ee/…"）のどれか
 //   wa:   WhatsApp の電話番号（"090-1234-5678" か、国番号つきの "+81 90 1234 5678"）
 const SCHOOL_DESK = { line:"", wa:"" };
@@ -1676,11 +1679,49 @@ function schoolDeskHtml(T){
 }
 function schoolDeskOn(){ const d = SCHOOL_DESK || {}; return !!(deskLineUrl(d.line) || deskWaUrl(d.wa)); }
 function advOfficialList(){
-  // 日本語学校のページ（文部科学省）は、「留学・学校の紹介」の枠といっしょに出す（連絡先が入るまでは、出さない）
-  const list = ADV_OFFICIAL.filter(function(o){ return o[0]!=="mext" || schoolDeskOn(); });
+  const list = ADV_OFFICIAL;
   if(lang==="ja") return list;
   // 日本語以外の人には、英語で読めるジェトロの案内を、いちばん上に出す
   return list.filter(function(o){ return o[0]==="jetro"; }).concat(list.filter(function(o){ return o[0]!=="jetro"; }));
+}
+// ====== 留学・学校（メニューの7つ目）: 学校の紹介（上の SCHOOL_DESK）と、公式のページ ======
+const STUL = {
+  ja:{ tab:"留学・学校", sub:"日本語学校・留学の案内",
+       lead0:"日本で勉強したい方へ。日本の学校（日本語学校など）と、留学のビザについて、公式のページを、まとめました。",
+       lead1:"日本で勉強したい方へ。学校の紹介と、公式のページです。",
+       sij:"Study in Japan（日本留学の公式サイト・日本学生支援機構）" },
+  en:{ tab:"Study · Schools", sub:"Japanese language schools · Study guide",
+       lead0:"For people who want to study in Japan. Here are official pages about schools in Japan (such as Japanese language schools) and the student visa.",
+       lead1:"For people who want to study in Japan: school introduction, and official pages.",
+       sij:"Study in Japan (official website for studying in Japan, by JASSO)" },
+  ar:{ tab:"الدراسة · المدارس", sub:"مدارس اللغة اليابانية · دليل الدراسة",
+       lead0:"لمن يرغب في الدراسة في اليابان: جمعنا هنا الصفحات الرسمية عن المدارس في اليابان (مثل مدارس اللغة اليابانية) وعن تأشيرة الطالب.",
+       lead1:"لمن يرغب في الدراسة في اليابان: التعريف بالمدارس، والصفحات الرسمية.",
+       sij:"الموقع الرسمي للدراسة في اليابان (JASSO): Study in Japan" },
+  ur:{ tab:"تعلیم · اسکول", sub:"جاپانی زبان کے اسکول · تعلیم کی رہنمائی",
+       lead0:"ان لوگوں کے لیے جو جاپان میں تعلیم حاصل کرنا چاہتے ہیں۔ یہاں جاپان کے اسکولوں (جیسے جاپانی زبان کے اسکول) اور طالب علم ویزا کے بارے میں سرکاری صفحات جمع کیے گئے ہیں۔",
+       lead1:"ان لوگوں کے لیے جو جاپان میں تعلیم حاصل کرنا چاہتے ہیں: اسکولوں کا تعارف اور سرکاری صفحات۔",
+       sij:"جاپان میں تعلیم کی سرکاری ویب سائٹ (JASSO): Study in Japan" }
+};
+// 公式のページ（留学）。[目印, 日本語の画面で開くページ, ほかの言葉の画面で開くページ]
+//   sij:  日本学生支援機構（JASSO）の、日本留学の公式サイト
+//   mext: 文部科学省の「日本語教育機関認定法ポータル」（国が認めた日本語学校を、さがせる）
+//   isa:  出入国在留管理庁の、在留資格「留学」のページ
+const STU_OFFICIAL = [
+  ["sij",  "https://www.studyinjapan.go.jp/ja/", "https://www.studyinjapan.go.jp/en/"],
+  ["mext", "https://www.nihongokyouiku.mext.go.jp/top/guide-japanese-language-institution", ""],
+  ["isa",  "https://www.moj.go.jp/isa/applications/status/student.html", "https://www.moj.go.jp/isa/applications/status/student.html?hl=en"]
+];
+function studyHtml(){
+  const T = ADVL[lang] || ADVL.en, U = STUL[lang] || STUL.en;
+  let h = '<div class="card advlead">'+esc(schoolDeskOn() ? U.lead1 : U.lead0)+'<div class="free">'+esc(T.gov)+'</div></div>';
+  h += schoolDeskHtml(T);   // 学校の紹介（連絡先が入っているときだけ、出る）
+  h += '<div class="card advoff"><div class="offttl">'+esc(T.off)+'</div>';
+  STU_OFFICIAL.forEach(function(o){
+    h += '<a href="'+esc(lang!=="ja" && o[2] ? o[2] : o[1])+'" target="_blank" rel="noopener">📋 '+esc(o[0]==="sij" ? U.sij : T.offl[o[0]])+'</a>';
+  });
+  h += '<div class="offhint">'+esc(T.offhint)+'</div></div>';
+  return h;
 }
 // ====== 専門家の登録（資格を持っている人が、自分で登録する） ======
 // - 登録した内容は、みんなに見える（/car-kanri/pros）。運営は、資格を確かめていない。画面にも、そう書く。
@@ -1997,7 +2038,6 @@ function advisorsHtml(){
   let h = has
     ? '<div class="card advlead">'+esc(T.lead)+'<div class="free">'+esc(T.free)+'</div></div>'
     : '<div class="card advlead">'+esc(T.lead1)+'<div class="free">'+esc(T.gov)+'</div></div>';
-  h += schoolDeskHtml(T);
   ADVISORS.forEach(function(a){
     if(!a || !a.name) return;
     const kind = T.kind[a.kind] ? a.kind : "other";
@@ -3791,7 +3831,7 @@ function exportRowsPDF(kind){
   }).catch(function(){ if(el.parentNode) document.body.removeChild(el); alert(t("alPdfErr")); });
 }
 // 言葉の表の一覧（/lang/xx.js の中身を入れる先）
-var I18N_ROOTS = { CATS:CATS, L:L, MISCL:MISCL, CLOUDL:CLOUDL, RMDL:RMDL, LOGINL:LOGINL, WXL:WXL, MONTHNAVL:MONTHNAVL, MENUL:MENUL, HOMEL:HOMEL, ADVL:ADVL, PROL:PROL, MSQL:MSQL, HLL:HLL, RULL:RULL, ACCL:ACCL, GCAL_AUTO:GCAL_AUTO, MEMOL:MEMOL, MKT_KIND_L:MKT_KIND_L, RIKL:RIKL, RIK_PICKL:RIK_PICKL, MKT_RISK:MKT_RISK, MKT_L:MKT_L };
+var I18N_ROOTS = { CATS:CATS, L:L, MISCL:MISCL, CLOUDL:CLOUDL, RMDL:RMDL, LOGINL:LOGINL, WXL:WXL, MONTHNAVL:MONTHNAVL, MENUL:MENUL, HOMEL:HOMEL, ADVL:ADVL, PROL:PROL, MSQL:MSQL, HLL:HLL, RULL:RULL, ACCL:ACCL, GCAL_AUTO:GCAL_AUTO, MEMOL:MEMOL, MKT_KIND_L:MKT_KIND_L, RIKL:RIKL, RIK_PICKL:RIK_PICKL, MKT_RISK:MKT_RISK, MKT_L:MKT_L, STUL:STUL };
 // 保存してある言葉が、あとから読み込む言葉のとき：もう読み込んであれば、すぐ入れる。まだなら、読み込んでから描き直す
 if(XLANG[lang] && !applyLangPack(lang)){ loadLangPack(lang, function(ok){ if(ok) redrawAll(); }); }
 applyDir();
