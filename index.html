@@ -1500,7 +1500,7 @@ function render(){
 
 // ====== タブのメニュー（ボタン1つにまとめる） ======
 // メニューに出すのは、TAB_DEFS の7つ。「イスラム生活」（前の名前は「お祈り・モスク」）・「自動車」・「日本留学」は、いくつかのページをまとめた入口（TAB_GROUPS）。
-// 「日本留学」（japan。前の名前は「留学・学校」）の中は、2つのページ: 学校の案内（study）と、留学生の応募（apply。前は、メニューの8つ目だった）。
+// 「日本留学」（japan。前の名前は「留学・学校」）の中は、2つのページ: 学校の案内（study）と、留学紹介（apply。前の名前は「留学生の応募」。前は、メニューの8つ目だった）。
 var TAB_DEFS = [["pray","tabPray"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["car","tabCar"],["advisors","tabAdvisors"],["japan","tabJapan"]];
 function tabDefs(){ return TAB_DEFS; }
 var TAB_GROUPS = {
@@ -1748,7 +1748,7 @@ const STU_OFFICIAL = [
 function studyHtml(){
   const T = ADVL[lang] || ADVL.en, U = STUL[lang] || STUL.en, A = APPL[lang] || APPL.en;
   let h = '<div class="card advlead">'+esc(U.lead1)+'<div class="free">'+esc(T.gov)+'</div></div>';
-  // 留学生の応募（学校の紹介の申し込み）への入口
+  // 留学紹介（学校の紹介の申し込み）への入口
   h += '<div class="card advcard advdesk" id="study_apply">'
     + '<div><span class="chip sky">'+esc(T.deskChip)+'</span></div>'
     + '<div class="advname">'+esc(A.tab)+'</div>'
@@ -1763,7 +1763,8 @@ function studyHtml(){
   h += '<div class="offhint">'+esc(T.offhint)+'</div></div>';
   return h;
 }
-// ====== 留学生の応募（「日本留学」の中の、2つ目のページ） ======
+// ====== 留学紹介（前の名前は「留学生の応募」。「日本留学」の中の、2つ目のページ） ======
+// 名前（tab）は「留学紹介」。利用者が送るものは、「応募」と呼ぶ（応募フォーム・あなたの応募・応募を取り消す）。
 // - フォームに書いた内容は、/api/apply に送って、鍵つきの場所にしまう（api/apply.js）。見られるのは、本人と、管理者（合同会社SHEER）だけ。
 // - 1人につき、1つ。送ったあとで、直す・取り消すが、できる。アカウントを消すと、応募も消える。
 // - 端末には、内容を保存しない。「前に送った」という印（car-apply-<利用者の番号>）だけ、端末に置く。
@@ -1771,10 +1772,10 @@ const APPLY_API = "/api/apply";
 const APPLY_MAX = { name:60, nat:40, area:60, msg:300, contact:100 };   // api/apply.js の MAX と、同じにする
 const APPLY_OPTS = { where:["jp","out"], jp:["none","basic","n3","n2"], start:["apr","jul","oct","jan","und"] };   // api/apply.js の OPTS と、同じにする
 const APPL = {
-  ja:{ tab:"留学生の応募",
+  ja:{ tab:"留学紹介",
        lead:"日本で勉強したい方は、ここから、学校の紹介に応募できます。合同会社SHEER が、学校を紹介します。",
        step1:"フォームに、書きます。", step2:"「送信する」を、押します。", step3:"合同会社SHEER から、あなたの連絡先に、連絡が届きます。",
-       open:"応募フォームをひらく", title:"留学生の応募フォーム",
+       open:"応募フォームをひらく", title:"留学紹介の応募フォーム",
        fName:"お名前", phName:"例: Ahmad Rahman", fNat:"国籍", phNat:"例: インドネシア",
        fWhere:"いま、住んでいる所", fJp:"日本語のレベル", fStart:"入学したい時期",
        fArea:"勉強したい地域", phArea:"例: 東京、大阪", fMsg:"メッセージ", phMsg:"聞きたいこと、希望など", opt:"書かなくてもよい",
@@ -1789,10 +1790,10 @@ const APPL = {
        mineTitle:"あなたの応募", mineDate:"送った日", mineShow:"前に送った応募を見る", mineNone:"まだ、応募はありません。",
        mineErr:"読み込めませんでした。電波のよい所で、もう一度ためしてください。",
        edit:"内容を直す", withdraw:"応募を取り消す", withdrawConf:"応募を取り消しますか？ 送った内容は、消えます。", withdrawn:"応募を取り消しました。" },
-  en:{ tab:"Student application",
+  en:{ tab:"School introduction",
        lead:"If you want to study in Japan, you can apply here for a school introduction. SHEER LLC will introduce schools to you.",
        step1:"Fill in the form.", step2:"Press “Send”.", step3:"SHEER LLC will contact you at the contact you wrote.",
-       open:"Open the application form", title:"Student application form",
+       open:"Open the application form", title:"School introduction form",
        fName:"Your name", phName:"e.g. Ahmad Rahman", fNat:"Nationality", phNat:"e.g. Indonesia",
        fWhere:"Where you live now", fJp:"Japanese level", fStart:"When you want to start",
        fArea:"Area where you want to study", phArea:"e.g. Tokyo, Osaka", fMsg:"Message", phMsg:"Questions, wishes, etc.", opt:"optional",
@@ -1807,10 +1808,10 @@ const APPL = {
        mineTitle:"Your application", mineDate:"Sent on", mineShow:"See the application I sent before", mineNone:"You have not applied yet.",
        mineErr:"Could not load. Please try again where the signal is good.",
        edit:"Edit", withdraw:"Withdraw the application", withdrawConf:"Withdraw your application? What you sent will be deleted.", withdrawn:"Your application has been withdrawn." },
-  ar:{ tab:"تقديم الطلاب",
+  ar:{ tab:"التعريف بالمدارس",
        lead:"إذا كنت ترغب في الدراسة في اليابان، يمكنك التقديم من هنا لطلب التعريف بالمدارس. شركة SHEER LLC ستعرّفك بالمدارس.",
        step1:"املأ النموذج.", step2:"اضغط «إرسال».", step3:"ستتواصل معك شركة SHEER LLC عبر وسيلة الاتصال التي كتبتها.",
-       open:"فتح نموذج التقديم", title:"نموذج تقديم الطلاب",
+       open:"فتح نموذج التقديم", title:"نموذج طلب التعريف بالمدارس",
        fName:"الاسم", phName:"مثال: Ahmad Rahman", fNat:"الجنسية", phNat:"مثال: إندونيسيا",
        fWhere:"مكان إقامتك الحالي", fJp:"مستوى اللغة اليابانية", fStart:"متى تريد أن تبدأ الدراسة",
        fArea:"المنطقة التي تريد الدراسة فيها", phArea:"مثال: طوكيو، أوساكا", fMsg:"رسالة", phMsg:"أسئلتك، رغباتك، وغير ذلك", opt:"اختياري",
@@ -1825,10 +1826,10 @@ const APPL = {
        mineTitle:"طلبك", mineDate:"تاريخ الإرسال", mineShow:"عرض الطلب الذي أرسلته سابقًا", mineNone:"لم تقدّم طلبًا بعد.",
        mineErr:"تعذّر التحميل. يرجى المحاولة مرة أخرى في مكان إشارته جيدة.",
        edit:"تعديل", withdraw:"سحب الطلب", withdrawConf:"هل تريد سحب طلبك؟ سيُحذف ما أرسلته.", withdrawn:"تم سحب طلبك." },
-  ur:{ tab:"طلبہ کی درخواست",
+  ur:{ tab:"اسکول کا تعارف",
        lead:"اگر آپ جاپان میں تعلیم حاصل کرنا چاہتے ہیں تو یہاں سے اسکول کے تعارف کے لیے درخواست دے سکتے ہیں۔ SHEER LLC آپ کو اسکولوں کا تعارف کرائے گی۔",
        step1:"فارم بھریں۔", step2:"«بھیجیں» دبائیں۔", step3:"SHEER LLC آپ کے لکھے ہوئے رابطے پر آپ سے رابطہ کرے گی۔",
-       open:"درخواست فارم کھولیں", title:"طلبہ کی درخواست کا فارم",
+       open:"درخواست فارم کھولیں", title:"اسکول کے تعارف کا فارم",
        fName:"آپ کا نام", phName:"مثال: Ahmad Rahman", fNat:"قومیت", phNat:"مثال: انڈونیشیا",
        fWhere:"آپ ابھی کہاں رہتے ہیں", fJp:"جاپانی زبان کی سطح", fStart:"آپ کب سے پڑھنا چاہتے ہیں",
        fArea:"جس علاقے میں پڑھنا چاہتے ہیں", phArea:"مثال: ٹوکیو، اوساکا", fMsg:"پیغام", phMsg:"سوالات، خواہشات وغیرہ", opt:"اختیاری",
