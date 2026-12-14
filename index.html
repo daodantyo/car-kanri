@@ -52,7 +52,7 @@
   .suprow:active { background:#f1f5f9; }
   .supico { flex:none; width:46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:24px; line-height:1; background:#f1f5f9; }
   .supico.s-pray { background:#dcfce7; } .supico.s-halal { background:#ffedd5; } .supico.s-market { background:#dbeafe; }
-  .supico.s-schedule { background:#fef9c3; } .supico.s-car { background:#e2e8f0; } .supico.s-advisors { background:#ede9fe; } .supico.s-study { background:#ccfbf1; } .supico.s-apply { background:#fce7f3; }
+  .supico.s-schedule { background:#fef9c3; } .supico.s-car { background:#e2e8f0; } .supico.s-advisors { background:#ede9fe; } .supico.s-japan { background:#ccfbf1; }
   .suptxt { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
   .suptxt b { font-size:16px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
   .suptxt small { font-size:12.5px; line-height:1.45; color:#64748b; overflow-wrap:anywhere; }
@@ -1499,12 +1499,14 @@ function render(){
 }
 
 // ====== タブのメニュー（ボタン1つにまとめる） ======
-// メニューに出すのは、TAB_DEFS の8つ。「イスラム生活」（前の名前は「お祈り・モスク」）と「自動車」は、いくつかのページをまとめた入口（TAB_GROUPS）。
-var TAB_DEFS = [["pray","tabPray"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["car","tabCar"],["advisors","tabAdvisors"],["study","tabStudy"],["apply","tabApply"]];
+// メニューに出すのは、TAB_DEFS の7つ。「イスラム生活」（前の名前は「お祈り・モスク」）・「自動車」・「日本留学」は、いくつかのページをまとめた入口（TAB_GROUPS）。
+// 「日本留学」（japan。前の名前は「留学・学校」）の中は、2つのページ: 学校の案内（study）と、留学生の応募（apply。前は、メニューの8つ目だった）。
+var TAB_DEFS = [["pray","tabPray"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["car","tabCar"],["advisors","tabAdvisors"],["japan","tabJapan"]];
 function tabDefs(){ return TAB_DEFS; }
 var TAB_GROUPS = {
   pray: [["mosque","tabMosque"]],
-  car:  [["rikuun","tabRikuun"],["purchase","tabPurchase"],["expense","tabExpense"],["estimate","tabEstimate"],["parts","tabParts"]]
+  car:  [["rikuun","tabRikuun"],["purchase","tabPurchase"],["expense","tabExpense"],["estimate","tabEstimate"],["parts","tabParts"]],
+  japan: [["study","tabStudy"],["apply","tabApply"]]
 };
 // islam: メニューの1つ目（お祈りの時間・モスク・ラマダンのページ）の名前。前の名前は「お祈り・モスク」
 var MENUL = { ja:{ menu:"メニュー", car:"自動車", support:"サポートメニュー", islam:"イスラム生活" }, en:{ menu:"Menu", car:"Cars", support:"Support menu", islam:"Islamic Life" }, ar:{ menu:"القائمة", car:"السيارات", support:"قائمة الدعم", islam:"الحياة الإسلامية" }, ur:{ menu:"مینو", car:"گاڑیاں", support:"سپورٹ مینو", islam:"اسلامی زندگی" } };
@@ -1514,7 +1516,7 @@ Object.keys(MENUL).forEach(function(k){ if(L[k]){ L[k].menuLabel = MENUL[k].menu
 var HOME_TAB = "prayer", PRAY_TAB = "mosque";
 // TOP に出す、「サポートメニュー」の一覧（メニューの7つを、絵と、ひとことの説明つきで、ならべる）。
 // 説明は、もう ある言葉を つないで作る（新しい翻訳を、ふやさないため）。
-var SUP_ICO = { pray:"🕌", halal:"🍛", market:"🛒", schedule:"📅", car:"🚗", advisors:"💼", study:"🎓", apply:"📝" };
+var SUP_ICO = { pray:"🕌", halal:"🍛", market:"🛒", schedule:"📅", car:"🚗", advisors:"💼", japan:"🎓" };
 function supSub(key){
   var sep = (lang==="ja") ? "・" : " · ";
   function w(T, k){ var o = T[lang] || T.en; return (o && o[k]) ? o[k] : ((T.en && T.en[k]) || ""); }
@@ -1524,8 +1526,7 @@ function supSub(key){
   else if(key==="market") a = [t("tabCar"), t("tabParts"), w(MKT_KIND_L, "appliance")];
   else if(key==="car") a = TAB_GROUPS.car.map(function(x){ return t(x[1]); });
   else if(key==="advisors") a = [(w(ADVL, "kind") || {}).other || ""];
-  else if(key==="study") a = [w(STUL, "sub")];
-  else if(key==="apply") a = [w(APPL, "sub")];
+  else if(key==="japan") a = [w(STUL, "guide"), w(APPL, "tab")];   // 中の2つのページの名前
   return a.filter(function(x){ return !!x; }).join(sep);
 }
 // TOP のメニュー: ボタン（言語ボタンの左）と、押すと下に開く一覧。開け閉めは、ほかのページの「メニュー」と同じ（toggleMenu）。
@@ -1551,7 +1552,9 @@ function goHome(){ setTab(HOME_TAB); try { window.scrollTo(0, 0); } catch(e){} }
 // そのページが入っている、まとまりの名前（"pray" / "car"）。入っていなければ ""
 function groupOf(k){ for(var g in TAB_GROUPS){ var a = TAB_GROUPS[g]; for(var i=0;i<a.length;i++){ if(a[i][0]===k) return g; } } return ""; }
 // メニューに出す名前（1つ目は「イスラム生活 / Islamic Life」。MENUL の islam。その言葉になければ、英語）
-function menuText(key, tkey){ if(key==="pray") return (MENUL[lang] || MENUL.en).islam || MENUL.en.islam; if(key==="study") return (STUL[lang] || STUL.en).tab; if(key==="apply") return (APPL[lang] || APPL.en).tab; return t(tkey); }
+function menuText(key, tkey){ if(key==="pray") return (MENUL[lang] || MENUL.en).islam || MENUL.en.islam; if(key==="japan") return (STUL[lang] || STUL.en).tab || STUL.en.tab; return t(tkey); }
+// まとまりの中の、ページの名前（切りかえのボタンに出す）
+function pageText(key, tkey){ if(key==="study") return (STUL[lang] || STUL.en).guide || STUL.en.guide; if(key==="apply") return (APPL[lang] || APPL.en).tab || APPL.en.tab; return t(tkey); }
 // まとまりの中のページを切りかえるボタン（まとまりの外のページでは、出さない）
 function groupBarHtml(){
   var g = groupOf(ui.tab); if(!g) return "";
@@ -1561,7 +1564,7 @@ function groupBarHtml(){
   var h = '<div class="card carbar'+(a.length===2?" two":"")+'" role="group" aria-label="'+esc(label)+'">';
   for(var i=0;i<a.length;i++){
     var k = a[i][0], on = (ui.tab===k);
-    h += '<button type="button" class="cartab'+(on?" on":"")+'"'+(on?' aria-current="page"':"")+' onclick="setTab(\''+k+'\')">'+t(a[i][1])+'</button>';
+    h += '<button type="button" class="cartab'+(on?" on":"")+'"'+(on?' aria-current="page"':"")+' onclick="setTab(\''+k+'\')">'+esc(pageText(k, a[i][1]))+'</button>';
   }
   return h + '</div>';
 }
@@ -1713,21 +1716,22 @@ function advOfficialList(){
   // 日本語以外の人には、英語で読めるジェトロの案内を、いちばん上に出す
   return list.filter(function(o){ return o[0]==="jetro"; }).concat(list.filter(function(o){ return o[0]!=="jetro"; }));
 }
-// ====== 留学・学校（メニューの7つ目）: 学校の紹介（上の SCHOOL_DESK）と、公式のページ ======
+// ====== 日本留学（メニューの7つ目。前の名前は「留学・学校」）の1つ目のページ「学校の案内」: 学校の紹介（上の SCHOOL_DESK）と、公式のページ ======
+// tab: メニューに出す名前（日本留学）。guide: 中のページを切りかえるボタンの名前（学校の案内）
 const STUL = {
-  ja:{ tab:"留学・学校", sub:"日本語学校・留学の案内",
+  ja:{ tab:"日本留学", guide:"学校の案内",
        lead0:"日本で勉強したい方へ。日本の学校（日本語学校など）と、留学のビザについて、公式のページを、まとめました。",
        lead1:"日本で勉強したい方へ。学校の紹介と、公式のページです。",
        sij:"Study in Japan（日本留学の公式サイト・日本学生支援機構）" },
-  en:{ tab:"Study · Schools", sub:"Japanese language schools · Study guide",
+  en:{ tab:"Study in Japan", guide:"School guide",
        lead0:"For people who want to study in Japan. Here are official pages about schools in Japan (such as Japanese language schools) and the student visa.",
        lead1:"For people who want to study in Japan: school introduction, and official pages.",
        sij:"Study in Japan (official website for studying in Japan, by JASSO)" },
-  ar:{ tab:"الدراسة · المدارس", sub:"مدارس اللغة اليابانية · دليل الدراسة",
+  ar:{ tab:"الدراسة في اليابان", guide:"دليل المدارس",
        lead0:"لمن يرغب في الدراسة في اليابان: جمعنا هنا الصفحات الرسمية عن المدارس في اليابان (مثل مدارس اللغة اليابانية) وعن تأشيرة الطالب.",
        lead1:"لمن يرغب في الدراسة في اليابان: التعريف بالمدارس، والصفحات الرسمية.",
        sij:"الموقع الرسمي للدراسة في اليابان (JASSO): Study in Japan" },
-  ur:{ tab:"تعلیم · اسکول", sub:"جاپانی زبان کے اسکول · تعلیم کی رہنمائی",
+  ur:{ tab:"جاپان میں تعلیم", guide:"اسکول کی رہنمائی",
        lead0:"ان لوگوں کے لیے جو جاپان میں تعلیم حاصل کرنا چاہتے ہیں۔ یہاں جاپان کے اسکولوں (جیسے جاپانی زبان کے اسکول) اور طالب علم ویزا کے بارے میں سرکاری صفحات جمع کیے گئے ہیں۔",
        lead1:"ان لوگوں کے لیے جو جاپان میں تعلیم حاصل کرنا چاہتے ہیں: اسکولوں کا تعارف اور سرکاری صفحات۔",
        sij:"جاپان میں تعلیم کی سرکاری ویب سائٹ (JASSO): Study in Japan" }
@@ -1759,7 +1763,7 @@ function studyHtml(){
   h += '<div class="offhint">'+esc(T.offhint)+'</div></div>';
   return h;
 }
-// ====== 留学生の応募（メニューの8つ目） ======
+// ====== 留学生の応募（「日本留学」の中の、2つ目のページ） ======
 // - フォームに書いた内容は、/api/apply に送って、鍵つきの場所にしまう（api/apply.js）。見られるのは、本人と、管理者（合同会社SHEER）だけ。
 // - 1人につき、1つ。送ったあとで、直す・取り消すが、できる。アカウントを消すと、応募も消える。
 // - 端末には、内容を保存しない。「前に送った」という印（car-apply-<利用者の番号>）だけ、端末に置く。
@@ -1767,7 +1771,7 @@ const APPLY_API = "/api/apply";
 const APPLY_MAX = { name:60, nat:40, area:60, msg:300, contact:100 };   // api/apply.js の MAX と、同じにする
 const APPLY_OPTS = { where:["jp","out"], jp:["none","basic","n3","n2"], start:["apr","jul","oct","jan","und"] };   // api/apply.js の OPTS と、同じにする
 const APPL = {
-  ja:{ tab:"留学生の応募", sub:"学校紹介の申し込みフォーム",
+  ja:{ tab:"留学生の応募",
        lead:"日本で勉強したい方は、ここから、学校の紹介に応募できます。合同会社SHEER が、学校を紹介します。",
        step1:"フォームに、書きます。", step2:"「送信する」を、押します。", step3:"合同会社SHEER から、あなたの連絡先に、連絡が届きます。",
        open:"応募フォームをひらく", title:"留学生の応募フォーム",
@@ -1785,7 +1789,7 @@ const APPL = {
        mineTitle:"あなたの応募", mineDate:"送った日", mineShow:"前に送った応募を見る", mineNone:"まだ、応募はありません。",
        mineErr:"読み込めませんでした。電波のよい所で、もう一度ためしてください。",
        edit:"内容を直す", withdraw:"応募を取り消す", withdrawConf:"応募を取り消しますか？ 送った内容は、消えます。", withdrawn:"応募を取り消しました。" },
-  en:{ tab:"Student application", sub:"Apply for a school introduction",
+  en:{ tab:"Student application",
        lead:"If you want to study in Japan, you can apply here for a school introduction. SHEER LLC will introduce schools to you.",
        step1:"Fill in the form.", step2:"Press “Send”.", step3:"SHEER LLC will contact you at the contact you wrote.",
        open:"Open the application form", title:"Student application form",
@@ -1803,7 +1807,7 @@ const APPL = {
        mineTitle:"Your application", mineDate:"Sent on", mineShow:"See the application I sent before", mineNone:"You have not applied yet.",
        mineErr:"Could not load. Please try again where the signal is good.",
        edit:"Edit", withdraw:"Withdraw the application", withdrawConf:"Withdraw your application? What you sent will be deleted.", withdrawn:"Your application has been withdrawn." },
-  ar:{ tab:"تقديم الطلاب", sub:"طلب التعريف بالمدارس",
+  ar:{ tab:"تقديم الطلاب",
        lead:"إذا كنت ترغب في الدراسة في اليابان، يمكنك التقديم من هنا لطلب التعريف بالمدارس. شركة SHEER LLC ستعرّفك بالمدارس.",
        step1:"املأ النموذج.", step2:"اضغط «إرسال».", step3:"ستتواصل معك شركة SHEER LLC عبر وسيلة الاتصال التي كتبتها.",
        open:"فتح نموذج التقديم", title:"نموذج تقديم الطلاب",
@@ -1821,7 +1825,7 @@ const APPL = {
        mineTitle:"طلبك", mineDate:"تاريخ الإرسال", mineShow:"عرض الطلب الذي أرسلته سابقًا", mineNone:"لم تقدّم طلبًا بعد.",
        mineErr:"تعذّر التحميل. يرجى المحاولة مرة أخرى في مكان إشارته جيدة.",
        edit:"تعديل", withdraw:"سحب الطلب", withdrawConf:"هل تريد سحب طلبك؟ سيُحذف ما أرسلته.", withdrawn:"تم سحب طلبك." },
-  ur:{ tab:"طلبہ کی درخواست", sub:"اسکول کے تعارف کی درخواست",
+  ur:{ tab:"طلبہ کی درخواست",
        lead:"اگر آپ جاپان میں تعلیم حاصل کرنا چاہتے ہیں تو یہاں سے اسکول کے تعارف کے لیے درخواست دے سکتے ہیں۔ SHEER LLC آپ کو اسکولوں کا تعارف کرائے گی۔",
        step1:"فارم بھریں۔", step2:"«بھیجیں» دبائیں۔", step3:"SHEER LLC آپ کے لکھے ہوئے رابطے پر آپ سے رابطہ کرے گی۔",
        open:"درخواست فارم کھولیں", title:"طلبہ کی درخواست کا فارم",
