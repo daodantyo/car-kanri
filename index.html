@@ -1499,14 +1499,15 @@ function render(){
 }
 
 // ====== タブのメニュー（ボタン1つにまとめる） ======
-// メニューに出すのは、TAB_DEFS の8つ。「お祈り・モスク」と「自動車」は、いくつかのページをまとめた入口（TAB_GROUPS）。
+// メニューに出すのは、TAB_DEFS の8つ。「イスラム生活」（前の名前は「お祈り・モスク」）と「自動車」は、いくつかのページをまとめた入口（TAB_GROUPS）。
 var TAB_DEFS = [["pray","tabPray"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["car","tabCar"],["advisors","tabAdvisors"],["study","tabStudy"],["apply","tabApply"]];
 function tabDefs(){ return TAB_DEFS; }
 var TAB_GROUPS = {
   pray: [["mosque","tabMosque"]],
   car:  [["rikuun","tabRikuun"],["purchase","tabPurchase"],["expense","tabExpense"],["estimate","tabEstimate"],["parts","tabParts"]]
 };
-var MENUL = { ja:{ menu:"メニュー", car:"自動車", support:"サポートメニュー" }, en:{ menu:"Menu", car:"Cars", support:"Support menu" }, ar:{ menu:"القائمة", car:"السيارات", support:"قائمة الدعم" }, ur:{ menu:"مینو", car:"گاڑیاں", support:"سپورٹ مینو" } };
+// islam: メニューの1つ目（お祈りの時間・モスク・ラマダンのページ）の名前。前の名前は「お祈り・モスク」
+var MENUL = { ja:{ menu:"メニュー", car:"自動車", support:"サポートメニュー", islam:"イスラム生活" }, en:{ menu:"Menu", car:"Cars", support:"Support menu", islam:"Islamic Life" }, ar:{ menu:"القائمة", car:"السيارات", support:"قائمة الدعم", islam:"الحياة الإسلامية" }, ur:{ menu:"مینو", car:"گاڑیاں", support:"سپورٹ مینو", islam:"اسلامی زندگی" } };
 Object.keys(MENUL).forEach(function(k){ if(L[k]){ L[k].menuLabel = MENUL[k].menu; L[k].tabCar = MENUL[k].car; } });
 // 「TOPページへ戻る」。TOP は、アプリを開いたときの最初のページ（「モスク」のボタンと、メモ帳）。
 // お祈りの時間・場所・天気は、「モスク」のページ（PRAY_TAB）に、モスクの一覧といっしょに出す。
@@ -1518,7 +1519,7 @@ function supSub(key){
   var sep = (lang==="ja") ? "・" : " · ";
   function w(T, k){ var o = T[lang] || T.en; return (o && o[k]) ? o[k] : ((T.en && T.en[k]) || ""); }
   var a = [];
-  if(key==="pray") a = [t("prayerTitle"), w(RMDL, "name")];
+  if(key==="pray") a = [t("prayerTitle"), t("tabMosque"), w(RMDL, "name")];
   else if(key==="halal") a = [w(HLL, "kindRest"), w(HLL, "kindShop")];
   else if(key==="market") a = [t("tabCar"), t("tabParts"), w(MKT_KIND_L, "appliance")];
   else if(key==="car") a = TAB_GROUPS.car.map(function(x){ return t(x[1]); });
@@ -1537,7 +1538,7 @@ function supportMenuHtml(){
   var defs = tabDefs();
   for(var j=0;j<defs.length;j++){
     var k = defs[j][0], sub = supSub(k);
-    // 「お祈り・モスク」の行の id は、前の「モスク」のボタンと同じ（go_mosque）にしておく
+    // 「イスラム生活」の行の id は、前の「モスク」のボタンと同じ（go_mosque）にしておく
     h += '<button type="button" class="suprow" id="'+(k==="pray" ? "go_mosque" : "sup_"+k)+'" data-k="'+k+'" onclick="setTab(\''+k+'\')">'
       + '<span class="supico s-'+k+'" aria-hidden="true">'+SUP_ICO[k]+'</span>'
       + '<span class="suptxt"><b>'+esc(menuText(k, defs[j][1]))+'</b>'+(sub ? '<small>'+esc(sub)+'</small>' : '')+'</span>'
@@ -1549,8 +1550,8 @@ var HOMEL = { ja:{ s:"🏠 TOP", l:"🏠 TOPページへ戻る" }, en:{ s:"🏠 
 function goHome(){ setTab(HOME_TAB); try { window.scrollTo(0, 0); } catch(e){} }
 // そのページが入っている、まとまりの名前（"pray" / "car"）。入っていなければ ""
 function groupOf(k){ for(var g in TAB_GROUPS){ var a = TAB_GROUPS[g]; for(var i=0;i<a.length;i++){ if(a[i][0]===k) return g; } } return ""; }
-// メニューに出す名前（「お祈り・モスク」は、2つの名前をつないで作る）
-function menuText(key, tkey){ if(key==="pray") return t("tabPrayer") + (lang==="ja" ? "・" : " · ") + t("tabMosque"); if(key==="study") return (STUL[lang] || STUL.en).tab; if(key==="apply") return (APPL[lang] || APPL.en).tab; return t(tkey); }
+// メニューに出す名前（1つ目は「イスラム生活 / Islamic Life」。MENUL の islam。その言葉になければ、英語）
+function menuText(key, tkey){ if(key==="pray") return (MENUL[lang] || MENUL.en).islam || MENUL.en.islam; if(key==="study") return (STUL[lang] || STUL.en).tab; if(key==="apply") return (APPL[lang] || APPL.en).tab; return t(tkey); }
 // まとまりの中のページを切りかえるボタン（まとまりの外のページでは、出さない）
 function groupBarHtml(){
   var g = groupOf(ui.tab); if(!g) return "";
@@ -1593,7 +1594,7 @@ document.addEventListener("keydown", function(e){
 function tabBtn(key,text){ var on = (ui.tab===key) || (groupOf(ui.tab)===key); return '<button type="button" class="tab'+(on?" on":"")+'" onclick="setTab(\''+key+'\')">'+text+'</button>'; }
 function setTab(t2){
   flushMemo();   // ページを出るとき、書きかけのメモを保存する
-  // まとまり（「お祈り・モスク」「自動車」）を選んだら、その中で前に見ていたページ（なければ、最初のページ）を開く
+  // まとまり（「イスラム生活」「自動車」）を選んだら、その中で前に見ていたページ（なければ、最初のページ）を開く
   if(TAB_GROUPS[t2]){ var g0 = t2, last = ui.lastIn ? ui.lastIn[g0] : ""; t2 = (groupOf(last)===g0) ? last : TAB_GROUPS[g0][0][0]; }
   var g1 = groupOf(t2); if(g1){ ui.lastIn = ui.lastIn || {}; ui.lastIn[g1] = t2; }
   ui.tab=t2; ui.menuOpen=false; render(); if(t2==="market"){ loadMarket().then(function(){ if(ui.tab==="market") render(); }); } if(t2==="mosque"){ openMosqueTab(); } if(t2==="halal"){ openHalalTab(); } if(t2==="advisors"){ openProsTab(); } if(t2==="apply"){ openApplyTab(); } }
