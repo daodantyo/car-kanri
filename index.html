@@ -4221,11 +4221,14 @@ function xlsxFiles(tb){
   rowsXml += '<row r="'+tr+'"><c r="'+ref(last - 1, tr)+'" t="s" s="5"><v>'+str(xmlEsc(t("totalL")))+'</v></c>'
     + '<c r="'+ref(last, tr)+'" s="6">'+(tb.rows.length ? '<f>SUM('+ref(last,2)+':'+ref(last,tr-1)+')</f>' : '')+'<v>'+total+'</v></c></row>';
   var widths = tb.cols.map(function(c){ return c.type==="date" ? 13 : (c.type==="yen" ? 15 : (c.type==="num" ? 12 : 26)); });
-  var sheet = HEAD + '<worksheet '+NS+'>'
+  // 印刷するとき: A4 の紙に、全部の列が、横1ページに入るように縮める（fitToPage）
+  var sheet = HEAD + '<worksheet '+NS+'><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'
     + '<sheetViews><sheetView workbookViewId="0"'+(RTL_LANGS[lang] ? ' rightToLeft="1"' : '')+'><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
     + '<sheetFormatPr defaultRowHeight="15"/>'
     + '<cols>' + widths.map(function(w, i){ return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'; }).join("") + '</cols>'
-    + '<sheetData>' + rowsXml + '</sheetData></worksheet>';
+    + '<sheetData>' + rowsXml + '</sheetData>'
+    + '<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>'
+    + '<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>';
   var font = '<sz val="11"/><name val="Calibri"/><family val="2"/>', xf = function(a, inner){ return '<xf '+a+' borderId="0" xfId="0"'+(inner ? '>'+inner+'</xf>' : '/>'); };
   var styles = HEAD + '<styleSheet '+NS+'>'
     + '<numFmts count="2"><numFmt numFmtId="164" formatCode="&quot;¥&quot;#,##0"/><numFmt numFmtId="165" formatCode="yyyy\\-mm\\-dd"/></numFmts>'
