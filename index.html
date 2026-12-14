@@ -102,7 +102,8 @@
   .vcost { margin-top:8px; border-top:1px solid #f1f5f9; padding-top:8px; text-align:right; }
   .docbtn { width:100%; display:flex; align-items:center; justify-content:center; gap:8px; border:2px solid #1e293b; background:#fff; color:#1e293b; border-radius:16px; padding:12px; font-size:15px; font-weight:600; cursor:pointer; margin-bottom:16px; font-family:inherit; }
   .docbtn:hover { background:#f8fafc; }
-  .docbtn.xls { border-color:#15803d; color:#166534; margin-top:-8px; }
+  .docbtn.xls { border-color:#15803d; color:#166534; }
+  .docbtn + .docbtn.xls { margin-top:-8px; }   /* PDF のボタンのすぐ下のときは、近づける */
   .docbtn.xls:hover { background:#f0fdf4; }
   /* 仕入れのフォームの、「車のとき」だけの欄（たたんである。押すと開く） */
   .caronly { border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc; padding:0 12px; margin-bottom:16px; }
@@ -1461,8 +1462,9 @@ function render(){
     const vt = vs.reduce((s,v)=>s+Number(v.cost||0),0);
     const sumline = lang!=="ja" ? (vs.length+" "+t("carsUnit")+" ・ "+t("total")) : ("仕入れ "+vs.length+"件 ・ 仕入れ総額");
     html += '<div class="total dark"><div class="l">'+sumline+'</div><div class="n">'+yen(vt)+'</div></div>';
-    if(vs.length){ html += '<button class="docbtn" onclick="makeListPdf(\'purchase\')">'+t("listPdf")+'</button>'
-      + '<button class="docbtn xls" id="xls_purchase" onclick="makeListXlsx(\'purchase\')">'+t("listXlsx")+'</button>'; }
+    // PDF と Excel のボタンは、いつも出す（記録が1つもないときは、押すと、そのことを知らせる）
+    html += '<button class="docbtn" onclick="makeListPdf(\'purchase\')">'+t("listPdf")+'</button>'
+      + '<button class="docbtn xls" id="xls_purchase" onclick="makeListXlsx(\'purchase\')">'+t("listXlsx")+'</button>';
     html += vehicleListHtml(vs);
   } else {
     const list = curList();
@@ -1480,8 +1482,9 @@ function render(){
     html += '</div>';
     const hw = isEst ? t("estWord") : t("records");
     const hl = lang!=="ja" ? (hw+" ("+list.length+")") : (hw+"（"+list.length+"件）");
-    if(!isEst && list.length){ html += '<button class="docbtn" onclick="makeListPdf(\'expense\')">'+t("listPdf")+'</button>'
-      + '<button class="docbtn xls" id="xls_expense" onclick="makeListXlsx(\'expense\')">'+t("listXlsx")+'</button>'; }
+    // 経費: PDF と Excel。見積: Excel（見積書・請求書の PDF は、上のボタン）。その月の記録がなくても、ボタンは出す（押すと、そのことを知らせる）
+    if(!isEst) html += '<button class="docbtn" onclick="makeListPdf(\'expense\')">'+t("listPdf")+'</button>';
+    html += '<button class="docbtn xls" id="xls_'+(isEst ? "estimate" : "expense")+'" onclick="makeListXlsx(\''+(isEst ? "estimate" : "expense")+'\')">'+t("listXlsx")+'</button>';
     html += '<div class="listhead">'+hl+'</div>';
     html += itemListHtml(list, isEst);
   }
@@ -4089,7 +4092,7 @@ function makePdf(){
 function renderDocPreviewOnly(){ const p=document.getElementById("docpaper"); if(p) p.innerHTML = paperHtml(); }
 
 // ====== 一覧（経費・仕入れ）を、PDF と Excel にするための、もとの表 ======
-// kind: "purchase"（仕入れ。全部） / "expense"（経費。いま出している月）
+// kind: "purchase"（仕入れ。全部） / "expense"（経費。いま出している月） / "estimate"（見積。いま出している月。Excel だけ）
 // 列の type: date（日付 "YYYY-MM-DD"） / text（文字） / num（数） / yen（金額。いつも最後の列）
 // 仕入れの「仕入先・グレード・距離」は、1つも入っていなければ、列ごと出さない（車でない人の表が、空の列だらけにならないように）。
 // 「メモ」の列は、Excel だけ（forXlsx）。PDF は、前と同じ列。
@@ -4108,10 +4111,11 @@ function listTable(kind, forXlsx){
       { h:t("thCostL"), type:"yen", get:function(v){ return Number(v.cost)||0; } }
     ];
   } else {
-    title = t("pdfExpTitle") + " - " + monthLabel(ui.y, ui.m);
-    list = (db.expenses||[]).filter(function(e){ return e.date && S(e.date).indexOf(monthKey())===0; }).sort(function(a,b){ return S(a.date).localeCompare(S(b.date)); });
+    var est = (kind==="estimate");   // 見積は、経費と同じ形（日付は「予定日」）
+    title = (est ? t("tabEstimate") : t("pdfExpTitle")) + " - " + monthLabel(ui.y, ui.m);
+    list = ((est ? db.estimates : db.expenses)||[]).filter(function(e){ return e.date && S(e.date).indexOf(monthKey())===0; }).sort(function(a,b){ return S(a.date).localeCompare(S(b.date)); });
     defs = [
-      { h:t("thDate"), type:"date", get:function(e){ return S(e.date); } },
+      { h:(est ? t("fSched") : t("thDate")), type:"date", get:function(e){ return S(e.date); } },
       { h:t("thCatL"), type:"text", get:function(e){ return S(e.category); } },
       { h:t("thMemoL"), type:"text", get:function(e){ return S(e.memo); } },
       { h:t("thAmtL"), type:"yen", get:function(e){ return Number(e.amount)||0; } }
@@ -4260,16 +4264,21 @@ function xlsxFiles(tb){
     { name:"xl/sharedStrings.xml", text: HEAD + '<sst '+NS+' count="'+sstCount+'" uniqueCount="'+sst.length+'">' + sst.map(function(s){ return '<si><t xml:space="preserve">'+s+'</t></si>'; }).join("") + '</sst>' }
   ];
 }
-function listXlsxBlob(kind){ return new Blob(zipStoreParts(xlsxFiles(listTable(kind, true))), { type: XLSX_MIME }); }
+// 保存するものが1つもないときの、知らせの文（仕入れ:「まだ登録がありません」 / 経費・見積:「この月のデータがありません」）
+function listEmptyMsg(kind){ return String(kind==="purchase" ? t("noVehicles") : t("pdfNoData")).replace(/<br\s*\/?>/g, "\n"); }
+var LIST_FILE = { purchase:"shiire_", expense:"keihi_", estimate:"mitsumori_" };
 function makeListXlsx(kind){
   try {
-    var blob = listXlsxBlob(kind), url = URL.createObjectURL(blob), a = document.createElement("a");
-    a.href = url; a.download = (kind==="purchase" ? "shiire_" : "keihi_") + todayStr().split("-").join("") + ".xlsx";
+    var tb = listTable(kind, true);
+    if(!tb.rows.length){ alert(listEmptyMsg(kind)); return; }
+    var blob = new Blob(zipStoreParts(xlsxFiles(tb)), { type: XLSX_MIME }), url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = (LIST_FILE[kind] || "list_") + todayStr().split("-").join("") + ".xlsx";
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function(){ try { URL.revokeObjectURL(url); } catch(_){} }, 4000);
   } catch(e){ alert(t("alXlsxErr")); }
 }
 function makeListPdf(kind){
+  if(!listTable(kind, false).rows.length){ alert(listEmptyMsg(kind)); return; }
   if(!window.html2canvas || !window.jspdf){ alert(t("alPdfNot")); return; }
   var holder = document.createElement("div");
   holder.style.position = "fixed"; holder.style.left = "-9999px"; holder.style.top = "0";
