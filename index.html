@@ -52,7 +52,7 @@
   .suprow:active { background:#f1f5f9; }
   .supico { flex:none; width:46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:24px; line-height:1; background:#f1f5f9; }
   .supico.s-pray { background:#dcfce7; } .supico.s-halal { background:#ffedd5; } .supico.s-market { background:#dbeafe; }
-  .supico.s-schedule { background:#fef9c3; } .supico.s-car { background:#e2e8f0; } .supico.s-advisors { background:#ede9fe; } .supico.s-japan { background:#ccfbf1; }
+  .supico.s-schedule { background:#fef9c3; } .supico.s-car { background:#e2e8f0; } .supico.s-advisors { background:#ede9fe; } .supico.s-japan { background:#ccfbf1; } .supico.s-money { background:#fce7f3; }
   .suptxt { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
   .suptxt b { font-size:16px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
   .suptxt small { font-size:12.5px; line-height:1.45; color:#64748b; overflow-wrap:anywhere; }
@@ -102,6 +102,15 @@
   .vcost { margin-top:8px; border-top:1px solid #f1f5f9; padding-top:8px; text-align:right; }
   .docbtn { width:100%; display:flex; align-items:center; justify-content:center; gap:8px; border:2px solid #1e293b; background:#fff; color:#1e293b; border-radius:16px; padding:12px; font-size:15px; font-weight:600; cursor:pointer; margin-bottom:16px; font-family:inherit; }
   .docbtn:hover { background:#f8fafc; }
+  .docbtn.xls { border-color:#15803d; color:#166534; margin-top:-8px; }
+  .docbtn.xls:hover { background:#f0fdf4; }
+  /* 仕入れのフォームの、「車のとき」だけの欄（たたんである。押すと開く） */
+  .caronly { border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc; padding:0 12px; margin-bottom:16px; }
+  .caronly summary { min-height:46px; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:14px; font-weight:600; color:#475569; list-style:none; }
+  .caronly summary::-webkit-details-marker { display:none; }
+  .caronly summary::after { content:"▾"; margin-inline-start:auto; color:#94a3b8; }
+  .caronly[open] summary::after { content:"▴"; }
+  .caronly[open] summary { margin-bottom:6px; }
   .fab { position:fixed; left:0; right:0; bottom:0; padding:16px; background:linear-gradient(to top,#f1f5f9 60%,transparent); z-index:10; }
   .fabinner { max-width:640px; margin:0 auto; }
   .addbtn { width:100%; display:flex; align-items:center; justify-content:center; gap:8px; border:none; color:#fff; border-radius:16px; padding:16px; font-size:18px; font-weight:600; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.15); font-family:inherit; }
@@ -450,20 +459,20 @@ const L = {
   ja: {
     appTitle:"MUSLIM SUPPORT JAPAN", tabExpense:"経費", tabEstimate:"見積", tabPurchase:"仕入れ",
     total:"合計", scheduled:"支払い予定",
-    makeDoc:"📄 この見積で見積書・請求書を作る", listPdf:"📄 一覧をPDFで保存", pdfExpTitle:"経費一覧", pdfPurTitle:"仕入れ一覧", thDate:"日付", thCatL:"費目", thAmtL:"金額", thMemoL:"メモ", thModelL:"車種", thGradeL:"グレード", thMileageL:"距離", thCostL:"金額", totalL:"合計",
+    makeDoc:"📄 この見積で見積書・請求書を作る", listPdf:"📄 一覧をPDFで保存", pdfExpTitle:"経費一覧", pdfPurTitle:"仕入れ一覧", thDate:"日付", thCatL:"費目", thAmtL:"金額", thMemoL:"メモ", thModelL:"品名", thGradeL:"グレード", thMileageL:"距離", thCostL:"金額", totalL:"合計",
     records:"記録",records:"記録", pdfTabOnly:"経費か仕入れのタブを開いてから押してください。", pdfNoData:"この月のデータがありません。", estWord:"見積",
     noRecords:"まだ記録がありません。<br>下の「＋ 経費を追加」から入れてみてください。",
     noEstimates:"まだ見積がありません。<br>下の「＋ 見積を追加」から入れてみてください。",
     noVehicles:"まだ登録がありません。<br>下の「＋ 仕入れを追加」から入れてみてください。",
     addExpense:"＋ 経費を追加", addEstimate:"＋ 見積を追加", addPurchase:"＋ 仕入れを追加",
     paid:"✓ 支払った → 経費に移す",
-    purchasedCars:"仕入れた車", carsUnit:"台",
+    purchasedCars:"仕入れたもの", carsUnit:"件",
     fDate:"日付", fSched:"予定日", fCategory:"費目", fAmount:"金額", fMemo:"メモ（任意）",
-    fPurDate:"仕入れ日", fModel:"車種", fGrade:"グレード", fMileage:"走行距離（km）", fCost:"仕入れ金額",
+    fPurDate:"仕入れ日", fModel:"品名", fGrade:"グレード", fMileage:"走行距離（km）", fCost:"仕入れ金額",
     saveExpense:"この内容で記録する", saveEstimate:"この見積を記録する", savePurchase:"この仕入れを記録する",
     titleAddExpense:"経費を追加", titleAddEstimate:"見積を追加", titleAddPurchase:"仕入れを追加",
-    phMemo:"例：タイヤ交換、オイル など", phCat:"例：保険、駐車場、部品 など", alCat:"費目を入れてください。", phModel:"例：ハイエース", phGrade:"例：スーパーGL",
-    phMileage:"例：82000", phMemoCar:"例：色シルバー、修復歴なし など",
+    phMemo:"例：タイヤ交換、オイル など", phCat:"例：仕入れ、交通費、家賃、電気代 など", alCat:"費目を入れてください。", phModel:"例：商品の名前、車の名前 など", phGrade:"例：スーパーGL",
+    phMileage:"例：82000", phMemoCar:"例：数、色、状態 など", phMemoExp:"例：何に使ったか など", fFrom:"仕入先（任意）", phFrom:"例：お店や会社の名前", thFromL:"仕入先", carOnly:"🚗 車のとき（書かなくてもよい）", listXlsx:"📊 一覧をExcelで保存", alXlsxErr:"Excelの作成でエラーが出ました。もう一度お試しください。",
     docTitle:"書類を作る", quote:"見積書", invoice:"請求書",
     to:"宛先（相手の名前）", phTo:"例：山田自動車 様",
     from:"発行元（あなたの情報）", phFromName:"お店・会社の名前", phFromAddr:"住所", phFromTel:"電話番号",
@@ -479,7 +488,7 @@ const L = {
     subtotal:"小計", tax:"消費税（10%）", totalRow:"合計",
     dueP:"お支払期限：", bankP:"お振込先：", noteP:"備考：",
     loading:"読み込み中…",
-    alAmount:"金額を入れてください。", alModel:"車種を入れてください。",
+    alAmount:"金額を入れてください。", alModel:"品名を入れてください。",
     alPdfNot:"PDFの準備ができませんでした。ネットにつないだ状態で、もう一度お試しください。",
     alPdfErr:"PDF作成でエラーが出ました。もう一度お試しください。",
     login:"ログイン", logout:"ログアウト", loginId:"ID", loginPass:"合言葉",
@@ -499,20 +508,20 @@ const L = {
   en: {
     appTitle:"MUSLIM SUPPORT JAPAN", tabExpense:"Expenses", tabEstimate:"Estimates", tabPurchase:"Purchases",
     total:"Total", scheduled:"Scheduled",
-    makeDoc:"📄 Create quote / invoice from these", listPdf:"📄 Save list as PDF", pdfExpTitle:"Expense list", pdfPurTitle:"Purchase list", thDate:"Date", thCatL:"Category", thAmtL:"Amount", thMemoL:"Memo", thModelL:"Model", thGradeL:"Grade", thMileageL:"Mileage", thCostL:"Amount", totalL:"Total",
+    makeDoc:"📄 Create quote / invoice from these", listPdf:"📄 Save list as PDF", pdfExpTitle:"Expense list", pdfPurTitle:"Purchase list", thDate:"Date", thCatL:"Category", thAmtL:"Amount", thMemoL:"Memo", thModelL:"Item", thGradeL:"Grade", thMileageL:"Mileage", thCostL:"Amount", totalL:"Total",
     records:"Records",records:"Records", pdfTabOnly:"Open the Expenses or Purchases tab first.", pdfNoData:"No data for this month.", estWord:"Estimates",
     noRecords:"No records yet.<br>Use the + button below to add one.",
     noEstimates:"No estimates yet.<br>Use the + button below to add one.",
-    noVehicles:"No cars yet.<br>Use the + button below to add one.",
+    noVehicles:"No purchases yet.<br>Use the + button below to add one.",
     addExpense:"+ Add expense", addEstimate:"+ Add estimate", addPurchase:"+ Add purchase",
     paid:"✓ Paid → move to Expenses",
-    purchasedCars:"Purchased cars", carsUnit:"cars",
+    purchasedCars:"Purchased items", carsUnit:"items",
     fDate:"Date", fSched:"Scheduled date", fCategory:"Category", fAmount:"Amount", fMemo:"Memo (optional)",
-    fPurDate:"Purchase date", fModel:"Model", fGrade:"Grade", fMileage:"Mileage (km)", fCost:"Cost",
+    fPurDate:"Purchase date", fModel:"Item name", fGrade:"Grade", fMileage:"Mileage (km)", fCost:"Cost",
     saveExpense:"Save", saveEstimate:"Save estimate", savePurchase:"Save purchase",
     titleAddExpense:"Add expense", titleAddEstimate:"Add estimate", titleAddPurchase:"Add purchase",
-    phMemo:"e.g. tire change, oil", phCat:"e.g. insurance, parking, parts", alCat:"Please enter a category.", phModel:"e.g. Hiace", phGrade:"e.g. Super GL",
-    phMileage:"e.g. 82000", phMemoCar:"e.g. silver, no accident history",
+    phMemo:"e.g. tire change, oil", phCat:"e.g. supplies, transport, rent, utilities", alCat:"Please enter a category.", phModel:"e.g. product name, car model", phGrade:"e.g. Super GL",
+    phMileage:"e.g. 82000", phMemoCar:"e.g. quantity, color, condition", phMemoExp:"e.g. what it was for", fFrom:"Supplier (optional)", phFrom:"e.g. shop or company name", thFromL:"Supplier", carOnly:"🚗 For cars (optional)", listXlsx:"📊 Save list as Excel", alXlsxErr:"Excel creation failed. Please try again.",
     docTitle:"Create document", quote:"Quotation", invoice:"Invoice",
     to:"To (customer name)", phTo:"e.g. Yamada Motors",
     from:"From (your info)", phFromName:"Shop / company name", phFromAddr:"Address", phFromTel:"Phone",
@@ -528,7 +537,7 @@ const L = {
     subtotal:"Subtotal", tax:"Tax (10%)", totalRow:"Total",
     dueP:"Due date: ", bankP:"Bank transfer to: ", noteP:"Note: ",
     loading:"Loading…",
-    alAmount:"Please enter an amount.", alModel:"Please enter a model.",
+    alAmount:"Please enter an amount.", alModel:"Please enter an item name.",
     alPdfNot:"PDF is not ready. Please connect to the internet and try again.",
     alPdfErr:"PDF creation failed. Please try again.",
     login:"Log in", logout:"Log out", loginId:"ID", loginPass:"Password",
@@ -548,20 +557,20 @@ const L = {
   ar:{
     appTitle:"MUSLIM SUPPORT JAPAN", tabExpense:"المصروفات", tabEstimate:"عروض الأسعار", tabPurchase:"المشتريات",
     total:"الإجمالي", scheduled:"المجدول",
-    makeDoc:"📄 إنشاء عرض سعر / فاتورة", listPdf:"📄 حفظ القائمة PDF", pdfExpTitle:"قائمة المصروفات", pdfPurTitle:"قائمة المشتريات", thDate:"التاريخ", thCatL:"الفئة", thAmtL:"المبلغ", thMemoL:"ملاحظة", thModelL:"الموديل", thGradeL:"الفئة", thMileageL:"المسافة", thCostL:"المبلغ", totalL:"الإجمالي",
+    makeDoc:"📄 إنشاء عرض سعر / فاتورة", listPdf:"📄 حفظ القائمة PDF", pdfExpTitle:"قائمة المصروفات", pdfPurTitle:"قائمة المشتريات", thDate:"التاريخ", thCatL:"الفئة", thAmtL:"المبلغ", thMemoL:"ملاحظة", thModelL:"الصنف", thGradeL:"الفئة", thMileageL:"المسافة", thCostL:"المبلغ", totalL:"الإجمالي",
     records:"السجلات",records:"السجلات", pdfTabOnly:"افتح علامة التبويب المصروفات أو المشتريات أولاً.", pdfNoData:"لا توجد بيانات لهذا الشهر.", estWord:"عروض الأسعار",
     noRecords:"لا توجد سجلات بعد.<br>استخدم زر + بالأسفل للإضافة.",
     noEstimates:"لا توجد عروض أسعار بعد.<br>استخدم زر + بالأسفل للإضافة.",
-    noVehicles:"لا توجد سيارات بعد.<br>استخدم زر + بالأسفل للإضافة.",
-    addExpense:"+ إضافة مصروف", addEstimate:"+ إضافة عرض سعر", addPurchase:"+ إضافة سيارة",
+    noVehicles:"لا توجد مشتريات بعد.<br>استخدم زر + بالأسفل للإضافة.",
+    addExpense:"+ إضافة مصروف", addEstimate:"+ إضافة عرض سعر", addPurchase:"+ إضافة عملية شراء",
     paid:"✓ تم الدفع ← نقل إلى المصروفات",
-    purchasedCars:"السيارات المشتراة", carsUnit:"سيارة",
+    purchasedCars:"الأصناف المشتراة", carsUnit:"عنصر",
     fDate:"التاريخ", fSched:"التاريخ المجدول", fCategory:"الفئة", fAmount:"المبلغ", fMemo:"ملاحظة (اختياري)",
-    fPurDate:"تاريخ الشراء", fModel:"الطراز", fGrade:"الفئة", fMileage:"المسافة (كم)", fCost:"التكلفة",
-    saveExpense:"حفظ", saveEstimate:"حفظ عرض السعر", savePurchase:"حفظ السيارة",
-    titleAddExpense:"إضافة مصروف", titleAddEstimate:"إضافة عرض سعر", titleAddPurchase:"إضافة سيارة",
-    phMemo:"مثال: تغيير الإطارات", phCat:"مثال: تأمين، موقف", alCat:"يرجى إدخال الفئة.", phModel:"مثال: Hiace", phGrade:"مثال: Super GL",
-    phMileage:"مثال: 82000", phMemoCar:"مثال: فضي، بدون حوادث",
+    fPurDate:"تاريخ الشراء", fModel:"اسم الصنف", fGrade:"الفئة", fMileage:"المسافة (كم)", fCost:"التكلفة",
+    saveExpense:"حفظ", saveEstimate:"حفظ عرض السعر", savePurchase:"حفظ عملية الشراء",
+    titleAddExpense:"إضافة مصروف", titleAddEstimate:"إضافة عرض سعر", titleAddPurchase:"إضافة عملية شراء",
+    phMemo:"مثال: تغيير الإطارات", phCat:"مثال: مستلزمات، مواصلات، إيجار", alCat:"يرجى إدخال الفئة.", phModel:"مثال: اسم المنتج، طراز السيارة", phGrade:"مثال: Super GL",
+    phMileage:"مثال: 82000", phMemoCar:"مثال: الكمية، اللون، الحالة", phMemoExp:"مثال: سبب الصرف", fFrom:"المورّد (اختياري)", phFrom:"مثال: اسم المتجر أو الشركة", thFromL:"المورّد", carOnly:"🚗 للسيارات (اختياري)", listXlsx:"📊 حفظ القائمة Excel", alXlsxErr:"فشل إنشاء Excel. حاول مرة أخرى.",
     docTitle:"إنشاء مستند", quote:"عرض سعر", invoice:"فاتورة",
     to:"إلى (اسم العميل)", phTo:"مثال: Yamada Motors",
     from:"من (بياناتك)", phFromName:"اسم المتجر / الشركة", phFromAddr:"العنوان", phFromTel:"الهاتف",
@@ -577,7 +586,7 @@ const L = {
     subtotal:"", tax:"", totalRow:"",
     dueP:"", bankP:"", noteP:"",
     loading:"جاري التحميل…",
-    alAmount:"يرجى إدخال المبلغ.", alModel:"يرجى إدخال الطراز.",
+    alAmount:"يرجى إدخال المبلغ.", alModel:"يرجى إدخال اسم الصنف.",
     alPdfNot:"PDF غير جاهز. يرجى الاتصال بالإنترنت والمحاولة مرة أخرى.",
     alPdfErr:"فشل إنشاء PDF. حاول مرة أخرى.",
     login:"تسجيل الدخول", logout:"خروج", loginId:"المعرف", loginPass:"كلمة السر",
@@ -597,20 +606,20 @@ const L = {
   ur:{
     appTitle:"MUSLIM SUPPORT JAPAN", tabExpense:"اخراجات", tabEstimate:"تخمینہ", tabPurchase:"خریداری",
     total:"کل", scheduled:"طے شدہ",
-    makeDoc:"📄 کوٹیشن / انوائس بنائیں", listPdf:"📄 فہرست PDF محفوظ کریں", pdfExpTitle:"اخراجات کی فہرست", pdfPurTitle:"خریداری کی فہرست", thDate:"تاریخ", thCatL:"قسم", thAmtL:"رقم", thMemoL:"نوٹ", thModelL:"ماڈل", thGradeL:"گریڈ", thMileageL:"مائلیج", thCostL:"رقم", totalL:"کل",
+    makeDoc:"📄 کوٹیشن / انوائس بنائیں", listPdf:"📄 فہرست PDF محفوظ کریں", pdfExpTitle:"اخراجات کی فہرست", pdfPurTitle:"خریداری کی فہرست", thDate:"تاریخ", thCatL:"قسم", thAmtL:"رقم", thMemoL:"نوٹ", thModelL:"چیز", thGradeL:"گریڈ", thMileageL:"مائلیج", thCostL:"رقم", totalL:"کل",
     records:"ریکارڈز",records:"ریکارڈز", pdfTabOnly:"پہلے اخراجات یا خریداری کا ٹیب کھولیں۔", pdfNoData:"اس مہینے کا ڈیٹا نہیں۔", estWord:"تخمینہ",
     noRecords:"ابھی کوئی ریکارڈ نہیں۔<br>نیچے + بٹن سے شامل کریں۔",
     noEstimates:"ابھی کوئی تخمینہ نہیں۔<br>نیچے + بٹن سے شامل کریں۔",
-    noVehicles:"ابھی کوئی گاڑی نہیں۔<br>نیچے + بٹن سے شامل کریں۔",
-    addExpense:"+ اخراجات شامل کریں", addEstimate:"+ تخمینہ شامل کریں", addPurchase:"+ گاڑی شامل کریں",
+    noVehicles:"ابھی کوئی خریداری نہیں۔<br>نیچے + بٹن سے شامل کریں۔",
+    addExpense:"+ اخراجات شامل کریں", addEstimate:"+ تخمینہ شامل کریں", addPurchase:"+ خریداری شامل کریں",
     paid:"✓ ادا ہو گیا ← اخراجات میں منتقل کریں",
-    purchasedCars:"خریدی گئی گاڑیاں", carsUnit:"گاڑیاں",
+    purchasedCars:"خریدی گئی چیزیں", carsUnit:"چیزیں",
     fDate:"تاریخ", fSched:"طے شدہ تاریخ", fCategory:"قسم", fAmount:"رقم", fMemo:"نوٹ (اختیاری)",
-    fPurDate:"خریداری کی تاریخ", fModel:"ماڈل", fGrade:"گریڈ", fMileage:"مائلیج (کلومیٹر)", fCost:"لاگت",
-    saveExpense:"محفوظ کریں", saveEstimate:"تخمینہ محفوظ کریں", savePurchase:"گاڑی محفوظ کریں",
-    titleAddExpense:"اخراجات شامل کریں", titleAddEstimate:"تخمینہ شامل کریں", titleAddPurchase:"گاڑی شامل کریں",
-    phMemo:"مثلاً: ٹائر کی تبدیلی", phCat:"مثلاً: انشورنس، پارکنگ", alCat:"براہ کرم قسم درج کریں۔", phModel:"مثلاً: Hiace", phGrade:"مثلاً: Super GL",
-    phMileage:"مثلاً: 82000", phMemoCar:"مثلاً: چاندی رنگ، بغیر حادثہ",
+    fPurDate:"خریداری کی تاریخ", fModel:"چیز کا نام", fGrade:"گریڈ", fMileage:"مائلیج (کلومیٹر)", fCost:"لاگت",
+    saveExpense:"محفوظ کریں", saveEstimate:"تخمینہ محفوظ کریں", savePurchase:"خریداری محفوظ کریں",
+    titleAddExpense:"اخراجات شامل کریں", titleAddEstimate:"تخمینہ شامل کریں", titleAddPurchase:"خریداری شامل کریں",
+    phMemo:"مثلاً: ٹائر کی تبدیلی", phCat:"مثلاً: سامان، سفر، کرایہ", alCat:"براہ کرم قسم درج کریں۔", phModel:"مثلاً: چیز کا نام، گاڑی کا ماڈل", phGrade:"مثلاً: Super GL",
+    phMileage:"مثلاً: 82000", phMemoCar:"مثلاً: تعداد، رنگ، حالت", phMemoExp:"مثلاً: کس کام کے لیے", fFrom:"سپلائر (اختیاری)", phFrom:"مثلاً: دکان یا کمپنی کا نام", thFromL:"سپلائر", carOnly:"🚗 گاڑی کے لیے (اختیاری)", listXlsx:"📊 فہرست Excel محفوظ کریں", alXlsxErr:"Excel بنانے میں ناکامی۔ دوبارہ کوشش کریں۔",
     docTitle:"دستاویز بنائیں", quote:"کوٹیشن", invoice:"انوائس",
     to:"بنام (گاہک کا نام)", phTo:"مثلاً: Yamada Motors",
     from:"منجانب (آپ کی معلومات)", phFromName:"دکان / کمپنی کا نام", phFromAddr:"پتہ", phFromTel:"فون",
@@ -626,7 +635,7 @@ const L = {
     subtotal:"", tax:"", totalRow:"",
     dueP:"", bankP:"", noteP:"",
     loading:"لوڈ ہو رہا ہے…",
-    alAmount:"براہ کرم رقم درج کریں۔", alModel:"براہ کرم ماڈل درج کریں۔",
+    alAmount:"براہ کرم رقم درج کریں۔", alModel:"براہ کرم چیز کا نام درج کریں۔",
     alPdfNot:"PDF تیار نہیں۔ انٹرنیٹ سے جڑ کر دوبارہ کوشش کریں۔",
     alPdfErr:"PDF بنانے میں ناکامی۔ دوبارہ کوشش کریں۔",
     login:"لاگ ان", logout:"لاگ آؤٹ", loginId:"آئی ڈی", loginPass:"پاس ورڈ",
@@ -1450,9 +1459,10 @@ function render(){
   } else if(isPur){
     const vs = [...db.vehicles].sort((a,b)=>b.date.localeCompare(a.date));
     const vt = vs.reduce((s,v)=>s+Number(v.cost||0),0);
-    const sumline = lang!=="ja" ? (vs.length+" "+t("carsUnit")+" ・ "+t("total")) : ("仕入れ "+vs.length+"台 ・ 仕入れ総額");
+    const sumline = lang!=="ja" ? (vs.length+" "+t("carsUnit")+" ・ "+t("total")) : ("仕入れ "+vs.length+"件 ・ 仕入れ総額");
     html += '<div class="total dark"><div class="l">'+sumline+'</div><div class="n">'+yen(vt)+'</div></div>';
-    if(vs.length){ html += '<button class="docbtn" onclick="makeListPdf(\'purchase\')">'+t("listPdf")+'</button>'; }
+    if(vs.length){ html += '<button class="docbtn" onclick="makeListPdf(\'purchase\')">'+t("listPdf")+'</button>'
+      + '<button class="docbtn xls" id="xls_purchase" onclick="makeListXlsx(\'purchase\')">'+t("listXlsx")+'</button>'; }
     html += vehicleListHtml(vs);
   } else {
     const list = curList();
@@ -1470,7 +1480,8 @@ function render(){
     html += '</div>';
     const hw = isEst ? t("estWord") : t("records");
     const hl = lang!=="ja" ? (hw+" ("+list.length+")") : (hw+"（"+list.length+"件）");
-    if(!isEst && list.length){ html += '<button class="docbtn" onclick="makeListPdf(\'expense\')">'+t("listPdf")+'</button>'; }
+    if(!isEst && list.length){ html += '<button class="docbtn" onclick="makeListPdf(\'expense\')">'+t("listPdf")+'</button>'
+      + '<button class="docbtn xls" id="xls_expense" onclick="makeListXlsx(\'expense\')">'+t("listXlsx")+'</button>'; }
     html += '<div class="listhead">'+hl+'</div>';
     html += itemListHtml(list, isEst);
   }
@@ -1499,13 +1510,15 @@ function render(){
 }
 
 // ====== タブのメニュー（ボタン1つにまとめる） ======
-// メニューに出すのは、TAB_DEFS の7つ。「イスラム生活」（前の名前は「お祈り・モスク」）・「自動車」・「日本留学」は、いくつかのページをまとめた入口（TAB_GROUPS）。
+// メニューに出すのは、TAB_DEFS の8つ。「イスラム生活」（前の名前は「お祈り・モスク」）・「経費」・「自動車」・「日本留学」は、いくつかのページをまとめた入口（TAB_GROUPS）。
+// 「経費」（money）の中は、3つのページ: 経費（expense）・仕入れ（purchase）・見積（estimate）。前は「自動車」の中にあった。車の仕事でない人も、使える。
 // 「日本留学」（japan。前の名前は「留学・学校」）の中は、2つのページ: 学校の案内（study）と、留学紹介（apply。前の名前は「留学生の応募」。前は、メニューの8つ目だった）。
-var TAB_DEFS = [["pray","tabPray"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["car","tabCar"],["advisors","tabAdvisors"],["japan","tabJapan"]];
+var TAB_DEFS = [["pray","tabPray"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["money","tabExpense"],["car","tabCar"],["advisors","tabAdvisors"],["japan","tabJapan"]];
 function tabDefs(){ return TAB_DEFS; }
 var TAB_GROUPS = {
   pray: [["mosque","tabMosque"]],
-  car:  [["rikuun","tabRikuun"],["purchase","tabPurchase"],["expense","tabExpense"],["estimate","tabEstimate"],["parts","tabParts"]],
+  money: [["expense","tabExpense"],["purchase","tabPurchase"],["estimate","tabEstimate"]],
+  car:  [["rikuun","tabRikuun"],["parts","tabParts"]],
   japan: [["study","tabStudy"],["apply","tabApply"]]
 };
 // islam: メニューの1つ目（お祈りの時間・モスク・ラマダンのページ）の名前。前の名前は「お祈り・モスク」
@@ -1514,9 +1527,9 @@ Object.keys(MENUL).forEach(function(k){ if(L[k]){ L[k].menuLabel = MENUL[k].menu
 // 「TOPページへ戻る」。TOP は、アプリを開いたときの最初のページ（「モスク」のボタンと、メモ帳）。
 // お祈りの時間・場所・天気は、「モスク」のページ（PRAY_TAB）に、モスクの一覧といっしょに出す。
 var HOME_TAB = "prayer", PRAY_TAB = "mosque";
-// TOP に出す、「サポートメニュー」の一覧（メニューの7つを、絵と、ひとことの説明つきで、ならべる）。
+// TOP に出す、「サポートメニュー」の一覧（メニューの8つを、絵と、ひとことの説明つきで、ならべる）。
 // 説明は、もう ある言葉を つないで作る（新しい翻訳を、ふやさないため）。
-var SUP_ICO = { pray:"🕌", halal:"🍛", market:"🛒", schedule:"📅", car:"🚗", advisors:"💼", japan:"🎓" };
+var SUP_ICO = { pray:"🕌", halal:"🍛", market:"🛒", schedule:"📅", money:"🧾", car:"🚗", advisors:"💼", japan:"🎓" };
 function supSub(key){
   var sep = (lang==="ja") ? "・" : " · ";
   function w(T, k){ var o = T[lang] || T.en; return (o && o[k]) ? o[k] : ((T.en && T.en[k]) || ""); }
@@ -1524,7 +1537,7 @@ function supSub(key){
   if(key==="pray") a = [t("prayerTitle"), t("tabMosque"), w(RMDL, "name")];
   else if(key==="halal") a = [w(HLL, "kindRest"), w(HLL, "kindShop")];
   else if(key==="market") a = [t("tabCar"), t("tabParts"), w(MKT_KIND_L, "appliance")];
-  else if(key==="car") a = TAB_GROUPS.car.map(function(x){ return t(x[1]); });
+  else if(key==="car" || key==="money") a = TAB_GROUPS[key].map(function(x){ return t(x[1]); });   // 中のページの名前
   else if(key==="advisors") a = [(w(ADVL, "kind") || {}).other || ""];
   else if(key==="japan") a = [w(STUL, "guide"), w(APPL, "tab")];   // 中の2つのページの名前
   return a.filter(function(x){ return !!x; }).join(sep);
@@ -3849,15 +3862,16 @@ function itemListHtml(list, isEst){
 }
 
 function vehicleListHtml(vs){
-  const hl = lang!=="ja" ? (t("purchasedCars")+" ("+vs.length+")") : (t("purchasedCars")+"（"+vs.length+"台）");
+  const hl = lang!=="ja" ? (t("purchasedCars")+" ("+vs.length+")") : (t("purchasedCars")+"（"+vs.length+"件）");
   let h = '<div class="listhead">'+hl+'</div>';
   if(vs.length===0){ return h + '<div class="empty">'+t("noVehicles")+'</div>'; }
   vs.forEach(v=>{
+    // 仕入先（from）と、走行距離は、入れてあるときだけ出す（車でない仕入れには、距離がない）
     h += '<div class="vcard"><div class="vtop">'
       + '<div><div class="vmodel">'+esc(v.model)+'</div>'
       + (v.grade? '<div class="vgrade">'+esc(v.grade)+'</div>':'')+'</div>'
       + '<button class="del" onclick="removeVehicle('+v.id+')">🗑</button></div>'
-      + '<div class="vmeta"><span>📏 '+kmf(v.mileage)+'</span><span>'+mmdd(v.date)+'</span></div>'
+      + '<div class="vmeta">'+(v.from ? '<span class="vfrom">🏪 '+esc(v.from)+'</span>' : '')+(Number(v.mileage)>0 ? '<span>📏 '+kmf(v.mileage)+'</span>' : '')+'<span>'+mmdd(v.date)+'</span></div>'
       + '<div class="vcost"><span style="font-size:18px;font-weight:700;">'+yen(v.cost)+'</span></div>'
       + (v.memo? '<div class="memo" style="white-space:normal;margin-top:4px;">'+esc(v.memo)+'</div>':'')
       + photoThumbsHtml(v.photos)
@@ -3890,7 +3904,7 @@ function openForm(){
     + '<label>'+(isEst?t("fSched"):t("fDate"))+'</label><input type="date" id="f_date" value="'+todayStr()+'">'
     + '<label>'+t("fCategory")+'</label><input type="text" id="f_cat" placeholder="'+esc(t("phCat"))+'">'
     + '<label>'+t("fAmount")+'</label><div class="yeninput"><span>¥</span><input type="number" inputmode="numeric" id="f_amount" placeholder="0"></div>'
-    + '<label>'+t("fMemo")+'</label><input type="text" id="f_memo" placeholder="'+esc(t("phMemo"))+'">'
+    + '<label>'+t("fMemo")+'</label><input type="text" id="f_memo" placeholder="'+esc(t("phMemoExp"))+'">'
     + '<button class="submit '+(isEst?"indigo":"dark")+'" onclick="submitItem()">'+(isEst?t("saveEstimate"):t("saveExpense"))+'</button>'
     + '</div></div>';
   openModal(html);
@@ -3910,16 +3924,21 @@ function submitItem(){
 }
 
 // ====== 仕入れフォーム ======
+// だれでも使える形: 品名（model）・仕入先（from）・金額・メモ。グレードと走行距離は、車のときだけの欄（たたんである。書かなくてもよい）。
+// 記録の入れ物は、前と同じ db.vehicles（前に入れた車の記録は、そのまま出る）。
 function openVForm(){
   vformPhotos=[];
   const html = '<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
     + '<div class="sheethead"><h2>'+t("titleAddPurchase")+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
-    + '<label>'+t("fPurDate")+'</label><input type="date" id="v_date" value="'+todayStr()+'">'
-    + '<label>'+t("fModel")+'</label><input type="text" id="v_model" placeholder="'+esc(t("phModel"))+'">'
-    + '<label>'+t("fGrade")+'</label><input type="text" id="v_grade" placeholder="'+esc(t("phGrade"))+'">'
-    + '<label>'+t("fMileage")+'</label><input type="number" inputmode="numeric" id="v_mileage" placeholder="'+esc(t("phMileage"))+'">'
-    + '<label>'+t("fCost")+'</label><div class="yeninput"><span>¥</span><input type="number" inputmode="numeric" id="v_cost" placeholder="0"></div>'
-    + '<label>'+t("fMemo")+'</label><input type="text" id="v_memo" placeholder="'+esc(t("phMemoCar"))+'">'
+    + '<label for="v_date">'+t("fPurDate")+'</label><input type="date" id="v_date" value="'+todayStr()+'">'
+    + '<label for="v_model">'+t("fModel")+'</label><input type="text" id="v_model" maxlength="120" placeholder="'+esc(t("phModel"))+'">'
+    + '<label for="v_from">'+t("fFrom")+'</label><input type="text" id="v_from" maxlength="120" placeholder="'+esc(t("phFrom"))+'">'
+    + '<label for="v_cost">'+t("fCost")+'</label><div class="yeninput"><span>¥</span><input type="number" inputmode="numeric" id="v_cost" placeholder="0"></div>'
+    + '<label for="v_memo">'+t("fMemo")+'</label><input type="text" id="v_memo" placeholder="'+esc(t("phMemoCar"))+'">'
+    + '<details class="caronly" id="v_caronly"><summary>'+esc(t("carOnly"))+'</summary>'
+    + '<label for="v_grade">'+t("fGrade")+'</label><input type="text" id="v_grade" placeholder="'+esc(t("phGrade"))+'">'
+    + '<label for="v_mileage">'+t("fMileage")+'</label><input type="number" inputmode="numeric" id="v_mileage" placeholder="'+esc(t("phMileage"))+'">'
+    + '</details>'
     + '<label>'+t("photo")+'</label><div id="vphotos"></div>'
     + '<label class="addrow" style="cursor:pointer;display:block;text-align:center;">'+t("addPhoto")+'<input type="file" accept="image/*" style="display:none;" onchange="onPickPhoto(this,\'v\')"></label>'
     + '<button class="submit dark" onclick="submitVehicle()">'+t("savePurchase")+'</button>'
@@ -3929,13 +3948,16 @@ function openVForm(){
 function submitVehicle(){
   const model = document.getElementById("v_model").value.trim();
   if(!model){ alert(t("alModel")); return; }
-  db.vehicles.push({
+  const from = document.getElementById("v_from").value.trim();
+  const rec = {
     id:Date.now(), date:document.getElementById("v_date").value, model:model,
     grade:document.getElementById("v_grade").value.trim(),
     mileage:Number(document.getElementById("v_mileage").value)||0,
     cost:Number(document.getElementById("v_cost").value)||0,
     memo:document.getElementById("v_memo").value.trim(), photos:vformPhotos
-  });
+  };
+  if(from) rec.from = from;   // 仕入先は、入れたときだけ持つ
+  db.vehicles.push(rec);
   save(); closeModal(); render();
 }
 
@@ -4066,34 +4088,183 @@ function makePdf(){
 
 function renderDocPreviewOnly(){ const p=document.getElementById("docpaper"); if(p) p.innerHTML = paperHtml(); }
 
-function listPaperHtml(kind){
-  var rows = "", title = "", head = "", total = 0, when = "";
+// ====== 一覧（経費・仕入れ）を、PDF と Excel にするための、もとの表 ======
+// kind: "purchase"（仕入れ。全部） / "expense"（経費。いま出している月）
+// 列の type: date（日付 "YYYY-MM-DD"） / text（文字） / num（数） / yen（金額。いつも最後の列）
+// 仕入れの「仕入先・グレード・距離」は、1つも入っていなければ、列ごと出さない（車でない人の表が、空の列だらけにならないように）。
+// 「メモ」の列は、Excel だけ（forXlsx）。PDF は、前と同じ列。
+function listTable(kind, forXlsx){
+  var S = function(x){ return (x==null) ? "" : String(x); }, defs, list, title;
   if(kind==="purchase"){
     title = t("pdfPurTitle");
-    var vs = [...(db.vehicles||[])].sort((a,b)=>b.date.localeCompare(a.date));
-    head = '<tr><th>'+t("thDate")+'</th><th>'+t("thModelL")+'</th><th>'+t("thGradeL")+'</th><th>'+t("thMileageL")+'</th><th class="r">'+t("thCostL")+'</th></tr>';
-    vs.forEach(function(v){
-      total += Number(v.cost||0);
-      rows += '<tr><td>'+esc(mmdd(v.date))+'</td><td>'+esc(v.model||"")+'</td><td>'+esc(v.grade||"")+'</td><td>'+esc(v.mileage||"")+'</td><td class="r">'+yen(v.cost||0)+'</td></tr>';
-    });
+    list = (db.vehicles||[]).slice().sort(function(a,b){ return S(b.date).localeCompare(S(a.date)); });
+    defs = [
+      { h:t("thDate"), type:"date", get:function(v){ return S(v.date); } },
+      { h:t("thModelL"), type:"text", get:function(v){ return S(v.model); } },
+      { h:t("thFromL"), type:"text", opt:1, get:function(v){ return S(v.from); } },
+      { h:t("thGradeL"), type:"text", opt:1, get:function(v){ return S(v.grade); } },
+      { h:t("thMileageL"), type:"num", opt:1, get:function(v){ return Number(v.mileage)||0; } },
+      { h:t("thMemoL"), type:"text", opt:1, xlsx:1, get:function(v){ return S(v.memo); } },
+      { h:t("thCostL"), type:"yen", get:function(v){ return Number(v.cost)||0; } }
+    ];
   } else {
     title = t("pdfExpTitle") + " - " + monthLabel(ui.y, ui.m);
-    var list = (db.expenses||[]).filter(e=>e.date && e.date.startsWith(monthKey())).sort((a,b)=>a.date.localeCompare(b.date));
-    head = '<tr><th>'+t("thDate")+'</th><th>'+t("thCatL")+'</th><th>'+t("thMemoL")+'</th><th class="r">'+t("thAmtL")+'</th></tr>';
-    list.forEach(function(e){
-      total += Number(e.amount||0);
-      rows += '<tr><td>'+esc(mmdd(e.date))+'</td><td>'+esc(e.category||"")+'</td><td>'+esc(e.memo||"")+'</td><td class="r">'+yen(e.amount||0)+'</td></tr>';
-    });
+    list = (db.expenses||[]).filter(function(e){ return e.date && S(e.date).indexOf(monthKey())===0; }).sort(function(a,b){ return S(a.date).localeCompare(S(b.date)); });
+    defs = [
+      { h:t("thDate"), type:"date", get:function(e){ return S(e.date); } },
+      { h:t("thCatL"), type:"text", get:function(e){ return S(e.category); } },
+      { h:t("thMemoL"), type:"text", get:function(e){ return S(e.memo); } },
+      { h:t("thAmtL"), type:"yen", get:function(e){ return Number(e.amount)||0; } }
+    ];
   }
-  var colspan = (kind==="purchase") ? 4 : 3;
+  var cols = defs.filter(function(c){
+    if(c.xlsx && !forXlsx) return false;
+    return !c.opt || list.some(function(r){ return !!c.get(r); });
+  });
+  var total = 0, rows = list.map(function(r){ return cols.map(function(c){ var x = c.get(r); if(c.type==="yen") total += x; return x; }); });
+  return { title:title, cols:cols, rows:rows, total:total };
+}
+function listPaperHtml(kind){
+  var tb = listTable(kind, false), n = tb.cols.length;
+  var head = '<tr>' + tb.cols.map(function(c){ return '<th'+(c.type==="yen" ? ' class="r"' : '')+'>'+esc(c.h)+'</th>'; }).join("") + '</tr>';
+  var rows = tb.rows.map(function(r){
+    return '<tr>' + r.map(function(x, i){
+      var ty = tb.cols[i].type;
+      if(ty==="yen") return '<td class="r">'+yen(x)+'</td>';
+      if(ty==="date") return '<td>'+esc(mmdd(x))+'</td>';
+      if(ty==="num") return '<td>'+esc(x || "")+'</td>';
+      return '<td>'+esc(x)+'</td>';
+    }).join("") + '</tr>';
+  }).join("");
   return '<div class="sheetpaper" dir="ltr" style="padding:24px;">'
-    + '<h2 style="margin:0 0 4px;font-size:20px;">'+esc(title)+'</h2>'
-    + '<div style="font-size:12px;color:#64748b;margin-bottom:14px;">SHEER LLC</div>'
+    + '<h2 style="margin:0 0 14px;font-size:20px;">'+esc(tb.title)+'</h2>'
     + '<table style="width:100%;border-collapse:collapse;font-size:13px;">'
     + '<thead style="background:#1e293b;color:#fff;">'+head+'</thead>'
-    + '<tbody>'+ (rows||'<tr><td colspan="'+(colspan+1)+'" style="text-align:center;padding:20px;color:#94a3b8;">-</td></tr>') +'</tbody>'
-    + '<tfoot><tr style="border-top:2px solid #1e293b;font-weight:700;"><td colspan="'+colspan+'" class="r">'+t("totalL")+'</td><td class="r">'+yen(total)+'</td></tr></tfoot>'
+    + '<tbody>'+ (rows||'<tr><td colspan="'+n+'" style="text-align:center;padding:20px;color:#94a3b8;">-</td></tr>') +'</tbody>'
+    + '<tfoot><tr style="border-top:2px solid #1e293b;font-weight:700;"><td colspan="'+(n-1)+'" class="r">'+t("totalL")+'</td><td class="r">'+yen(tb.total)+'</td></tr></tfoot>'
     + '</table></div>';
+}
+
+// ====== 一覧を Excel（.xlsx）で保存 ======
+// 外の部品は、使わない（このページの中だけで作る。ネットがなくても作れる）。
+// .xlsx の中身は、いくつかの XML を、ZIP（圧縮なし）で1つにまとめたもの。
+// 金額と距離は「数」、日付は「日付」として入れる（Excel で、合計や並べかえができる）。文字は、いつも「文字」として入れる（式としては動かない）。
+var XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+var CRC_TABLE = null;
+function crc32(u8){
+  if(!CRC_TABLE){ CRC_TABLE = []; for(var n=0;n<256;n++){ var c = n; for(var k=0;k<8;k++){ c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); } CRC_TABLE[n] = c >>> 0; } }
+  var crc = 0xFFFFFFFF;
+  for(var i=0;i<u8.length;i++){ crc = CRC_TABLE[(crc ^ u8[i]) & 0xFF] ^ (crc >>> 8); }
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+// files: [{ name:"xl/workbook.xml", text:"…" }] → ZIP の中身（Uint8Array のならび）
+function zipStoreParts(files){
+  var enc = new TextEncoder(), parts = [], central = [], offset = 0, csize = 0;
+  var d = new Date(), y = Math.max(1980, d.getFullYear());
+  var dt = ((y - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(), tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  files.forEach(function(f){
+    var name = enc.encode(f.name), data = enc.encode(f.text), crc = crc32(data);
+    var lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, tm, true); lh.setUint16(12, dt, true); lh.setUint32(14, crc, true);
+    lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    var ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0, true); ch.setUint16(10, 0, true);
+    ch.setUint16(12, tm, true); ch.setUint16(14, dt, true); ch.setUint32(16, crc, true);
+    ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, name.length, true);
+    ch.setUint32(42, offset, true);   // 30〜41（コメントの長さ など）は、0 のまま
+    parts.push(new Uint8Array(lh.buffer), name, data);
+    central.push(new Uint8Array(ch.buffer), name);
+    offset += 30 + name.length + data.length; csize += 46 + name.length;
+  });
+  var end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, csize, true); end.setUint32(16, offset, true);
+  return parts.concat(central, [new Uint8Array(end.buffer)]);
+}
+// XML に入れられない文字を取って、記号を書きかえる。1つのセルに入る文字は、32,767 文字まで
+function xmlEsc(s){
+  return String(s==null ? "" : s).slice(0, 32767)
+    .replace(/[^\x09\x0A\x0D\x20-퟿-�\u{10000}-\u{10FFFF}]/gu, "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+// "2026-12-14" → Excel の日付の数（1899-12-30 からの日数）。日付として読めなければ null
+function xlsxDateSerial(s){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||"")); if(!m) return null;
+  var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]), ms = Date.UTC(y, mo - 1, d), dd = new Date(ms);
+  if(y < 1900 || dd.getUTCFullYear()!==y || dd.getUTCMonth()!==mo - 1 || dd.getUTCDate()!==d) return null;
+  return Math.round(ms / 86400000) + 25569;
+}
+// シートの名前に使えない記号を取る（31文字まで）
+function xlsxSheetName(s){
+  var n = String(s||"").replace(/[\[\]:*?\/\\\x00-\x1f]/g, " ").replace(/\s+/g, " ").replace(/^['\s]+|['\s]+$/g, "").slice(0, 31).replace(/['\s]+$/, "");
+  return n || "Sheet1";
+}
+function xlsxFiles(tb){
+  var HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+  var REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", PKG = "http://schemas.openxmlformats.org/package/2006/relationships";
+  var CT = "application/vnd.openxmlformats-officedocument.spreadsheetml.";
+  var sst = [], sstAt = {}, sstCount = 0;
+  function str(v){ var k = "k" + v; sstCount++; if(!(k in sstAt)){ sstAt[k] = sst.length; sst.push(v); } return sstAt[k]; }
+  function ref(c, r){ return String.fromCharCode(65 + c) + r; }
+  // 書式の番号（styles.xml の cellXfs の順）: 0 ふつう / 1 見出し / 2 日付 / 3 金額 / 4 数 / 5 「合計」の文字 / 6 合計の金額
+  function cell(c, r, type, v){
+    if(type==="date"){ var sn = xlsxDateSerial(v); if(sn!==null) return '<c r="'+ref(c,r)+'" s="2"><v>'+sn+'</v></c>'; type = "text"; }
+    if(type==="yen" || type==="num"){ var num = Number(v); if(type==="num" && !num) return ""; if(isFinite(num)) return '<c r="'+ref(c,r)+'" s="'+(type==="yen" ? 3 : 4)+'"><v>'+num+'</v></c>'; v = String(v); }
+    v = xmlEsc(v); if(v==="") return "";
+    return '<c r="'+ref(c,r)+'" t="s"><v>'+str(v)+'</v></c>';
+  }
+  var n = tb.cols.length, last = n - 1, rowsXml = "";
+  rowsXml += '<row r="1">' + tb.cols.map(function(c, i){ return '<c r="'+ref(i,1)+'" t="s" s="1"><v>'+str(xmlEsc(c.h))+'</v></c>'; }).join("") + '</row>';
+  tb.rows.forEach(function(r, ri){ rowsXml += '<row r="'+(ri+2)+'">' + r.map(function(x, i){ return cell(i, ri + 2, tb.cols[i].type, x); }).join("") + '</row>'; });
+  var tr = tb.rows.length + 2, total = isFinite(tb.total) ? tb.total : 0;
+  rowsXml += '<row r="'+tr+'"><c r="'+ref(last - 1, tr)+'" t="s" s="5"><v>'+str(xmlEsc(t("totalL")))+'</v></c>'
+    + '<c r="'+ref(last, tr)+'" s="6">'+(tb.rows.length ? '<f>SUM('+ref(last,2)+':'+ref(last,tr-1)+')</f>' : '')+'<v>'+total+'</v></c></row>';
+  var widths = tb.cols.map(function(c){ return c.type==="date" ? 13 : (c.type==="yen" ? 15 : (c.type==="num" ? 12 : 26)); });
+  var sheet = HEAD + '<worksheet '+NS+'>'
+    + '<sheetViews><sheetView workbookViewId="0"'+(RTL_LANGS[lang] ? ' rightToLeft="1"' : '')+'><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+    + '<sheetFormatPr defaultRowHeight="15"/>'
+    + '<cols>' + widths.map(function(w, i){ return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'; }).join("") + '</cols>'
+    + '<sheetData>' + rowsXml + '</sheetData></worksheet>';
+  var font = '<sz val="11"/><name val="Calibri"/><family val="2"/>', xf = function(a, inner){ return '<xf '+a+' borderId="0" xfId="0"'+(inner ? '>'+inner+'</xf>' : '/>'); };
+  var styles = HEAD + '<styleSheet '+NS+'>'
+    + '<numFmts count="2"><numFmt numFmtId="164" formatCode="&quot;¥&quot;#,##0"/><numFmt numFmtId="165" formatCode="yyyy\\-mm\\-dd"/></numFmts>'
+    + '<fonts count="2"><font>'+font+'</font><font><b/>'+font+'</font></fonts>'
+    + '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
+    + '<fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/><bgColor indexed="64"/></patternFill></fill></fills>'
+    + '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
+    + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+    + '<cellXfs count="7">'
+    + xf('numFmtId="0" fontId="0" fillId="0"')
+    + xf('numFmtId="0" fontId="1" fillId="2" applyFont="1" applyFill="1"')
+    + xf('numFmtId="165" fontId="0" fillId="0" applyNumberFormat="1" applyAlignment="1"', '<alignment horizontal="left"/>')
+    + xf('numFmtId="164" fontId="0" fillId="0" applyNumberFormat="1"')
+    + xf('numFmtId="3" fontId="0" fillId="0" applyNumberFormat="1"')
+    + xf('numFmtId="0" fontId="1" fillId="0" applyFont="1" applyAlignment="1"', '<alignment horizontal="right"/>')
+    + xf('numFmtId="164" fontId="1" fillId="0" applyFont="1" applyNumberFormat="1"')
+    + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  return [
+    { name:"[Content_Types].xml", text: HEAD + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+      + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
+      + '<Override PartName="/xl/workbook.xml" ContentType="'+CT+'sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="'+CT+'worksheet+xml"/>'
+      + '<Override PartName="/xl/styles.xml" ContentType="'+CT+'styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="'+CT+'sharedStrings+xml"/></Types>' },
+    { name:"_rels/.rels", text: HEAD + '<Relationships xmlns="'+PKG+'"><Relationship Id="rId1" Type="'+REL+'/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+    { name:"xl/workbook.xml", text: HEAD + '<workbook '+NS+' xmlns:r="'+REL+'"><sheets><sheet name="'+xmlEsc(xlsxSheetName(tb.title))+'" sheetId="1" r:id="rId1"/></sheets></workbook>' },
+    { name:"xl/_rels/workbook.xml.rels", text: HEAD + '<Relationships xmlns="'+PKG+'"><Relationship Id="rId1" Type="'+REL+'/worksheet" Target="worksheets/sheet1.xml"/>'
+      + '<Relationship Id="rId2" Type="'+REL+'/styles" Target="styles.xml"/><Relationship Id="rId3" Type="'+REL+'/sharedStrings" Target="sharedStrings.xml"/></Relationships>' },
+    { name:"xl/worksheets/sheet1.xml", text: sheet },
+    { name:"xl/styles.xml", text: styles },
+    { name:"xl/sharedStrings.xml", text: HEAD + '<sst '+NS+' count="'+sstCount+'" uniqueCount="'+sst.length+'">' + sst.map(function(s){ return '<si><t xml:space="preserve">'+s+'</t></si>'; }).join("") + '</sst>' }
+  ];
+}
+function listXlsxBlob(kind){ return new Blob(zipStoreParts(xlsxFiles(listTable(kind, true))), { type: XLSX_MIME }); }
+function makeListXlsx(kind){
+  try {
+    var blob = listXlsxBlob(kind), url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = (kind==="purchase" ? "shiire_" : "keihi_") + todayStr().split("-").join("") + ".xlsx";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ try { URL.revokeObjectURL(url); } catch(_){} }, 4000);
+  } catch(e){ alert(t("alXlsxErr")); }
 }
 function makeListPdf(kind){
   if(!window.html2canvas || !window.jspdf){ alert(t("alPdfNot")); return; }
