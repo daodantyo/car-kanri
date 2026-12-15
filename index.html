@@ -381,6 +381,19 @@
   .mprice { font-size:16px; font-weight:700; color:#0369a1; margin-top:2px; }
   .mmeta { font-size:13px; color:#64748b; margin-top:2px; }
   .mowner { font-size:12px; color:#64748b; margin-top:6px; }
+  /* 連絡先（WhatsApp・LINE・その他）。出品のフォームの枠と、カードの連絡ボタン */
+  .mcbox { border:1px solid #e2cd8f; border-radius:12px; padding:10px 12px 12px; margin:6px 0 4px; background:#fffdf6; }
+  .mcbox > .mchead { display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:14px; font-weight:700; color:#0b4d33; margin-bottom:2px; }
+  .reqtag { background:#b91c1c; color:#fff; border-radius:6px; padding:1px 7px; font-size:11.5px; font-weight:700; }
+  .mcbox label { margin-top:8px; }
+  .mcbox .prohint { margin-top:8px; }
+  .mcbox.err { border-color:#b91c1c; box-shadow:0 0 0 2px rgba(185,28,28,.15); }
+  .mcontacts { display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+  .mcbtn { display:flex; flex-direction:column; justify-content:center; min-height:46px; padding:6px 14px; border-radius:10px; color:#fff; text-decoration:none; line-height:1.3; }
+  .mcbtn b { font-size:14.5px; font-weight:700; }
+  .mcbtn span { font-size:13px; opacity:.95; direction:ltr; unicode-bidi:isolate; overflow-wrap:anywhere; text-align:start; }
+  .mcbtn.wa { background:#0e6b5e; }
+  .mcbtn.line { background:#047a35; }
   .mbody .del { position:absolute; top:2px; inset-inline-end:2px; margin:0; }
   .mktrisk { background:#fffbeb; border:1.5px solid #f59e0b; color:#78350f; border-radius:14px; padding:12px 14px; margin-bottom:12px; line-height:1.6; }
   .mktrisk .rttl { font-weight:800; font-size:15.5px; margin-bottom:4px; color:#7c2d12; }
@@ -3792,6 +3805,50 @@ function marketRiskHtml(){
   const R = MKT_RISK[lang] || MKT_RISK.en;
   return '<div class="mktrisk" id="mktrisk"><div class="rttl">'+esc(R.t)+'</div>'+R.b.map(function(x){ return '<p>'+esc(x)+'</p>'; }).join("")+'</div>';
 }
+// ====== マーケットの連絡先（WhatsApp・LINE・その他。どれか1つは必ず） ======
+// 入れた文字のまま保存する（wa・line・contact）。カードでは、正しい形のときだけ、WhatsApp（wa.me）・LINE を開くボタンにする
+var MKTC = {"ja":{"head":"連絡先（どれか1つは必ず）","req":"必須","wa":"WhatsApp（電話番号）","waPh":"例: +81 90 1234 5678","line":"LINE（ID）","linePh":"例: muslim_tokyo","other":"その他（電話・メールなど）","otherPh":"例: 090-1234-5678","hint":"出品を見た人みんなに見えます。","need":"連絡先（WhatsApp・LINE・その他）を、どれか1つ入れてください。","badWa":"WhatsApp の番号を、正しく入れてください（例: 090 1234 5678 / +62 812 0000 0000）。","badLine":"LINE の ID を、空白なしで入れてください。","waBtn":"WhatsApp で連絡","lineBtn":"LINE で連絡"},"en":{"head":"Contact (enter at least one)","req":"Required","wa":"WhatsApp (phone number)","waPh":"e.g. +81 90 1234 5678","line":"LINE (ID)","linePh":"e.g. muslim_tokyo","other":"Other (phone, email, etc.)","otherPh":"e.g. 090-1234-5678","hint":"Everyone who sees your listing can see this.","need":"Please enter at least one contact (WhatsApp, LINE or other).","badWa":"Please enter a valid WhatsApp number (e.g. 090 1234 5678 / +62 812 0000 0000).","badLine":"Please enter your LINE ID without spaces.","waBtn":"Contact on WhatsApp","lineBtn":"Contact on LINE"},"ar":{"head":"وسيلة التواصل (أدخل واحدة على الأقل)","req":"إلزامي","wa":"WhatsApp (رقم الهاتف)","waPh":"مثال: +81 90 1234 5678","line":"LINE (المعرّف)","linePh":"مثال: muslim_tokyo","other":"أخرى (هاتف، بريد إلكتروني، إلخ)","otherPh":"مثال: 090-1234-5678","hint":"يرى هذه المعلومات كل من يشاهد إعلانك.","need":"يرجى إدخال وسيلة تواصل واحدة على الأقل (WhatsApp أو LINE أو غيرها).","badWa":"يرجى إدخال رقم WhatsApp صحيح (مثال: 090 1234 5678 / +62 812 0000 0000).","badLine":"يرجى إدخال معرّف LINE بدون مسافات.","waBtn":"تواصل عبر WhatsApp","lineBtn":"تواصل عبر LINE"},"ur":{"head":"رابطہ (کم از کم ایک درج کریں)","req":"لازمی","wa":"WhatsApp (فون نمبر)","waPh":"مثال: +81 90 1234 5678","line":"LINE (آئی ڈی)","linePh":"مثال: muslim_tokyo","other":"دیگر (فون، ای میل وغیرہ)","otherPh":"مثال: 090-1234-5678","hint":"آپ کا اشتہار دیکھنے والے سب لوگ یہ دیکھ سکتے ہیں۔","need":"براہ کرم کم از کم ایک رابطہ درج کریں (WhatsApp، LINE یا دیگر)۔","badWa":"براہ کرم درست WhatsApp نمبر درج کریں (مثال: 090 1234 5678 / +62 812 0000 0000)۔","badLine":"براہ کرم LINE آئی ڈی بغیر وقفے کے درج کریں۔","waBtn":"WhatsApp پر رابطہ کریں","lineBtn":"LINE پر رابطہ کریں"},"id":{"head":"Kontak (isi minimal satu)","req":"Wajib","wa":"WhatsApp (nomor telepon)","waPh":"Contoh: +81 90 1234 5678","line":"LINE (ID)","linePh":"Contoh: muslim_tokyo","other":"Lainnya (telepon, email, dll.)","otherPh":"Contoh: 090-1234-5678","hint":"Semua orang yang melihat iklan Anda dapat melihat ini.","need":"Silakan isi minimal satu kontak (WhatsApp, LINE, atau lainnya).","badWa":"Silakan masukkan nomor WhatsApp yang benar (contoh: 090 1234 5678 / +62 812 0000 0000).","badLine":"Silakan masukkan ID LINE tanpa spasi.","waBtn":"Hubungi lewat WhatsApp","lineBtn":"Hubungi lewat LINE"},"bn":{"head":"যোগাযোগ (অন্তত একটি দিন)","req":"আবশ্যক","wa":"WhatsApp (ফোন নম্বর)","waPh":"যেমন: +81 90 1234 5678","line":"LINE (আইডি)","linePh":"যেমন: muslim_tokyo","other":"অন্যান্য (ফোন, ইমেইল ইত্যাদি)","otherPh":"যেমন: 090-1234-5678","hint":"আপনার বিজ্ঞাপন যারা দেখবেন, তারা সবাই এটি দেখতে পাবেন।","need":"অনুগ্রহ করে অন্তত একটি যোগাযোগ দিন (WhatsApp, LINE বা অন্যান্য)।","badWa":"অনুগ্রহ করে সঠিক WhatsApp নম্বর দিন (যেমন: 090 1234 5678 / +62 812 0000 0000)।","badLine":"অনুগ্রহ করে ফাঁকা ছাড়া LINE আইডি দিন।","waBtn":"WhatsApp-এ যোগাযোগ","lineBtn":"LINE-এ যোগাযোগ"},"ms":{"head":"Hubungi (isi sekurang-kurangnya satu)","req":"Wajib","wa":"WhatsApp (nombor telefon)","waPh":"cth. +81 90 1234 5678","line":"LINE (ID)","linePh":"cth. muslim_tokyo","other":"Lain-lain (telefon, e-mel, dll.)","otherPh":"cth. 090-1234-5678","hint":"Semua orang yang melihat iklan anda boleh melihat ini.","need":"Sila isi sekurang-kurangnya satu cara untuk dihubungi (WhatsApp, LINE atau lain-lain).","badWa":"Sila masukkan nombor WhatsApp yang betul (cth. 090 1234 5678 / +62 812 0000 0000).","badLine":"Sila masukkan ID LINE tanpa ruang.","waBtn":"Hubungi melalui WhatsApp","lineBtn":"Hubungi melalui LINE"},"tr":{"head":"İletişim (en az birini girin)","req":"Zorunlu","wa":"WhatsApp (telefon numarası)","waPh":"örn. +81 90 1234 5678","line":"LINE (ID)","linePh":"örn. muslim_tokyo","other":"Diğer (telefon, e-posta vb.)","otherPh":"örn. 090-1234-5678","hint":"İlanınızı gören herkes bunu görebilir.","need":"Lütfen en az bir iletişim bilgisi girin (WhatsApp, LINE veya diğer).","badWa":"Lütfen geçerli bir WhatsApp numarası girin (örn. 090 1234 5678 / +62 812 0000 0000).","badLine":"Lütfen LINE ID'nizi boşluksuz girin.","waBtn":"WhatsApp ile iletişim","lineBtn":"LINE ile iletişim"},"fa":{"head":"راه تماس (دست‌کم یکی را وارد کنید)","req":"الزامی","wa":"WhatsApp (شماره تلفن)","waPh":"مثلاً +81 90 1234 5678","line":"LINE (شناسه)","linePh":"مثلاً muslim_tokyo","other":"دیگر (تلفن، ایمیل و غیره)","otherPh":"مثلاً 090-1234-5678","hint":"همهٔ کسانی که آگهی شما را می‌بینند، این را هم می‌بینند.","need":"لطفاً دست‌کم یک راه تماس وارد کنید (WhatsApp، LINE یا دیگر).","badWa":"لطفاً شمارهٔ WhatsApp درست وارد کنید (مثلاً 090 1234 5678 / +62 812 0000 0000).","badLine":"لطفاً شناسهٔ LINE را بدون فاصله وارد کنید.","waBtn":"تماس در WhatsApp","lineBtn":"تماس در LINE"},"uz":{"head":"Aloqa (kamida bittasini kiriting)","req":"Majburiy","wa":"WhatsApp (telefon raqami)","waPh":"Masalan: +81 90 1234 5678","line":"LINE (ID)","linePh":"Masalan: muslim_tokyo","other":"Boshqa (telefon, e-pochta va h.k.)","otherPh":"Masalan: 090-1234-5678","hint":"Eʼloningizni koʻrgan hamma buni koʻra oladi.","need":"Iltimos, kamida bitta aloqa usulini kiriting (WhatsApp, LINE yoki boshqa).","badWa":"Iltimos, toʻgʻri WhatsApp raqamini kiriting (masalan: 090 1234 5678 / +62 812 0000 0000).","badLine":"Iltimos, LINE ID ni boʻshliqsiz kiriting.","waBtn":"WhatsApp orqali bogʻlanish","lineBtn":"LINE orqali bogʻlanish"}};
+function mkc(k){ var d = MKTC[lang] || MKTC.en; return d[k] || MKTC.en[k] || ""; }
+var MKT_CMAX = { wa:30, line:30, contact:100 };
+// WhatsApp の番号 → wa.me に入れる数字（国番号から）。0 で始まる番号は、日本の番号（81）として読む。正しくなければ ""
+function waDigits(s){ var d = String(s||"").normalize("NFKC").trim().replace(/[\s\-().\/]/g, "");
+  if(/^\+/.test(d)) d = d.slice(1); else if(/^00/.test(d)) d = d.slice(2); else if(/^0/.test(d)) d = "81" + d.slice(1);
+  return /^[1-9]\d{7,14}$/.test(d) ? d : ""; }
+// LINE の ID（@ で始まるのは、公式アカウント）。正しくなければ ""
+function lineId(s){ var x = String(s||"").normalize("NFKC").trim(); return /^@?[A-Za-z0-9._\-]{3,30}$/.test(x) ? x : ""; }
+function lineUrl(id){ return id.charAt(0)==="@" ? "https://line.me/R/ti/p/" + encodeURIComponent(id) : "https://line.me/ti/p/~" + encodeURIComponent(id); }
+// カードの連絡先（ボタン2つと、その他の文字）
+function mktContactHtml(m){
+  var h = "", w = waDigits(m.wa), l = lineId(m.line);
+  if(w) h += '<a class="mcbtn wa" href="https://wa.me/'+w+'" target="_blank" rel="noopener"><b>'+esc(mkc("waBtn"))+'</b><span>'+esc(String(m.wa).trim())+'</span></a>';
+  else if(m.wa) h += '<div class="mmeta" dir="auto">WhatsApp: '+esc(m.wa)+'</div>';
+  if(l) h += '<a class="mcbtn line" href="'+esc(lineUrl(l))+'" target="_blank" rel="noopener"><b>'+esc(mkc("lineBtn"))+'</b><span>ID: '+esc(l)+'</span></a>';
+  else if(m.line) h += '<div class="mmeta" dir="auto">LINE: '+esc(m.line)+'</div>';
+  if(m.contact) h += '<div class="mmeta">📞 '+esc(m.contact)+'</div>';
+  return h ? '<div class="mcontacts">'+h+'</div>' : "";
+}
+// 出品のフォームの、連絡先の枠
+function mktContactFormHtml(it){
+  function v(k){ return it ? esc(String(it[k]||"")) : ""; }
+  return '<div class="mcbox" id="m_cbox" role="group" aria-labelledby="m_chead"><div class="mchead" id="m_chead">'+esc(mkc("head"))+' <span class="reqtag">'+esc(mkc("req"))+'</span></div>'
+    + '<label for="m_wa">'+esc(mkc("wa"))+'</label><input type="tel" id="m_wa" dir="ltr" inputmode="tel" autocomplete="off" maxlength="'+MKT_CMAX.wa+'" value="'+v("wa")+'" placeholder="'+esc(mkc("waPh"))+'">'
+    + '<label for="m_line">'+esc(mkc("line"))+'</label><input type="text" id="m_line" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="'+MKT_CMAX.line+'" value="'+v("line")+'" placeholder="'+esc(mkc("linePh"))+'">'
+    + '<label for="m_contact">'+esc(mkc("other"))+'</label><input type="text" id="m_contact" maxlength="'+MKT_CMAX.contact+'" value="'+v("contact")+'" placeholder="'+esc(mkc("otherPh"))+'">'
+    + '<div class="prohint">'+esc(mkc("hint"))+'</div></div>';
+}
+// 連絡先を読んで、しらべる。だめなら、知らせて null
+function readMktContact(){
+  function g(id){ var e = document.getElementById(id); return e ? String(e.value||"").trim() : ""; }
+  var c = { wa:g("m_wa").slice(0, MKT_CMAX.wa), line:g("m_line").slice(0, MKT_CMAX.line), contact:g("m_contact").slice(0, MKT_CMAX.contact) };
+  var box = document.getElementById("m_cbox");
+  function bad(msg, id){ if(box) box.classList.add("err"); alert(msg); var e = document.getElementById(id); if(e) e.focus(); return null; }
+  if(!c.wa && !c.line && !c.contact) return bad(mkc("need"), "m_wa");
+  if(c.wa && !waDigits(c.wa)) return bad(mkc("badWa"), "m_wa");
+  if(c.line && !lineId(c.line)) return bad(mkc("badLine"), "m_line");
+  if(c.line) c.line = lineId(c.line);
+  if(box) box.classList.remove("err");
+  return c;
+}
 function marketListHtml(){
   let h = marketRiskHtml();
   h += '<div class="mktnote">'+t("mktShareNote")+rulesLinkHtml()+'</div>';
@@ -3819,7 +3876,7 @@ function marketListHtml(){
       + '<div class="mname">'+esc(m.name)+'</div>'
       + (m.price? '<div class="mprice">'+yen(m.price)+'</div>':'')
       + (m.area? '<div class="mmeta">📍 '+esc(m.area)+'</div>':'')
-      + (m.contact? '<div class="mmeta">📞 '+esc(m.contact)+'</div>':'')
+      + mktContactHtml(m)
       + '<div class="mowner">'+esc(m.ownerName||"")+'</div>'
       + (mine? '<button class="del medit" onclick="openMForm(\''+m.key+'\')" title="edit">✏️</button><button class="del" onclick="removeMarket(\''+m.key+'\')">🗑</button>' : '<button class="del medit" onclick="reportMarket(\''+m.key+'\')" title="'+mktL("report")+'">🚩</button><button class="del" onclick="hideMarketOwner(\''+m.key+'\')" title="'+mktL("hide")+'">🚫</button>')
       + '</div></div>';
@@ -3853,7 +3910,7 @@ function openMForm(key){
     + '<label>'+t("mktName")+'</label><input type="text" id="m_name" value="'+(it?esc(it.name||""):"")+'" placeholder="'+esc(t("phMktName"))+'">'
     + '<label>'+t("mktPrice")+'</label><div class="yeninput"><span>¥</span><input type="number" inputmode="numeric" id="m_price" value="'+(it&&it.price?it.price:"")+'" placeholder="0"></div>'
     + '<label>'+t("mktArea")+'</label><select id="m_area">'+areaOptionsHtml(it?(it.area||""):"")+'</select>'
-    + '<label>'+t("mktContact")+'</label><input type="text" id="m_contact" value="'+(it?esc(it.contact||""):"")+'" placeholder="'+esc(t("phMktContact"))+'">'
+    + mktContactFormHtml(it)
     + '<label>'+t("photo")+'</label><div id="mphotoprev">'+(mformPhoto? '<div class="photoedit"><img src="'+mformPhoto+'"><button type="button" onclick="clearMPhoto()">✕</button></div>' : '')+'</div>'
     + '<label class="addrow" style="cursor:pointer;display:block;text-align:center;">'+t("addPhoto")+'<input type="file" accept="image/*" style="display:none;" onchange="onPickMPhoto(this)"></label>'
     + '<button class="submit dark" onclick="submitMarket()">'+btn+'</button>'
@@ -3863,8 +3920,9 @@ function openMForm(key){
 async function submitMarket(){
   const name=(document.getElementById("m_name").value||"").trim();
   if(!name){ alert(t("alMktName")); return; }
+  const mc = readMktContact(); if(!mc) return;   // 連絡先（WhatsApp・LINE・その他のどれか1つ）がないと、出品しない
   const ksel = document.getElementById("m_kind"); if(ksel) setMKind(ksel.value);
-  const base = { kind:mformKind, name:name, price:Number(document.getElementById("m_price").value)||0, area:(document.getElementById("m_area").value||"").trim(), contact:(document.getElementById("m_contact").value||"").trim(), photo:mformPhoto };
+  const base = { kind:mformKind, name:name, price:Number(document.getElementById("m_price").value)||0, area:(document.getElementById("m_area").value||"").trim(), wa:mc.wa, line:mc.line, contact:mc.contact, photo:mformPhoto };
   if(mEditKey){
     await patchMarketItem(mEditKey, base);
     mEditKey = null;
