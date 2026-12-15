@@ -422,6 +422,12 @@
   .lbadge.bsignup { background:#059669; }
   .lbadge.breset { background:#ea580c; }
   .submit.green { background:#059669; }
+  /* バックアップの画面 */
+  .bklead { font-size:14.5px; line-height:1.6; color:#334155; margin:0 0 12px; }
+  .bkhint { font-size:13px; line-height:1.55; color:#64748b; margin:6px 2px 0; overflow-wrap:anywhere; }
+  .bkwarn { font-size:13px; line-height:1.55; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:8px 10px; margin:12px 0 0; }
+  .bksep { border:none; border-top:1px solid #e5e7eb; margin:16px 0; }
+  .submit.bkdl { margin-top:12px; background:#f1f5f9; color:#0f172a; font-size:16px; padding:13px; }
   .submit.orange { background:#ea580c; }
   .logincard.csignup { border-top:6px solid #059669; }
   .logincard.creset { border-top:6px solid #ea580c; }
@@ -3540,25 +3546,87 @@ function openSchedFromMemo(){
 }
 
 // ====== バックアップ（書き出し・復元） ======
+// 記録と写真を、1つのファイルにする。保存する場所（iCloud Drive・Google ドライブなど）は、お客さんが、スマホの「共有」の画面で選ぶ。
+// ファイルの形: 記録は、前と同じ形（古いアプリでも戻せる）。写真は photos（{ 写真のID: "data:image/..." }）。印 backupApp・backupVer・backupAt。
+var BKL = {"ja": {"lead": "記録と写真を、1つのファイルにまとめて保存します。保存する場所は、iCloud Drive・Google ドライブなど、好きなところを選べます。", "cloud": "☁️ クラウドに保存（iCloud・Google ドライブなど）", "hint": "iPhone は「ファイルに保存」→「iCloud Drive」、Android は「ドライブ」を選んでください。", "dl": "💾 このスマホに保存（ダウンロード）", "photos": "写真 {n}枚も入ります。", "last": "最後のバックアップ: {d}", "never": "まだ、バックアップしていません。", "keep": "このファイルには、あなたの記録と写真が入っています。ほかの人に送らないでください。", "rhint": "iCloud Drive や Google ドライブに保存したファイルも、選べます。", "rph": "写真も {n}枚 戻しました。", "pfull": "スマホの空きが足りないため、写真は {n}枚のうち {m}枚だけ戻しました。"}, "en": {"lead": "Saves your records and photos together in one file. You choose where to keep it: iCloud Drive, Google Drive or anywhere you like.", "cloud": "☁️ Save to the cloud (iCloud, Google Drive, etc.)", "hint": "On iPhone, choose “Save to Files” → “iCloud Drive”. On Android, choose “Drive”.", "dl": "💾 Save on this phone (download)", "photos": "{n} photos are included.", "last": "Last backup: {d}", "never": "No backup yet.", "keep": "This file contains your records and photos. Do not send it to other people.", "rhint": "You can also choose a file you saved to iCloud Drive or Google Drive.", "rph": "{n} photos were restored too.", "pfull": "Not enough space on this phone: only {m} of {n} photos were restored."}, "ar": {"lead": "يحفظ سجلاتك وصورك معاً في ملف واحد. أنت تختار مكان الحفظ: iCloud Drive أو Google Drive أو أي مكان تريده.", "cloud": "☁️ احفظ في السحابة (iCloud وGoogle Drive وغيرها)", "hint": "على iPhone اختر الحفظ في تطبيق «الملفات» ثم iCloud Drive. وعلى Android اختر Google Drive.", "dl": "💾 احفظ على هذا الهاتف (تنزيل)", "photos": "عدد الصور المضمّنة: {n}", "last": "آخر نسخة احتياطية: {d}", "never": "لا توجد نسخة احتياطية بعد.", "keep": "يحتوي هذا الملف على سجلاتك وصورك. لا ترسله إلى أشخاص آخرين.", "rhint": "يمكنك أيضاً اختيار ملف حفظته في iCloud Drive أو Google Drive.", "rph": "وتمت استعادة الصور أيضاً ({n}).", "pfull": "لا توجد مساحة كافية على هذا الهاتف: تمت استعادة {m} من {n} صورة فقط."}, "ur": {"lead": "آپ کے ریکارڈ اور تصاویر ایک ہی فائل میں محفوظ ہوں گے۔ محفوظ کرنے کی جگہ آپ خود چنیں: iCloud Drive، Google Drive یا کوئی اور جگہ۔", "cloud": "☁️ کلاؤڈ میں محفوظ کریں (iCloud، Google Drive وغیرہ)", "hint": "iPhone پر Files ایپ میں محفوظ کرنا چنیں، پھر iCloud Drive۔ Android پر Google Drive چنیں۔", "dl": "💾 اس فون میں محفوظ کریں (ڈاؤن لوڈ)", "photos": "اس میں {n} تصاویر بھی شامل ہیں۔", "last": "آخری بیک اپ: {d}", "never": "ابھی تک کوئی بیک اپ نہیں۔", "keep": "اس فائل میں آپ کے ریکارڈ اور تصاویر ہیں۔ اسے دوسرے لوگوں کو نہ بھیجیں۔", "rhint": "آپ iCloud Drive یا Google Drive میں محفوظ کی گئی فائل بھی چن سکتے ہیں۔", "rph": "{n} تصاویر بھی بحال ہو گئیں۔", "pfull": "اس فون میں جگہ کم ہے: {n} میں سے صرف {m} تصاویر بحال ہوئیں۔"}, "id": {"lead": "Menyimpan catatan dan foto Anda dalam satu file. Anda bisa memilih tempat menyimpannya: iCloud Drive, Google Drive, atau tempat lain.", "cloud": "☁️ Simpan ke cloud (iCloud, Google Drive, dll.)", "hint": "Di iPhone, pilih simpan ke app File, lalu iCloud Drive. Di Android, pilih Google Drive.", "dl": "💾 Simpan di ponsel ini (unduh)", "photos": "Termasuk {n} foto.", "last": "Cadangan terakhir: {d}", "never": "Belum ada cadangan.", "keep": "File ini berisi catatan dan foto Anda. Jangan kirim ke orang lain.", "rhint": "Anda juga bisa memilih file yang disimpan di iCloud Drive atau Google Drive.", "rph": "{n} foto juga dipulihkan.", "pfull": "Ruang di ponsel ini tidak cukup: hanya {m} dari {n} foto yang dipulihkan."}, "bn": {"lead": "আপনার রেকর্ড ও ছবি একটি ফাইলে একসাথে সংরক্ষণ করা হবে। কোথায় রাখবেন, তা আপনি বেছে নিতে পারবেন: iCloud Drive, Google Drive বা অন্য যেকোনো জায়গা।", "cloud": "☁️ ক্লাউডে সংরক্ষণ করুন (iCloud, Google Drive ইত্যাদি)", "hint": "iPhone-এ Files অ্যাপে সংরক্ষণ বেছে নিন, তারপর iCloud Drive। Android-এ Google Drive বেছে নিন।", "dl": "💾 এই ফোনে সংরক্ষণ করুন (ডাউনলোড)", "photos": "এতে {n}টি ছবিও আছে।", "last": "শেষ ব্যাকআপ: {d}", "never": "এখনো কোনো ব্যাকআপ নেই।", "keep": "এই ফাইলে আপনার রেকর্ড ও ছবি আছে। অন্য কাউকে পাঠাবেন না।", "rhint": "iCloud Drive বা Google Drive-এ রাখা ফাইলও বেছে নিতে পারেন।", "rph": "{n}টি ছবিও ফিরিয়ে আনা হয়েছে।", "pfull": "এই ফোনে যথেষ্ট জায়গা নেই: {n}টি ছবির মধ্যে মাত্র {m}টি ফিরিয়ে আনা হয়েছে।"}, "ms": {"lead": "Menyimpan rekod dan foto anda dalam satu fail. Anda boleh memilih tempat untuk menyimpannya: iCloud Drive, Google Drive atau tempat lain.", "cloud": "☁️ Simpan ke awan (iCloud, Google Drive, dll.)", "hint": "Di iPhone, pilih simpan ke aplikasi Fail, kemudian iCloud Drive. Di Android, pilih Google Drive.", "dl": "💾 Simpan dalam telefon ini (muat turun)", "photos": "Termasuk {n} foto.", "last": "Sandaran terakhir: {d}", "never": "Belum ada sandaran.", "keep": "Fail ini mengandungi rekod dan foto anda. Jangan hantar kepada orang lain.", "rhint": "Anda juga boleh memilih fail yang disimpan di iCloud Drive atau Google Drive.", "rph": "{n} foto juga dipulihkan.", "pfull": "Ruang dalam telefon ini tidak mencukupi: hanya {m} daripada {n} foto dipulihkan."}, "tr": {"lead": "Kayıtlarınızı ve fotoğraflarınızı tek bir dosyada saklar. Nereye kaydedileceğini siz seçersiniz: iCloud Drive, Google Drive veya istediğiniz başka bir yer.", "cloud": "☁️ Buluta kaydet (iCloud, Google Drive vb.)", "hint": "iPhone'da Dosyalar uygulamasına kaydetmeyi, ardından iCloud Drive'ı seçin. Android'de Google Drive'ı seçin.", "dl": "💾 Bu telefona kaydet (indir)", "photos": "{n} fotoğraf da dahil.", "last": "Son yedekleme: {d}", "never": "Henüz yedekleme yok.", "keep": "Bu dosyada kayıtlarınız ve fotoğraflarınız var. Başkalarına göndermeyin.", "rhint": "iCloud Drive veya Google Drive'a kaydettiğiniz bir dosyayı da seçebilirsiniz.", "rph": "{n} fotoğraf da geri yüklendi.", "pfull": "Bu telefonda yeterli yer yok: {n} fotoğraftan yalnızca {m} tanesi geri yüklendi."}, "fa": {"lead": "سوابق و عکس‌های شما در یک فایل ذخیره می‌شود. محل ذخیره را خودتان انتخاب می‌کنید: iCloud Drive، Google Drive یا هر جای دیگر.", "cloud": "☁️ ذخیره در فضای ابری (iCloud، Google Drive و غیره)", "hint": "در iPhone ذخیره در برنامهٔ Files و سپس iCloud Drive را انتخاب کنید. در Android، Google Drive را انتخاب کنید.", "dl": "💾 ذخیره در همین گوشی (دانلود)", "photos": "{n} عکس هم در آن هست.", "last": "آخرین پشتیبان: {d}", "never": "هنوز پشتیبانی گرفته نشده است.", "keep": "این فایل شامل سوابق و عکس‌های شماست. آن را برای دیگران نفرستید.", "rhint": "فایلی را هم که در iCloud Drive یا Google Drive ذخیره کرده‌اید، می‌توانید انتخاب کنید.", "rph": "{n} عکس هم بازیابی شد.", "pfull": "فضای این گوشی کافی نیست: فقط {m} عکس از {n} عکس بازیابی شد."}, "uz": {"lead": "Yozuvlaringiz va rasmlaringiz bitta faylga saqlanadi. Qayerga saqlashni oʻzingiz tanlaysiz: iCloud Drive, Google Drive yoki boshqa joy.", "cloud": "☁️ Bulutga saqlash (iCloud, Google Drive va boshqalar)", "hint": "iPhoneʼda Fayllar ilovasiga saqlashni, keyin iCloud Driveʼni tanlang. Androidʼda Google Driveʼni tanlang.", "dl": "💾 Shu telefonga saqlash (yuklab olish)", "photos": "{n} ta rasm ham kiritilgan.", "last": "Oxirgi zaxira nusxa: {d}", "never": "Hali zaxira nusxa olinmagan.", "keep": "Bu faylda yozuvlaringiz va rasmlaringiz bor. Uni boshqalarga yubormang.", "rhint": "iCloud Drive yoki Google Driveʼga saqlagan faylingizni ham tanlashingiz mumkin.", "rph": "{n} ta rasm ham tiklandi.", "pfull": "Telefonda joy yetarli emas: {n} ta rasmdan faqat {m} tasi tiklandi."}};
+function bkl(k){ var d = BKL[lang] || BKL.en; return d[k] || BKL.en[k] || ""; }
+// 写真として戻してよい形（画像の data URL だけ。ほかの文字が入ったものは、使わない）
+var PHOTO_RE = /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/]+=*$/, PHOTO_ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
+function bkPhotoIds(){ return Object.keys(photos||{}).filter(function(k){ return PHOTO_ID_RE.test(k) && typeof photos[k]==="string" && PHOTO_RE.test(photos[k]); }); }
+function backupObj(){
+  var o = JSON.parse(JSON.stringify(db)), ph = {};
+  bkPhotoIds().forEach(function(k){ ph[k] = photos[k]; });
+  o.photos = ph; o.backupApp = "muslim-support-japan"; o.backupVer = 2; o.backupAt = Date.now();
+  return o;
+}
+function backupName(ext){ return "muslim-japan-backup_" + todayStr().split("-").join("") + "." + ext; }
+// 最後にバックアップした時刻（このスマホの中だけ）
+function bkKey(){ return "car-backup-at-" + currentUser; }
+function bkLastAt(){ try { return Number(localStorage.getItem(bkKey())) || 0; } catch(_){ return 0; } }
+function bkLastText(){ var at = bkLastAt(); if(!at) return bkl("never"); var d = new Date(at); return bkl("last").replace("{d}", d.getFullYear()+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getDate()).padStart(2,"0")); }
+function bkDone(){ try { localStorage.setItem(bkKey(), String(Date.now())); } catch(_){} var el = document.getElementById("bk_last"); if(el) el.textContent = bkLastText(); }
 function openBackup(){
+  const n = bkPhotoIds().length;
   const html = '<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
     + '<div class="sheethead"><h2>'+t("backupTitle")+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
-    + '<button class="submit dark" style="margin-bottom:12px;" onclick="exportData()">'+t("exportData")+'</button>'
+    + '<p class="bklead">'+esc(bkl("lead"))+'</p>'
+    + '<button type="button" class="submit dark" id="bk_cloud" onclick="shareBackup()">'+esc(bkl("cloud"))+'</button>'
+    + '<p class="bkhint">'+esc(bkl("hint"))+'</p>'
+    + (n ? '<p class="bkhint" id="bk_photos">'+esc(bkl("photos").replace("{n}", n))+'</p>' : '')
+    + '<button type="button" class="submit bkdl" id="bk_dl" onclick="exportData()">'+esc(bkl("dl"))+'</button>'
+    + '<p class="bkhint" id="bk_last">'+esc(bkLastText())+'</p>'
+    + '<p class="bkwarn">'+esc(bkl("keep"))+'</p>'
+    + '<hr class="bksep">'
     + '<label class="submit" style="display:block;text-align:center;background:#eff6ff;color:#1d4ed8;cursor:pointer;">'+t("importData")
-    + '<input type="file" accept="application/json,.json" style="display:none;" onchange="importData(this)"></label>'
+    + '<input type="file" accept="application/json,.json,text/plain,.txt" style="display:none;" onchange="importData(this)"></label>'
+    + '<p class="bkhint">'+esc(bkl("rhint"))+'</p>'
     + '</div></div>';
   openModal(html);
 }
+// このスマホに、ファイルで保存（ダウンロード）
 function exportData(){
   try {
-    const data = JSON.stringify(db, null, 2);
-    const blob = new Blob([data], { type:"application/json" });
+    const blob = new Blob([JSON.stringify(backupObj())], { type:"application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url; a.download = "car-backup_" + todayStr().split("-").join("") + ".json";
+    a.href = url; a.download = backupName("json");
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    bkDone();
   } catch(e){}
+}
+// クラウドに保存: スマホの「共有」の画面を開く（iPhone は「ファイルに保存」→ iCloud Drive、Android は ドライブ など）。
+// 共有の画面が使えないとき（パソコンなど）は、ファイルで保存する。
+async function shareBackup(){
+  var text = JSON.stringify(backupObj()), f = null;
+  try {
+    if(navigator.share && navigator.canShare && typeof File==="function"){
+      var a = new File([text], backupName("json"), { type:"application/json" });
+      if(navigator.canShare({ files:[a] })) f = a;
+      else { var b = new File([text], backupName("txt"), { type:"text/plain" }); if(navigator.canShare({ files:[b] })) f = b; }   // JSON を送れないスマホ（Android の Chrome など）
+    }
+  } catch(_){ f = null; }
+  if(!f){ exportData(); return; }
+  try { await navigator.share({ files:[f] }); bkDone(); }
+  catch(e){ if(e && e.name==="AbortError") return; exportData(); }   // やめたときは、何もしない
+}
+// ファイルの写真を、このスマホに戻す。入りきらないときは、入るだけ。お知らせの文を返す（写真がなければ ""）
+function restorePhotos(p){
+  if(!p || typeof p!=="object" || Array.isArray(p)) return "";
+  var ks = Object.keys(p).filter(function(k){ return PHOTO_ID_RE.test(k) && typeof p[k]==="string" && PHOTO_RE.test(p[k]) && photos[k]!==p[k]; });
+  if(!ks.length) return "";
+  var key = "car-photos-"+currentUser, before = Object.assign({}, photos), added = 0;
+  ks.forEach(function(k){ photos[k] = p[k]; });
+  try { localStorage.setItem(key, JSON.stringify(photos)); added = ks.length; }
+  catch(_){
+    photos = before;
+    for(var i=0;i<ks.length;i++){
+      photos[ks[i]] = p[ks[i]];
+      try { localStorage.setItem(key, JSON.stringify(photos)); added++; } catch(_2){ delete photos[ks[i]]; break; }
+    }
+    try { localStorage.setItem(key, JSON.stringify(photos)); } catch(_3){}
+  }
+  return added===ks.length ? bkl("rph").replace("{n}", added) : bkl("pfull").replace("{n}", ks.length).replace("{m}", added);
 }
 function importData(input){
   const file = input.files && input.files[0]; if(!file) return;
@@ -3566,12 +3634,13 @@ function importData(input){
   reader.onload = function(ev){
     try {
       const d = JSON.parse(ev.target.result);
-      if(!d || typeof d!=="object") throw 0;
+      if(!d || typeof d!=="object" || Array.isArray(d)) throw 0;
       if(!confirm(t("confImport"))) return;
       db = normDb(d);
       cloudLoaded = true;            // 復元は、いまの記録を「置きかえる」（確認ずみ）
       memoDirty = false; memoState = "";
-      save(); closeModal(); alert(t("importDone")); render();
+      const pm = restorePhotos(d.photos);   // 写真は、いまの写真に「足す」（消さない）
+      save(); closeModal(); alert(t("importDone") + (pm ? " " + pm : "")); render();
     } catch(e){ alert(t("importErr")); }
   };
   reader.readAsText(file);
