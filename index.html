@@ -63,6 +63,18 @@
   .carbar.one { grid-template-columns:1fr; }
   #praybox { margin-bottom:22px; }
   .carbar.one .cartab { min-height:54px; font-size:17px; font-weight:700; }
+  /* 「イスラム生活」の3つのボタン（お祈り・モスク・コーラン）: 金の線の絵（SVG。スマホの絵文字は使わない。どの機種でも同じに見える） */
+  .carbar.ico3 { gap:8px; padding:8px; }
+  .carbar.ico3 .cartab { min-height:90px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:10px 2px 9px; border:1px solid #e2cd8f; border-radius:14px; background:linear-gradient(180deg,#fffdf6,#f5edd6); color:#0b4d33; box-shadow:inset 0 1px 0 #fff, 0 1px 2px rgba(60,40,0,.06); }
+  .carbar.ico3 .cartab.on { background:linear-gradient(160deg,#126a4b 0%,#0b4d33 55%,#063521 100%); border-color:#d4af37; color:#f6e3a6; box-shadow:inset 0 0 0 1px rgba(246,222,150,.35), 0 4px 10px rgba(6,53,33,.35); }
+  .carbar.ico3 .pgico { width:40px; height:40px; }
+  .carbar.ico3 .pgname { max-width:100%; font-size:14px; font-weight:700; letter-spacing:.04em; line-height:1.2; text-align:center; }
+  .pgico { display:block; flex:none; }
+  .pgico * { fill:none; stroke:#a77c22; stroke:url(#gGoldD) #a77c22; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+  .cartab.on .pgico *, .total .pgico * { stroke:#ecc865; stroke:url(#gGoldL) #ecc865; }
+  .listhead.ph { display:flex; align-items:center; gap:6px; }
+  .listhead .pgico { width:22px; height:22px; }
+  .total .pgico { display:inline-block; width:20px; height:20px; vertical-align:-4px; }
   .monthnav { display:flex; align-items:center; justify-content:space-between; padding:8px; margin-bottom:16px; }
   .monthnav button { border:none; background:none; min-width:48px; min-height:44px; padding:0; border-radius:12px; color:#334155; cursor:pointer; font-size:26px; line-height:1; font-family:inherit; }
   .monthnav button:hover { background:#f1f5f9; }
@@ -440,6 +452,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); 
 </script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="gGoldL" gradientUnits="userSpaceOnUse" x1="6" y1="4" x2="42" y2="44"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#ecc865"/><stop offset="1" stop-color="#c39130"/></linearGradient><linearGradient id="gGoldD" gradientUnits="userSpaceOnUse" x1="6" y1="4" x2="42" y2="44"><stop offset="0" stop-color="#d6ad4b"/><stop offset=".5" stop-color="#ad7f22"/><stop offset="1" stop-color="#7c5711"/></linearGradient></defs></svg>
 <div id="app"></div>
 
 <script>
@@ -1087,16 +1100,13 @@ function ramadanHtml(T){
 }
 // お祈りの所（「モスク」のページの上の部分）：場所（都市・現在地・近くのモスク）→ ラマダン → お祈りの時間（天気は、いちばん上の帯だけ）
 function prayerHtml(){
-  let h='<div class="listhead" id="prayhead">'+esc(menuText("pray"))+'</div>';
+  let h='<div class="listhead ph" id="prayhead">'+pageIco("salah")+'<span>'+esc(t("prayerTitle"))+'</span></div>';
   h += '<div class="card" style="padding:14px;margin-bottom:16px;">';
   h += '<label>'+t("chooseCity")+'</label>';
   h += '<select onchange="pickCity(this.value)"><option value="">—</option>';
   CITIES.forEach(function(c,i){ const sel=(prayerLoc && prayerLoc.name===cityLabel(c))?" selected":""; h+='<option value="'+i+'"'+sel+'>'+esc(cityLabel(c))+'</option>'; });
   h += '</select>';
   h += '<button id="locbtn" class="submit dark" style="margin-top:4px;'+(locBusy?'opacity:.6;cursor:default;':'')+'"'+(locBusy?' disabled':'')+' onclick="useLocation()">📍 '+t(locBusy?"locating":"useLocation")+'</button>';
-  // 近くのモスク（Google マップ）。上で決めた場所と、同じ場所のまわりを開く
-  h += '<button id="msq_near" class="submit hlbtn msqgo" onclick="mosqueNear()">'+esc(mosqueNearLabel())+'</button>';
-  h += '<div class="msqgonote" id="msqmapnote">'+esc((MSQL[lang]||MSQL.en).mapNote)+'</div>';
   h += '</div>';
   // 天気は、いちばん上の帯（日付のとなり）に出す。ここには、出さない
   if(!prayerLoc) return h + ramadanHtml(null);
@@ -1109,7 +1119,7 @@ function prayerHtml(){
   let nextName=null,nextT=null;
   for(let i=0;i<only.length;i++){ if(only[i][1]!==null && only[i][1]>localH){ nextName=only[i][0]; nextT=only[i][1]; break; } }
   if(nextName===null && only[0][1]!==null){ nextName=only[0][0]; nextT=only[0][1]+24; }
-  h += '<div class="total dark" style="text-align:center;"><div class="l">🕌 '+esc(prayerLocName())+'</div>';
+  h += '<div class="total dark" style="text-align:center;"><div class="l">'+pageIco("mosque")+' '+esc(prayerLocName())+'</div>';
   if(nextName!==null){ const rem=nextT-localH; const rh=Math.floor(rem), rm=Math.round((rem-rh)*60);
     h += '<div style="font-size:13px;opacity:.85;margin-top:6px;">'+t("nextPrayer")+'：'+t(nextName)+'</div>';
     h += '<div class="n" style="font-size:24px;">'+t("remain")+' '+rh+'h '+String(rm<0?0:rm).padStart(2,"0")+'m</div>'; }
@@ -1448,7 +1458,7 @@ function render(){
   if(ui.tab!==HOME_TAB) html += tabsHtml() + groupBarHtml();
   if(ui.tab===HOME_TAB){ html += memoTopHtml(); html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; memoFit(); return; }
 
-  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="study" && ui.tab!=="apply" && ui.tab!=="mosque" && ui.tab!=="halal" && ui.tab!=="quran"){
+  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="study" && ui.tab!=="apply" && ui.tab!=="salah" && ui.tab!=="mosque" && ui.tab!=="halal" && ui.tab!=="quran"){
     html += '<div class="card monthnav">'
       + '<button onclick="moveMonth(-1)" aria-label="'+esc((MONTHNAVL[lang]||MONTHNAVL.en).prev)+'">‹</button>'
       + '<div class="monthlabel">'+label+'</div>'
@@ -1471,8 +1481,9 @@ function render(){
     html += quranHtml();
   } else if(ui.tab==="apply"){
     html += applyHtml();
+  } else if(ui.tab==="salah"){
+    html += '<div id="praybox">'+prayerHtml()+'</div>';   // お祈りの時間・場所・ラマダン
   } else if(ui.tab==="mosque"){
-    html += '<div id="praybox">'+prayerHtml()+'</div>';   // お祈りの時間・場所・天気
     html += mosqueHtml();
   } else if(ui.tab==="halal"){
     html += halalHtml();
@@ -1518,7 +1529,7 @@ function render(){
     html += '<button class="addbtn dark" onclick="openSForm()">'+t("addSchedule")+'</button>';
   } else if(ui.tab==="parts"){
     html += '<button class="addbtn dark" onclick="openPForm()">'+t("addParts")+'</button>';
-  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="study" || ui.tab==="apply" || ui.tab==="mosque" || ui.tab==="halal" || ui.tab==="quran"){
+  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="study" || ui.tab==="apply" || ui.tab==="salah" || ui.tab==="mosque" || ui.tab==="halal" || ui.tab==="quran"){
     html += '';
   } else if(ui.tab==="market"){
     html += '<button class="addbtn dark" onclick="openMForm()">'+t("mktAdd")+'</button>';
@@ -1540,7 +1551,7 @@ function render(){
 var TAB_DEFS = [["pray","tabPray"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["money","tabExpense"],["car","tabCar"],["advisors","tabAdvisors"],["japan","tabJapan"]];
 function tabDefs(){ return TAB_DEFS; }
 var TAB_GROUPS = {
-  pray: [["mosque","tabMosque"],["quran","tabQuran"]],   // コーラン（114章の一覧。押すと Quran.com）
+  pray: [["salah","prayerTitle"],["mosque","tabMosque"],["quran","tabQuran"]],   // お祈り（お祈りの時間・場所・ラマダン）・モスク（Google マップと、利用者が足したモスク）・コーラン（114章の一覧。押すと Quran.com）
   money: [["expense","tabExpense"],["purchase","tabPurchase"],["estimate","tabEstimate"]],
   car:  [["rikuun","tabRikuun"],["parts","tabParts"]],
   japan: [["study","tabStudy"],["apply","tabApply"]]
@@ -1549,8 +1560,8 @@ var TAB_GROUPS = {
 var MENUL = { ja:{ menu:"メニュー", car:"自動車", support:"サポートメニュー", islam:"イスラム生活" }, en:{ menu:"Menu", car:"Cars", support:"Support menu", islam:"Islamic Life" }, ar:{ menu:"القائمة", car:"السيارات", support:"قائمة الدعم", islam:"الحياة الإسلامية" }, ur:{ menu:"مینو", car:"گاڑیاں", support:"سپورٹ مینو", islam:"اسلامی زندگی" } };
 Object.keys(MENUL).forEach(function(k){ if(L[k]){ L[k].menuLabel = MENUL[k].menu; L[k].tabCar = MENUL[k].car; } });
 // 「TOPページへ戻る」。TOP は、アプリを開いたときの最初のページ（「モスク」のボタンと、メモ帳）。
-// お祈りの時間・場所・天気は、「モスク」のページ（PRAY_TAB）に、モスクの一覧といっしょに出す。
-var HOME_TAB = "prayer", PRAY_TAB = "mosque";
+// お祈りの時間・場所・ラマダンは、「お祈り」のページ（PRAY_TAB = "salah"）。モスクは、別の「モスク」のページ（"mosque"）。
+var HOME_TAB = "prayer", PRAY_TAB = "salah";
 // TOP に出す、「サポートメニュー」の一覧（メニューの8つを、絵と、ひとことの説明つきで、ならべる）。
 // 説明は、もう ある言葉を つないで作る（新しい翻訳を、ふやさないため）。
 var SUP_ICO = { pray:"🕌", halal:"🍛", market:"🛒", schedule:"📅", money:"🧾", car:"🚗", advisors:"💼", japan:"🎓" };
@@ -1593,17 +1604,25 @@ function groupOf(k){ for(var g in TAB_GROUPS){ var a = TAB_GROUPS[g]; for(var i=
 // メニューに出す名前（1つ目は「イスラム生活 / Islamic Life」。MENUL の islam。その言葉になければ、英語）
 function menuText(key, tkey){ if(key==="pray") return (MENUL[lang] || MENUL.en).islam || MENUL.en.islam; if(key==="japan") return (STUL[lang] || STUL.en).tab || STUL.en.tab; return t(tkey); }
 // まとまりの中の、ページの名前（切りかえのボタンに出す）
-function pageText(key, tkey){ if(key==="mosque" || key==="quran") return (QURL[lang] || QURL.en)[key==="mosque" ? "pray" : "tab"]; if(key==="study") return (STUL[lang] || STUL.en).guide || STUL.en.guide; if(key==="apply") return (APPL[lang] || APPL.en).tab || APPL.en.tab; return t(tkey); }
+function pageText(key, tkey){ if(key==="salah") return (QURL[lang] || QURL.en).salah || QURL.en.salah; if(key==="quran") return (QURL[lang] || QURL.en).tab || QURL.en.tab; if(key==="study") return (STUL[lang] || STUL.en).guide || STUL.en.guide; if(key==="apply") return (APPL[lang] || APPL.en).tab || APPL.en.tab; return t(tkey); }
+// 「イスラム生活」の3つのページの絵（金の線。SVG）。お祈り＝礼拝の敷物（ミフラーブの形）、モスク＝丸屋根と2本の塔と月、コーラン＝書見台の上の本と星
+var PAGE_ICO = {
+  salah: '<path d="M12 6h24v36H12z"/><path d="M15 6V3M19 6V3M23 6V3M27 6V3M31 6V3M35 6V3M15 45v-3M19 45v-3M23 45v-3M27 45v-3M31 45v-3M35 45v-3"/><path d="M17 37V22Q17 15.5 24 12Q31 15.5 31 22V37Z"/><path d="M24 24.5l2 2-2 2-2-2z"/><path d="M16 40h16"/>',
+  mosque: '<path d="M5 43H43"/><path d="M15 43V28H33V43"/><path d="M15.5 28C14.5 21.5 18.5 17.5 24 14.5C29.5 17.5 33.5 21.5 32.5 28"/><path d="M24 14.5V10.5"/><path d="M25.8 5.2a2.8 2.8 0 1 0 0 4.8a2.2 2.2 0 1 1 0-4.8z"/><path d="M7.5 43V20H11.5V43M7.5 20L9.5 13.5L11.5 20M6.5 26H12.5"/><path d="M36.5 43V20H40.5V43M36.5 20L38.5 13.5L40.5 20M35.5 26H41.5"/><path d="M21 43V37.5Q24 33 27 37.5V43"/>',
+  quran: '<path d="M24 4.5l1.2 2.6 2.6 1.2-2.6 1.2L24 12.1l-1.2-2.6-2.6-1.2 2.6-1.2z"/><path d="M24 17C20 14 13 14 7.5 16V32C13 30 20 30 24 33Z"/><path d="M24 17C28 14 35 14 40.5 16V32C35 30 28 30 24 33Z"/><path d="M11.5 20.5C14.5 19.5 18 19.5 21 21M11.5 24.5C14.5 23.5 18 23.5 21 25M36.5 20.5C33.5 19.5 30 19.5 27 21M36.5 24.5C33.5 23.5 30 23.5 27 25"/><path d="M13 44L31 33.5M35 44L17 33.5"/><path d="M11 44h5M32 44h5"/>'
+};
+function pageIco(k){ return PAGE_ICO[k] ? '<svg class="pgico" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'+PAGE_ICO[k]+'</svg>' : ""; }
 // まとまりの中のページを切りかえるボタン（まとまりの外のページでは、出さない）
 function groupBarHtml(){
   var g = groupOf(ui.tab); if(!g) return "";
   var a = TAB_GROUPS[g], label = "";
   if(a.length < 2) return "";   // ページが1つだけのまとまりには、切りかえのボタンを出さない
   for(var d=0;d<TAB_DEFS.length;d++){ if(TAB_DEFS[d][0]===g) label = menuText(g, TAB_DEFS[d][1]); }
-  var h = '<div class="card carbar'+(a.length===2?" two":"")+'" role="group" aria-label="'+esc(label)+'">';
+  var ico = (g==="pray");   // イスラム生活: 金の線の絵つきの、3つのボタン
+  var h = '<div class="card carbar'+(a.length===2?" two":"")+(ico?" ico3":"")+'" role="group" aria-label="'+esc(label)+'">';
   for(var i=0;i<a.length;i++){
-    var k = a[i][0], on = (ui.tab===k);
-    h += '<button type="button" class="cartab'+(on?" on":"")+'"'+(on?' aria-current="page"':"")+' onclick="setTab(\''+k+'\')">'+esc(pageText(k, a[i][1]))+'</button>';
+    var k = a[i][0], on = (ui.tab===k), nm = esc(pageText(k, a[i][1]));
+    h += '<button type="button" class="cartab'+(on?" on":"")+'"'+(on?' aria-current="page"':"")+' onclick="setTab(\''+k+'\')">'+(ico ? pageIco(k)+'<span class="pgname">'+nm+'</span>' : nm)+'</button>';
   }
   return h + '</div>';
 }
@@ -1788,7 +1807,7 @@ const STU_OFFICIAL = [
 // 114の章（スーラ）の一覧。押すと、Quran.com（外の、無料のコーランのサイト）が、新しいタブで開く。
 // コーランの本文は、アプリに入れない（1文字もまちがえないため）。章の名前の表は /quran-surahs.json（開いたときだけ読む）。
 // 名前は、2つの資料（quran-json・quran-meta）で照らし合わせた。アラビア語の名前は、ハムザの書き方が正しい quran-meta のもの。
-var QURL = {"ja":{"tab":"コーラン","pray":"お祈り・モスク","lead":"コーランの114の章（スーラ）の一覧です。章を押すと、Quran.com が開きます。読むこと、朗読を聞くこと、いろいろな言葉の訳を見ることが、できます。","note":"Quran.com は、このアプリの外の、無料のサイトです。このアプリが運営しているものではありません。","find":"章の番号か名前でさがす","none":"見つかりませんでした。","loading":"読み込んでいます…","err":"読み込めませんでした。電波のよい所で、もう一度ためしてください。","retry":"もう一度","verses":"{n}節"},"en":{"tab":"Quran","pray":"Prayer & Mosques","lead":"A list of the 114 surahs (chapters) of the Quran. Tap a surah to open it on Quran.com, where you can read it, listen to recitations and choose a translation in many languages.","note":"Quran.com is a free external website. It is not run by this app.","find":"Search by surah number or name","none":"No surah found.","loading":"Loading…","err":"Could not load. Please try again where the connection is good.","retry":"Try again","verses":"{n} verses"},"ar":{"tab":"القرآن الكريم","pray":"الصلاة والمساجد","lead":"قائمة بسور القرآن الكريم (114 سورة). اضغط على السورة لتفتح في موقع Quran.com، حيث يمكنك القراءة والاستماع إلى التلاوة واختيار ترجمة بلغات كثيرة.","note":"موقع Quran.com موقع خارجي مجاني، ولا يديره هذا التطبيق.","find":"ابحث برقم السورة أو اسمها","none":"لم يتم العثور على سورة.","loading":"جارٍ التحميل…","err":"تعذّر التحميل. يرجى المحاولة مرة أخرى في مكان فيه اتصال جيد.","retry":"حاول مرة أخرى","verses":"عدد الآيات: {n}"},"ur":{"tab":"قرآن مجید","pray":"نماز اور مساجد","lead":"قرآن مجید کی 114 سورتوں کی فہرست۔ کسی سورت کو دبائیں تو وہ Quran.com پر کھلے گی، جہاں آپ پڑھ سکتے ہیں، تلاوت سن سکتے ہیں اور کئی زبانوں میں ترجمہ منتخب کر سکتے ہیں۔","note":"Quran.com ایک مفت بیرونی ویب سائٹ ہے۔ اسے یہ ایپ نہیں چلاتی۔","find":"سورت کا نمبر یا نام تلاش کریں","none":"کوئی سورت نہیں ملی۔","loading":"لوڈ ہو رہا ہے…","err":"لوڈ نہیں ہو سکا۔ اچھے کنکشن والی جگہ پر دوبارہ کوشش کریں۔","retry":"دوبارہ کوشش کریں","verses":"{n} آیات"},"id":{"tab":"Al-Qur'an","pray":"Salat & Masjid","lead":"Daftar 114 surah Al-Qur'an. Ketuk surah untuk membukanya di Quran.com, tempat Anda bisa membaca, mendengarkan murotal, dan memilih terjemahan dalam banyak bahasa.","note":"Quran.com adalah situs luar yang gratis. Situs ini tidak dikelola oleh aplikasi ini.","find":"Cari dengan nomor atau nama surah","none":"Surah tidak ditemukan.","loading":"Memuat…","err":"Gagal memuat. Silakan coba lagi di tempat dengan sinyal yang baik.","retry":"Coba lagi","verses":"{n} ayat"},"bn":{"tab":"আল-কুরআন","pray":"নামাজ ও মসজিদ","lead":"কুরআনের ১১৪টি সূরার তালিকা। কোনো সূরায় চাপ দিলে Quran.com-এ খুলবে, যেখানে আপনি পড়তে, তিলাওয়াত শুনতে এবং অনেক ভাষায় অনুবাদ বেছে নিতে পারবেন।","note":"Quran.com একটি বিনামূল্যের বাইরের ওয়েবসাইট। এটি এই অ্যাপ চালায় না।","find":"সূরার নম্বর বা নাম দিয়ে খুঁজুন","none":"কোনো সূরা পাওয়া যায়নি।","loading":"লোড হচ্ছে…","err":"লোড করা যায়নি। ভালো সংযোগ আছে এমন জায়গায় আবার চেষ্টা করুন।","retry":"আবার চেষ্টা করুন","verses":"{n} আয়াত"},"ms":{"tab":"Al-Quran","pray":"Solat & Masjid","lead":"Senarai 114 surah Al-Quran. Ketik surah untuk membukanya di Quran.com, di mana anda boleh membaca, mendengar bacaan dan memilih terjemahan dalam banyak bahasa.","note":"Quran.com ialah laman web luar yang percuma. Ia tidak dikendalikan oleh aplikasi ini.","find":"Cari mengikut nombor atau nama surah","none":"Surah tidak dijumpai.","loading":"Memuatkan…","err":"Tidak dapat dimuatkan. Sila cuba lagi di tempat yang mempunyai sambungan yang baik.","retry":"Cuba lagi","verses":"{n} ayat"},"tr":{"tab":"Kur'an-ı Kerim","pray":"Namaz ve Camiler","lead":"Kur'an-ı Kerim'in 114 suresinin listesi. Bir sureye dokunduğunuzda Quran.com'da açılır; orada okuyabilir, tilaveti dinleyebilir ve birçok dilde meal seçebilirsiniz.","note":"Quran.com ücretsiz bir dış web sitesidir. Bu uygulama tarafından işletilmez.","find":"Sure numarası veya adıyla arayın","none":"Sure bulunamadı.","loading":"Yükleniyor…","err":"Yüklenemedi. Lütfen bağlantının iyi olduğu bir yerde tekrar deneyin.","retry":"Tekrar dene","verses":"{n} ayet"},"fa":{"tab":"قرآن کریم","pray":"نماز و مساجد","lead":"فهرست ۱۱۴ سوره قرآن کریم. روی یک سوره بزنید تا در Quran.com باز شود؛ آنجا می‌توانید بخوانید، به تلاوت گوش دهید و ترجمه را به زبان‌های بسیار انتخاب کنید.","note":"Quran.com یک وب‌سایت بیرونی و رایگان است و این برنامه آن را اداره نمی‌کند.","find":"جستجو با شماره یا نام سوره","none":"سوره‌ای پیدا نشد.","loading":"در حال بارگیری…","err":"بارگیری نشد. لطفاً در جایی با اتصال خوب دوباره امتحان کنید.","retry":"دوباره امتحان کنید","verses":"{n} آیه"},"uz":{"tab":"Qurʼoni Karim","pray":"Namoz va masjidlar","lead":"Qurʼoni Karimning 114 ta surasi roʻyxati. Surani bossangiz, Quran.com saytida ochiladi: u yerda oʻqish, tilovatni tinglash va koʻp tillardagi tarjimani tanlash mumkin.","note":"Quran.com — bepul tashqi sayt. Uni bu ilova boshqarmaydi.","find":"Sura raqami yoki nomi boʻyicha qidirish","none":"Sura topilmadi.","loading":"Yuklanmoqda…","err":"Yuklab boʻlmadi. Aloqa yaxshi joyda qayta urinib koʻring.","retry":"Qayta urinish","verses":"{n} oyat"}};
+var QURL = {"ja":{"tab":"コーラン","salah":"お祈り","lead":"コーランの114の章（スーラ）の一覧です。章を押すと、Quran.com が開きます。読むこと、朗読を聞くこと、いろいろな言葉の訳を見ることが、できます。","note":"Quran.com は、このアプリの外の、無料のサイトです。このアプリが運営しているものではありません。","find":"章の番号か名前でさがす","none":"見つかりませんでした。","loading":"読み込んでいます…","err":"読み込めませんでした。電波のよい所で、もう一度ためしてください。","retry":"もう一度","verses":"{n}節"},"en":{"tab":"Quran","salah":"Prayer","lead":"A list of the 114 surahs (chapters) of the Quran. Tap a surah to open it on Quran.com, where you can read it, listen to recitations and choose a translation in many languages.","note":"Quran.com is a free external website. It is not run by this app.","find":"Search by surah number or name","none":"No surah found.","loading":"Loading…","err":"Could not load. Please try again where the connection is good.","retry":"Try again","verses":"{n} verses"},"ar":{"tab":"القرآن الكريم","salah":"الصلاة","lead":"قائمة بسور القرآن الكريم (114 سورة). اضغط على السورة لتفتح في موقع Quran.com، حيث يمكنك القراءة والاستماع إلى التلاوة واختيار ترجمة بلغات كثيرة.","note":"موقع Quran.com موقع خارجي مجاني، ولا يديره هذا التطبيق.","find":"ابحث برقم السورة أو اسمها","none":"لم يتم العثور على سورة.","loading":"جارٍ التحميل…","err":"تعذّر التحميل. يرجى المحاولة مرة أخرى في مكان فيه اتصال جيد.","retry":"حاول مرة أخرى","verses":"عدد الآيات: {n}"},"ur":{"tab":"قرآن مجید","salah":"نماز","lead":"قرآن مجید کی 114 سورتوں کی فہرست۔ کسی سورت کو دبائیں تو وہ Quran.com پر کھلے گی، جہاں آپ پڑھ سکتے ہیں، تلاوت سن سکتے ہیں اور کئی زبانوں میں ترجمہ منتخب کر سکتے ہیں۔","note":"Quran.com ایک مفت بیرونی ویب سائٹ ہے۔ اسے یہ ایپ نہیں چلاتی۔","find":"سورت کا نمبر یا نام تلاش کریں","none":"کوئی سورت نہیں ملی۔","loading":"لوڈ ہو رہا ہے…","err":"لوڈ نہیں ہو سکا۔ اچھے کنکشن والی جگہ پر دوبارہ کوشش کریں۔","retry":"دوبارہ کوشش کریں","verses":"{n} آیات"},"id":{"tab":"Al-Qur'an","salah":"Salat","lead":"Daftar 114 surah Al-Qur'an. Ketuk surah untuk membukanya di Quran.com, tempat Anda bisa membaca, mendengarkan murotal, dan memilih terjemahan dalam banyak bahasa.","note":"Quran.com adalah situs luar yang gratis. Situs ini tidak dikelola oleh aplikasi ini.","find":"Cari dengan nomor atau nama surah","none":"Surah tidak ditemukan.","loading":"Memuat…","err":"Gagal memuat. Silakan coba lagi di tempat dengan sinyal yang baik.","retry":"Coba lagi","verses":"{n} ayat"},"bn":{"tab":"আল-কুরআন","salah":"নামাজ","lead":"কুরআনের ১১৪টি সূরার তালিকা। কোনো সূরায় চাপ দিলে Quran.com-এ খুলবে, যেখানে আপনি পড়তে, তিলাওয়াত শুনতে এবং অনেক ভাষায় অনুবাদ বেছে নিতে পারবেন।","note":"Quran.com একটি বিনামূল্যের বাইরের ওয়েবসাইট। এটি এই অ্যাপ চালায় না।","find":"সূরার নম্বর বা নাম দিয়ে খুঁজুন","none":"কোনো সূরা পাওয়া যায়নি।","loading":"লোড হচ্ছে…","err":"লোড করা যায়নি। ভালো সংযোগ আছে এমন জায়গায় আবার চেষ্টা করুন।","retry":"আবার চেষ্টা করুন","verses":"{n} আয়াত"},"ms":{"tab":"Al-Quran","salah":"Solat","lead":"Senarai 114 surah Al-Quran. Ketik surah untuk membukanya di Quran.com, di mana anda boleh membaca, mendengar bacaan dan memilih terjemahan dalam banyak bahasa.","note":"Quran.com ialah laman web luar yang percuma. Ia tidak dikendalikan oleh aplikasi ini.","find":"Cari mengikut nombor atau nama surah","none":"Surah tidak dijumpai.","loading":"Memuatkan…","err":"Tidak dapat dimuatkan. Sila cuba lagi di tempat yang mempunyai sambungan yang baik.","retry":"Cuba lagi","verses":"{n} ayat"},"tr":{"tab":"Kur'an-ı Kerim","salah":"Namaz","lead":"Kur'an-ı Kerim'in 114 suresinin listesi. Bir sureye dokunduğunuzda Quran.com'da açılır; orada okuyabilir, tilaveti dinleyebilir ve birçok dilde meal seçebilirsiniz.","note":"Quran.com ücretsiz bir dış web sitesidir. Bu uygulama tarafından işletilmez.","find":"Sure numarası veya adıyla arayın","none":"Sure bulunamadı.","loading":"Yükleniyor…","err":"Yüklenemedi. Lütfen bağlantının iyi olduğu bir yerde tekrar deneyin.","retry":"Tekrar dene","verses":"{n} ayet"},"fa":{"tab":"قرآن کریم","salah":"نماز","lead":"فهرست ۱۱۴ سوره قرآن کریم. روی یک سوره بزنید تا در Quran.com باز شود؛ آنجا می‌توانید بخوانید، به تلاوت گوش دهید و ترجمه را به زبان‌های بسیار انتخاب کنید.","note":"Quran.com یک وب‌سایت بیرونی و رایگان است و این برنامه آن را اداره نمی‌کند.","find":"جستجو با شماره یا نام سوره","none":"سوره‌ای پیدا نشد.","loading":"در حال بارگیری…","err":"بارگیری نشد. لطفاً در جایی با اتصال خوب دوباره امتحان کنید.","retry":"دوباره امتحان کنید","verses":"{n} آیه"},"uz":{"tab":"Qurʼoni Karim","salah":"Namoz","lead":"Qurʼoni Karimning 114 ta surasi roʻyxati. Surani bossangiz, Quran.com saytida ochiladi: u yerda oʻqish, tilovatni tinglash va koʻp tillardagi tarjimani tanlash mumkin.","note":"Quran.com — bepul tashqi sayt. Uni bu ilova boshqarmaydi.","find":"Sura raqami yoki nomi boʻyicha qidirish","none":"Sura topilmadi.","loading":"Yuklanmoqda…","err":"Yuklab boʻlmadi. Aloqa yaxshi joyda qayta urinib koʻring.","retry":"Qayta urinish","verses":"{n} oyat"}};
 var quranData = null, quranLoading = false, quranErr = false;
 function openQuranTab(){
   if(quranData || quranLoading) return;
@@ -1813,7 +1832,7 @@ function quranFilter(v){
 }
 function quranHtml(){
   var T = QURL[lang] || QURL.en;
-  var h = '<div class="listhead" id="quranhead">📖 '+esc(T.tab)+'</div>';
+  var h = '<div class="listhead ph" id="quranhead">'+pageIco("quran")+'<span>'+esc(T.tab)+'</span></div>';
   h += '<div class="card advlead qlead">'+esc(T.lead)+'<div class="free">'+esc(T.note)+'</div></div>';
   if(!quranData){
     if(quranErr) return h + '<div class="card qmsg" id="qerr">'+esc(T.err)+'<button type="button" class="qretry" onclick="quranRetry()">'+esc(T.retry)+'</button></div>';
@@ -2750,7 +2769,12 @@ function mosqueHtml(){
     return !mosquePref || u.pref===mosquePref;
   }).map(function(u, j){ return { u:u, n:j }; })
     .sort(function(a,b){ return (order.indexOf(a.u.pref) - order.indexOf(b.u.pref)) || (a.n - b.n); });
-  let h = '<div class="listhead" id="msqhead">'+esc(T.title)+'</div>';
+  let h = '<div class="listhead ph" id="msqtop">'+pageIco("mosque")+'<span>'+esc(t("tabMosque"))+'</span></div>';
+  // 近くのモスク（Google マップ）。「お祈り」のページで決めた場所の、まわりを開く
+  h += '<div class="card" style="padding:14px;margin-bottom:16px;">'
+    + '<button id="msq_near" class="submit hlbtn msqgo" style="margin-top:0;" onclick="mosqueNear()">'+esc(mosqueNearLabel())+'</button>'
+    + '<div class="msqgonote" id="msqmapnote">'+esc(T.mapNote)+'</div></div>';
+  h += '<div class="listhead" id="msqhead">'+esc(T.title)+'</div>';
   h += '<div class="card" style="padding:16px;margin-bottom:12px;">'
     + '<label>'+esc(T.pref)+'</label>'
     + '<select id="msq_pref" onchange="setMosquePref(this.value)">'+areaOptionsHtml(mosquePref)+'</select>'
