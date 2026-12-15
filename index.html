@@ -253,6 +253,20 @@
   .advcard .advbtn.wa { background:#075e54; color:#fff; }
   .advdesk .free { margin-top:12px; font-size:12.5px; color:#475569; background:#f1f5f9; border-radius:10px; padding:8px 10px; line-height:1.5; }
   .advoff { padding:14px 16px; margin-bottom:12px; }
+  /* コーラン: 114章の一覧 */
+  .suptxt small .nw { white-space:nowrap; }
+  .qfind { padding:10px 12px; margin-bottom:10px; }
+  .qfind input { width:100%; min-height:46px; font-size:16px; }
+  .qrow { display:flex; align-items:center; gap:12px; background:#fff; border-radius:14px; box-shadow:0 1px 3px rgba(15,23,42,.10); padding:10px 14px; margin-bottom:8px; min-height:60px; text-decoration:none; color:#1e293b; border:1px solid rgba(212,175,55,.35); }
+  .qrow:active { background:#f4f0e4; }
+  .qn { flex:none; width:36px; height:36px; border-radius:50%; background:#0b4d33; color:#fff; font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center; box-shadow:inset 0 0 0 1.5px rgba(212,175,55,.85); }
+  .qname { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; }
+  .qname b { font-size:16px; overflow-wrap:anywhere; }
+  .qname small { font-size:12.5px; color:#64748b; margin-top:2px; }
+  .qar { flex:none; font-size:21px; font-weight:700; color:#0b4d33; line-height:1.3; }
+  .qgo { flex:none; color:#94a3b8; font-size:15px; }
+  .qmsg { padding:16px; text-align:center; color:#475569; line-height:1.6; }
+  .qretry { display:block; margin:10px auto 0; min-height:44px; padding:0 18px; border:none; border-radius:12px; background:#0b4d33; color:#fff; font-weight:700; font-size:15px; cursor:pointer; font-family:inherit; }
   .advoff .offttl { font-weight:700; font-size:14px; margin-bottom:4px; }
   .advoff a { display:flex; align-items:center; min-height:44px; padding:5px 0; line-height:1.4; color:#4338ca; font-size:14px; overflow-wrap:anywhere; }
   .advoff .offhint { font-size:12.5px; color:#475569; margin-top:6px; line-height:1.5; }
@@ -1434,7 +1448,7 @@ function render(){
   if(ui.tab!==HOME_TAB) html += tabsHtml() + groupBarHtml();
   if(ui.tab===HOME_TAB){ html += memoTopHtml(); html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; memoFit(); return; }
 
-  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="study" && ui.tab!=="apply" && ui.tab!=="mosque" && ui.tab!=="halal"){
+  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="study" && ui.tab!=="apply" && ui.tab!=="mosque" && ui.tab!=="halal" && ui.tab!=="quran"){
     html += '<div class="card monthnav">'
       + '<button onclick="moveMonth(-1)" aria-label="'+esc((MONTHNAVL[lang]||MONTHNAVL.en).prev)+'">‹</button>'
       + '<div class="monthlabel">'+label+'</div>'
@@ -1453,6 +1467,8 @@ function render(){
     html += advisorsHtml();
   } else if(ui.tab==="study"){
     html += studyHtml();
+  } else if(ui.tab==="quran"){
+    html += quranHtml();
   } else if(ui.tab==="apply"){
     html += applyHtml();
   } else if(ui.tab==="mosque"){
@@ -1502,7 +1518,7 @@ function render(){
     html += '<button class="addbtn dark" onclick="openSForm()">'+t("addSchedule")+'</button>';
   } else if(ui.tab==="parts"){
     html += '<button class="addbtn dark" onclick="openPForm()">'+t("addParts")+'</button>';
-  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="study" || ui.tab==="apply" || ui.tab==="mosque" || ui.tab==="halal"){
+  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="study" || ui.tab==="apply" || ui.tab==="mosque" || ui.tab==="halal" || ui.tab==="quran"){
     html += '';
   } else if(ui.tab==="market"){
     html += '<button class="addbtn dark" onclick="openMForm()">'+t("mktAdd")+'</button>';
@@ -1524,7 +1540,7 @@ function render(){
 var TAB_DEFS = [["pray","tabPray"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["money","tabExpense"],["car","tabCar"],["advisors","tabAdvisors"],["japan","tabJapan"]];
 function tabDefs(){ return TAB_DEFS; }
 var TAB_GROUPS = {
-  pray: [["mosque","tabMosque"]],
+  pray: [["mosque","tabMosque"],["quran","tabQuran"]],   // コーラン（114章の一覧。押すと Quran.com）
   money: [["expense","tabExpense"],["purchase","tabPurchase"],["estimate","tabEstimate"]],
   car:  [["rikuun","tabRikuun"],["parts","tabParts"]],
   japan: [["study","tabStudy"],["apply","tabApply"]]
@@ -1538,11 +1554,13 @@ var HOME_TAB = "prayer", PRAY_TAB = "mosque";
 // TOP に出す、「サポートメニュー」の一覧（メニューの8つを、絵と、ひとことの説明つきで、ならべる）。
 // 説明は、もう ある言葉を つないで作る（新しい翻訳を、ふやさないため）。
 var SUP_ICO = { pray:"🕌", halal:"🍛", market:"🛒", schedule:"📅", money:"🧾", car:"🚗", advisors:"💼", japan:"🎓" };
+// ひとことを、ことばごとに、まとめる（「コ／ーラン」のように、ことばの途中で行が変わらないように）
+function supSubHtml(sub){ var sep = (lang==="ja") ? "・" : " · "; return sub.split(sep).map(function(x){ return '<span class="nw">'+esc(x)+'</span>'; }).join(esc(sep)); }
 function supSub(key){
   var sep = (lang==="ja") ? "・" : " · ";
   function w(T, k){ var o = T[lang] || T.en; return (o && o[k]) ? o[k] : ((T.en && T.en[k]) || ""); }
   var a = [];
-  if(key==="pray") a = [t("prayerTitle"), t("tabMosque"), w(RMDL, "name")];
+  if(key==="pray") a = [t("prayerTitle"), t("tabMosque"), w(RMDL, "name"), w(QURL, "tab")];
   else if(key==="halal") a = [w(HLL, "kindRest"), w(HLL, "kindShop")];
   else if(key==="market") a = [t("tabCar"), t("tabParts"), w(MKT_KIND_L, "appliance")];
   else if(key==="car" || key==="money") a = TAB_GROUPS[key].map(function(x){ return t(x[1]); });   // 中のページの名前
@@ -1563,7 +1581,7 @@ function supportMenuHtml(){
     // 「イスラム生活」の行の id は、前の「モスク」のボタンと同じ（go_mosque）にしておく
     h += '<button type="button" class="suprow" id="'+(k==="pray" ? "go_mosque" : "sup_"+k)+'" data-k="'+k+'" onclick="setTab(\''+k+'\')">'
       + '<span class="supico s-'+k+'" aria-hidden="true">'+SUP_ICO[k]+'</span>'
-      + '<span class="suptxt"><b>'+esc(menuText(k, defs[j][1]))+'</b>'+(sub ? '<small>'+esc(sub)+'</small>' : '')+'</span>'
+      + '<span class="suptxt"><b>'+esc(menuText(k, defs[j][1]))+'</b>'+(sub ? '<small>'+supSubHtml(sub)+'</small>' : '')+'</span>'
       + '<span class="supgo" aria-hidden="true">›</span></button>';
   }
   return h + '</div>';
@@ -1575,7 +1593,7 @@ function groupOf(k){ for(var g in TAB_GROUPS){ var a = TAB_GROUPS[g]; for(var i=
 // メニューに出す名前（1つ目は「イスラム生活 / Islamic Life」。MENUL の islam。その言葉になければ、英語）
 function menuText(key, tkey){ if(key==="pray") return (MENUL[lang] || MENUL.en).islam || MENUL.en.islam; if(key==="japan") return (STUL[lang] || STUL.en).tab || STUL.en.tab; return t(tkey); }
 // まとまりの中の、ページの名前（切りかえのボタンに出す）
-function pageText(key, tkey){ if(key==="study") return (STUL[lang] || STUL.en).guide || STUL.en.guide; if(key==="apply") return (APPL[lang] || APPL.en).tab || APPL.en.tab; return t(tkey); }
+function pageText(key, tkey){ if(key==="mosque" || key==="quran") return (QURL[lang] || QURL.en)[key==="mosque" ? "pray" : "tab"]; if(key==="study") return (STUL[lang] || STUL.en).guide || STUL.en.guide; if(key==="apply") return (APPL[lang] || APPL.en).tab || APPL.en.tab; return t(tkey); }
 // まとまりの中のページを切りかえるボタン（まとまりの外のページでは、出さない）
 function groupBarHtml(){
   var g = groupOf(ui.tab); if(!g) return "";
@@ -1621,7 +1639,7 @@ function setTab(t2){
   // まとまり（「イスラム生活」「自動車」）を選んだら、その中で前に見ていたページ（なければ、最初のページ）を開く
   if(TAB_GROUPS[t2]){ var g0 = t2, last = ui.lastIn ? ui.lastIn[g0] : ""; t2 = (groupOf(last)===g0) ? last : TAB_GROUPS[g0][0][0]; }
   var g1 = groupOf(t2); if(g1){ ui.lastIn = ui.lastIn || {}; ui.lastIn[g1] = t2; }
-  ui.tab=t2; ui.menuOpen=false; render(); if(t2==="market"){ loadMarket().then(function(){ if(ui.tab==="market") render(); }); } if(t2==="mosque"){ openMosqueTab(); } if(t2==="halal"){ openHalalTab(); } if(t2==="advisors"){ openProsTab(); } if(t2==="apply"){ openApplyTab(); } }
+  ui.tab=t2; ui.menuOpen=false; render(); if(t2==="market"){ loadMarket().then(function(){ if(ui.tab==="market") render(); }); } if(t2==="mosque"){ openMosqueTab(); } if(t2==="halal"){ openHalalTab(); } if(t2==="advisors"){ openProsTab(); } if(t2==="quran"){ openQuranTab(); } if(t2==="apply"){ openApplyTab(); } }
 
 // ====== 法人・税務・ビザ（相談できる専門家。無料の紹介） ======
 // - ADVISORS（下の表）は、運営が入れる先生。連絡先は、ここ（アプリの中）に書く。載せるのは、本人が「載せてよい」と言った先生だけ。
@@ -1766,6 +1784,56 @@ const STU_OFFICIAL = [
   ["mext", "https://www.nihongokyouiku.mext.go.jp/top/guide-japanese-language-institution", ""],
   ["isa",  "https://www.moj.go.jp/isa/applications/status/student.html", "https://www.moj.go.jp/isa/applications/status/student.html?hl=en"]
 ];
+// ====== コーラン（「イスラム生活」の中の、2つ目のページ） ======
+// 114の章（スーラ）の一覧。押すと、Quran.com（外の、無料のコーランのサイト）が、新しいタブで開く。
+// コーランの本文は、アプリに入れない（1文字もまちがえないため）。章の名前の表は /quran-surahs.json（開いたときだけ読む）。
+// 名前は、2つの資料（quran-json・quran-meta）で照らし合わせた。アラビア語の名前は、ハムザの書き方が正しい quran-meta のもの。
+var QURL = {"ja":{"tab":"コーラン","pray":"お祈り・モスク","lead":"コーランの114の章（スーラ）の一覧です。章を押すと、Quran.com が開きます。読むこと、朗読を聞くこと、いろいろな言葉の訳を見ることが、できます。","note":"Quran.com は、このアプリの外の、無料のサイトです。このアプリが運営しているものではありません。","find":"章の番号か名前でさがす","none":"見つかりませんでした。","loading":"読み込んでいます…","err":"読み込めませんでした。電波のよい所で、もう一度ためしてください。","retry":"もう一度","verses":"{n}節"},"en":{"tab":"Quran","pray":"Prayer & Mosques","lead":"A list of the 114 surahs (chapters) of the Quran. Tap a surah to open it on Quran.com, where you can read it, listen to recitations and choose a translation in many languages.","note":"Quran.com is a free external website. It is not run by this app.","find":"Search by surah number or name","none":"No surah found.","loading":"Loading…","err":"Could not load. Please try again where the connection is good.","retry":"Try again","verses":"{n} verses"},"ar":{"tab":"القرآن الكريم","pray":"الصلاة والمساجد","lead":"قائمة بسور القرآن الكريم (114 سورة). اضغط على السورة لتفتح في موقع Quran.com، حيث يمكنك القراءة والاستماع إلى التلاوة واختيار ترجمة بلغات كثيرة.","note":"موقع Quran.com موقع خارجي مجاني، ولا يديره هذا التطبيق.","find":"ابحث برقم السورة أو اسمها","none":"لم يتم العثور على سورة.","loading":"جارٍ التحميل…","err":"تعذّر التحميل. يرجى المحاولة مرة أخرى في مكان فيه اتصال جيد.","retry":"حاول مرة أخرى","verses":"عدد الآيات: {n}"},"ur":{"tab":"قرآن مجید","pray":"نماز اور مساجد","lead":"قرآن مجید کی 114 سورتوں کی فہرست۔ کسی سورت کو دبائیں تو وہ Quran.com پر کھلے گی، جہاں آپ پڑھ سکتے ہیں، تلاوت سن سکتے ہیں اور کئی زبانوں میں ترجمہ منتخب کر سکتے ہیں۔","note":"Quran.com ایک مفت بیرونی ویب سائٹ ہے۔ اسے یہ ایپ نہیں چلاتی۔","find":"سورت کا نمبر یا نام تلاش کریں","none":"کوئی سورت نہیں ملی۔","loading":"لوڈ ہو رہا ہے…","err":"لوڈ نہیں ہو سکا۔ اچھے کنکشن والی جگہ پر دوبارہ کوشش کریں۔","retry":"دوبارہ کوشش کریں","verses":"{n} آیات"},"id":{"tab":"Al-Qur'an","pray":"Salat & Masjid","lead":"Daftar 114 surah Al-Qur'an. Ketuk surah untuk membukanya di Quran.com, tempat Anda bisa membaca, mendengarkan murotal, dan memilih terjemahan dalam banyak bahasa.","note":"Quran.com adalah situs luar yang gratis. Situs ini tidak dikelola oleh aplikasi ini.","find":"Cari dengan nomor atau nama surah","none":"Surah tidak ditemukan.","loading":"Memuat…","err":"Gagal memuat. Silakan coba lagi di tempat dengan sinyal yang baik.","retry":"Coba lagi","verses":"{n} ayat"},"bn":{"tab":"আল-কুরআন","pray":"নামাজ ও মসজিদ","lead":"কুরআনের ১১৪টি সূরার তালিকা। কোনো সূরায় চাপ দিলে Quran.com-এ খুলবে, যেখানে আপনি পড়তে, তিলাওয়াত শুনতে এবং অনেক ভাষায় অনুবাদ বেছে নিতে পারবেন।","note":"Quran.com একটি বিনামূল্যের বাইরের ওয়েবসাইট। এটি এই অ্যাপ চালায় না।","find":"সূরার নম্বর বা নাম দিয়ে খুঁজুন","none":"কোনো সূরা পাওয়া যায়নি।","loading":"লোড হচ্ছে…","err":"লোড করা যায়নি। ভালো সংযোগ আছে এমন জায়গায় আবার চেষ্টা করুন।","retry":"আবার চেষ্টা করুন","verses":"{n} আয়াত"},"ms":{"tab":"Al-Quran","pray":"Solat & Masjid","lead":"Senarai 114 surah Al-Quran. Ketik surah untuk membukanya di Quran.com, di mana anda boleh membaca, mendengar bacaan dan memilih terjemahan dalam banyak bahasa.","note":"Quran.com ialah laman web luar yang percuma. Ia tidak dikendalikan oleh aplikasi ini.","find":"Cari mengikut nombor atau nama surah","none":"Surah tidak dijumpai.","loading":"Memuatkan…","err":"Tidak dapat dimuatkan. Sila cuba lagi di tempat yang mempunyai sambungan yang baik.","retry":"Cuba lagi","verses":"{n} ayat"},"tr":{"tab":"Kur'an-ı Kerim","pray":"Namaz ve Camiler","lead":"Kur'an-ı Kerim'in 114 suresinin listesi. Bir sureye dokunduğunuzda Quran.com'da açılır; orada okuyabilir, tilaveti dinleyebilir ve birçok dilde meal seçebilirsiniz.","note":"Quran.com ücretsiz bir dış web sitesidir. Bu uygulama tarafından işletilmez.","find":"Sure numarası veya adıyla arayın","none":"Sure bulunamadı.","loading":"Yükleniyor…","err":"Yüklenemedi. Lütfen bağlantının iyi olduğu bir yerde tekrar deneyin.","retry":"Tekrar dene","verses":"{n} ayet"},"fa":{"tab":"قرآن کریم","pray":"نماز و مساجد","lead":"فهرست ۱۱۴ سوره قرآن کریم. روی یک سوره بزنید تا در Quran.com باز شود؛ آنجا می‌توانید بخوانید، به تلاوت گوش دهید و ترجمه را به زبان‌های بسیار انتخاب کنید.","note":"Quran.com یک وب‌سایت بیرونی و رایگان است و این برنامه آن را اداره نمی‌کند.","find":"جستجو با شماره یا نام سوره","none":"سوره‌ای پیدا نشد.","loading":"در حال بارگیری…","err":"بارگیری نشد. لطفاً در جایی با اتصال خوب دوباره امتحان کنید.","retry":"دوباره امتحان کنید","verses":"{n} آیه"},"uz":{"tab":"Qurʼoni Karim","pray":"Namoz va masjidlar","lead":"Qurʼoni Karimning 114 ta surasi roʻyxati. Surani bossangiz, Quran.com saytida ochiladi: u yerda oʻqish, tilovatni tinglash va koʻp tillardagi tarjimani tanlash mumkin.","note":"Quran.com — bepul tashqi sayt. Uni bu ilova boshqarmaydi.","find":"Sura raqami yoki nomi boʻyicha qidirish","none":"Sura topilmadi.","loading":"Yuklanmoqda…","err":"Yuklab boʻlmadi. Aloqa yaxshi joyda qayta urinib koʻring.","retry":"Qayta urinish","verses":"{n} oyat"}};
+var quranData = null, quranLoading = false, quranErr = false;
+function openQuranTab(){
+  if(quranData || quranLoading) return;
+  quranLoading = true; quranErr = false;
+  fetch("/quran-surahs.json").then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
+    .then(function(d){ if(!d || !Array.isArray(d.s) || d.s.length !== 114) throw new Error("bad data"); quranData = d.s; })
+    .catch(function(){ quranErr = true; })
+    .then(function(){ quranLoading = false; if(ui.tab==="quran") render(); });
+}
+function quranRetry(){ quranErr = false; openQuranTab(); render(); }
+// さがす: 番号・読み方（記号と大文字小文字は気にしない）・アラビア語の名前
+function quranKey(x){ return String(x||"").toLowerCase().replace(/[\s'ʼʻ‘’`\-]/g, "").replace(/^(al|an|ar|as|at|ad|adh|ash|az)(?=[a-z])/, ""); }
+function quranMatch(row, q){
+  q = String(q||"").trim(); if(!q) return true;
+  if(/^\d+$/.test(q)) return String(row[0]) === q;
+  var k = quranKey(q); return (k && quranKey(row[1]).indexOf(k) >= 0) || String(row[2]).indexOf(q) >= 0 || row[1].toLowerCase().indexOf(q.toLowerCase()) >= 0;
+}
+function quranFilter(v){
+  ui.quranQ = v; var n = 0;
+  Array.prototype.forEach.call(document.querySelectorAll("#qlist .qrow"), function(a){ var i = +a.getAttribute("data-n"), ok = quranData && quranMatch(quranData[i-1], v); a.style.display = ok ? "" : "none"; if(ok) n++; });
+  var none = document.getElementById("qnone"); if(none) none.style.display = n ? "none" : "";
+}
+function quranHtml(){
+  var T = QURL[lang] || QURL.en;
+  var h = '<div class="listhead" id="quranhead">📖 '+esc(T.tab)+'</div>';
+  h += '<div class="card advlead qlead">'+esc(T.lead)+'<div class="free">'+esc(T.note)+'</div></div>';
+  if(!quranData){
+    if(quranErr) return h + '<div class="card qmsg" id="qerr">'+esc(T.err)+'<button type="button" class="qretry" onclick="quranRetry()">'+esc(T.retry)+'</button></div>';
+    return h + '<div class="card qmsg" id="qload">'+esc(T.loading)+'</div>';
+  }
+  var q = ui.quranQ || "";
+  h += '<div class="card qfind"><input type="search" id="qfind" placeholder="'+esc(T.find)+'" value="'+esc(q)+'" oninput="quranFilter(this.value)" autocomplete="off"></div>';
+  h += '<div id="qlist">';
+  var shown = 0;
+  quranData.forEach(function(r){
+    var ok = quranMatch(r, q); if(ok) shown++;
+    h += '<a class="qrow" data-n="'+r[0]+'" href="https://quran.com/'+r[0]+'" target="_blank" rel="noopener"'+(ok ? '' : ' style="display:none"')+'>'
+      + '<span class="qn">'+r[0]+'</span>'
+      + '<span class="qname"><b dir="ltr">'+esc(r[1])+'</b><small>'+esc(T.verses.replace("{n}", String(r[3])))+'</small></span>'
+      + '<span class="qar" lang="ar" dir="rtl">'+esc(r[2])+'</span>'
+      + '<span class="qgo" aria-hidden="true">↗</span></a>';
+  });
+  h += '</div><div class="card qmsg" id="qnone"'+(shown ? ' style="display:none"' : '')+'>'+esc(T.none)+'</div>';
+  return h;
+}
 function studyHtml(){
   const T = ADVL[lang] || ADVL.en, U = STUL[lang] || STUL.en, A = APPL[lang] || APPL.en;
   let h = '<div class="card advlead">'+esc(U.lead1)+'<div class="free">'+esc(T.gov)+'</div></div>';
