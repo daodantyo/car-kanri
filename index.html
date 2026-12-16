@@ -432,6 +432,18 @@
   .lbadge.bsignup { background:#059669; }
   .lbadge.breset { background:#ea580c; }
   .submit.green { background:#059669; }
+  /* キブラ（メッカの方角）の枠 */
+  .qbcard { padding:16px; margin:16px 0; }
+  .qbhead { font-weight:700; font-size:17px; color:#0b4d33; }
+  .qbdial { width:220px; max-width:100%; margin:12px auto 4px; }
+  .qbdial svg { width:100%; height:auto; display:block; }
+  .qbdeg { text-align:center; font-size:20px; font-weight:700; color:#0b4d33; overflow-wrap:anywhere; }
+  .qbdist { text-align:center; font-size:14px; color:#475569; margin-top:2px; overflow-wrap:anywhere; }
+  .qbmsg { text-align:center; font-size:16px; font-weight:700; color:#0b4d33; margin-top:8px; overflow-wrap:anywhere; }
+  .qbmsg:empty { display:none; }
+  .qbcard.qbok .qbring { stroke:#16a34a; stroke-width:6; }
+  .qbcard.qbok .qbmsg { color:#15803d; }
+  #qbbtn { margin-top:10px; }
   /* バックアップの画面 */
   .bklead { font-size:14.5px; line-height:1.6; color:#334155; margin:0 0 12px; }
   #bk_cloud .bkc1, #bk_cloud .bkc2 { display:block; }
@@ -1140,6 +1152,117 @@ function ramadanHtml(T){
   return h + '<div class="rmdnote">'+esc(R.note)+'</div></div>';
 }
 // お祈りの所（「モスク」のページの上の部分）：場所（都市・現在地・近くのモスク）→ ラマダン → お祈りの時間（天気は、いちばん上の帯だけ）
+// ====== キブラ（メッカの方角） ======
+// 場所は、お祈りの時間と同じ場所（prayerLoc）。方角は、カアバ（21.4225, 39.8262）への大円の向き（真北から時計回り）。
+// 方位磁石は、スマホの向き: Android は deviceorientationabsolute（alpha）、iPhone は webkitCompassHeading（はじめに許可を聞く）。
+// どちらも、磁石の北（磁北）が基準。日本では、真北と 4〜11度ずれる（国土地理院）。直す式は入れていないので、画面に、そう書く。
+var QBL = {"ja": {"title": "キブラ（メッカの方角）", "deg": "北から {d}°（{n}）", "dist": "メッカまで 約 {k} km", "on": "🧭 方位磁石を使う", "off": "方位磁石をやめる", "flat": "スマホを平らに持って、ゆっくり回してください。", "face": "✅ この向きが、メッカです", "left": "← 左へ {d}° まわる", "right": "右へ {d}° まわる →", "nosensor": "この機械では、方位磁石が使えません。北を上にした絵を見てください。", "denied": "方位磁石の使用が、許可されませんでした。", "noplace": "上で場所を選ぶと、メッカの方角が出ます。", "note": "場所は、お祈りの時間と同じ場所です。スマホの方位磁石は、近くの金属で、ずれることがあります。日本では、方位磁石の北と本当の北が、4〜11度ずれます。目安として使ってください。", "nesw": ["北", "東", "南", "西"], "dirs": ["北", "北東", "東", "南東", "南", "南西", "西", "北西"]}, "en": {"title": "Qibla (direction of Mecca)", "deg": "{d}° from north ({n})", "dist": "About {k} km to Mecca", "on": "🧭 Use the compass", "off": "Stop the compass", "flat": "Hold your phone flat and turn slowly.", "face": "✅ You are facing Mecca", "left": "← Turn left {d}°", "right": "Turn right {d}° →", "nosensor": "This device has no compass. The picture shows north at the top.", "denied": "Permission to use the compass was not given.", "noplace": "Choose a place above to see the direction of Mecca.", "note": "The place is the same as for prayer times. A phone compass can be off near metal. In Japan, compass north and true north differ by 4–11 degrees. Use this as a guide.", "nesw": ["N", "E", "S", "W"], "dirs": ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"]}, "ar": {"title": "القبلة (اتجاه مكة)", "deg": "{d}° من الشمال ({n})", "dist": "المسافة إلى مكة: حوالي {k} كم", "on": "🧭 استخدم البوصلة", "off": "إيقاف البوصلة", "flat": "أمسك هاتفك بشكل مستوٍ واستدر ببطء.", "face": "✅ أنت تتجه نحو مكة", "left": "← استدر يساراً {d}°", "right": "استدر يميناً {d}° →", "nosensor": "لا توجد بوصلة في هذا الجهاز. الصورة تُظهر الشمال في الأعلى.", "denied": "لم يتم السماح باستخدام البوصلة.", "noplace": "اختر مكاناً في الأعلى لترى اتجاه مكة.", "note": "المكان هو نفس مكان مواقيت الصلاة. قد تنحرف بوصلة الهاتف قرب المعادن. في اليابان، يختلف شمال البوصلة عن الشمال الحقيقي بمقدار 4 إلى 11 درجة. استخدمها كدليل تقريبي.", "nesw": ["شمال", "شرق", "جنوب", "غرب"], "dirs": ["شمال", "شمال شرق", "شرق", "جنوب شرق", "جنوب", "جنوب غرب", "غرب", "شمال غرب"]}, "ur": {"title": "قبلہ (مکہ کی سمت)", "deg": "شمال سے {d}° ({n})", "dist": "مکہ تک تقریباً {k} کلومیٹر", "on": "🧭 قطب نما استعمال کریں", "off": "قطب نما بند کریں", "flat": "فون کو سیدھا (افقی) پکڑیں اور آہستہ گھومیں۔", "face": "✅ آپ کا رخ مکہ کی طرف ہے", "left": "← بائیں مڑیں {d}°", "right": "دائیں مڑیں {d}° →", "nosensor": "اس آلے میں قطب نما نہیں ہے۔ تصویر میں شمال اوپر ہے۔", "denied": "قطب نما استعمال کرنے کی اجازت نہیں ملی۔", "noplace": "مکہ کی سمت دیکھنے کے لیے اوپر جگہ منتخب کریں۔", "note": "جگہ وہی ہے جو نماز کے اوقات کے لیے ہے۔ دھات کے قریب فون کا قطب نما غلط ہو سکتا ہے۔ جاپان میں قطب نما کا شمال اور اصل شمال 4 سے 11 درجے مختلف ہوتے ہیں۔ اسے اندازے کے طور پر استعمال کریں۔", "nesw": ["شمال", "مشرق", "جنوب", "مغرب"], "dirs": ["شمال", "شمال مشرق", "مشرق", "جنوب مشرق", "جنوب", "جنوب مغرب", "مغرب", "شمال مغرب"]}, "id": {"title": "Kiblat (arah Mekah)", "deg": "{d}° dari utara ({n})", "dist": "Sekitar {k} km ke Mekah", "on": "🧭 Gunakan kompas", "off": "Hentikan kompas", "flat": "Pegang ponsel dengan datar, lalu putar perlahan.", "face": "✅ Anda menghadap ke Mekah", "left": "← Putar ke kiri {d}°", "right": "Putar ke kanan {d}° →", "nosensor": "Perangkat ini tidak punya kompas. Gambar menunjukkan utara di atas.", "denied": "Izin untuk menggunakan kompas tidak diberikan.", "noplace": "Pilih tempat di atas untuk melihat arah Mekah.", "note": "Tempatnya sama dengan waktu salat. Kompas ponsel bisa meleset di dekat logam. Di Jepang, utara kompas dan utara sebenarnya berbeda 4–11 derajat. Gunakan sebagai perkiraan.", "nesw": ["U", "T", "S", "B"], "dirs": ["utara", "timur laut", "timur", "tenggara", "selatan", "barat daya", "barat", "barat laut"]}, "bn": {"title": "কিবলা (মক্কার দিক)", "deg": "উত্তর থেকে {d}° ({n})", "dist": "মক্কা পর্যন্ত প্রায় {k} কিমি", "on": "🧭 কম্পাস ব্যবহার করুন", "off": "কম্পাস বন্ধ করুন", "flat": "ফোনটি সমতলভাবে ধরে ধীরে ধীরে ঘুরুন।", "face": "✅ আপনি মক্কার দিকে মুখ করে আছেন", "left": "← বাঁয়ে ঘুরুন {d}°", "right": "ডানে ঘুরুন {d}° →", "nosensor": "এই যন্ত্রে কম্পাস নেই। ছবিতে উত্তর উপরে দেখানো হয়েছে।", "denied": "কম্পাস ব্যবহারের অনুমতি দেওয়া হয়নি।", "noplace": "মক্কার দিক দেখতে উপরে একটি জায়গা বেছে নিন।", "note": "জায়গাটি নামাজের সময়ের জায়গার মতোই। ধাতুর কাছে ফোনের কম্পাস ভুল দেখাতে পারে। জাপানে কম্পাসের উত্তর আর আসল উত্তরের মধ্যে 4–11 ডিগ্রি পার্থক্য থাকে। এটি আনুমানিক হিসেবে ব্যবহার করুন।", "nesw": ["উ", "পূ", "দ", "প"], "dirs": ["উত্তর", "উত্তর-পূর্ব", "পূর্ব", "দক্ষিণ-পূর্ব", "দক্ষিণ", "দক্ষিণ-পশ্চিম", "পশ্চিম", "উত্তর-পশ্চিম"]}, "ms": {"title": "Kiblat (arah Mekah)", "deg": "{d}° dari utara ({n})", "dist": "Kira-kira {k} km ke Mekah", "on": "🧭 Guna kompas", "off": "Hentikan kompas", "flat": "Pegang telefon secara mendatar, kemudian pusing perlahan.", "face": "✅ Anda menghadap ke Mekah", "left": "← Pusing ke kiri {d}°", "right": "Pusing ke kanan {d}° →", "nosensor": "Peranti ini tiada kompas. Gambar menunjukkan utara di atas.", "denied": "Kebenaran untuk menggunakan kompas tidak diberikan.", "noplace": "Pilih tempat di atas untuk melihat arah Mekah.", "note": "Tempatnya sama seperti waktu solat. Kompas telefon boleh tersasar berhampiran logam. Di Jepun, utara kompas dan utara sebenar berbeza 4–11 darjah. Gunakan sebagai panduan.", "nesw": ["U", "T", "S", "B"], "dirs": ["utara", "timur laut", "timur", "tenggara", "selatan", "barat daya", "barat", "barat laut"]}, "tr": {"title": "Kıble (Mekke'nin yönü)", "deg": "Kuzeyden {d}° ({n})", "dist": "Mekke'ye yaklaşık {k} km", "on": "🧭 Pusulayı kullan", "off": "Pusulayı durdur", "flat": "Telefonu düz tutun ve yavaşça dönün.", "face": "✅ Mekke'ye dönüksünüz", "left": "← Sola dönün {d}°", "right": "Sağa dönün {d}° →", "nosensor": "Bu cihazda pusula yok. Resimde kuzey yukarıdadır.", "denied": "Pusulayı kullanma izni verilmedi.", "noplace": "Mekke'nin yönünü görmek için yukarıdan bir yer seçin.", "note": "Yer, namaz vakitleriyle aynıdır. Telefon pusulası metal yakınında sapabilir. Japonya'da pusulanın kuzeyi ile gerçek kuzey arasında 4–11 derece fark vardır. Yaklaşık olarak kullanın.", "nesw": ["K", "D", "G", "B"], "dirs": ["kuzey", "kuzeydoğu", "doğu", "güneydoğu", "güney", "güneybatı", "batı", "kuzeybatı"]}, "fa": {"title": "قبله (جهت مکه)", "deg": "{d}° از شمال ({n})", "dist": "تا مکه حدود {k} کیلومتر", "on": "🧭 استفاده از قطب‌نما", "off": "توقف قطب‌نما", "flat": "گوشی را صاف نگه دارید و آرام بچرخید.", "face": "✅ رو به مکه هستید", "left": "← به چپ بچرخید {d}°", "right": "به راست بچرخید {d}° →", "nosensor": "این دستگاه قطب‌نما ندارد. در تصویر، شمال بالاست.", "denied": "اجازهٔ استفاده از قطب‌نما داده نشد.", "noplace": "برای دیدن جهت مکه، در بالا یک مکان انتخاب کنید.", "note": "مکان، همان مکانِ اوقات نماز است. قطب‌نمای گوشی نزدیک فلز ممکن است خطا داشته باشد. در ژاپن، شمالِ قطب‌نما با شمالِ واقعی 4 تا 11 درجه فرق دارد. به‌عنوان راهنمای تقریبی استفاده کنید.", "nesw": ["شمال", "شرق", "جنوب", "غرب"], "dirs": ["شمال", "شمال شرقی", "شرق", "جنوب شرقی", "جنوب", "جنوب غربی", "غرب", "شمال غربی"]}, "uz": {"title": "Qibla (Makka tomoni)", "deg": "Shimoldan {d}° ({n})", "dist": "Makkagacha taxminan {k} km", "on": "🧭 Kompasdan foydalanish", "off": "Kompasni toʻxtatish", "flat": "Telefonni tekis tuting va sekin aylaning.", "face": "✅ Siz Makkaga qarab turibsiz", "left": "← Chapga buriling {d}°", "right": "Oʻngga buriling {d}° →", "nosensor": "Bu qurilmada kompas yoʻq. Rasmda shimol tepada.", "denied": "Kompasdan foydalanishga ruxsat berilmadi.", "noplace": "Makka tomonini koʻrish uchun yuqoridan joy tanlang.", "note": "Joy namoz vaqtlaridagi joy bilan bir xil. Metall yaqinida telefon kompasi adashishi mumkin. Yaponiyada kompas shimoli bilan haqiqiy shimol orasida 4–11 daraja farq bor. Taxminiy yoʻnalish sifatida foydalaning.", "nesw": ["Shimol", "Sharq", "Janub", "Gʻarb"], "dirs": ["shimol", "shimoli-sharq", "sharq", "janubi-sharq", "janub", "janubi-gʻarb", "gʻarb", "shimoli-gʻarb"]}};
+var KAABA = [21.4225, 39.8262];
+let qbOn = false, qbHead = null, qbErr = "", qbOk = false, qbTimer = null, qbKind = "", qbRaf = 0, qbVib = false;
+function qbl(k){ var d = QBL[lang] || QBL.en; return d[k] != null ? d[k] : QBL.en[k]; }
+function qiblaBearing(lat, lng){
+  const r = Math.PI/180, f1 = lat*r, f2 = KAABA[0]*r, dl = (KAABA[1]-lng)*r;
+  const y = Math.sin(dl)*Math.cos(f2), x = Math.cos(f1)*Math.sin(f2) - Math.sin(f1)*Math.cos(f2)*Math.cos(dl);
+  return (Math.atan2(y, x)/r + 360) % 360;
+}
+function qiblaKm(lat, lng){
+  const r = Math.PI/180, dp = (KAABA[0]-lat)*r, dl = (KAABA[1]-lng)*r;
+  const h = Math.sin(dp/2)*Math.sin(dp/2) + Math.cos(lat*r)*Math.cos(KAABA[0]*r)*Math.sin(dl/2)*Math.sin(dl/2);
+  return 2*6371*Math.asin(Math.min(1, Math.sqrt(h)));
+}
+function qbDeg(b){ return Math.round(b) % 360; }
+function qbDir8(b){ return qbl("dirs")[Math.round(b/45) % 8]; }
+function qbHere(){ return (prayerLoc && typeof prayerLoc.lat==="number" && typeof prayerLoc.lng==="number" && isFinite(prayerLoc.lat) && isFinite(prayerLoc.lng)) ? prayerLoc : null; }
+// いまの向き（方位磁石を使っていないときは、北が上 = 0）
+function qbRot(){ return (qbOn && typeof qbHead==="number") ? qbHead : 0; }
+function qbSvg(b){
+  const nesw = qbl("nesw"), h = qbRot(), big = nesw[0].length > 2;
+  const fs = big ? 12 : 16, pos = [[110,44],[178,115],[110,186],[42,115]];
+  let lab = "";
+  for(let i=0;i<4;i++){ lab += '<text x="'+pos[i][0]+'" y="'+pos[i][1]+'" text-anchor="middle" dominant-baseline="middle" font-size="'+(i===0?fs:fs-2)+'" font-weight="'+(i===0?700:500)+'" fill="'+(i===0?"#dc2626":"#475569")+'">'+esc(nesw[i])+'</text>'; }
+  let ticks = ""; for(let a=0;a<360;a+=30){ ticks += '<line x1="110" y1="12" x2="110" y2="'+(a%90===0?26:20)+'" stroke="#94a3b8" stroke-width="2" transform="rotate('+a+' 110 110)"/>'; }
+  return '<svg viewBox="0 0 220 220" role="img" aria-label="'+esc(qbl("deg").replace("{d}", qbDeg(b)).replace("{n}", qbDir8(b)))+'">'
+    + '<circle class="qbring" cx="110" cy="110" r="100" fill="#f8f5ea" stroke="#c9a24a" stroke-width="3"/>'
+    + '<g id="qbrot" transform="rotate('+(-h).toFixed(1)+' 110 110)">' + ticks + lab
+    + '<g id="qbarrow" transform="rotate('+b.toFixed(1)+' 110 110)"><line x1="110" y1="110" x2="110" y2="36" stroke="#0b4d33" stroke-width="6" stroke-linecap="round"/><polygon points="110,20 99,42 121,42" fill="#0b4d33"/><text x="110" y="12" text-anchor="middle" dominant-baseline="middle" font-size="16">🕋</text></g>'
+    + '</g><circle cx="110" cy="110" r="7" fill="#c9a24a"/></svg>';
+}
+function qbMsgText(b){
+  if(qbErr) return qbl(qbErr);
+  if(!qbOn) return "";
+  if(typeof qbHead!=="number") return qbl("flat");
+  const rel = ((b - qbHead) % 360 + 360) % 360;
+  if(rel <= 5 || rel >= 355) return qbl("face");
+  return rel > 180 ? qbl("left").replace("{d}", Math.round(360-rel)) : qbl("right").replace("{d}", Math.round(rel));
+}
+function qiblaHtml(){
+  const here = qbHere();
+  let h = '<div class="card qbcard'+(qbOk?" qbok":"")+'" id="qbcard"><div class="qbhead">🕋 '+esc(qbl("title"))+'</div>';
+  if(!here) return h + '<p class="bkhint" id="qbnoplace">'+esc(qbl("noplace"))+'</p></div>';
+  const b = qiblaBearing(here.lat, here.lng), km = Math.round(qiblaKm(here.lat, here.lng));
+  h += '<div class="qbdial">'+qbSvg(b)+'</div>'
+    + '<div class="qbdeg" id="qbdeg">'+esc(qbl("deg").replace("{d}", qbDeg(b)).replace("{n}", qbDir8(b)))+'</div>'
+    + '<div class="qbdist" id="qbdist">'+esc(qbl("dist").replace("{k}", String(km).replace(/\B(?=(\d{3})+(?!\d))/g, ",")))+'</div>'
+    + '<div class="qbmsg" id="qbmsg" role="status" aria-live="polite">'+esc(qbMsgText(b))+'</div>'
+    + '<button type="button" class="submit dark" id="qbbtn" onclick="qbToggle()">'+esc(qbl(qbOn ? "off" : "on"))+'</button>'
+    + '<p class="bkhint">'+esc(qbl("note"))+'</p></div>';
+  return h;
+}
+// 画面を描き直さずに、向きと文だけ直す
+function qbPaint(){
+  qbRaf = 0;
+  const here = qbHere(); if(!here) return;
+  const b = qiblaBearing(here.lat, here.lng);
+  const g = document.getElementById("qbrot"); if(g) g.setAttribute("transform", "rotate("+(-qbRot()).toFixed(1)+" 110 110)");
+  const rel = (typeof qbHead==="number") ? ((b - qbHead) % 360 + 360) % 360 : -1;
+  const ok = qbOn && !qbErr && rel >= 0 && (rel <= 5 || rel >= 355);
+  if(ok && !qbOk && !qbVib){ qbVib = true; try { if(navigator.vibrate) navigator.vibrate(60); } catch(_){} }
+  if(!ok && (rel > 15 && rel < 345)) qbVib = false;
+  qbOk = ok;
+  const c = document.getElementById("qbcard"); if(c) c.classList.toggle("qbok", ok);
+  const m = document.getElementById("qbmsg"); if(m){ const tx = qbMsgText(b); if(m.textContent !== tx) m.textContent = tx; }
+  const bt = document.getElementById("qbbtn"); if(bt){ const tx = qbl(qbOn ? "off" : "on"); if(bt.textContent !== tx) bt.textContent = tx; }
+}
+function qbSoon(){ if(!qbRaf) qbRaf = (window.requestAnimationFrame || function(f){ return setTimeout(f, 16); })(qbPaint); }
+// 向きを受け取る（画面の向き〔横向き〕も足す）。少しずつ近づけて、ふるえを小さくする
+function qbSet(hd){
+  if(typeof hd!=="number" || !isFinite(hd)) return;
+  let sa = 0; try { sa = (screen.orientation && typeof screen.orientation.angle==="number") ? screen.orientation.angle : (typeof window.orientation==="number" ? window.orientation : 0); } catch(_){}
+  hd = ((hd + sa) % 360 + 360) % 360;
+  if(qbTimer){ clearTimeout(qbTimer); qbTimer = null; }
+  if(typeof qbHead!=="number") qbHead = hd;
+  else { const d = ((hd - qbHead + 540) % 360) - 180; qbHead = ((qbHead + d*0.35) % 360 + 360) % 360; }
+  qbSoon();
+}
+function qbOnAbs(e){ if(e && e.alpha!=null && e.absolute!==false) qbSet(360 - e.alpha); }
+function qbOnIos(e){ if(e && typeof e.webkitCompassHeading==="number") qbSet(e.webkitCompassHeading); else if(e && e.absolute===true && e.alpha!=null) qbSet(360 - e.alpha); }
+function qbListen(kind){
+  qbKind = kind;
+  window.addEventListener(kind==="abs" ? "deviceorientationabsolute" : "deviceorientation", kind==="abs" ? qbOnAbs : qbOnIos);
+  // 2.5秒、使える向きが来なければ、この機械には方位磁石がない
+  qbTimer = setTimeout(function(){ qbTimer = null; if(qbOn && typeof qbHead!=="number"){ qbStop(); qbErr = "nosensor"; qbSoon(); } }, 2500);
+}
+function qbStart(){
+  qbOn = true; qbHead = null; qbErr = ""; qbOk = false; qbVib = false;
+  const D = window.DeviceOrientationEvent;
+  const kind = ("ondeviceorientationabsolute" in window) ? "abs" : (D ? "ios" : "");   // abs = Android・Chrome、ios = iPhone など
+  if(!kind){ qbOn = false; qbErr = "nosensor"; qbSoon(); return; }
+  if(D && typeof D.requestPermission==="function"){   // 押したときに、許可を聞く（iPhone。いまの Chrome にもある）
+    let p = null, thrown = false; try { p = D.requestPermission(); } catch(_){ thrown = true; }
+    if(thrown || !p || typeof p.then!=="function") qbListen(kind);   // 聞けなかったときは、そのまま待つ（2.5秒で「使えません」）
+    else p.then(function(st){ if(!qbOn) return; if(st==="denied"){ qbStop(); qbErr = "denied"; qbSoon(); } else qbListen(kind); },
+      function(){ if(qbOn) qbListen(kind); });
+  } else qbListen(kind);
+  qbSoon();
+}
+function qbStop(){
+  if(qbKind==="abs") window.removeEventListener("deviceorientationabsolute", qbOnAbs);
+  else if(qbKind==="ios") window.removeEventListener("deviceorientation", qbOnIos);
+  qbKind = ""; qbOn = false; qbHead = null; qbOk = false;
+  if(qbTimer){ clearTimeout(qbTimer); qbTimer = null; }
+  qbSoon();
+}
+function qbToggle(){ if(qbOn){ qbStop(); qbErr = ""; } else qbStart(); }
 function prayerHtml(){
   let h='<div class="listhead ph" id="prayhead">'+pageIco("salah")+'<span>'+esc(t("prayerTitle"))+'</span></div>';
   h += '<div class="card" style="padding:14px;margin-bottom:16px;">';
@@ -1538,6 +1661,7 @@ function startInfoBar(){
 // ====== メイン描画 ======
 var MONTHNAVL = { ja:{ prev:"前の月", next:"次の月" }, en:{ prev:"Previous month", next:"Next month" }, ar:{ prev:"الشهر السابق", next:"الشهر التالي" }, ur:{ prev:"پچھلا مہینہ", next:"اگلا مہینہ" } };
 function render(){
+  if(ui.tab!==PRAY_TAB && (qbOn || qbErr)){ qbStop(); qbErr = ""; }   // キブラの方位磁石は、お祈りのページだけ
   const isEst = ui.tab==="estimate";
   const isPur = ui.tab==="purchase";
   const label = monthLabel(ui.y, ui.m);
@@ -1582,6 +1706,7 @@ function render(){
     html += applyHtml();
   } else if(ui.tab==="salah"){
     html += '<div id="praybox">'+prayerHtml()+'</div>';   // お祈りの時間・場所・ラマダン
+    html += qiblaHtml();   // キブラ（1分ごとの描き直しの外に置く。方位磁石の向きが、止まらないように）
   } else if(ui.tab==="mosque"){
     html += mosqueHtml();
   } else if(ui.tab==="halal"){
