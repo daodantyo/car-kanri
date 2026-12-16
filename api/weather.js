@@ -19,7 +19,8 @@ const CITIES = [
 
 const UA = "CarManager/1.0 https://play.google.com/store/apps/details?id=com.sheerjp.carmanager";
 const KEEP_SEC = 3 * 60 * 60;   // 3時間
-const HOURS = 30;               // 1都市につき、先の30時間ぶん（1時間ごと）
+const HOURS = 30;               // 1都市につき、先の30時間ぶん（1時間ごと）。いまの天気に使う（h）
+const POINTS = 100;             // 1週間の天気に使う点（d）。先の約9日ぶん（はじめは1時間ごと、あとは6時間ごと）
 let memo = null;                // { at, body }
 
 async function one(lat, lon) {
@@ -34,17 +35,22 @@ async function one(lat, lon) {
     const j = await r.json();
     const ts = j && j.properties && j.properties.timeseries;
     if (!Array.isArray(ts)) return null;
-    const h = [];
+    const h = [], pts = [];
     for (const e of ts) {
       const d = e && e.data;
       const t = Date.parse(e && e.time);
       const temp = d && d.instant && d.instant.details && d.instant.details.air_temperature;
-      const code = d && d.next_1_hours && d.next_1_hours.summary && d.next_1_hours.summary.symbol_code;
-      if (!isFinite(t) || typeof temp !== "number" || typeof code !== "string") continue;
-      h.push([Math.round(t / 1000), Math.round(temp * 10) / 10, code.slice(0, 40)]);
-      if (h.length >= HOURS) break;
+      if (!isFinite(t) || typeof temp !== "number") continue;
+      const tt = Math.round(t / 1000), tp = Math.round(temp * 10) / 10;
+      // h: いまの天気（前と同じ形）。次の1時間の天気がある点だけ、先の30時間ぶん
+      const code = d.next_1_hours && d.next_1_hours.summary && d.next_1_hours.summary.symbol_code;
+      if (typeof code === "string" && h.length < HOURS) h.push([tt, tp, code.slice(0, 40)]);
+      // d: 1週間の天気。気温と、次の12時間（なければ6時間）の天気
+      const c12 = (d.next_12_hours && d.next_12_hours.summary && d.next_12_hours.summary.symbol_code)
+        || (d.next_6_hours && d.next_6_hours.summary && d.next_6_hours.summary.symbol_code) || "";
+      if (pts.length < POINTS) pts.push([tt, tp, typeof c12 === "string" ? c12.slice(0, 40) : ""]);
     }
-    return h.length ? { lat: lat, lon: lon, h: h } : null;
+    return (h.length || pts.length) ? { lat: lat, lon: lon, h: h, d: pts } : null;
   } catch (_) {
     return null;
   } finally {
