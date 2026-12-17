@@ -148,6 +148,7 @@
   .addbtn { width:100%; display:flex; align-items:center; justify-content:center; gap:8px; border:none; color:#fff; border-radius:16px; padding:16px; font-size:18px; font-weight:600; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.15); font-family:inherit; }
   .addbtn.dark{background:#0b4d33;} .addbtn.indigo{background:#4f46e5;}
   .overlay { position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:20; display:flex; align-items:flex-end; justify-content:center; }
+  #modal { position:relative; z-index:40; }   /* 開いた枠は、開いたメニュー（z-index:30）より上に出す（メニューの中のメモ帳の「予定表に入れる」など） */
   @media(min-width:640px){ .overlay{align-items:center;} }
   .sheet { width:100%; max-width:640px; background:#fff; border-radius:24px 24px 0 0; padding:20px; max-height:92vh; overflow-y:auto; }
   @media(min-width:640px){ .sheet{border-radius:24px;} }
@@ -491,6 +492,13 @@
   .lockcard button.lk-new { background:#fff; color:#0b4d33; }
   .sheet .lockcard { box-shadow:none; padding-top:6px; }
   .bottombar .loginpriv { grid-column:1 / -1; margin-top:0; }
+  /* サポートメニューのいちばん上の、メモ帳（2026-12-17。TOP から移した） */
+  .supmemo { padding:8px 8px 10px; border-bottom:1px solid #eef2f6; }
+  .supmemo .memotop, .supmemo .memofold { margin:0; box-shadow:none; border:2px solid #d4af37; }
+  .supmemolock { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:10px 12px; border:2px dashed #d4af37; border-radius:12px; background:#fffbeb; color:#5a4410; font-size:14px; line-height:1.5; }
+  .supmemolock b { color:#0b4d33; font-size:15px; }
+  .supmemolock button { margin-inline-start:auto; min-height:44px; padding:0 16px; border:none; border-radius:999px; background:#0b4d33; color:#fff; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .topisl { margin-bottom:4px; }
   .suplk { flex:none; font-size:12px; font-weight:600; color:#475569; background:#f1f5f9; border-radius:999px; padding:3px 8px; white-space:nowrap; }
   .suplk.lk { color:#92400e; background:#fef3c7; }
   .mbody .medit { inset-inline-end:48px; }
@@ -1176,10 +1184,10 @@ function computePrayer(lat,lng,tz,dateObj){
   return { fajr:Tm(-18,-1), sunrise:Tm(-0.833,-1), dhuhr:dhuhr, asr:(asrT===null?null:dhuhr+asrT), maghrib:Tm(-0.833,1), isha:Tm(-17,1) };
 }
 function hm(h){ if(h===null||isNaN(h)) return "--:--"; h=fixH(h); let hh=Math.floor(h); let mm=Math.round((h-hh)*60); if(mm===60){mm=0;hh=(hh+1)%24;} return String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0"); }
-function setupPrayerTimer(){ if(prayerTimer) clearInterval(prayerTimer); prayerTimer=setInterval(function(){ if((currentUser || isGuest) && !isAdmin && ui.tab===PRAY_TAB){ refreshPrayBox(); } else { clearInterval(prayerTimer); prayerTimer=null; } }, 60000); }
+function setupPrayerTimer(){ if(prayerTimer) clearInterval(prayerTimer); prayerTimer=setInterval(function(){ if((currentUser || isGuest) && !isAdmin && (ui.tab===PRAY_TAB || ui.tab===HOME_TAB)){ refreshPrayBox(); } else { clearInterval(prayerTimer); prayerTimer=null; } }, 60000); }
 // お祈りの所だけを、描き直す（都市をえらんでいる最中は、さわらない）
 function refreshPrayBox(){
-  const box = document.getElementById("praybox"); if(!box || ui.tab!==PRAY_TAB) return;
+  const box = document.getElementById("praybox"); if(!box || (ui.tab!==PRAY_TAB && ui.tab!==HOME_TAB)) return;   // TOP にも出す（2026-12-17）
   const a = document.activeElement; if(a && a.tagName==="SELECT" && box.contains(a)) return;
   box.innerHTML = prayerHtml();
 }
@@ -1994,7 +2002,13 @@ function render(){
 
   // ほかのページは、「メニュー」のボタン（押すと開く）と、まとまりのボタン。（TOP のメニューは、上の見出しの中）
   if(ui.tab!==HOME_TAB) html += tabsHtml() + groupBarHtml();
-  if(ui.tab===HOME_TAB){ html += (isGuest ? guestTopHtml() : memoTopHtml()); html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; wkFit(); memoFit(); return; }
+  // TOP（2026-12-17 から）: イスラム生活の6つのボタンと、お祈りの時間ぜんぶ（都市・ラマダン・次のお祈り・時間）。メモ帳は、サポートメニューのいちばん上（supMemoHtml）。
+  // ゲストには、いちばん下に、ログインしなくても使える、という案内
+  if(ui.tab===HOME_TAB){
+    html += '<div class="topisl">' + groupBarHtml("pray") + '</div><div id="praybox">' + prayerHtml() + '</div>';
+    if(isGuest) html += guestTopHtml();
+    html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; wkFit(); barFit(); memoFit(); setupPrayerTimer(); return;
+  }
   // ゲスト: ログインが要るページは、鍵の枠だけ（記録の一覧・月の切りかえ・追加のボタンは、出さない）
   if(guestLocked(ui.tab)){ html += guestPageLockHtml(ui.tab) + bottomBarHtml() + '</div>'; document.getElementById("app").innerHTML = html; barFit(); return; }
 
@@ -2135,6 +2149,15 @@ function supSub(key){
 }
 // TOP のメニュー: ボタン（言語ボタンの左）と、押すと下に開く一覧。開け閉めは、ほかのページの「メニュー」と同じ（toggleMenu）。
 try { localStorage.removeItem("car-sup-fold"); } catch(_){}   // 前の形（一覧を閉じたかどうか）の覚えは、もう使わない
+// サポートメニューのいちばん上の、メモ帳（2026-12-17。前は TOP にあった）。ゲストには、ログインの案内
+function supMemoHtml(){
+  if(isGuest){
+    var M = memoT();
+    return '<div class="supmemo"><div class="supmemolock" id="supmemo_lock"><span><b>📝 '+esc(M.title)+'</b><br>'+esc(gsl("lockT").replace("{x}", M.title))+'</span>'
+      + '<button type="button" id="supmemo_login" onclick="openLogin()">'+esc(gsl("loginSignup"))+'</button></div></div>';
+  }
+  return '<div class="supmemo">' + memoTopHtml() + '</div>';
+}
 // ゲストに、メニューの行の右に出す札（マーケット＝見るだけ、予定・経費＝🔒 ログイン）
 function guestHintHtml(k){
   if(!isGuest) return "";
@@ -2146,7 +2169,8 @@ function supportMenuHtml(){
   var open = !!ui.menuOpen, name = esc((MENUL[lang]||MENUL.en).support || MENUL.en.support);
   var h = '<button type="button" id="supbtn" class="supbtn" aria-haspopup="true" aria-controls="supmenu" aria-expanded="'+open+'" onclick="toggleMenu()">'
     + '<span class="sb-ico" aria-hidden="true">☰</span><span class="sb-name">'+name+'</span><span class="sb-caret" aria-hidden="true">▾</span></button>'
-    + '<div id="supmenu" class="card supmenu'+(open ? " open" : "")+'" role="group" aria-label="'+name+'">';
+    + '<div id="supmenu" class="card supmenu'+(open ? " open" : "")+'" role="group" aria-label="'+name+'">'
+    + supMemoHtml();
   var defs = tabDefs();
   for(var j=0;j<defs.length;j++){
     var k = defs[j][0], sub = supSub(k);
@@ -2180,8 +2204,8 @@ function barFit(){
 window.addEventListener("resize", function(){ barFit(); });
 function pageIco(k){ return PAGE_ICO[k] ? '<img class="pgico" src="/ico/'+k+'.webp?v='+PAGE_ICO_VER+'" alt="" aria-hidden="true" draggable="false">' : ""; }
 // まとまりの中のページを切りかえるボタン（まとまりの外のページでは、出さない）
-function groupBarHtml(){
-  var g = groupOf(ui.tab); if(!g) return "";
+function groupBarHtml(g0){
+  var g = g0 || groupOf(ui.tab); if(!g || !TAB_GROUPS[g]) return "";   // g0: TOP では "pray"（イスラム生活の6つ。どれも「いまのページ」ではない）
   var a = TAB_GROUPS[g], label = "";
   if(a.length < 2) return "";   // ページが1つだけのまとまりには、切りかえのボタンを出さない
   for(var d=0;d<TAB_DEFS.length;d++){ if(TAB_DEFS[d][0]===g) label = menuText(g, TAB_DEFS[d][1]); }
@@ -2211,10 +2235,14 @@ function setMenuOpen(open){
   var box = document.getElementById("tabmenu") || document.getElementById("supmenu"), btn = document.getElementById("tabmenubtn") || document.getElementById("supbtn");
   if(box) box.classList.toggle("open", ui.menuOpen);
   if(btn) btn.setAttribute("aria-expanded", ui.menuOpen ? "true" : "false");
+  if(ui.menuOpen) memoFit();   // メモ帳は、サポートメニューの中（閉じている間は、高さが測れない）
 }
 function toggleMenu(){ setMenuOpen(!ui.menuOpen); }
+// 開いた枠（#modal）の中を押したときは、メニューを閉じない（押した所は、押したあとに消えることがあるので、先に覚える）
+var clickInModal = false;
+document.addEventListener("click", function(e){ clickInModal = !!(e.target && e.target.closest && e.target.closest("#modal")); }, true);
 document.addEventListener("click", function(e){
-  if(ui.menuOpen && !(e.target && e.target.closest && e.target.closest(".tabs, .supbtn, .supmenu"))){ setMenuOpen(false); }
+  if(ui.menuOpen && !clickInModal && !(e.target && e.target.closest && e.target.closest(".tabs, .supbtn, .supmenu"))){ setMenuOpen(false); }
 });
 document.addEventListener("keydown", function(e){
   if(e.key==="Escape" && ui.menuOpen){ setMenuOpen(false); var b=document.getElementById("tabmenubtn") || document.getElementById("supbtn"); if(b) b.focus(); }
@@ -4042,7 +4070,7 @@ function memoTopHtml(){
 // メモを書いている間は、TOPページを描き直さない（描き直すと、書いている途中の文字入力が切れるため）
 function renderKeepMemo(){
   const a = document.activeElement;
-  if(ui.tab===HOME_TAB && a && a.id==="memo_area") return;
+  if(ui.tab===HOME_TAB && a && a.id==="memo_area"){ refreshPrayBox(); return; }   // メモを書いている間も、TOP のお祈りの所だけは、新しくする
   render();
 }
 // 予定表に入れる行を選ぶ画面（入れたあとは、同じ画面に、Googleカレンダーのボタンが出る）
