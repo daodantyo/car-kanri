@@ -1201,9 +1201,9 @@ function hm(h){ if(h===null||isNaN(h)) return "--:--"; h=fixH(h); let hh=Math.fl
 function setupPrayerTimer(){ if(prayerTimer) clearInterval(prayerTimer); prayerTimer=setInterval(function(){ if((currentUser || isGuest) && !isAdmin && (ui.tab===PRAY_TAB || ui.tab===HOME_TAB)){ refreshPrayBox(); } else { clearInterval(prayerTimer); prayerTimer=null; } }, 60000); }
 // お祈りの所だけを、描き直す（都市をえらんでいる最中は、さわらない）
 function refreshPrayBox(){
-  const box = document.getElementById("praybox"); if(!box || (ui.tab!==PRAY_TAB && ui.tab!==HOME_TAB)) return;   // TOP にも出す（2026-12-17）
+  const box = document.getElementById("praybox"); if(!box || ui.tab!==PRAY_TAB) return;   // お祈りのページだけ（2026-12-17: TOP には、お祈りの時間を出さない）
   const a = document.activeElement; if(a && a.tagName==="SELECT" && box.contains(a)) return;
-  box.innerHTML = prayerHtml({ ramadan: ui.tab!==HOME_TAB });   // TOP では、ラマダンの枠を出さない（2026-12-18）
+  box.innerHTML = prayerHtml();
 }
 // ====== ラマダン ======
 // ヒジュラ暦は、端末の計算（ウンム・アル＝クラー暦）。月の見え方で、1日ずれることがあるので、画面にも、そう書く。
@@ -1550,16 +1550,14 @@ function ingrFilter(v){
   const none = document.getElementById("ignone"); if(none) none.style.display = n ? "none" : "";
 }
 
-// opts.ramadan === false のとき、ラマダンの枠を出さない（TOP）。お祈りのページでは出す。2026-12-18
-function prayerHtml(opts){
-  const rmd = !(opts && opts.ramadan === false);
+function prayerHtml(){
   let h='<div class="listhead ph" id="prayhead">'+pageIco("salah")+'<span>'+esc(t("prayerTitle"))+'</span></div>';
   h += placePickHtml();
   // 天気は、いちばん上の帯（日付のとなり）に出す。ここには、出さない
-  if(!prayerLoc) return h + (rmd ? ramadanHtml(null) : "");
+  if(!prayerLoc) return h + ramadanHtml(null);
   const now=new Date();
   const T=computePrayer(prayerLoc.lat,prayerLoc.lng,prayerLoc.tz,now);
-  if(rmd) h += ramadanHtml(T);   // ラマダン（あと何日／何日目・サフール・イフタール）
+  h += ramadanHtml(T);   // ラマダン（あと何日／何日目・サフール・イフタール）
   const utcH=now.getUTCHours()+now.getUTCMinutes()/60;
   const localH=fixH(utcH+prayerLoc.tz);
   const only=[["pFajr",T.fajr],["pDhuhr",T.dhuhr],["pAsr",T.asr],["pMaghrib",T.maghrib],["pIsha",T.isha]];
@@ -2018,10 +2016,10 @@ function render(){
 
   // ほかのページは、「メニュー」のボタン（押すと開く）と、まとまりのボタン。（TOP のメニューは、上の見出しの中）
   if(ui.tab!==HOME_TAB) html += tabsHtml() + groupBarHtml();
-  // TOP（2026-12-17 から）: イスラム生活の6つのボタンと、お祈りの時間ぜんぶ（都市・ラマダン・次のお祈り・時間）。メモ帳は、サポートメニューのいちばん上（supMemoHtml）。
+  // TOP（2026-12-17 から）: メモ帳（サポートメニューのいちばん上）と、下のボタン。イスラム生活・お祈りの時間は、TOP には出さない。
   // ゲストには、いちばん下に、ログインしなくても使える、という案内
   if(ui.tab===HOME_TAB){
-    html += '<div class="topisl">' + groupBarHtml("pray") + '</div><div id="praybox">' + prayerHtml({ ramadan: false }) + '</div>';   // TOP: ラマダンの枠は出さない（2026-12-18）
+    // 2026-12-17: TOP には、6つのボタンとお祈りの時間を出さない（お祈りのページ・メニューの「イスラム生活」から開く）
     if(isGuest) html += guestTopHtml();
     html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; wkFit(); barFit(); memoFit(); setupPrayerTimer(); return;
   }
