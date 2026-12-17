@@ -478,6 +478,21 @@
   .bottombar .logoutbtn { width:100%; border-radius:12px; overflow:hidden; text-overflow:ellipsis; }
   .bottombar .logoutbtn:last-of-type { grid-column:1 / -1; }   /* 下のボタンは3つ（バックアップ・アカウント・ログアウト。PDF は 2026-12-17 に消した）。ログアウトは横いっぱい */
   @media (min-width:560px){ .bottombar { grid-template-columns:repeat(3,minmax(0,1fr)); } .bottombar .logoutbtn:last-of-type { grid-column:auto; } }
+  /* ログインしないで使う人（ゲスト。2026-12-17）: TOP の案内・ログインが要るページの鍵の枠・下の「ログイン・新規登録」 */
+  .bottombar .logoutbtn.guestlogin { grid-column:1 / -1; min-height:52px; border:2px solid #0b4d33; color:#0b4d33; font-size:16px; font-weight:700; white-space:normal; }
+  .guestbar { background:#fff7dd; border:2px solid #d4af37; border-radius:14px; padding:12px 14px; margin-bottom:16px; color:#5a4410; font-size:14px; line-height:1.6; }
+  .guestbar b { display:block; color:#0b4d33; font-size:15px; }
+  .guestbar button { margin-top:8px; min-height:44px; padding:0 18px; border:none; border-radius:999px; background:#0b4d33; color:#fff; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .lockcard { background:#fff; border-radius:16px; padding:22px 16px; text-align:center; box-shadow:0 2px 8px rgba(15,23,42,.08); margin-bottom:12px; }
+  .lockcard .lk-ico { font-size:42px; line-height:1; }
+  .lockcard h2 { margin:10px 0 6px; font-size:18px; color:#0b4d33; line-height:1.45; }
+  .lockcard p { margin:6px 0 14px; font-size:14px; color:#475569; line-height:1.65; }
+  .lockcard button { display:block; width:100%; min-height:50px; margin-top:10px; border:2px solid #0b4d33; border-radius:12px; background:#0b4d33; color:#fff; font-size:16px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .lockcard button.lk-new { background:#fff; color:#0b4d33; }
+  .sheet .lockcard { box-shadow:none; padding-top:6px; }
+  .bottombar .loginpriv { grid-column:1 / -1; margin-top:0; }
+  .suplk { flex:none; font-size:12px; font-weight:600; color:#475569; background:#f1f5f9; border-radius:999px; padding:3px 8px; white-space:nowrap; }
+  .suplk.lk { color:#92400e; background:#fef3c7; }
   .mbody .medit { inset-inline-end:48px; }
   .no-print {}
   @media print {
@@ -882,7 +897,8 @@ function loadLangPack(l, cb){
   setTimeout(function(){ fin(applyLangPack(l)); }, 15000);
   document.head.appendChild(s);
 }
-function redrawAll(){ applyDir(); if(currentUser===null){ showLogin(); } else if(isAdmin){ showAdmin(); } else { render(); } }
+// ログインしていないとき: ログインの画面を見ている → ログインの画面。ゲスト → TOP など。ログインの確認が、まだ終わっていない → 何もしない（終わったら、描く）
+function redrawAll(){ applyDir(); if(currentUser===null){ if(loginOpen) showLogin(); else if(isGuest) render(); } else if(isAdmin){ showAdmin(); } else { render(); } }
 function setLang(l){
   if(!isLang(l)) return;
   var seq = ++langSeq;
@@ -902,6 +918,11 @@ function monthLabel(y,m){ return lang==="ja" ? (y+"年"+m+"月") : (MONTHS_EN[m-
 // ====== データ ======
 let db = { expenses:[], estimates:[], vehicles:[], schedules:[], parts:[] };   // 形は normDb() でそろえる
 let currentUser = null, isAdmin = false, accounts = {};
+// ログインしないで使う人（ゲスト。2026-12-17 から）。ゲストの記録（メモ・予定・経費など）は、作らない・読まない・インターネットに送らない。
+// loginOpen: ゲストが「ログイン・新規登録」を押して、ログインの画面を見ているとき
+let isGuest = false, loginOpen = false;
+// このスマホだけに残すもの（お祈りの場所・タスビーフの数）の名前。ゲストは "guest"（アカウントのものとは、別にしておく）
+function localUid(){ return currentUser || "guest"; }
 function dataPath(uid){ return FIREBASE_URL + "/car-kanri/data/" + encodeURIComponent(uid) + ".json"; }
 
 async function fetchAccounts(){
@@ -1082,10 +1103,10 @@ const CITIES = [
 ];
 function cityLabel(c){ return lang==="ja"?c.ja:c.en; }
 let prayerLoc = null, prayerTimer = null;
-function savePrayerLoc(){ try{ localStorage.setItem("car-pray-"+currentUser, JSON.stringify(prayerLoc)); }catch(_){} }
+function savePrayerLoc(){ try{ localStorage.setItem("car-pray-"+localUid(), JSON.stringify(prayerLoc)); }catch(_){} }
 function loadPrayerLoc(){
   prayerLoc=null;
-  try{ const r=localStorage.getItem("car-pray-"+currentUser); if(r) prayerLoc=JSON.parse(r); }catch(_){}
+  try{ const r=localStorage.getItem("car-pray-"+localUid()); if(r) prayerLoc=JSON.parse(r); }catch(_){}
   // 前の版で保存した現在地（名前が「場所」など）も、新しい出し方にそろえる
   if(prayerLoc && !prayerLoc.here && Object.keys(L).some(function(k){ return L[k].locLabel===prayerLoc.name; })){
     prayerLoc.here=true; prayerLoc.near=nearestCity(prayerLoc.lat,prayerLoc.lng);
@@ -1155,7 +1176,7 @@ function computePrayer(lat,lng,tz,dateObj){
   return { fajr:Tm(-18,-1), sunrise:Tm(-0.833,-1), dhuhr:dhuhr, asr:(asrT===null?null:dhuhr+asrT), maghrib:Tm(-0.833,1), isha:Tm(-17,1) };
 }
 function hm(h){ if(h===null||isNaN(h)) return "--:--"; h=fixH(h); let hh=Math.floor(h); let mm=Math.round((h-hh)*60); if(mm===60){mm=0;hh=(hh+1)%24;} return String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0"); }
-function setupPrayerTimer(){ if(prayerTimer) clearInterval(prayerTimer); prayerTimer=setInterval(function(){ if(currentUser && !isAdmin && ui.tab===PRAY_TAB){ refreshPrayBox(); } else { clearInterval(prayerTimer); prayerTimer=null; } }, 60000); }
+function setupPrayerTimer(){ if(prayerTimer) clearInterval(prayerTimer); prayerTimer=setInterval(function(){ if((currentUser || isGuest) && !isAdmin && ui.tab===PRAY_TAB){ refreshPrayBox(); } else { clearInterval(prayerTimer); prayerTimer=null; } }, 60000); }
 // お祈りの所だけを、描き直す（都市をえらんでいる最中は、さわらない）
 function refreshPrayBox(){
   const box = document.getElementById("praybox"); if(!box || ui.tab!==PRAY_TAB) return;
@@ -1367,10 +1388,10 @@ function igl(k){ var d = IGL[lang] || IGL.en; return d[k] != null ? d[k] : IGL.e
 var TSB_T = [33, 33, 34];
 var TSB_AR = ["سُبْحَانَ ٱللَّٰهِ", "ٱلْحَمْدُ لِلَّٰهِ", "ٱللَّٰهُ أَكْبَرُ"];
 let tsb = null, tsbUser = null;
-function tsbKey(){ return "car-tsb-" + currentUser; }
+function tsbKey(){ return "car-tsb-" + localUid(); }
 function tsbLoad(){
-  if(tsb && tsbUser===currentUser) return tsb;
-  tsbUser = currentUser; tsb = { s:0, n:0, done:false };
+  if(tsb && tsbUser===localUid()) return tsb;
+  tsbUser = localUid(); tsb = { s:0, n:0, done:false };
   try{ const r = JSON.parse(localStorage.getItem(tsbKey()) || "null");
     if(r && (r.s===0 || r.s===1 || r.s===2) && Number.isInteger(r.n) && r.n>=0 && r.n<=TSB_T[r.s]) tsb = { s:r.s, n:r.n, done:!!r.done && r.s===2 && r.n===TSB_T[2] };
   }catch(_){}
@@ -1424,7 +1445,7 @@ function tsbUndo(){
   else if(st.s>0){ st.s--; st.n = TSB_T[st.s] - 1; }
   tsbSave(); tsbPaint(0);
 }
-function tsbAgain(){ tsb = { s:0, n:0, done:false }; tsbUser = currentUser; tsbSave(); tsbPaint(0); }
+function tsbAgain(){ tsb = { s:0, n:0, done:false }; tsbUser = localUid(); tsbSave(); tsbPaint(0); }
 function tsbReset(){ if(!confirm(tsl("resetQ"))) return; tsbAgain(); }
 
 // ---- イスラム暦: 今日のヒジュラ暦（hijriOf。ウンム・アル＝クラーの計算）と、大事な日まで「あと何日」 ----
@@ -1545,6 +1566,7 @@ var LOGINL = {
   ur:{ email:"ای میل", pass:"پاس ورڈ", login:"لاگ ان", signup:"نیا اکاؤنٹ", or:"یا", toSignup:"نیا اکاؤنٹ بنائیں", toLogin:"پہلے سے اکاؤنٹ ہے؟ لاگ ان کریں", hintLogin:"رجسٹرڈ صارفین کے لیے", hintSignup:"پہلی بار (پاس ورڈ: کم از کم 6 حروف)" }
 };
 function showLogin(msg){
+  loginOpen = true;
   var gtxt = mx("m2");
   var x = LOGINL[lang] || LOGINL.en;
   var mode = (window._authMode==="signup") ? "signup" : ((window._authMode==="reset") ? "reset" : "login");
@@ -1562,6 +1584,7 @@ function showLogin(msg){
       + '<input type="email" id="em_email" placeholder="'+x.email+'" autocomplete="username" style="margin-bottom:12px;">'
       + '<button class="submit orange" onclick="resetPass()">'+rBtn+'</button>'
       + '<div class="loginlinks"><a class="loginlink" href="javascript:void(0)" onclick="setAuthMode(\'login\')">'+rBack+'</a></div>'
+      + guestLinkHtml()
       + '<div style="text-align:center;margin-top:8px;"><span class="langsw" style="display:inline-flex;">'+langSwHtml()+'</span></div>'
       + loginPrivacyHtml()
       + '</div></div>';
@@ -1580,6 +1603,7 @@ function showLogin(msg){
       + '<input type="password" id="em_pass" placeholder="'+x.pass+'" autocomplete="new-password" style="margin-bottom:12px;">'
       + '<button class="submit green" onclick="emailAuth()">'+x.signup+'</button>'
       + '<div class="loginlinks"><a class="loginlink" href="javascript:void(0)" onclick="setAuthMode(\'login\')">'+sBack+'</a></div>'
+      + guestLinkHtml()
       + '<div style="text-align:center;margin-top:8px;"><span class="langsw" style="display:inline-flex;">'+langSwHtml()+'</span></div>'
       + loginPrivacyHtml()
       + '</div></div>';
@@ -1595,6 +1619,7 @@ function showLogin(msg){
     + '<button class="submit dark" onclick="emailAuth()">'+x.login+'</button>'
     + '<div class="loginlinks"><a class="loginlink" href="javascript:void(0)" onclick="setAuthMode(\'signup\')">'+(mx("m8"))+'</a></div>'
     + ('<div class="loginlinks" style="margin-top:-4px;"><a class="loginlink sub" href="javascript:void(0)" onclick="setAuthMode(\'reset\')">'+(mx("m9"))+'</a></div>')
+    + guestLinkHtml()
     + '<div style="text-align:center;margin-top:8px;"><span class="langsw" style="display:inline-flex;">'+langSwHtml()+'</span></div>'
     + loginPrivacyHtml()
     + '</div></div>';
@@ -1610,7 +1635,59 @@ function resetPass(){
     showLogin(code==="auth/user-not-found" ? (lang==="ja"?"このメールは登録されていません。":"Email not found.") : ((e&&e.message)||"error"));
   });
 }
+// ====== ログインしないで使う人（ゲスト。2026-12-17 から） ======
+// - アプリを開くと、ログインの画面を出さずに、すぐ TOP。お祈り・モスク・コーラン・キブラ・タスビーフ・イスラム暦・ハラールの店・原材料の言葉・
+//   マーケット（見るだけ）・陸運局・専門家・日本留学（学校の案内）・天気は、ログインしなくても見られる。
+// - ログインが要るもの: メモ帳・予定・経費（経費・仕入れ・見積）・自動車の部品の記録・バックアップ・アカウント・書きこみ（追加・報告・応募）。
+//   ページは「🔒 ○○は、ログインすると使えます」の枠（GUEST_LOCKED）。書きこみのボタンは、押すと同じ案内（needLogin）。
+// - ゲストの記録は、作らない。インターネット（/car-kanri/data/）を、読まない・書かない。お祈りの場所・タスビーフの数は、このスマホだけ（"guest" の名前で、アカウントとは別）。
+// - ログインしている人の画面と動きは、前と同じ。
+var GSTL = {"ja":{"b1":"ログインしなくても使えます。","b2":"メモ・予定・経費を保存するときだけ、ログインが要ります。","loginSignup":"ログイン・新規登録","lockT":"{x}は、ログインすると使えます","lockB":"ログインすると、あなたの記録は、インターネットに保存されます。スマホを替えても、なくなりません。","login":"ログイン","signup":"新しく登録（無料）","view":"見るだけ","lock":"🔒 ログイン","actT":"追加や報告は、ログインすると使えます","actB":"自分が書いたものを、あとで自分で消せるように、ログインした人だけが書きこめます。見るだけなら、ログインはいりません。","noLogin":"ログインせずに使う"},"en":{"b1":"You can use this app without logging in.","b2":"You only need to log in to save notes, schedules and expenses.","loginSignup":"Log in / Sign up","lockT":"{x} is available after you log in","lockB":"When you log in, your records are saved on the internet. They are not lost even if you change your phone.","login":"Log in","signup":"Create an account (free)","view":"View only","lock":"🔒 Log in","actT":"Adding and reporting are available after you log in","actB":"Only logged-in users can post, so that you can delete your own posts later. You can view everything without logging in.","noLogin":"Use without logging in"},"ar":{"b1":"يمكنك استخدام التطبيق دون تسجيل الدخول.","b2":"تحتاج إلى تسجيل الدخول فقط لحفظ الملاحظات والمواعيد والمصروفات.","loginSignup":"تسجيل الدخول / إنشاء حساب","lockT":"«{x}» متاح بعد تسجيل الدخول","lockB":"عند تسجيل الدخول تُحفظ سجلاتك على الإنترنت، ولا تضيع حتى إذا غيّرت هاتفك.","login":"تسجيل الدخول","signup":"إنشاء حساب (مجانًا)","view":"للعرض فقط","lock":"🔒 تسجيل الدخول","actT":"الإضافة والإبلاغ متاحان بعد تسجيل الدخول","actB":"لا يمكن النشر إلا للمستخدمين المسجلين، حتى تتمكن من حذف ما نشرته لاحقًا. يمكنك مشاهدة كل شيء دون تسجيل الدخول.","noLogin":"الاستخدام دون تسجيل الدخول"},"ur":{"b1":"آپ لاگ ان کیے بغیر بھی ایپ استعمال کر سکتے ہیں۔","b2":"صرف نوٹس، شیڈول اور اخراجات محفوظ کرنے کے لیے لاگ ان ضروری ہے۔","loginSignup":"لاگ ان / نیا اکاؤنٹ","lockT":"«{x}» لاگ ان کرنے کے بعد استعمال ہو سکتا ہے","lockB":"لاگ ان کرنے پر آپ کا ریکارڈ انٹرنیٹ پر محفوظ ہوتا ہے۔ فون بدلنے پر بھی ضائع نہیں ہوتا۔","login":"لاگ ان","signup":"نیا اکاؤنٹ بنائیں (مفت)","view":"صرف دیکھنے کے لیے","lock":"🔒 لاگ ان","actT":"شامل کرنا اور رپورٹ کرنا لاگ ان کے بعد ممکن ہے","actB":"صرف لاگ ان صارفین پوسٹ کر سکتے ہیں، تاکہ آپ بعد میں اپنی پوسٹ خود حذف کر سکیں۔ دیکھنے کے لیے لاگ ان کی ضرورت نہیں۔","noLogin":"لاگ ان کیے بغیر استعمال کریں"},"id":{"b1":"Aplikasi ini bisa dipakai tanpa login.","b2":"Login hanya diperlukan untuk menyimpan catatan, jadwal, dan pengeluaran.","loginSignup":"Login / Daftar","lockT":"{x} bisa dipakai setelah login","lockB":"Setelah login, catatan Anda disimpan di internet. Tidak hilang walaupun Anda ganti ponsel.","login":"Login","signup":"Daftar akun baru (gratis)","view":"Hanya lihat","lock":"🔒 Login","actT":"Menambah dan melapor bisa dilakukan setelah login","actB":"Hanya pengguna yang login yang bisa memposting, agar Anda bisa menghapus postingan sendiri nanti. Melihat semua isi tidak perlu login.","noLogin":"Pakai tanpa login"},"bn":{"b1":"লগইন না করেও এই অ্যাপ ব্যবহার করতে পারবেন।","b2":"শুধু নোট, সময়সূচি ও খরচ সংরক্ষণ করতে লগইন লাগবে।","loginSignup":"লগইন / নিবন্ধন","lockT":"লগইন করলে {x} ব্যবহার করা যাবে","lockB":"লগইন করলে আপনার রেকর্ড ইন্টারনেটে সংরক্ষিত থাকে। ফোন বদলালেও হারাবে না।","login":"লগইন","signup":"নতুন অ্যাকাউন্ট খুলুন (বিনামূল্যে)","view":"শুধু দেখা","lock":"🔒 লগইন","actT":"যোগ করা ও রিপোর্ট করা লগইন করার পর করা যাবে","actB":"শুধু লগইন করা ব্যবহারকারীরাই পোস্ট করতে পারেন, যাতে পরে নিজের পোস্ট নিজে মুছতে পারেন। দেখার জন্য লগইন লাগে না।","noLogin":"লগইন ছাড়া ব্যবহার করুন"},"ms":{"b1":"Aplikasi ini boleh digunakan tanpa log masuk.","b2":"Log masuk hanya diperlukan untuk menyimpan nota, jadual dan perbelanjaan.","loginSignup":"Log masuk / Daftar","lockT":"{x} boleh digunakan selepas log masuk","lockB":"Selepas log masuk, rekod anda disimpan di internet. Ia tidak hilang walaupun anda menukar telefon.","login":"Log masuk","signup":"Daftar akaun baharu (percuma)","view":"Lihat sahaja","lock":"🔒 Log masuk","actT":"Menambah dan melapor boleh dilakukan selepas log masuk","actB":"Hanya pengguna yang log masuk boleh menyiarkan, supaya anda boleh memadam siaran sendiri kemudian. Melihat tidak memerlukan log masuk.","noLogin":"Guna tanpa log masuk"},"tr":{"b1":"Bu uygulamayı giriş yapmadan kullanabilirsiniz.","b2":"Yalnızca not, program ve gider kaydetmek için giriş gerekir.","loginSignup":"Giriş yap / Kayıt ol","lockT":"{x}, giriş yaptıktan sonra kullanılabilir","lockB":"Giriş yaptığınızda kayıtlarınız internette saklanır. Telefonunuzu değiştirseniz de kaybolmaz.","login":"Giriş yap","signup":"Yeni hesap oluştur (ücretsiz)","view":"Yalnızca görüntüleme","lock":"🔒 Giriş","actT":"Ekleme ve bildirme, giriş yaptıktan sonra yapılabilir","actB":"Paylaştıklarınızı daha sonra kendiniz silebilmeniz için yalnızca giriş yapan kullanıcılar paylaşım yapabilir. Görüntülemek için giriş gerekmez.","noLogin":"Giriş yapmadan kullan"},"fa":{"b1":"می‌توانید بدون ورود به حساب از برنامه استفاده کنید.","b2":"فقط برای ذخیرهٔ یادداشت، برنامه و هزینه‌ها باید وارد شوید.","loginSignup":"ورود / ثبت‌نام","lockT":"«{x}» پس از ورود به حساب در دسترس است","lockB":"وقتی وارد شوید، سوابق شما در اینترنت ذخیره می‌شود و با عوض کردن گوشی هم از بین نمی‌رود.","login":"ورود","signup":"ساخت حساب جدید (رایگان)","view":"فقط مشاهده","lock":"🔒 ورود","actT":"افزودن و گزارش دادن پس از ورود به حساب ممکن است","actB":"فقط کاربرانی که وارد شده‌اند می‌توانند مطلب بگذارند، تا بعداً بتوانید مطلب خودتان را پاک کنید. برای دیدن، ورود لازم نیست.","noLogin":"استفاده بدون ورود"},"uz":{"b1":"Bu ilovadan tizimga kirmasdan ham foydalanishingiz mumkin.","b2":"Faqat eslatma, reja va xarajatlarni saqlash uchun tizimga kirish kerak.","loginSignup":"Kirish / Ro'yxatdan o'tish","lockT":"{x} tizimga kirgandan keyin ishlaydi","lockB":"Tizimga kirsangiz, yozuvlaringiz internetda saqlanadi. Telefonni almashtirsangiz ham yo'qolmaydi.","login":"Kirish","signup":"Yangi hisob ochish (bepul)","view":"Faqat ko'rish","lock":"🔒 Kirish","actT":"Qo'shish va shikoyat qilish tizimga kirgandan keyin mumkin","actB":"Keyinchalik o'z e'loningizni o'zingiz o'chira olishingiz uchun faqat tizimga kirganlar e'lon joylay oladi. Ko'rish uchun kirish shart emas.","noLogin":"Kirmasdan foydalanish"}};
+function gsl(k){ var d = GSTL[lang] || GSTL.en; return d[k] != null ? d[k] : GSTL.en[k]; }
+var GUEST_LOCKED = { schedule:"tabSchedule", expense:"tabExpense", purchase:"tabPurchase", estimate:"tabEstimate", parts:"tabParts" };
+function guestLocked(k){ return isGuest && !!GUEST_LOCKED[k]; }
+// 鍵の枠（ログイン・新しく登録のボタンつき）
+function lockCardHtml(title, body){
+  return '<div class="lockcard" id="lockcard"><div class="lk-ico" aria-hidden="true">🔒</div><h2>'+esc(title)+'</h2><p>'+esc(body || gsl("lockB"))+'</p>'
+    + '<button type="button" id="lk_login" onclick="openLogin(\'login\')">'+esc(gsl("login"))+'</button>'
+    + '<button type="button" class="lk-new" id="lk_signup" onclick="openLogin(\'signup\')">'+esc(gsl("signup"))+'</button></div>';
+}
+function guestPageLockHtml(k){ return lockCardHtml(gsl("lockT").replace("{x}", t(GUEST_LOCKED[k]))); }
+// TOP の案内（ゲストには、メモ帳の代わりに出す）
+function guestTopHtml(){
+  return '<div class="guestbar" id="guestbar"><b>'+esc(gsl("b1"))+'</b>'+esc(gsl("b2"))+'<br>'
+    + '<button type="button" id="guest_top_login" onclick="openLogin()">'+esc(gsl("loginSignup"))+'</button></div>';
+}
+// 書きこみのボタン: ゲストなら、ログインの案内を出して true（呼んだ側は、そこで止める）
+function needLogin(){
+  if(!isGuest) return false;
+  var old = document.getElementById("modal"); if(old) old.remove();
+  openModal('<div class="overlay" onclick="closeModal(event)"><div class="sheet" id="guestsheet" onclick="event.stopPropagation()">'
+    + '<div class="sheethead"><h2>'+esc(gsl("loginSignup"))+'</h2><button class="xbtn" onclick="closeModal()" aria-label="close">✕</button></div>'
+    + lockCardHtml(gsl("actT"), gsl("actB")) + '</div></div>');
+  return true;
+}
+function openLogin(m){
+  var md = document.getElementById("modal"); if(md) md.remove();
+  ui.menuOpen = false; window._authMode = (m==="signup") ? "signup" : "login";
+  showLogin(); try { window.scrollTo(0, 0); } catch(e){}
+}
+// ログインの画面から、ログインせずに戻る
+function guestBack(){
+  loginOpen = false; window._authMode = "login";
+  if(currentUser===null) isGuest = true;
+  render(); try { window.scrollTo(0, 0); } catch(e){}
+}
+function guestLinkHtml(){ return '<div class="loginlinks"><a class="loginlink" id="guest_back" href="javascript:void(0)" onclick="guestBack()">🏠 '+esc(gsl("noLogin"))+'</a></div>'; }
 function bottomBarHtml(){
+  if(isGuest){   // ゲスト: バックアップ・アカウント・ログアウトの代わりに、「ログイン・新規登録」1つ
+    return '<div class="bottombar">'
+      + (ui.tab!==HOME_TAB ? '<button type="button" class="hometop" onclick="goHome()">'+esc((HOMEL[lang]||HOMEL.en).l)+'</button>' : '')
+      + '<button type="button" class="logoutbtn guestlogin" id="guest_login" onclick="openLogin()">'+esc(gsl("loginSignup"))+'</button>'
+      + loginPrivacyHtml()   // プライバシーポリシー（ログインの画面と同じリンク）
+      + '<div class="wxcredit"><span>'+esc((WXL[lang]||WXL.en).credit)+'</span></div>'
+      + '</div>';
+  }
   return '<div class="bottombar">'
     + (ui.tab!==HOME_TAB ? '<button type="button" class="hometop" onclick="goHome()">'+esc((HOMEL[lang]||HOMEL.en).l)+'</button>' : '')
     + '<button class="logoutbtn" onclick="openBackup()">💾 '+t("backupTitle")+'</button>'
@@ -1878,7 +1955,7 @@ window.addEventListener("resize", function(){ wkFit(); });
 function infoBarHtml(){ infoBarLast = infoBarInner(); return '<div class="infobar" id="infobar">'+infoBarLast+'</div>'; }
 function refreshInfoBar(){ refreshJumua(); const el=document.getElementById("infobar"); if(!el) return; const h=infoBarInner(); if(h!==infoBarLast){ infoBarLast=h; el.innerHTML=h; wkFit(); } }
 function fetchWx(){
-  if(wxBusy || !currentUser || isAdmin) return;
+  if(wxBusy || (!currentUser && !isGuest) || isAdmin) return;
   if(document.visibilityState==="hidden") return;          // 画面が見えていないときは、取りに行かない
   if(Date.now()-wxTried < 30*60*1000) return;               // 30分に1回まで
   wxBusy = true; wxTried = Date.now();
@@ -1917,7 +1994,9 @@ function render(){
 
   // ほかのページは、「メニュー」のボタン（押すと開く）と、まとまりのボタン。（TOP のメニューは、上の見出しの中）
   if(ui.tab!==HOME_TAB) html += tabsHtml() + groupBarHtml();
-  if(ui.tab===HOME_TAB){ html += memoTopHtml(); html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; wkFit(); memoFit(); return; }
+  if(ui.tab===HOME_TAB){ html += (isGuest ? guestTopHtml() : memoTopHtml()); html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; wkFit(); memoFit(); return; }
+  // ゲスト: ログインが要るページは、鍵の枠だけ（記録の一覧・月の切りかえ・追加のボタンは、出さない）
+  if(guestLocked(ui.tab)){ html += guestPageLockHtml(ui.tab) + bottomBarHtml() + '</div>'; document.getElementById("app").innerHTML = html; barFit(); return; }
 
   if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="study" && ui.tab!=="apply" && ui.tab!=="salah" && ui.tab!=="mosque" && ui.tab!=="halal" && ui.tab!=="quran" && ui.tab!=="qibla" && ui.tab!=="tasbih" && ui.tab!=="hcal" && ui.tab!=="ingr"){
     html += '<div class="card monthnav">'
@@ -2056,6 +2135,13 @@ function supSub(key){
 }
 // TOP のメニュー: ボタン（言語ボタンの左）と、押すと下に開く一覧。開け閉めは、ほかのページの「メニュー」と同じ（toggleMenu）。
 try { localStorage.removeItem("car-sup-fold"); } catch(_){}   // 前の形（一覧を閉じたかどうか）の覚えは、もう使わない
+// ゲストに、メニューの行の右に出す札（マーケット＝見るだけ、予定・経費＝🔒 ログイン）
+function guestHintHtml(k){
+  if(!isGuest) return "";
+  if(k==="market") return '<span class="suplk">'+esc(gsl("view"))+'</span>';
+  if(k==="schedule" || k==="money") return '<span class="suplk lk">'+esc(gsl("lock"))+'</span>';
+  return "";
+}
 function supportMenuHtml(){
   var open = !!ui.menuOpen, name = esc((MENUL[lang]||MENUL.en).support || MENUL.en.support);
   var h = '<button type="button" id="supbtn" class="supbtn" aria-haspopup="true" aria-controls="supmenu" aria-expanded="'+open+'" onclick="toggleMenu()">'
@@ -2068,6 +2154,7 @@ function supportMenuHtml(){
     h += '<button type="button" class="suprow" id="'+(k==="pray" ? "go_mosque" : "sup_"+k)+'" data-k="'+k+'" onclick="setTab(\''+k+'\')">'
       + '<span class="supico s-'+k+'" aria-hidden="true">'+supIco(k)+'</span>'
       + '<span class="suptxt"><b>'+esc(menuText(k, defs[j][1]))+'</b>'+(sub ? '<small>'+supSubHtml(sub)+'</small>' : '')+'</span>'
+      + guestHintHtml(k)
       + '<span class="supgo" aria-hidden="true">›</span></button>';
   }
   return h + '</div>';
@@ -2468,6 +2555,7 @@ async function applyCall(method, query, body){
   } catch(e){ return { status:-1, data:null }; }
 }
 function openApplyTab(){
+  if(isGuest) return;   // ゲスト: 自分の応募は、読まない
   applySync();
   if(applyMine.st==="" && applyFlag()) loadApplyMine();
   if(isAdminUser() && applyAdmin.st==="") loadApplyAdmin(0);
@@ -2507,6 +2595,7 @@ function applyHtml(){
     + (it ? '' : '<button type="button" class="advbtn apply" id="apply_open" onclick="openApplyForm()">📝 '+esc(A.open)+'</button>')
     + '<div class="free">'+esc(T.deskNote)+'</div>'
     + '</div>';
+  if(isGuest) return h;   // ゲスト: 案内だけ（「応募する」を押すと、ログインの案内）
   // 自分の応募
   if(applyMine.st==="loading"){
     h += '<div class="card advcard" id="apply_mine"><div class="applywait">'+esc(P.loading)+'</div></div>';
@@ -2530,6 +2619,7 @@ function applyHtml(){
   return h;
 }
 function openApplyForm(){
+  if(needLogin()) return;   // ゲストは、ログインの案内
   applySync();
   const A = APPL[lang] || APPL.en, M = MSQL[lang] || MSQL.en;
   let u = null; try { u = fbAuth.currentUser; } catch(e){}
@@ -2799,6 +2889,7 @@ function myPro(){ if(!currentUser) return null; for(let i=0;i<pros.length;i++){ 
 function setProKind(v){ proKindFilter = (PRO_KINDS.indexOf(v)>=0 ? v : ""); render(); }
 function proEmailOk(){ try { const u = fbAuth.currentUser; return !!(u && u.emailVerified); } catch(e){ return false; } }
 function openProForm(){
+  if(needLogin()) return;   // ゲストは、ログインの案内
   if(!currentUser) return;
   if(!rulesAgreed()){ needRules(openProForm); return; }
   const P = PROL[lang] || PROL.en, T = ADVL[lang] || ADVL.en, M = MSQL[lang] || MSQL.en;
@@ -2894,6 +2985,7 @@ async function removePro(key){
   if(ui.tab==="advisors") render();
 }
 async function reportPro(key){
+  if(needLogin()) return;   // ゲストは、ログインの案内
   const P = PROL[lang] || PROL.en, M = MSQL[lang] || MSQL.en;
   const u = proByKey(key);
   if(!u) return;
@@ -3153,6 +3245,7 @@ function mosqueDup(name, pref){
   return userMosques.some(function(u){ return u.pref===pref && msqSame(u.name)===k; });
 }
 function openMosqueForm(){
+  if(needLogin()) return;   // ゲストは、ログインの案内
   if(!rulesAgreed()){ needRules(openMosqueForm); return; }
   const T = MSQL[lang] || MSQL.en;
   let opts = '<option value="">'+esc(T.choose)+'</option>';
@@ -3216,6 +3309,7 @@ async function removeUserMosque(key){
   if(ui.tab==="mosque") render();
 }
 async function reportUserMosque(key){
+  if(needLogin()) return;   // ゲストは、ログインの案内
   const T = MSQL[lang] || MSQL.en;
   const u = userMosqueByKey(key);
   if(!u) return;
@@ -3370,6 +3464,7 @@ function halalKindSwHtml(){
 }
 function setHalalFormKind(k){ halalFormKind = (k==="shop" ? "shop" : "rest"); const el = document.getElementById("h_kindsw"); if(el) el.innerHTML = halalKindSwHtml(); }
 function openHalalForm(){
+  if(needLogin()) return;   // ゲストは、ログインの案内
   if(!rulesAgreed()){ needRules(openHalalForm); return; }
   const T = HLL[lang] || HLL.en, M = MSQL[lang] || MSQL.en;
   let opts = '<option value="">'+esc(M.choose)+'</option>';
@@ -3435,6 +3530,7 @@ async function removeHalal(key){
   if(ui.tab==="halal") render();
 }
 async function reportHalal(key){
+  if(needLogin()) return;   // ゲストは、ログインの案内
   const T = HLL[lang] || HLL.en, M = MSQL[lang] || MSQL.en;
   const u = halalByKey(key);
   if(!u) return;
@@ -3596,6 +3692,7 @@ const ACCL = {
        done:"آپ کا اکاؤنٹ حذف ہو گیا۔ ایپ استعمال کرنے کا شکریہ۔", needLogin:"دوبارہ لاگ اِن کریں اور پھر کوشش کریں۔" }
 };
 function openAccountSheet(){
+  if(needLogin()) return;   // ゲストは、ログインの案内
   const A = ACCL[lang] || ACCL.en, R = RULL[lang] || RULL.en;
   let mail = "";
   try { const u = fbAuth.currentUser; mail = (u && u.email) || ""; } catch(e){}
@@ -3692,6 +3789,7 @@ function scheduleListHtml(list){
   return h;
 }
 function openSForm(){
+  if(needLogin()) return;   // ゲストは、ログインの案内
   requestNotify();
   const html = '<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
     + '<div class="sheethead"><h2>'+t("titleAddSchedule")+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
@@ -3950,6 +4048,7 @@ function renderKeepMemo(){
 // 予定表に入れる行を選ぶ画面（入れたあとは、同じ画面に、Googleカレンダーのボタンが出る）
 let memoJump = "";
 function openMemoSched(addedCount){
+  if(needLogin()) return;   // ゲストは、ログインの案内
   flushMemo();
   const M = memoT(), items = memoDateLines(memoText());
   if(!items.length){                                   // 日付の行が、まだない → 書き方を案内する
@@ -3996,6 +4095,7 @@ function addMemoSched(){
 }
 // 予定表を、入れた予定のある月で開く
 function openSchedFromMemo(){
+  if(needLogin()) return;   // ゲストは、ログインの案内
   if(/^\d{4}-\d{2}-\d{2}$/.test(memoJump)){ ui.y = Number(memoJump.slice(0,4)); ui.m = Number(memoJump.slice(5,7)); }
   closeModal(); setTab("schedule");
 }
@@ -4021,6 +4121,7 @@ function bkLastAt(){ try { return Number(localStorage.getItem(bkKey())) || 0; } 
 function bkLastText(){ var at = bkLastAt(); if(!at) return bkl("never"); var d = new Date(at); return bkl("last").replace("{d}", d.getFullYear()+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getDate()).padStart(2,"0")); }
 function bkDone(){ try { localStorage.setItem(bkKey(), String(Date.now())); } catch(_){} var el = document.getElementById("bk_last"); if(el) el.textContent = bkLastText(); }
 function openBackup(){
+  if(needLogin()) return;   // ゲストは、ログインの案内
   const n = bkPhotoIds().length;
   const html = '<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
     + '<div class="sheethead"><h2>'+t("backupTitle")+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
@@ -4193,6 +4294,7 @@ function viewPhoto(id){ const src=getPhoto(id); if(!src) return; openModal('<div
 
 // ====== 中古部品 ======
 function openPForm(){
+  if(needLogin()) return;   // ゲストは、ログインの案内
   pformPhotos=[];
   const html = '<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
     + '<div class="sheethead"><h2>'+t("titleAddParts")+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
@@ -4468,6 +4570,7 @@ function onPickMPhoto(input){
 }
 function clearMPhoto(){ mformPhoto=""; const el=document.getElementById("mphotoprev"); if(el) el.innerHTML=""; }
 function openMForm(key){
+  if(needLogin()) return;   // ゲストは、ログインの案内
   if(!rulesAgreed()){ needRules(function(){ openMForm(key); }); return; }
   var it = null;
   mEditKey = null;
@@ -4531,6 +4634,7 @@ function getBlockedOwners(){ try{ var a = JSON.parse(localStorage.getItem("car-b
 function isBlockedOwner(o){ return !!o && getBlockedOwners().indexOf(o)>=0; }
 function saveBlockedOwners(a){ try{ localStorage.setItem("car-blocked-owners", JSON.stringify(a)); }catch(_){} }
 async function reportMarket(key){
+  if(needLogin()) return;   // ゲストは、ログインの案内
   var item = null;
   for(var i=0;i<market.length;i++){ if(market[i].key===key){ item = market[i]; break; } }
   if(!item) return;
@@ -4630,6 +4734,7 @@ function payEstimate(id){
 // ====== フォーム（経費・見積） ======
 let formCat = "部品";
 function openForm(){
+  if(needLogin()) return;   // ゲストは、ログインの案内
   const isEst = ui.tab==="estimate";
   formCat = "部品";
   const html = '<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
@@ -4660,6 +4765,7 @@ function submitItem(){
 // だれでも使える形: 品名（model）・仕入先（from）・金額・メモ。グレードと走行距離は、車のときだけの欄（たたんである。書かなくてもよい）。
 // 記録の入れ物は、前と同じ db.vehicles（前に入れた車の記録は、そのまま出る）。
 function openVForm(){
+  if(needLogin()) return;   // ゲストは、ログインの案内
   vformPhotos=[];
   const html = '<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
     + '<div class="sheethead"><h2>'+t("titleAddPurchase")+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
@@ -5045,12 +5151,20 @@ fbAuth.getRedirectResult().catch(function(e){
 });
 fbAuth.onAuthStateChanged(function(user){
   if(user){
-    currentUser = user.uid; isAdmin = false;
+    currentUser = user.uid; isAdmin = false; isGuest = false; loginOpen = false;
     document.getElementById("app").innerHTML = '<div style="padding:60px 20px;text-align:center;color:#94a3b8;">'+t("loading")+'</div>';
     loadUserData().then(function(){ if(typeof loadPrayerLoc==="function") loadPrayerLoc(); render();
       if(!accountLinkDone && /[?&]account=1(&|$)/.test(location.search)){ accountLinkDone = true; openAccountSheet(); } });
   } else {
-    currentUser = null; showLogin();
+    // ログインしていない（はじめて開いた・ログアウトした）: ゲストとして、TOP を出す（ログインの画面は、ボタンを押したときだけ）
+    const was = currentUser;
+    currentUser = null; isAdmin = false; isGuest = true;
+    db = emptyDb(); cloudLoaded = false; cloudBusy = false; cloudTried = false;   // 前の人の記録を、画面にも、メモリにも、残さない
+    memoDirty = false; memoState = ""; photos = {};
+    if(was!==null) ui.tab = HOME_TAB;
+    loadPrayerLoc();
+    if(!accountLinkDone && /[?&]account=1(&|$)/.test(location.search)){ window._authMode = "login"; loginOpen = true; }   // アカウントのページへのリンク: 先にログイン
+    if(loginOpen) showLogin(); else render();
   }
 });
 </script>
