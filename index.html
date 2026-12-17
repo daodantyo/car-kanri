@@ -2037,8 +2037,8 @@ var HOME_TAB = "prayer", PRAY_TAB = "salah";
 // TOP に出す、「サポートメニュー」の一覧（メニューの8つを、絵と、ひとことの説明つきで、ならべる）。
 // 説明は、もう ある言葉を つないで作る（新しい翻訳を、ふやさないため）。
 // 8つの絵は /ico/m-<名前>.webp（168×168、まわりは透明）。2026-12-17 に、絵文字から変えた。絵を差しかえたら、SUP_ICO_VER を1つ上げる
-// イスラム生活＝金の丸屋根のモスク、ハラールの店＝料理の皿、マーケット＝買い物かご、予定＝三日月の暦、経費＝家と鍵、自動車＝白い車、法人・税務・ビザ＝書類とかばん、日本留学＝角帽と本
-var SUP_ICO = { pray:1, halal:1, market:1, schedule:1, money:1, car:1, advisors:1, japan:1 }, SUP_ICO_VER = 1;
+// イスラム生活＝金の丸屋根のモスク、ハラールの店＝料理の皿、マーケット＝スマホどうしの売り買いと握手、予定＝三日月の暦、経費＝電卓と円の伝票と金貨、自動車＝白い車、法人・税務・ビザ＝書類とかばん、日本留学＝角帽と本（マーケットと経費は 2026-12-17 に差しかえ。SUP_ICO_VER = 2）
+var SUP_ICO = { pray:1, halal:1, market:1, schedule:1, money:1, car:1, advisors:1, japan:1 }, SUP_ICO_VER = 2;
 function supIco(k){ return SUP_ICO[k] ? '<img class="supimg" src="/ico/m-'+k+'.webp?v='+SUP_ICO_VER+'" alt="" draggable="false">' : ""; }
 // ひとことを、ことばごとに、まとめる（「コ／ーラン」のように、ことばの途中で行が変わらないように）
 function supSubHtml(sub){ var sep = (lang==="ja") ? "・" : " · "; return sub.split(sep).map(function(x){ return '<span class="nw">'+esc(x)+'</span>'; }).join(esc(sep)); }
