@@ -1203,7 +1203,7 @@ function setupPrayerTimer(){ if(prayerTimer) clearInterval(prayerTimer); prayerT
 function refreshPrayBox(){
   const box = document.getElementById("praybox"); if(!box || (ui.tab!==PRAY_TAB && ui.tab!==HOME_TAB)) return;   // TOP にも出す（2026-12-17）
   const a = document.activeElement; if(a && a.tagName==="SELECT" && box.contains(a)) return;
-  box.innerHTML = prayerHtml();
+  box.innerHTML = prayerHtml({ ramadan: ui.tab!==HOME_TAB });   // TOP では、ラマダンの枠を出さない（2026-12-18）
 }
 // ====== ラマダン ======
 // ヒジュラ暦は、端末の計算（ウンム・アル＝クラー暦）。月の見え方で、1日ずれることがあるので、画面にも、そう書く。
@@ -1550,14 +1550,16 @@ function ingrFilter(v){
   const none = document.getElementById("ignone"); if(none) none.style.display = n ? "none" : "";
 }
 
-function prayerHtml(){
+// opts.ramadan === false のとき、ラマダンの枠を出さない（TOP）。お祈りのページでは出す。2026-12-18
+function prayerHtml(opts){
+  const rmd = !(opts && opts.ramadan === false);
   let h='<div class="listhead ph" id="prayhead">'+pageIco("salah")+'<span>'+esc(t("prayerTitle"))+'</span></div>';
   h += placePickHtml();
   // 天気は、いちばん上の帯（日付のとなり）に出す。ここには、出さない
-  if(!prayerLoc) return h + ramadanHtml(null);
+  if(!prayerLoc) return h + (rmd ? ramadanHtml(null) : "");
   const now=new Date();
   const T=computePrayer(prayerLoc.lat,prayerLoc.lng,prayerLoc.tz,now);
-  h += ramadanHtml(T);   // ラマダン（あと何日／何日目・サフール・イフタール）
+  if(rmd) h += ramadanHtml(T);   // ラマダン（あと何日／何日目・サフール・イフタール）
   const utcH=now.getUTCHours()+now.getUTCMinutes()/60;
   const localH=fixH(utcH+prayerLoc.tz);
   const only=[["pFajr",T.fajr],["pDhuhr",T.dhuhr],["pAsr",T.asr],["pMaghrib",T.maghrib],["pIsha",T.isha]];
@@ -2019,7 +2021,7 @@ function render(){
   // TOP（2026-12-17 から）: イスラム生活の6つのボタンと、お祈りの時間ぜんぶ（都市・ラマダン・次のお祈り・時間）。メモ帳は、サポートメニューのいちばん上（supMemoHtml）。
   // ゲストには、いちばん下に、ログインしなくても使える、という案内
   if(ui.tab===HOME_TAB){
-    html += '<div class="topisl">' + groupBarHtml("pray") + '</div><div id="praybox">' + prayerHtml() + '</div>';
+    html += '<div class="topisl">' + groupBarHtml("pray") + '</div><div id="praybox">' + prayerHtml({ ramadan: false }) + '</div>';   // TOP: ラマダンの枠は出さない（2026-12-18）
     if(isGuest) html += guestTopHtml();
     html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; wkFit(); barFit(); memoFit(); setupPrayerTimer(); return;
   }
