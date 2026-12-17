@@ -46,11 +46,11 @@
   .tabmenu .tab:last-child:nth-child(odd) { grid-column:1 / -1; }   /* 数が奇数のとき、最後の1つは、横いっぱい */
   .tab { min-width:0; min-height:48px; text-align:center; border:none; background:#f1f5f9; border-radius:10px; padding:10px 6px; font-size:15px; font-weight:600; color:#334155; cursor:pointer; font-family:inherit; }
   .tab.on { background:#0b4d33; color:#fff; }
-  /* メニュー（☰）の中の8つ: TOP の一覧と同じ絵（色つきの四角）の下に、名前。絵は CSS で出す（ボタンの文字は、名前だけのまま） */
+  /* メニュー（☰）の中の8つ: TOP の一覧と同じ絵（アーチ形の絵。/ico/m-<名前>.webp）の下に、名前 */
   .tabmenu { gap:8px; padding:10px; }
   .tabmenu .tab { min-height:96px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; padding:10px 4px 9px; border:1px solid #e5e7eb; border-radius:14px; background:#fff; color:#0f172a; font-weight:700; line-height:1.25; }
   .tabmenu .tab.on { background:#e8f5ee; border-color:#0b4d33; box-shadow:inset 0 0 0 1px #0b4d33; color:#0b4d33; }
-  .tabmenu .tab .supico::before { content:attr(data-ico); }
+  .tabmenu .tab .supico { width:62px; height:62px; }
   .tabmenu .tname { max-width:100%; font-size:14.5px; text-align:center; overflow-wrap:anywhere; }
   /* サポートメニュー（TOPページ。言語ボタンの左のボタンを押すと、下に一覧が開く） */
   .headrow { flex:1 1 100%; min-width:0; position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
@@ -65,9 +65,9 @@
   .suprow:first-child { border-top:none; border-radius:12px 12px 0 0; }
   .suprow:last-child { border-radius:0 0 12px 12px; }
   .suprow:active { background:#f1f5f9; }
-  .supico { flex:none; width:46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:24px; line-height:1; background:#f1f5f9; }
-  .supico.s-pray { background:#dcfce7; } .supico.s-halal { background:#ffedd5; } .supico.s-market { background:#dbeafe; }
-  .supico.s-schedule { background:#fef9c3; } .supico.s-car { background:#e2e8f0; } .supico.s-advisors { background:#ede9fe; } .supico.s-japan { background:#ccfbf1; } .supico.s-money { background:#fce7f3; }
+  /* 8つのメニューの絵（2026-12-17 に、絵文字から、持ち主が用意したアーチ形の絵に変えた。まわりは透明） */
+  .supico { flex:none; width:54px; height:54px; display:flex; align-items:center; justify-content:center; }
+  .supimg { display:block; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 1px 2px rgba(6,53,33,.22)); -webkit-user-drag:none; user-select:none; -webkit-touch-callout:none; }
   .suptxt { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
   .suptxt b { font-size:16px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
   .suptxt small { font-size:12.5px; line-height:1.45; color:#64748b; overflow-wrap:anywhere; }
@@ -2036,7 +2036,10 @@ Object.keys(MENUL).forEach(function(k){ if(L[k]){ L[k].menuLabel = MENUL[k].menu
 var HOME_TAB = "prayer", PRAY_TAB = "salah";
 // TOP に出す、「サポートメニュー」の一覧（メニューの8つを、絵と、ひとことの説明つきで、ならべる）。
 // 説明は、もう ある言葉を つないで作る（新しい翻訳を、ふやさないため）。
-var SUP_ICO = { pray:"🕌", halal:"🍛", market:"🛒", schedule:"📅", money:"🧾", car:"🚗", advisors:"💼", japan:"🎓" };
+// 8つの絵は /ico/m-<名前>.webp（168×168、まわりは透明）。2026-12-17 に、絵文字から変えた。絵を差しかえたら、SUP_ICO_VER を1つ上げる
+// イスラム生活＝金の丸屋根のモスク、ハラールの店＝料理の皿、マーケット＝買い物かご、予定＝三日月の暦、経費＝家と鍵、自動車＝白い車、法人・税務・ビザ＝書類とかばん、日本留学＝角帽と本
+var SUP_ICO = { pray:1, halal:1, market:1, schedule:1, money:1, car:1, advisors:1, japan:1 }, SUP_ICO_VER = 1;
+function supIco(k){ return SUP_ICO[k] ? '<img class="supimg" src="/ico/m-'+k+'.webp?v='+SUP_ICO_VER+'" alt="" draggable="false">' : ""; }
 // ひとことを、ことばごとに、まとめる（「コ／ーラン」のように、ことばの途中で行が変わらないように）
 function supSubHtml(sub){ var sep = (lang==="ja") ? "・" : " · "; return sub.split(sep).map(function(x){ return '<span class="nw">'+esc(x)+'</span>'; }).join(esc(sep)); }
 function supSub(key){
@@ -2063,7 +2066,7 @@ function supportMenuHtml(){
     var k = defs[j][0], sub = supSub(k);
     // 「イスラム生活」の行の id は、前の「モスク」のボタンと同じ（go_mosque）にしておく
     h += '<button type="button" class="suprow" id="'+(k==="pray" ? "go_mosque" : "sup_"+k)+'" data-k="'+k+'" onclick="setTab(\''+k+'\')">'
-      + '<span class="supico s-'+k+'" aria-hidden="true">'+SUP_ICO[k]+'</span>'
+      + '<span class="supico s-'+k+'" aria-hidden="true">'+supIco(k)+'</span>'
       + '<span class="suptxt"><b>'+esc(menuText(k, defs[j][1]))+'</b>'+(sub ? '<small>'+supSubHtml(sub)+'</small>' : '')+'</span>'
       + '<span class="supgo" aria-hidden="true">›</span></button>';
   }
@@ -2129,8 +2132,8 @@ document.addEventListener("click", function(e){
 document.addEventListener("keydown", function(e){
   if(e.key==="Escape" && ui.menuOpen){ setMenuOpen(false); var b=document.getElementById("tabmenubtn") || document.getElementById("supbtn"); if(b) b.focus(); }
 });
-// メニュー（☰）のボタン: 上に、TOP の一覧と同じ絵（SUP_ICO。CSS の ::before で出す）、下に名前
-function tabBtn(key,text){ var on = (ui.tab===key) || (groupOf(ui.tab)===key); return '<button type="button" class="tab'+(on?" on":"")+'"'+(on?' aria-current="page"':"")+' onclick="setTab(\''+key+'\')">'+(SUP_ICO[key] ? '<span class="supico s-'+key+'" data-ico="'+SUP_ICO[key]+'" aria-hidden="true"></span>' : '')+'<span class="tname">'+text+'</span></button>'; }
+// メニュー（☰）のボタン: 上に、TOP の一覧と同じ絵（supIco）、下に名前
+function tabBtn(key,text){ var on = (ui.tab===key) || (groupOf(ui.tab)===key); return '<button type="button" class="tab'+(on?" on":"")+'"'+(on?' aria-current="page"':"")+' onclick="setTab(\''+key+'\')">'+(SUP_ICO[key] ? '<span class="supico s-'+key+'" aria-hidden="true">'+supIco(key)+'</span>' : '')+'<span class="tname">'+text+'</span></button>'; }
 function setTab(t2, exact){
   flushMemo();   // ページを出るとき、書きかけのメモを保存する
   // まとまり（「イスラム生活」「自動車」）を選んだら、その中で前に見ていたページ（なければ、最初のページ）を開く
