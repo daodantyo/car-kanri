@@ -476,7 +476,8 @@
   .bottombar .hometop, .bottombar .wxcredit { grid-column:1 / -1; }
   .bottombar .hometop { margin-bottom:6px; }
   .bottombar .logoutbtn { width:100%; border-radius:12px; overflow:hidden; text-overflow:ellipsis; }
-  @media (min-width:560px){ .bottombar { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+  .bottombar .logoutbtn:last-of-type { grid-column:1 / -1; }   /* 下のボタンは3つ（バックアップ・アカウント・ログアウト。PDF は 2026-12-17 に消した）。ログアウトは横いっぱい */
+  @media (min-width:560px){ .bottombar { grid-template-columns:repeat(3,minmax(0,1fr)); } .bottombar .logoutbtn:last-of-type { grid-column:auto; } }
   .mbody .medit { inset-inline-end:48px; }
   .no-print {}
   @media print {
@@ -617,7 +618,7 @@ const L = {
     appTitle:"MUSLIM SUPPORT JAPAN", tabExpense:"経費", tabEstimate:"見積", tabPurchase:"仕入れ",
     total:"合計", scheduled:"支払い予定",
     makeDoc:"📄 この見積で見積書・請求書を作る", listPdf:"📄 一覧をPDFで保存", pdfExpTitle:"経費一覧", pdfPurTitle:"仕入れ一覧", thDate:"日付", thCatL:"費目", thAmtL:"金額", thMemoL:"メモ", thModelL:"品名", thGradeL:"グレード", thMileageL:"距離", thCostL:"金額", totalL:"合計",
-    records:"記録",records:"記録", pdfTabOnly:"経費か仕入れのタブを開いてから押してください。", pdfNoData:"この月のデータがありません。", estWord:"見積",
+    records:"記録",records:"記録", pdfNoData:"この月のデータがありません。", estWord:"見積",
     noRecords:"まだ記録がありません。<br>下の「＋ 経費を追加」から入れてみてください。",
     noEstimates:"まだ見積がありません。<br>下の「＋ 見積を追加」から入れてみてください。",
     noVehicles:"まだ登録がありません。<br>下の「＋ 仕入れを追加」から入れてみてください。",
@@ -666,7 +667,7 @@ const L = {
     appTitle:"MUSLIM SUPPORT JAPAN", tabExpense:"Expenses", tabEstimate:"Estimates", tabPurchase:"Purchases",
     total:"Total", scheduled:"Scheduled",
     makeDoc:"📄 Create quote / invoice from these", listPdf:"📄 Save list as PDF", pdfExpTitle:"Expense list", pdfPurTitle:"Purchase list", thDate:"Date", thCatL:"Category", thAmtL:"Amount", thMemoL:"Memo", thModelL:"Item", thGradeL:"Grade", thMileageL:"Mileage", thCostL:"Amount", totalL:"Total",
-    records:"Records",records:"Records", pdfTabOnly:"Open the Expenses or Purchases tab first.", pdfNoData:"No data for this month.", estWord:"Estimates",
+    records:"Records",records:"Records", pdfNoData:"No data for this month.", estWord:"Estimates",
     noRecords:"No records yet.<br>Use the + button below to add one.",
     noEstimates:"No estimates yet.<br>Use the + button below to add one.",
     noVehicles:"No purchases yet.<br>Use the + button below to add one.",
@@ -715,7 +716,7 @@ const L = {
     appTitle:"MUSLIM SUPPORT JAPAN", tabExpense:"المصروفات", tabEstimate:"عروض الأسعار", tabPurchase:"المشتريات",
     total:"الإجمالي", scheduled:"المجدول",
     makeDoc:"📄 إنشاء عرض سعر / فاتورة", listPdf:"📄 حفظ القائمة PDF", pdfExpTitle:"قائمة المصروفات", pdfPurTitle:"قائمة المشتريات", thDate:"التاريخ", thCatL:"الفئة", thAmtL:"المبلغ", thMemoL:"ملاحظة", thModelL:"الصنف", thGradeL:"الفئة", thMileageL:"المسافة", thCostL:"المبلغ", totalL:"الإجمالي",
-    records:"السجلات",records:"السجلات", pdfTabOnly:"افتح علامة التبويب المصروفات أو المشتريات أولاً.", pdfNoData:"لا توجد بيانات لهذا الشهر.", estWord:"عروض الأسعار",
+    records:"السجلات",records:"السجلات", pdfNoData:"لا توجد بيانات لهذا الشهر.", estWord:"عروض الأسعار",
     noRecords:"لا توجد سجلات بعد.<br>استخدم زر + بالأسفل للإضافة.",
     noEstimates:"لا توجد عروض أسعار بعد.<br>استخدم زر + بالأسفل للإضافة.",
     noVehicles:"لا توجد مشتريات بعد.<br>استخدم زر + بالأسفل للإضافة.",
@@ -764,7 +765,7 @@ const L = {
     appTitle:"MUSLIM SUPPORT JAPAN", tabExpense:"اخراجات", tabEstimate:"تخمینہ", tabPurchase:"خریداری",
     total:"کل", scheduled:"طے شدہ",
     makeDoc:"📄 کوٹیشن / انوائس بنائیں", listPdf:"📄 فہرست PDF محفوظ کریں", pdfExpTitle:"اخراجات کی فہرست", pdfPurTitle:"خریداری کی فہرست", thDate:"تاریخ", thCatL:"قسم", thAmtL:"رقم", thMemoL:"نوٹ", thModelL:"چیز", thGradeL:"گریڈ", thMileageL:"مائلیج", thCostL:"رقم", totalL:"کل",
-    records:"ریکارڈز",records:"ریکارڈز", pdfTabOnly:"پہلے اخراجات یا خریداری کا ٹیب کھولیں۔", pdfNoData:"اس مہینے کا ڈیٹا نہیں۔", estWord:"تخمینہ",
+    records:"ریکارڈز",records:"ریکارڈز", pdfNoData:"اس مہینے کا ڈیٹا نہیں۔", estWord:"تخمینہ",
     noRecords:"ابھی کوئی ریکارڈ نہیں۔<br>نیچے + بٹن سے شامل کریں۔",
     noEstimates:"ابھی کوئی تخمینہ نہیں۔<br>نیچے + بٹن سے شامل کریں۔",
     noVehicles:"ابھی کوئی خریداری نہیں۔<br>نیچے + بٹن سے شامل کریں۔",
@@ -1612,7 +1613,6 @@ function resetPass(){
 function bottomBarHtml(){
   return '<div class="bottombar">'
     + (ui.tab!==HOME_TAB ? '<button type="button" class="hometop" onclick="goHome()">'+esc((HOMEL[lang]||HOMEL.en).l)+'</button>' : '')
-    + '<button class="logoutbtn" onclick="exportListPDF()">📄 PDF</button>'
     + '<button class="logoutbtn" onclick="openBackup()">💾 '+t("backupTitle")+'</button>'
     + '<button class="logoutbtn" id="accbtn" onclick="openAccountSheet()" aria-label="'+esc((ACCL[lang]||ACCL.en).btn)+'">⚙️ '+esc((ACCL[lang]||ACCL.en).btn)+'</button>'
     + '<button class="logoutbtn" onclick="logout()">'+t("logout")+'</button>'
@@ -5034,69 +5034,6 @@ function syncPrev(){ renderDocPreviewOnly(); }
 
 applyDir();
 
-function exportListPDF(){
-  if(ui.tab==="expense"){ exportRowsPDF("expense"); return; }
-  if(ui.tab==="purchase"){ exportRowsPDF("purchase"); return; }
-  alert(t("pdfTabOnly"));
-}
-function exportRowsPDF(kind){
-  if(!window.html2canvas || !window.jspdf){ alert(t("alPdfNot")); return; }
-  var title = "", thead = "", body = "", total = 0, count = 0;
-  if(kind==="expense"){
-    var list = (db.expenses||[]).filter(function(e){ return e.date && e.date.slice(0,7)===monthKey(); }).sort(function(a,b){ return a.date<b.date?-1:1; });
-    title = t("tabExpense") + "  " + monthLabel(ui.y, ui.m);
-    thead = '<tr><th>'+t("fDate")+'</th><th>'+t("fCategory")+'</th><th style="text-align:right;">'+t("fAmount")+'</th><th>'+t("fMemo")+'</th></tr>';
-    list.forEach(function(e){
-      total += Number(e.amount)||0; count++;
-      body += '<tr><td>'+esc(e.date)+'</td><td>'+esc(e.category||"")+'</td><td style="text-align:right;">'+yen(e.amount)+'</td><td>'+esc(e.memo||"")+'</td></tr>';
-    });
-  } else {
-    var list = (db.vehicles||[]).filter(function(v){ return v.date && v.date.slice(0,7)===monthKey(); }).sort(function(a,b){ return a.date<b.date?-1:1; });
-    title = t("tabPurchase") + "  " + monthLabel(ui.y, ui.m);
-    thead = '<tr><th>'+t("fPurDate")+'</th><th>'+t("fModel")+'</th><th>'+t("fGrade")+'</th><th style="text-align:right;">'+t("fMileage")+'</th><th style="text-align:right;">'+t("fCost")+'</th></tr>';
-    list.forEach(function(v){
-      total += Number(v.cost)||0; count++;
-      body += '<tr><td>'+esc(v.date)+'</td><td>'+esc(v.model||"")+'</td><td>'+esc(v.grade||"")+'</td><td style="text-align:right;">'+(v.mileage?esc(v.mileage)+" km":"")+'</td><td style="text-align:right;">'+yen(v.cost)+'</td></tr>';
-    });
-  }
-  if(count===0){ alert(t("pdfNoData")); return; }
-  var colspan = (kind==="expense") ? 2 : 4;
-  var wrap = '<div style="font-family:sans-serif;color:#111;padding:28px;width:100%;box-sizing:border-box;">'
-    + '<div style="font-size:22px;font-weight:700;margin-bottom:4px;">'+esc(title)+'</div>'
-    + '<div style="font-size:12px;color:#666;margin-bottom:16px;">'+esc(t("appTitle"))+' &nbsp;/&nbsp; '+count+' '+esc(t("records"))+'</div>'
-    + '<table style="width:100%;border-collapse:collapse;font-size:13px;">'
-    + '<thead style="background:#1e293b;color:#fff;">'+thead+'</thead>'
-    + '<tbody>'+body+'</tbody>'
-    + '<tfoot><tr style="font-weight:700;background:#f1f5f9;"><td colspan="'+colspan+'" style="text-align:right;">'+t("total")+'</td><td style="text-align:right;">'+yen(total)+'</td>'+(kind==="expense"?'<td></td>':'')+'</tr></tfoot>'
-    + '</table></div>';
-  var el = document.createElement("div");
-  el.innerHTML = wrap;
-  el.style.cssText = "position:fixed;left:-9999px;top:0;width:794px;background:#fff;";
-  // 表の枠線
-  var st = document.createElement("style");
-  el.appendChild(st);
-  document.body.appendChild(el);
-  el.querySelectorAll("th,td").forEach(function(c){ c.style.border="1px solid #cbd5e1"; c.style.padding="7px 9px"; });
-  html2canvas(el, { scale:2, backgroundColor:"#ffffff" }).then(function(canvas){
-    var jsPDF = window.jspdf.jsPDF;
-    var pdf = new jsPDF("p","mm","a4");
-    var img = canvas.toDataURL("image/jpeg", 0.92);
-    var pageW = 210, pageH = 297;
-    var imgH = canvas.height * pageW / canvas.width;
-    if(imgH <= pageH){
-      pdf.addImage(img, "JPEG", 0, 0, pageW, imgH);
-    } else {
-      var y = 0, left = imgH;
-      while(left > 0){
-        pdf.addImage(img, "JPEG", 0, y, pageW, imgH);
-        left -= pageH;
-        if(left > 0){ pdf.addPage(); y -= pageH; }
-      }
-    }
-    pdf.save((kind==="expense"?"keihi_":"shiire_") + todayStr() + ".pdf");
-    if(el.parentNode) document.body.removeChild(el);
-  }).catch(function(){ if(el.parentNode) document.body.removeChild(el); alert(t("alPdfErr")); });
-}
 // 言葉の表の一覧（/lang/xx.js の中身を入れる先）
 var I18N_ROOTS = { CATS:CATS, L:L, MISCL:MISCL, CLOUDL:CLOUDL, RMDL:RMDL, LOGINL:LOGINL, WXL:WXL, MONTHNAVL:MONTHNAVL, MENUL:MENUL, HOMEL:HOMEL, ADVL:ADVL, PROL:PROL, MSQL:MSQL, HLL:HLL, RULL:RULL, ACCL:ACCL, GCAL_AUTO:GCAL_AUTO, MEMOL:MEMOL, MKT_KIND_L:MKT_KIND_L, RIKL:RIKL, RIK_PICKL:RIK_PICKL, MKT_RISK:MKT_RISK, MKT_L:MKT_L, STUL:STUL, APPL:APPL };
 // 保存してある言葉が、あとから読み込む言葉のとき：もう読み込んであれば、すぐ入れる。まだなら、読み込んでから描き直す
