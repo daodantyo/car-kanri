@@ -1663,8 +1663,8 @@ function lockCardHtml(title, body){
 function guestPageLockHtml(k){ return lockCardHtml(gsl("lockT").replace("{x}", t(GUEST_LOCKED[k]))); }
 // TOP の案内（ゲストには、メモ帳の代わりに出す）
 function guestTopHtml(){
-  return '<div class="guestbar" id="guestbar"><b>'+esc(gsl("b1"))+'</b>'+esc(gsl("b2"))+'<br>'
-    + '<button type="button" id="guest_top_login" onclick="openLogin()">'+esc(gsl("loginSignup"))+'</button></div>';
+  // ログインのボタンは、いちばん下のボタン（bottomBarHtml の #guest_login）だけ。ここは案内の文だけ（2026-12-18: ボタンが2つ並んでいたため）
+  return '<div class="guestbar" id="guestbar"><b>'+esc(gsl("b1"))+'</b>'+esc(gsl("b2"))+'</div>';
 }
 // 書きこみのボタン: ゲストなら、ログインの案内を出して true（呼んだ側は、そこで止める）
 function needLogin(){
