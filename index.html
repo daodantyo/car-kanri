@@ -61,6 +61,8 @@
   .supbtn[aria-expanded="true"] .sb-caret { transform:rotate(180deg); }
   .supmenu { display:none; position:absolute; left:0; right:0; top:calc(100% + 6px); z-index:30; padding:6px; box-shadow:0 8px 24px rgba(15,23,42,.22); }
   .supmenu.open { display:block; }
+  /* 2026-12-18: 開いたメニューは、TOP の上に重ねない。ふつうの並びに入って、TOP の内容が下へずれる（重なると、後ろのページが透けて見えて、見にくかった） */
+  .supmenu.open { position:static; order:1; flex:1 1 100%; width:100%; margin:8px 0 0; }
   .suprow { width:100%; min-height:66px; display:flex; align-items:center; gap:12px; margin:0; padding:9px 10px; border:none; border-top:1px solid #eef2f6; border-radius:0; background:#fff; color:#0f172a; text-align:start; cursor:pointer; font-family:inherit; }
   .suprow:first-child { border-top:none; border-radius:12px 12px 0 0; }
   .suprow:last-child { border-radius:0 0 12px 12px; }
