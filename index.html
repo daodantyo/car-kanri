@@ -489,6 +489,76 @@
   .salam { text-align:center; margin:0 0 14px; color:#f3d77a; line-height:1.25; }
   .salam .ar { display:block; font-size:30px; font-weight:700; letter-spacing:0; text-shadow:0 2px 10px rgba(0,0,0,.35); }
   .salam .tr { display:block; font-size:13px; letter-spacing:2px; color:#e9dfb8; margin-top:2px; }
+  /* 「イスラム生活」の6つのボタン（3つずつ2段） */
+  .carbar.six { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .carbar.ico3.six { gap:6px; padding:8px 6px; }
+  .carbar.ico3.six .pgname { letter-spacing:0; overflow-wrap:normal; word-break:normal; }
+  /* タスビーフ */
+  .tsbcard { padding:16px 14px 14px; text-align:center; margin-bottom:16px; }
+  .tsbcard.flash { animation:tsbflash .6s ease-out; }
+  @keyframes tsbflash { from { box-shadow:0 0 0 4px #d4af37; } to { box-shadow:0 0 0 0 rgba(212,175,55,0); } }
+  .tsbsteps { display:flex; justify-content:center; gap:8px; margin-bottom:10px; }
+  .tsbstep { min-width:52px; padding:4px 10px; border-radius:999px; background:#f1f5f9; color:#64748b; font-size:13px; font-weight:700; }
+  .tsbstep.on { background:#0b4d33; color:#fff; }
+  .tsbstep.ok { background:#fdf3d6; color:#8a6410; }
+  .tsbar { font-size:32px; line-height:1.6; color:#0b4d33; font-family:"Amiri","Noto Naskh Arabic","Scheherazade New",serif; }
+  .tsbrd { font-size:17px; font-weight:700; color:#1e293b; margin-top:2px; }
+  .tsbmn { font-size:14px; color:#64748b; margin-top:2px; }
+  .tsbrd:empty, .tsbmn:empty { display:none; }
+  .tsbbtn { display:flex; flex-direction:column; align-items:center; justify-content:center; width:min(230px, 68vw); aspect-ratio:1; margin:16px auto 10px; border-radius:50%; border:3px solid #d4af37;
+    background:radial-gradient(circle at 35% 30%, #18805a 0%, #0b4d33 60%, #063521 100%); color:#fff; cursor:pointer; touch-action:manipulation; -webkit-user-select:none; user-select:none;
+    box-shadow:0 6px 16px rgba(6,53,33,.35); -webkit-tap-highlight-color:transparent; font-family:inherit; }
+  .tsbbtn:active { transform:scale(.97); }
+  .tsbbtn b { font-size:64px; line-height:1.05; font-weight:800; }
+  .tsbbtn small { font-size:18px; color:#f6e3a6; font-weight:700; }
+  .tsbbtn.done { opacity:.55; cursor:default; }
+  .tsbtot { font-size:14px; color:#475569; font-weight:600; }
+  .tsbdone { margin-top:10px; padding:10px; border-radius:12px; background:#ecfdf5; color:#065f46; font-weight:700; display:flex; flex-direction:column; gap:8px; align-items:center; }
+  .tsbdone[hidden] { display:none; }
+  .tsbdone .submit { margin:0; max-width:240px; }
+  .tsbacts { display:flex; justify-content:center; gap:10px; margin-top:12px; flex-wrap:wrap; }
+  .tsbacts .msqact { min-height:44px; padding:8px 16px; font-size:15px; }
+  .tsblead { font-size:13px; color:#475569; line-height:1.6; margin-top:14px; text-align:start; }
+  .tsbcard .rmdnote { text-align:start; }
+  /* イスラム暦 */
+  .hctoday { text-align:center; }
+  .hctoday .hcdate { font-size:22px; line-height:1.4; margin-top:6px; }
+  .hcrmd { margin-top:6px; font-size:14px; color:#f6e3a6; font-weight:700; }
+  .hclist { padding:4px 14px; margin-bottom:6px; }
+  .hcrow { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 0; border-bottom:1px dashed #e2d6b5; }
+  .hcrow:last-child { border-bottom:none; }
+  .hcl { display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .hcl b { font-size:15px; color:#0b4d33; line-height:1.4; }
+  .hcl small { font-size:13px; color:#64748b; }
+  .hcleft { flex:none; padding:5px 10px; border-radius:999px; background:#fdf3d6; color:#8a6410; font-size:13px; font-weight:800; white-space:nowrap; }
+  .hcrow.today .hcleft { background:#0b4d33; color:#fff; }
+  /* ジュムア（金曜日の TOP） */
+  .jmcard { margin:0 0 14px; padding:14px 16px; background:linear-gradient(160deg,#126a4b 0%,#0b4d33 55%,#063521 100%); color:#fff; border:1px solid #d4af37; border-radius:16px; }
+  .jmtitle { display:flex; align-items:center; gap:8px; font-size:17px; font-weight:800; color:#f6e3a6; line-height:1.4; }
+  .jmtitle .pgico { width:26px; height:26px; }
+  .jmtitle .pgico * { stroke:#ecc865; stroke:url(#gGoldL) #ecc865; }
+  .jmrow { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; margin-top:8px; font-size:15px; }
+  .jmrow b { font-size:24px; }
+  .jmrow small { font-size:13px; opacity:.9; }
+  .jmsub { margin-top:8px; font-size:14px; }
+  .jmnote { margin-top:6px; font-size:12.5px; opacity:.9; line-height:1.5; }
+  .jmbtns { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .jmbtns .submit { flex:1 1 140px; margin:0; }
+  .jmbtn { background:#f6e3a6; color:#063521; font-weight:800; }
+  .jmbtn2 { background:transparent; color:#fff; border:1px solid #f6e3a6; }
+  /* 原材料の言葉 */
+  .igch { font-size:15px; font-weight:800; margin:6px 2px 6px; padding-inline-start:10px; border-inline-start:5px solid #94a3b8; color:#1e293b; }
+  .igc-a .igch { border-color:#e11d48; } .igc-b .igch { border-color:#7c3aed; } .igc-c .igch { border-color:#d97706; }
+  .igcs { font-size:12.5px; color:#64748b; margin:-2px 2px 6px; }
+  .igbox { padding:2px 14px; margin-bottom:12px; }
+  .igrow { padding:10px 0; border-bottom:1px solid #eef2f7; }
+  .igrow:last-child { border-bottom:none; }
+  .igjp { font-size:18px; font-weight:800; color:#0f172a; line-height:1.4; overflow-wrap:anywhere; }
+  .igro { font-size:13px; color:#64748b; margin-top:1px; }
+  .igm { font-size:14px; color:#334155; margin-top:2px; line-height:1.5; }
+  .ighit { font-size:13.5px; font-weight:700; color:#0b4d33; margin:0 2px 8px; }
+  .ighit[hidden] { display:none; }
+  .ignote { margin-top:4px; }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -1281,6 +1351,162 @@ function placePickHtml(){
 function qiblaPageHtml(){
   return '<div class="listhead ph" id="qbhead">'+pageIco("qibla")+'<span>'+esc(qbl("title"))+'</span></div>' + placePickHtml() + qiblaHtml(true);
 }
+// ====== タスビーフ（数を数える）・イスラム暦・ジュムア（金曜礼拝）・原材料の言葉（2026-12-17 に足した） ======
+var TSBL = {"ja":{"tab":"タスビーフ","title":"タスビーフ（数を数える）","lead":"大きな丸を押すたびに、1つ数えます。33回（最後は34回）で、スマホがふるえて、次の言葉に進みます。","tap":"押して数える","undo":"1つ戻す","reset":"はじめから","resetQ":"数を0に戻して、はじめから数えますか？","total":"合計 {n} / 100","done":"終わりました（100回）。","again":"もう一度","note":"数は、このスマホの中だけに残ります。どこにも送りません。","r1":"スブハーナッラー","r2":"アルハムドゥリッラー","r3":"アッラーフ・アクバル","m1":"アッラーに栄光あれ","m2":"すべての称賛は、アッラーのために","m3":"アッラーは、最も偉大なり"},"en":{"tab":"Tasbih","title":"Tasbih counter","lead":"Tap the big circle to count. At 33 (the last one 34) the phone vibrates and moves to the next phrase.","tap":"Tap to count","undo":"Undo one","reset":"Start over","resetQ":"Reset the count to 0 and start over?","total":"Total {n} / 100","done":"Done (100 times).","again":"Again","note":"The count stays only on this phone. It is not sent anywhere.","r1":"Subhanallah","r2":"Alhamdulillah","r3":"Allahu Akbar","m1":"Glory be to Allah","m2":"All praise is due to Allah","m3":"Allah is the Greatest"},"ar":{"tab":"التسبيح","title":"عدّاد التسبيح","lead":"اضغط على الدائرة الكبيرة للعدّ. عند 33 (والأخيرة 34) يهتز الهاتف وينتقل إلى الذكر التالي.","tap":"اضغط للعدّ","undo":"تراجع واحد","reset":"من البداية","resetQ":"هل تريد إعادة العدّ إلى الصفر والبدء من جديد؟","total":"المجموع {n} / 100","done":"انتهى (100 مرة).","again":"مرة أخرى","note":"يبقى العدّ على هذا الهاتف فقط ولا يُرسل إلى أي مكان.","r1":"","r2":"","r3":"","m1":"","m2":"","m3":""},"ur":{"tab":"تسبیح","title":"تسبیح کاؤنٹر","lead":"گننے کے لیے بڑے دائرے کو دبائیں۔ 33 پر (آخری 34) فون ہلے گا اور اگلا ذکر شروع ہوگا۔","tap":"گننے کے لیے دبائیں","undo":"ایک واپس","reset":"شروع سے","resetQ":"گنتی صفر کر کے شروع سے گنیں؟","total":"کل {n} / 100","done":"مکمل (100 بار)۔","again":"دوبارہ","note":"گنتی صرف اسی فون میں رہتی ہے، کہیں نہیں بھیجی جاتی۔","r1":"","r2":"","r3":"","m1":"اللہ پاک ہے","m2":"تمام تعریفیں اللہ کے لیے ہیں","m3":"اللہ سب سے بڑا ہے"},"id":{"tab":"Tasbih","title":"Penghitung tasbih","lead":"Ketuk lingkaran besar untuk menghitung. Pada 33 (yang terakhir 34) ponsel bergetar dan lanjut ke zikir berikutnya.","tap":"Ketuk untuk menghitung","undo":"Kurangi satu","reset":"Mulai dari awal","resetQ":"Atur ulang hitungan ke 0 dan mulai dari awal?","total":"Total {n} / 100","done":"Selesai (100 kali).","again":"Ulangi","note":"Hitungan hanya tersimpan di ponsel ini, tidak dikirim ke mana pun.","r1":"Subhanallah","r2":"Alhamdulillah","r3":"Allahu Akbar","m1":"Maha Suci Allah","m2":"Segala puji bagi Allah","m3":"Allah Maha Besar"},"bn":{"tab":"তাসবিহ","title":"তাসবিহ গণনা","lead":"গুনতে বড় বৃত্তে চাপুন। 33-এ (শেষটি 34) ফোন কাঁপবে এবং পরের জিকিরে যাবে।","tap":"গুনতে চাপুন","undo":"একটি কমান","reset":"শুরু থেকে","resetQ":"গণনা 0 করে আবার শুরু করবেন?","total":"মোট {n} / 100","done":"শেষ (100 বার)।","again":"আবার","note":"গণনা শুধু এই ফোনেই থাকে, কোথাও পাঠানো হয় না।","r1":"সুবহানাল্লাহ","r2":"আলহামদুলিল্লাহ","r3":"আল্লাহু আকবার","m1":"আল্লাহ পবিত্র","m2":"সকল প্রশংসা আল্লাহর","m3":"আল্লাহ সর্বশ্রেষ্ঠ"},"ms":{"tab":"Tasbih","title":"Pengira tasbih","lead":"Ketik bulatan besar untuk mengira. Pada 33 (yang terakhir 34) telefon bergetar dan beralih ke zikir seterusnya.","tap":"Ketik untuk mengira","undo":"Kurangkan satu","reset":"Mula semula","resetQ":"Set semula kiraan kepada 0 dan mula semula?","total":"Jumlah {n} / 100","done":"Selesai (100 kali).","again":"Sekali lagi","note":"Kiraan hanya disimpan dalam telefon ini, tidak dihantar ke mana-mana.","r1":"Subhanallah","r2":"Alhamdulillah","r3":"Allahu Akbar","m1":"Maha Suci Allah","m2":"Segala puji bagi Allah","m3":"Allah Maha Besar"},"tr":{"tab":"Tesbih","title":"Tesbih sayacı","lead":"Saymak için büyük daireye dokunun. 33'te (sonuncusu 34) telefon titrer ve sonraki zikre geçer.","tap":"Saymak için dokunun","undo":"Bir geri al","reset":"Baştan başla","resetQ":"Sayı sıfırlanıp baştan başlansın mı?","total":"Toplam {n} / 100","done":"Tamamlandı (100 kez).","again":"Tekrar","note":"Sayı yalnızca bu telefonda kalır, hiçbir yere gönderilmez.","r1":"Sübhanallah","r2":"Elhamdülillah","r3":"Allahu Ekber","m1":"Allah her türlü eksiklikten uzaktır","m2":"Hamd Allah'a mahsustur","m3":"Allah en büyüktür"},"fa":{"tab":"تسبیح","title":"شمارنده تسبیح","lead":"برای شمردن، روی دایرهٔ بزرگ بزنید. با رسیدن به 33 (آخری 34) گوشی می‌لرزد و به ذکر بعدی می‌رود.","tap":"برای شمردن بزنید","undo":"یکی کم کن","reset":"از اول","resetQ":"شمارش را صفر کنیم و از اول شروع کنیم؟","total":"مجموع {n} / 100","done":"تمام شد (100 بار).","again":"دوباره","note":"شمارش فقط در همین گوشی می‌ماند و به جایی فرستاده نمی‌شود.","r1":"","r2":"","r3":"","m1":"پاک و منزه است خدا","m2":"ستایش مخصوص خداست","m3":"خدا بزرگ‌تر است"},"uz":{"tab":"Tasbeh","title":"Tasbeh hisoblagichi","lead":"Sanash uchun katta doirani bosing. 33 da (oxirgisi 34) telefon titraydi va keyingi zikrga o'tadi.","tap":"Sanash uchun bosing","undo":"Bittasini qaytarish","reset":"Boshidan","resetQ":"Hisobni 0 ga tushirib, boshidan boshlaysizmi?","total":"Jami {n} / 100","done":"Tugadi (100 marta).","again":"Yana bir bor","note":"Hisob faqat shu telefonda qoladi, hech qayerga yuborilmaydi.","r1":"Subhanalloh","r2":"Alhamdulillah","r3":"Allohu akbar","m1":"Alloh pokdir","m2":"Barcha hamd Allohgadir","m3":"Alloh ulug'dir"}};
+var HCL = {"ja":{"tab":"イスラム暦","title":"イスラム暦（ヒジュラ暦）","today":"今日","next":"これからの大事な日","isToday":"今日です","nocalc":"この機械では、イスラム暦を計算できません。","fmt":"{y}年 {m}月 {d}日","ramadan":"ラマダン（断食月）の始まり","fitr":"イード・アル＝フィトル（断食明けのお祭り）","arafah":"アラファの日","adha":"イード・アル＝アドハー（犠牲祭）","newyear":"イスラム新年","ashura":"アーシューラー","months":["ムハッラム","サファル","ラビーウ・アウワル","ラビーウ・サーニー","ジュマーダー・ウーラー","ジュマーダー・アーヒラ","ラジャブ","シャアバーン","ラマダン","シャウワール","ズー・アル＝カアダ","ズー・アル＝ヒッジャ"]},"en":{"tab":"Hijri calendar","title":"Islamic (Hijri) calendar","today":"Today","next":"Upcoming important days","isToday":"Today","nocalc":"This device cannot calculate the Islamic calendar.","fmt":"{d} {m} {y} AH","ramadan":"Start of Ramadan","fitr":"Eid al-Fitr","arafah":"Day of Arafah","adha":"Eid al-Adha","newyear":"Islamic New Year","ashura":"Ashura","months":["Muharram","Safar","Rabi' al-Awwal","Rabi' al-Thani","Jumada al-Ula","Jumada al-Akhirah","Rajab","Sha'ban","Ramadan","Shawwal","Dhu al-Qa'dah","Dhu al-Hijjah"]},"ar":{"tab":"التقويم الهجري","title":"التقويم الهجري","today":"اليوم","next":"الأيام المهمة القادمة","isToday":"اليوم","nocalc":"لا يستطيع هذا الجهاز حساب التقويم الهجري.","fmt":"{d} {m} {y} هـ","ramadan":"بداية رمضان","fitr":"عيد الفطر","arafah":"يوم عرفة","adha":"عيد الأضحى","newyear":"رأس السنة الهجرية","ashura":"عاشوراء","months":["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"]},"ur":{"tab":"ہجری کیلنڈر","title":"اسلامی (ہجری) کیلنڈر","today":"آج","next":"آنے والے اہم دن","isToday":"آج","nocalc":"یہ آلہ ہجری کیلنڈر کا حساب نہیں کر سکتا۔","fmt":"{d} {m} {y} ہجری","ramadan":"رمضان کا آغاز","fitr":"عید الفطر","arafah":"یومِ عرفہ","adha":"عید الاضحیٰ","newyear":"اسلامی نیا سال","ashura":"عاشورہ","months":["محرم","صفر","ربیع الاول","ربیع الثانی","جمادی الاول","جمادی الثانی","رجب","شعبان","رمضان","شوال","ذوالقعدہ","ذوالحجہ"]},"id":{"tab":"Kalender Hijriah","title":"Kalender Islam (Hijriah)","today":"Hari ini","next":"Hari penting mendatang","isToday":"Hari ini","nocalc":"Perangkat ini tidak dapat menghitung kalender Hijriah.","fmt":"{d} {m} {y} H","ramadan":"Awal Ramadan","fitr":"Idulfitri","arafah":"Hari Arafah","adha":"Iduladha","newyear":"Tahun Baru Islam","ashura":"Asyura","months":["Muharram","Safar","Rabiul Awal","Rabiul Akhir","Jumadil Awal","Jumadil Akhir","Rajab","Syakban","Ramadan","Syawal","Zulkaidah","Zulhijah"]},"bn":{"tab":"হিজরি ক্যালেন্ডার","title":"ইসলামি (হিজরি) ক্যালেন্ডার","today":"আজ","next":"সামনের গুরুত্বপূর্ণ দিন","isToday":"আজ","nocalc":"এই যন্ত্রে হিজরি ক্যালেন্ডার হিসাব করা যায় না।","fmt":"{d} {m} {y} হিজরি","ramadan":"রমজানের শুরু","fitr":"ঈদুল ফিতর","arafah":"আরাফার দিন","adha":"ঈদুল আজহা","newyear":"হিজরি নববর্ষ","ashura":"আশুরা","months":["মহররম","সফর","রবিউল আউয়াল","রবিউস সানি","জমাদিউল আউয়াল","জমাদিউস সানি","রজব","শাবান","রমজান","শাওয়াল","জিলকদ","জিলহজ"]},"ms":{"tab":"Kalendar Hijrah","title":"Kalendar Islam (Hijrah)","today":"Hari ini","next":"Hari penting akan datang","isToday":"Hari ini","nocalc":"Peranti ini tidak dapat mengira kalendar Hijrah.","fmt":"{d} {m} {y} H","ramadan":"Awal Ramadan","fitr":"Hari Raya Aidilfitri","arafah":"Hari Arafah","adha":"Hari Raya Aidiladha","newyear":"Awal Muharam","ashura":"Asyura","months":["Muharam","Safar","Rabiulawal","Rabiulakhir","Jamadilawal","Jamadilakhir","Rejab","Syaaban","Ramadan","Syawal","Zulkaedah","Zulhijah"]},"tr":{"tab":"Hicri takvim","title":"Hicri takvim","today":"Bugün","next":"Yaklaşan önemli günler","isToday":"Bugün","nocalc":"Bu cihaz Hicri takvimi hesaplayamıyor.","fmt":"{d} {m} {y} (Hicri)","ramadan":"Ramazan'ın başlangıcı","fitr":"Ramazan Bayramı","arafah":"Arefe günü","adha":"Kurban Bayramı","newyear":"Hicri Yılbaşı","ashura":"Aşure günü","months":["Muharrem","Safer","Rebiülevvel","Rebiülahir","Cemaziyelevvel","Cemaziyelahir","Recep","Şaban","Ramazan","Şevval","Zilkade","Zilhicce"]},"fa":{"tab":"تقویم قمری","title":"تقویم هجری قمری","today":"امروز","next":"روزهای مهم پیش رو","isToday":"امروز","nocalc":"این دستگاه نمی‌تواند تقویم قمری را حساب کند.","fmt":"{d} {m} {y} هجری قمری","ramadan":"آغاز ماه رمضان","fitr":"عید فطر","arafah":"روز عرفه","adha":"عید قربان","newyear":"سال نو هجری قمری","ashura":"عاشورا","months":["محرم","صفر","ربیع‌الاول","ربیع‌الثانی","جمادی‌الاول","جمادی‌الثانی","رجب","شعبان","رمضان","شوال","ذی‌القعده","ذی‌الحجه"]},"uz":{"tab":"Hijriy taqvim","title":"Islomiy (hijriy) taqvim","today":"Bugun","next":"Yaqinlashayotgan muhim kunlar","isToday":"Bugun","nocalc":"Bu qurilma hijriy taqvimni hisoblay olmaydi.","fmt":"{d}-{m}, {y} (hijriy)","ramadan":"Ramazon boshlanishi","fitr":"Ramazon hayiti","arafah":"Arafa kuni","adha":"Qurbon hayiti","newyear":"Hijriy yangi yil","ashura":"Ashuro","months":["Muharram","Safar","Robiul avval","Robiul oxir","Jumodul avval","Jumodul oxir","Rajab","Sha'bon","Ramazon","Shavvol","Zulqa'da","Zulhijja"]}};
+var JML = {"ja":{"title":"今日は金曜日。ジュムア（金曜礼拝）の日です","note":"ジュムアの時間は、モスクによって違います。行くモスクで、確かめてください。","find":"モスクを探す","pick":"都市を選ぶと、お昼のお祈り（ズフル）の時間が出ます。"},"en":{"title":"It's Friday — Jumu'ah (Friday prayer) today","note":"Jumu'ah times differ by mosque. Please check with your mosque.","find":"Find a mosque","pick":"Choose a city to see the noon (Dhuhr) prayer time."},"ar":{"title":"اليوم الجمعة — يوم صلاة الجمعة","note":"يختلف وقت صلاة الجمعة من مسجد لآخر. يرجى التأكد من المسجد.","find":"ابحث عن مسجد","pick":"اختر مدينة لمعرفة وقت صلاة الظهر."},"ur":{"title":"آج جمعہ ہے — نمازِ جمعہ کا دن","note":"نمازِ جمعہ کا وقت ہر مسجد میں مختلف ہوتا ہے۔ اپنی مسجد سے معلوم کریں۔","find":"مسجد تلاش کریں","pick":"ظہر کی نماز کا وقت دیکھنے کے لیے شہر منتخب کریں۔"},"id":{"title":"Hari ini Jumat — hari salat Jumat","note":"Waktu salat Jumat berbeda di setiap masjid. Silakan cek ke masjid Anda.","find":"Cari masjid","pick":"Pilih kota untuk melihat waktu salat Zuhur."},"bn":{"title":"আজ শুক্রবার — জুমার নামাজের দিন","note":"জুমার সময় মসজিদ ভেদে আলাদা হয়। আপনার মসজিদে জেনে নিন।","find":"মসজিদ খুঁজুন","pick":"যোহরের নামাজের সময় দেখতে শহর বেছে নিন।"},"ms":{"title":"Hari ini Jumaat — hari solat Jumaat","note":"Waktu solat Jumaat berbeza mengikut masjid. Sila semak dengan masjid anda.","find":"Cari masjid","pick":"Pilih bandar untuk melihat waktu solat Zohor."},"tr":{"title":"Bugün Cuma — Cuma namazı günü","note":"Cuma namazı saati camiye göre değişir. Lütfen gideceğiniz camiden öğrenin.","find":"Cami bul","pick":"Öğle namazı vaktini görmek için bir şehir seçin."},"fa":{"title":"امروز جمعه است — روز نماز جمعه","note":"زمان نماز جمعه در هر مسجد فرق می‌کند. لطفاً از مسجد خود بپرسید.","find":"یافتن مسجد","pick":"برای دیدن وقت نماز ظهر، شهر را انتخاب کنید."},"uz":{"title":"Bugun juma — juma namozi kuni","note":"Juma namozi vaqti masjidga qarab farq qiladi. Masjidingizdan aniqlang.","find":"Masjid topish","pick":"Peshin namozi vaqtini ko'rish uchun shaharni tanlang."}};
+var IGL = {"ja":{"tab":"原材料の言葉","shops":"お店","title":"原材料の言葉（日本の食品の表示）","lead":"日本の食品の袋の「原材料名」によく出てくる、気をつける言葉です。袋の文字と、くらべてください。","find":"言葉をさがす（原材料の文を、そのまま貼りつけてもOK）","none":"一覧の言葉は、見つかりませんでした。（見つからなくても、ハラールとは、かぎりません）","found":"{n}個の言葉が見つかりました","note":"この一覧は、目安です。ハラールかどうかは、このアプリでは決めません。わからないときは、お店や作った会社に聞くか、ハラールの認証マークを確かめてください。","catA":"豚（ぶた）から作るもの","catB":"お酒（アルコール）","catC":"動物から作ることがあるもの","catCsub":"何から作ったか、袋に書いていないことが多いです。"},"en":{"tab":"Ingredient words","shops":"Places","title":"Ingredient words on Japanese food labels","lead":"Words to watch for in the 「原材料名」 (ingredients) list on Japanese food packages. Compare them with the package.","find":"Search a word (you can also paste the whole ingredients list)","none":"No words from this list were found. (This does not mean it is halal.)","found":"{n} word(s) found","note":"This list is only a guide. This app does not decide whether something is halal. If you are not sure, ask the shop or the maker, or look for a halal certification mark.","catA":"Made from pork","catB":"Alcohol","catC":"May be made from animals","catCsub":"The package often does not say what it is made from."},"ar":{"tab":"كلمات المكونات","shops":"الأماكن","title":"كلمات المكونات على ملصقات الطعام اليابانية","lead":"كلمات يجب الانتباه لها في قائمة «原材料名» (المكونات) على عبوات الطعام اليابانية. قارنها بما على العبوة.","find":"ابحث عن كلمة (يمكنك أيضًا لصق قائمة المكونات كاملة)","none":"لم يُعثر على كلمات من هذه القائمة. (هذا لا يعني أنه حلال.)","found":"تم العثور على {n} كلمة","note":"هذه القائمة للإرشاد فقط. هذا التطبيق لا يحكم بأن الشيء حلال أو لا. إذا لم تكن متأكدًا، فاسأل المتجر أو الشركة المصنعة، أو ابحث عن علامة شهادة الحلال.","catA":"مصنوع من الخنزير","catB":"الكحول","catC":"قد يُصنع من الحيوانات","catCsub":"غالبًا لا تذكر العبوة مصدره."},"ur":{"tab":"اجزاء کے الفاظ","shops":"جگہیں","title":"جاپانی کھانوں کے لیبل پر اجزاء کے الفاظ","lead":"جاپانی کھانوں کے پیکٹ پر «原材料名» (اجزاء) کی فہرست میں دھیان دینے والے الفاظ۔ پیکٹ کے الفاظ سے ملا کر دیکھیں۔","find":"لفظ تلاش کریں (پوری اجزاء کی فہرست بھی پیسٹ کر سکتے ہیں)","none":"اس فہرست کا کوئی لفظ نہیں ملا۔ (اس کا مطلب یہ نہیں کہ یہ حلال ہے۔)","found":"{n} الفاظ ملے","note":"یہ فہرست صرف رہنمائی کے لیے ہے۔ یہ ایپ فیصلہ نہیں کرتی کہ کوئی چیز حلال ہے یا نہیں۔ یقین نہ ہو تو دکان یا بنانے والی کمپنی سے پوچھیں، یا حلال سرٹیفکیشن کا نشان دیکھیں۔","catA":"سور سے بنی چیزیں","catB":"الکحل","catC":"جانوروں سے بن سکتی ہیں","catCsub":"اکثر پیکٹ پر نہیں لکھا ہوتا کہ کس چیز سے بنی ہے۔"},"id":{"tab":"Kata bahan","shops":"Tempat","title":"Kata bahan pada label makanan Jepang","lead":"Kata yang perlu diperhatikan di daftar 「原材料名」 (bahan) pada kemasan makanan Jepang. Cocokkan dengan tulisan di kemasan.","find":"Cari kata (bisa juga tempel seluruh daftar bahan)","none":"Tidak ada kata dari daftar ini. (Ini tidak berarti halal.)","found":"{n} kata ditemukan","note":"Daftar ini hanya panduan. Aplikasi ini tidak menentukan halal atau tidaknya. Jika ragu, tanyakan ke toko atau produsen, atau cari logo sertifikasi halal.","catA":"Dari babi","catB":"Alkohol","catC":"Bisa dari hewan","catCsub":"Kemasan sering tidak menyebut bahannya dari apa."},"bn":{"tab":"উপাদানের শব্দ","shops":"জায়গা","title":"জাপানি খাবারের লেবেলে উপাদানের শব্দ","lead":"জাপানি খাবারের প্যাকেটে 「原材料名」 (উপাদান) তালিকায় যে শব্দগুলো খেয়াল রাখবেন। প্যাকেটের লেখার সাথে মিলিয়ে দেখুন।","find":"শব্দ খুঁজুন (পুরো উপাদান তালিকাও পেস্ট করতে পারেন)","none":"এই তালিকার কোনো শব্দ পাওয়া যায়নি। (এর মানে এই নয় যে এটি হালাল।)","found":"{n}টি শব্দ পাওয়া গেছে","note":"এই তালিকা শুধু একটি নির্দেশিকা। কোনো কিছু হালাল কি না, এই অ্যাপ তা ঠিক করে না। নিশ্চিত না হলে দোকান বা প্রস্তুতকারককে জিজ্ঞাসা করুন, অথবা হালাল সনদের চিহ্ন দেখুন।","catA":"শূকর থেকে তৈরি","catB":"অ্যালকোহল","catC":"প্রাণী থেকে তৈরি হতে পারে","catCsub":"প্যাকেটে প্রায়ই লেখা থাকে না কী থেকে তৈরি।"},"ms":{"tab":"Perkataan ramuan","shops":"Tempat","title":"Perkataan ramuan pada label makanan Jepun","lead":"Perkataan yang perlu diberi perhatian dalam senarai 「原材料名」 (ramuan) pada bungkusan makanan Jepun. Bandingkan dengan tulisan pada bungkusan.","find":"Cari perkataan (boleh juga tampal seluruh senarai ramuan)","none":"Tiada perkataan daripada senarai ini ditemui. (Ini tidak bermakna ia halal.)","found":"{n} perkataan ditemui","note":"Senarai ini hanya panduan. Aplikasi ini tidak menentukan sama ada sesuatu itu halal. Jika tidak pasti, tanya kedai atau pengeluar, atau cari logo pensijilan halal.","catA":"Daripada babi","catB":"Alkohol","catC":"Mungkin daripada haiwan","catCsub":"Bungkusan selalunya tidak menyatakan sumbernya."},"tr":{"tab":"İçerik kelimeleri","shops":"Mekânlar","title":"Japon gıda etiketlerindeki içerik kelimeleri","lead":"Japon gıda ambalajlarındaki 「原材料名」 (içindekiler) listesinde dikkat edilecek kelimeler. Ambalajdaki yazıyla karşılaştırın.","find":"Kelime ara (içindekiler listesinin tamamını da yapıştırabilirsiniz)","none":"Bu listeden kelime bulunamadı. (Bu, helal olduğu anlamına gelmez.)","found":"{n} kelime bulundu","note":"Bu liste yalnızca bir rehberdir. Bu uygulama bir şeyin helal olup olmadığına karar vermez. Emin değilseniz mağazaya veya üreticiye sorun ya da helal sertifika işaretine bakın.","catA":"Domuzdan yapılanlar","catB":"Alkol","catC":"Hayvansal olabilir","catCsub":"Ambalajda çoğu zaman neyden yapıldığı yazmaz."},"fa":{"tab":"واژه‌های مواد","shops":"مکان‌ها","title":"واژه‌های مواد روی برچسب غذاهای ژاپنی","lead":"واژه‌هایی که باید در فهرست «原材料名» (مواد تشکیل‌دهنده) روی بسته‌های غذایی ژاپنی به آن‌ها دقت کنید. با نوشتهٔ روی بسته مقایسه کنید.","find":"جستجوی واژه (می‌توانید کل فهرست مواد را هم بچسبانید)","none":"هیچ واژه‌ای از این فهرست پیدا نشد. (این به معنای حلال بودن نیست.)","found":"{n} واژه پیدا شد","note":"این فهرست فقط یک راهنماست. این برنامه دربارهٔ حلال بودن چیزی تصمیم نمی‌گیرد. اگر مطمئن نیستید، از فروشگاه یا سازنده بپرسید یا به دنبال نشان گواهی حلال باشید.","catA":"ساخته‌شده از خوک","catB":"الکل","catC":"ممکن است از حیوان باشد","catCsub":"اغلب روی بسته نوشته نشده که از چه ساخته شده است."},"uz":{"tab":"Tarkib so'zlari","shops":"Joylar","title":"Yapon oziq-ovqat yorliqlaridagi tarkib so'zlari","lead":"Yapon oziq-ovqat qadoqlaridagi 「原材料名」 (tarkibi) ro'yxatida e'tibor berish kerak bo'lgan so'zlar. Qadoqdagi yozuv bilan solishtiring.","find":"So'z qidirish (butun tarkib ro'yxatini ham joylashtirishingiz mumkin)","none":"Bu ro'yxatdan so'z topilmadi. (Bu halol degani emas.)","found":"{n} ta so'z topildi","note":"Bu ro'yxat faqat yo'l-yo'riq. Bu ilova biror narsaning halol yoki halol emasligini hal qilmaydi. Ishonchingiz komil bo'lmasa, do'kon yoki ishlab chiqaruvchidan so'rang yoki halol sertifikati belgisini qidiring.","catA":"Cho'chqadan tayyorlangan","catB":"Alkogol","catC":"Hayvondan bo'lishi mumkin","catCsub":"Qadoqda ko'pincha nimadan tayyorlangani yozilmaydi."}};
+// 原材料の言葉: c=まとまり（a 豚 / b お酒 / c 動物から作ることがある）, j=画面の言葉, k=さがす言葉, r=読み方, m=意味。ハラールかどうかは、決めない（目安）
+var IG_WORDS = [{"c":"a","j":"豚・豚肉","k":["豚","豚肉","ぶた"],"r":"buta / butaniku","m":{"ja":"豚の肉","en":"pork","ar":"لحم الخنزير","ur":"سور کا گوشت","id":"daging babi","bn":"শূকরের মাংস","ms":"daging babi","tr":"domuz eti","fa":"گوشت خوک","uz":"cho'chqa go'shti"}},{"c":"a","j":"ポーク","k":["ポーク"],"r":"pōku","m":{"ja":"豚の肉（英語の pork）","en":"pork","ar":"لحم الخنزير","ur":"سور کا گوشت","id":"daging babi","bn":"শূকরের মাংস","ms":"daging babi","tr":"domuz eti","fa":"گوشت خوک","uz":"cho'chqa go'shti"}},{"c":"a","j":"ラード・豚脂","k":["ラード","豚脂"],"r":"rādo / tonshi","m":{"ja":"豚の脂（あぶら）","en":"lard (pork fat)","ar":"شحم الخنزير","ur":"سور کی چربی","id":"lemak babi","bn":"শূকরের চর্বি","ms":"lemak babi","tr":"domuz yağı","fa":"چربی خوک","uz":"cho'chqa yog'i"}},{"c":"a","j":"ベーコン","k":["ベーコン"],"r":"bēkon","m":{"ja":"ベーコン（ふつうは豚）","en":"bacon (usually pork)","ar":"لحم مقدد (عادةً من الخنزير)","ur":"بیکن (عام طور پر سور کا)","id":"bacon (biasanya babi)","bn":"বেকন (সাধারণত শূকরের)","ms":"bakon (biasanya babi)","tr":"bacon (genellikle domuz)","fa":"بیکن (معمولاً از خوک)","uz":"bekon (odatda cho'chqa)"}},{"c":"a","j":"ハム","k":["ハム"],"r":"hamu","m":{"ja":"ハム（ふつうは豚）","en":"ham (usually pork)","ar":"لحم مملح «هام» (عادةً من الخنزير)","ur":"ہیم (عام طور پر سور کا)","id":"ham (biasanya babi)","bn":"হ্যাম (সাধারণত শূকরের)","ms":"ham (biasanya babi)","tr":"jambon (genellikle domuz)","fa":"ژامبون (معمولاً از خوک)","uz":"vetchina (odatda cho'chqa)"}},{"c":"a","j":"ソーセージ・ウインナー","k":["ソーセージ","ウインナー","ウィンナー"],"r":"sōsēji / uinnā","m":{"ja":"ソーセージ（豚が多い）","en":"sausage (often pork)","ar":"نقانق (غالبًا من الخنزير)","ur":"ساسیج (اکثر سور کا)","id":"sosis (sering dari babi)","bn":"সসেজ (প্রায়ই শূকরের)","ms":"sosej (selalunya babi)","tr":"sosis (çoğunlukla domuz)","fa":"سوسیس (اغلب از خوک)","uz":"sosiska (ko'pincha cho'chqa)"}},{"c":"a","j":"豚骨・とんこつ","k":["豚骨","とんこつ"],"r":"tonkotsu","m":{"ja":"豚の骨（ラーメンのスープなど）","en":"pork bone (e.g. ramen soup)","ar":"عظام الخنزير (مثل مرق الرامن)","ur":"سور کی ہڈی (جیسے رامن کا شوربا)","id":"tulang babi (mis. kuah ramen)","bn":"শূকরের হাড় (যেমন রামেনের স্যুপ)","ms":"tulang babi (cth. sup ramen)","tr":"domuz kemiği (ör. ramen çorbası)","fa":"استخوان خوک (مثل سوپ رامن)","uz":"cho'chqa suyagi (masalan, ramen sho'rvasi)"}},{"c":"a","j":"ポークエキス・豚肉エキス","k":["ポークエキス","豚肉エキス","豚エキス"],"r":"pōku ekisu","m":{"ja":"豚から作った、うまみのもと","en":"pork extract","ar":"مستخلص لحم الخنزير","ur":"سور کے گوشت کا ایکسٹریکٹ","id":"ekstrak babi","bn":"শূকরের মাংসের নির্যাস","ms":"ekstrak babi","tr":"domuz özütü","fa":"عصارهٔ گوشت خوک","uz":"cho'chqa ekstrakti"}},{"c":"a","j":"チャーシュー・焼豚","k":["チャーシュー","焼豚","焼き豚"],"r":"chāshū / yakibuta","m":{"ja":"焼いた豚の肉","en":"roast pork","ar":"لحم خنزير مشوي","ur":"بھنا ہوا سور کا گوشت","id":"daging babi panggang","bn":"রোস্ট করা শূকরের মাংস","ms":"daging babi panggang","tr":"kızarmış domuz eti","fa":"گوشت خوک کبابی","uz":"qovurilgan cho'chqa go'shti"}},{"c":"a","j":"サラミ","k":["サラミ"],"r":"sarami","m":{"ja":"サラミ（豚が多い）","en":"salami (often pork)","ar":"سلامي (غالبًا من الخنزير)","ur":"سلامی (اکثر سور کا)","id":"salami (sering dari babi)","bn":"সালামি (প্রায়ই শূকরের)","ms":"salami (selalunya babi)","tr":"salam (çoğunlukla domuz)","fa":"سالامی (اغلب از خوک)","uz":"salyami (ko'pincha cho'chqa)"}},{"c":"b","j":"日本酒・清酒","k":["日本酒","清酒"],"r":"nihonshu / seishu","m":{"ja":"米から作るお酒","en":"sake (rice wine)","ar":"ساكي (خمر الأرز)","ur":"ساکے (چاول کی شراب)","id":"sake (arak beras)","bn":"সাকে (চালের মদ)","ms":"sake (arak beras)","tr":"sake (pirinç şarabı)","fa":"ساکی (شراب برنج)","uz":"sake (guruch vinosi)"}},{"c":"b","j":"みりん・本みりん","k":["みりん","味醂"],"r":"mirin","m":{"ja":"料理に使う、甘いお酒","en":"mirin (sweet cooking rice wine, contains alcohol)","ar":"ميرين (خمر أرز حلو للطبخ، يحتوي على كحول)","ur":"میرن (کھانا پکانے کی میٹھی چاول کی شراب، اس میں الکحل ہے)","id":"mirin (arak beras manis untuk masak, mengandung alkohol)","bn":"মিরিন (রান্নার মিষ্টি চালের মদ, অ্যালকোহল আছে)","ms":"mirin (arak beras manis untuk masakan, mengandungi alkohol)","tr":"mirin (yemeklik tatlı pirinç şarabı, alkol içerir)","fa":"میرین (شراب شیرین برنج برای آشپزی، الکل دارد)","uz":"mirin (ovqat uchun shirin guruch vinosi, alkogol bor)"}},{"c":"b","j":"料理酒","k":["料理酒"],"r":"ryōrishu","m":{"ja":"料理に使うお酒","en":"cooking sake (contains alcohol)","ar":"ساكي للطبخ (يحتوي على كحول)","ur":"کھانا پکانے کی شراب (اس میں الکحل ہے)","id":"arak masak (mengandung alkohol)","bn":"রান্নার মদ (অ্যালকোহল আছে)","ms":"arak masakan (mengandungi alkohol)","tr":"yemeklik sake (alkol içerir)","fa":"شراب آشپزی (الکل دارد)","uz":"ovqat uchun vino (alkogol bor)"}},{"c":"b","j":"酒精・アルコール","k":["酒精","アルコール"],"r":"shusei / arukōru","m":{"ja":"アルコール","en":"alcohol (ethanol)","ar":"كحول (إيثانول)","ur":"الکحل (ایتھنول)","id":"alkohol (etanol)","bn":"অ্যালকোহল (ইথানল)","ms":"alkohol (etanol)","tr":"alkol (etanol)","fa":"الکل (اتانول)","uz":"alkogol (etanol)"}},{"c":"b","j":"洋酒・ワイン・ブランデー・ラム酒・リキュール","k":["洋酒","ワイン","ブランデー","ラム酒","リキュール"],"r":"yōshu / wain / burandē / ramushu / rikyūru","m":{"ja":"外国のお酒（ワイン・ブランデーなど）","en":"wine and liquor (brandy, rum, liqueur)","ar":"نبيذ وخمور (براندي، رم، ليكيور)","ur":"وائن اور شراب (برانڈی، رم، لیکور)","id":"anggur dan minuman keras (brendi, rum, likeur)","bn":"ওয়াইন ও মদ (ব্র্যান্ডি, রাম, লিকার)","ms":"wain dan minuman keras (brandi, rum, likur)","tr":"şarap ve içki (brendi, rom, likör)","fa":"شراب و مشروبات الکلی (براندی، رام، لیکور)","uz":"vino va spirtli ichimliklar (brendi, rom, liker)"}},{"c":"b","j":"ビール","k":["ビール"],"r":"bīru","m":{"ja":"ビール","en":"beer","ar":"بيرة","ur":"بیئر","id":"bir","bn":"বিয়ার","ms":"bir","tr":"bira","fa":"آبجو","uz":"pivo"}},{"c":"b","j":"酒粕・酒かす","k":["酒粕","酒かす"],"r":"sakekasu","m":{"ja":"お酒を作ったあとに残るもの","en":"sake lees (contains alcohol)","ar":"ثُفل الساكي (يحتوي على كحول)","ur":"ساکے کا پھوک (اس میں الکحل ہے)","id":"ampas sake (mengandung alkohol)","bn":"সাকের তলানি (অ্যালকোহল আছে)","ms":"hampas sake (mengandungi alkohol)","tr":"sake posası (alkol içerir)","fa":"تفالهٔ ساکی (الکل دارد)","uz":"sake qoldig'i (alkogol bor)"}},{"c":"b","j":"発酵調味料","k":["発酵調味料"],"r":"hakkō chōmiryō","m":{"ja":"発酵させた調味料（お酒が入っていることが多い）","en":"fermented seasoning (often contains alcohol)","ar":"توابل مخمرة (غالبًا تحتوي على كحول)","ur":"خمیر شدہ مسالہ (اکثر اس میں الکحل ہوتا ہے)","id":"bumbu fermentasi (sering mengandung alkohol)","bn":"গাঁজানো মসলা (প্রায়ই অ্যালকোহল থাকে)","ms":"perasa ditapai (selalunya mengandungi alkohol)","tr":"fermente çeşni (çoğunlukla alkol içerir)","fa":"چاشنی تخمیری (اغلب الکل دارد)","uz":"achitilgan ziravor (ko'pincha alkogol bor)"}},{"c":"c","j":"ゼラチン","k":["ゼラチン"],"r":"zerachin","m":{"ja":"ゼラチン（豚や牛から作ることが多い）","en":"gelatin (often from pork or beef)","ar":"جيلاتين (غالبًا من الخنزير أو البقر)","ur":"جیلاٹن (اکثر سور یا گائے سے)","id":"gelatin (sering dari babi atau sapi)","bn":"জেলাটিন (প্রায়ই শূকর বা গরু থেকে)","ms":"gelatin (selalunya daripada babi atau lembu)","tr":"jelatin (çoğunlukla domuz veya sığırdan)","fa":"ژلاتین (اغلب از خوک یا گاو)","uz":"jelatin (ko'pincha cho'chqa yoki moldan)"}},{"c":"c","j":"コラーゲン","k":["コラーゲン"],"r":"korāgen","m":{"ja":"コラーゲン（動物や魚から作る）","en":"collagen (from animals or fish)","ar":"كولاجين (من الحيوانات أو الأسماك)","ur":"کولاجن (جانوروں یا مچھلی سے)","id":"kolagen (dari hewan atau ikan)","bn":"কোলাজেন (প্রাণী বা মাছ থেকে)","ms":"kolagen (daripada haiwan atau ikan)","tr":"kolajen (hayvan veya balıktan)","fa":"کلاژن (از حیوانات یا ماهی)","uz":"kollagen (hayvon yoki baliqdan)"}},{"c":"c","j":"ショートニング","k":["ショートニング"],"r":"shōtoningu","m":{"ja":"料理用の油（植物か、動物の脂）","en":"shortening (vegetable or animal fat)","ar":"سمن صناعي (دهن نباتي أو حيواني)","ur":"شارٹننگ (نباتاتی یا حیوانی چربی)","id":"shortening (lemak nabati atau hewani)","bn":"শর্টেনিং (উদ্ভিজ্জ বা প্রাণিজ চর্বি)","ms":"shortening (lemak sayuran atau haiwan)","tr":"katı yağ (bitkisel veya hayvansal)","fa":"روغن جامد (گیاهی یا حیوانی)","uz":"qattiq yog' (o'simlik yoki hayvon yog'i)"}},{"c":"c","j":"乳化剤","k":["乳化剤"],"r":"nyūkazai","m":{"ja":"水と油をまぜるもの（植物か、動物から）","en":"emulsifier (from plants or animals)","ar":"مستحلب (من النبات أو الحيوان)","ur":"ایملسیفائر (پودوں یا جانوروں سے)","id":"pengemulsi (dari tumbuhan atau hewan)","bn":"ইমালসিফায়ার (উদ্ভিদ বা প্রাণী থেকে)","ms":"pengemulsi (daripada tumbuhan atau haiwan)","tr":"emülgatör (bitkisel veya hayvansal)","fa":"امولسیفایر (از گیاه یا حیوان)","uz":"emulgator (o'simlik yoki hayvondan)"}},{"c":"c","j":"動物油脂","k":["動物油脂","動物性油脂"],"r":"dōbutsu yushi","m":{"ja":"動物の脂","en":"animal fat and oil","ar":"دهون وزيوت حيوانية","ur":"حیوانی چربی اور تیل","id":"lemak dan minyak hewani","bn":"প্রাণিজ চর্বি ও তেল","ms":"lemak dan minyak haiwan","tr":"hayvansal yağ","fa":"چربی و روغن حیوانی","uz":"hayvon yog'i"}},{"c":"c","j":"牛脂・ヘット","k":["牛脂","ヘット"],"r":"gyūshi / hetto","m":{"ja":"牛の脂","en":"beef fat (tallow)","ar":"شحم البقر","ur":"گائے کی چربی","id":"lemak sapi","bn":"গরুর চর্বি","ms":"lemak lembu","tr":"sığır yağı (iç yağı)","fa":"پیه گاو","uz":"mol yog'i"}},{"c":"c","j":"ビーフエキス・チキンエキス・肉エキス","k":["ビーフエキス","チキンエキス","肉エキス","牛肉エキス","鶏肉エキス"],"r":"bīfu ekisu / chikin ekisu / niku ekisu","m":{"ja":"肉から作った、うまみのもと（牛・鶏など）","en":"meat extract (beef, chicken)","ar":"مستخلص اللحم (بقر، دجاج)","ur":"گوشت کا ایکسٹریکٹ (گائے، مرغی)","id":"ekstrak daging (sapi, ayam)","bn":"মাংসের নির্যাস (গরু, মুরগি)","ms":"ekstrak daging (lembu, ayam)","tr":"et özütü (sığır, tavuk)","fa":"عصارهٔ گوشت (گاو، مرغ)","uz":"go'sht ekstrakti (mol, tovuq)"}},{"c":"c","j":"グリセリン","k":["グリセリン"],"r":"guriserin","m":{"ja":"グリセリン（植物か、動物から）","en":"glycerin (from plants or animals)","ar":"جلسرين (من النبات أو الحيوان)","ur":"گلیسرین (پودوں یا جانوروں سے)","id":"gliserin (dari tumbuhan atau hewan)","bn":"গ্লিসারিন (উদ্ভিদ বা প্রাণী থেকে)","ms":"gliserin (daripada tumbuhan atau haiwan)","tr":"gliserin (bitkisel veya hayvansal)","fa":"گلیسرین (از گیاه یا حیوان)","uz":"glitserin (o'simlik yoki hayvondan)"}},{"c":"c","j":"L-システイン","k":["システイン"],"r":"eru shisutein","m":{"ja":"パンなどに使う。毛や羽から作ることがある","en":"L-cysteine (sometimes made from hair or feathers)","ar":"إل-سيستئين (يُصنع أحيانًا من الشعر أو الريش)","ur":"ایل-سسٹین (کبھی بالوں یا پروں سے بنتا ہے)","id":"L-sistein (kadang dibuat dari rambut atau bulu)","bn":"এল-সিস্টেইন (কখনো চুল বা পালক থেকে তৈরি)","ms":"L-sistein (kadangkala dibuat daripada rambut atau bulu)","tr":"L-sistein (bazen saç veya tüyden yapılır)","fa":"ال-سیستئین (گاهی از مو یا پر ساخته می‌شود)","uz":"L-sistein (ba'zan soch yoki patdan olinadi)"}},{"c":"c","j":"カルミン・コチニール","k":["カルミン","コチニール"],"r":"karumin / kochinīru","m":{"ja":"虫から作る赤い色","en":"red coloring made from insects","ar":"صبغة حمراء من الحشرات","ur":"کیڑوں سے بنا سرخ رنگ","id":"pewarna merah dari serangga","bn":"পোকা থেকে তৈরি লাল রং","ms":"pewarna merah daripada serangga","tr":"böceklerden yapılan kırmızı renk","fa":"رنگ قرمز از حشرات","uz":"hasharotlardan olingan qizil bo'yoq"}},{"c":"c","j":"レンネット・ペプシン","k":["レンネット","ペプシン"],"r":"rennetto / pepushin","m":{"ja":"チーズなどに使う酵素（動物から作ることがある）","en":"enzymes for cheese (sometimes from animals)","ar":"إنزيمات للجبن (أحيانًا من الحيوانات)","ur":"پنیر کے انزائم (کبھی جانوروں سے)","id":"enzim untuk keju (kadang dari hewan)","bn":"পনিরের এনজাইম (কখনো প্রাণী থেকে)","ms":"enzim untuk keju (kadangkala daripada haiwan)","tr":"peynir enzimi (bazen hayvansal)","fa":"آنزیم پنیر (گاهی از حیوان)","uz":"pishloq fermenti (ba'zan hayvondan)"}}];
+function tsl(k){ var d = TSBL[lang] || TSBL.en; return d[k] != null ? d[k] : TSBL.en[k]; }
+function hcl(k){ var d = HCL[lang] || HCL.en; return d[k] != null ? d[k] : HCL.en[k]; }
+function jml(k){ var d = JML[lang] || JML.en; return d[k] != null ? d[k] : JML.en[k]; }
+function igl(k){ var d = IGL[lang] || IGL.en; return d[k] != null ? d[k] : IGL.en[k]; }
+
+// ---- タスビーフ: スブハーナッラー 33 → アルハムドゥリッラー 33 → アッラーフ・アクバル 34。数は、このスマホ（localStorage）だけ ----
+var TSB_T = [33, 33, 34];
+var TSB_AR = ["سُبْحَانَ ٱللَّٰهِ", "ٱلْحَمْدُ لِلَّٰهِ", "ٱللَّٰهُ أَكْبَرُ"];
+let tsb = null, tsbUser = null;
+function tsbKey(){ return "car-tsb-" + currentUser; }
+function tsbLoad(){
+  if(tsb && tsbUser===currentUser) return tsb;
+  tsbUser = currentUser; tsb = { s:0, n:0, done:false };
+  try{ const r = JSON.parse(localStorage.getItem(tsbKey()) || "null");
+    if(r && (r.s===0 || r.s===1 || r.s===2) && Number.isInteger(r.n) && r.n>=0 && r.n<=TSB_T[r.s]) tsb = { s:r.s, n:r.n, done:!!r.done && r.s===2 && r.n===TSB_T[2] };
+  }catch(_){}
+  return tsb;
+}
+function tsbSave(){ try{ localStorage.setItem(tsbKey(), JSON.stringify(tsb)); }catch(_){} }
+function tsbTotal(st){ let n = st.n; for(let i=0;i<st.s;i++) n += TSB_T[i]; return n; }
+function tsbStepsHtml(st){
+  let h = "";
+  for(let i=0;i<3;i++){ const ok = i<st.s || (st.done && i===2), on = i===st.s && !st.done;
+    h += '<span class="tsbstep'+(ok?" ok":"")+(on?" on":"")+'" dir="ltr">'+(ok?"✓ ":"")+TSB_T[i]+'</span>'; }
+  return h;
+}
+function tasbihHtml(){
+  const st = tsbLoad(), i = st.s;
+  let h = '<div class="listhead ph" id="tsbhead">'+pageIco("tasbih")+'<span>'+esc(tsl("title"))+'</span></div>';
+  h += '<div class="card tsbcard" id="tsbcard">';
+  h += '<div class="tsbsteps" id="tsbsteps">'+tsbStepsHtml(st)+'</div>';
+  h += '<div class="tsbar" id="tsbar" lang="ar" dir="rtl">'+TSB_AR[i]+'</div>';
+  h += '<div class="tsbrd" id="tsbrd">'+esc(tsl("r"+(i+1)))+'</div>';
+  h += '<div class="tsbmn" id="tsbmn">'+esc(tsl("m"+(i+1)))+'</div>';
+  h += '<button type="button" class="tsbbtn'+(st.done?" done":"")+'" id="tsbbtn" onclick="tsbTap()" aria-label="'+esc(tsl("tap"))+'"><b id="tsbn" dir="ltr">'+st.n+'</b><small id="tsbt" dir="ltr">/ '+TSB_T[i]+'</small></button>';
+  h += '<div class="tsbtot" id="tsbtot">'+esc(tsl("total").replace("{n}", String(st.done ? 100 : tsbTotal(st))))+'</div>';
+  h += '<div class="tsbdone" id="tsbdone"'+(st.done?"":" hidden")+'><span>✅ '+esc(tsl("done"))+'</span><button type="button" class="submit dark" onclick="tsbAgain()">'+esc(tsl("again"))+'</button></div>';
+  h += '<div class="tsbacts"><button type="button" class="msqact" id="tsbundo" onclick="tsbUndo()">↩ '+esc(tsl("undo"))+'</button><button type="button" class="msqact" id="tsbreset" onclick="tsbReset()">⟲ '+esc(tsl("reset"))+'</button></div>';
+  h += '<div class="tsblead">'+esc(tsl("lead"))+'</div><div class="rmdnote">'+esc(tsl("note"))+'</div>';
+  return h + '</div>';
+}
+// 画面を描き直さずに、数と言葉だけ直す（速く押しても、ボタンがなくならない）
+function tsbPaint(flash){
+  const st = tsbLoad(), i = st.s, g = function(id){ return document.getElementById(id); };
+  if(!g("tsbcard")) return;
+  g("tsbsteps").innerHTML = tsbStepsHtml(st);
+  g("tsbar").textContent = TSB_AR[i]; g("tsbrd").textContent = tsl("r"+(i+1)); g("tsbmn").textContent = tsl("m"+(i+1));
+  g("tsbn").textContent = String(st.n); g("tsbt").textContent = "/ " + TSB_T[i];
+  g("tsbtot").textContent = tsl("total").replace("{n}", String(st.done ? 100 : tsbTotal(st)));
+  g("tsbdone").hidden = !st.done; g("tsbbtn").classList.toggle("done", st.done);
+  if(flash){ const c = g("tsbcard"); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); }
+}
+function tsbVib(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(_){} }
+function tsbTap(){
+  const st = tsbLoad(); if(st.done) return;
+  st.n++; let f = 0;
+  if(st.n>=TSB_T[st.s]){ if(st.s<2){ st.s++; st.n = 0; f = 1; tsbVib(150); } else { st.n = TSB_T[2]; st.done = true; f = 1; tsbVib([200, 80, 200]); } }
+  tsbSave(); tsbPaint(f);
+}
+function tsbUndo(){
+  const st = tsbLoad();
+  if(st.done){ st.done = false; st.n = TSB_T[2] - 1; }
+  else if(st.n>0) st.n--;
+  else if(st.s>0){ st.s--; st.n = TSB_T[st.s] - 1; }
+  tsbSave(); tsbPaint(0);
+}
+function tsbAgain(){ tsb = { s:0, n:0, done:false }; tsbUser = currentUser; tsbSave(); tsbPaint(0); }
+function tsbReset(){ if(!confirm(tsl("resetQ"))) return; tsbAgain(); }
+
+// ---- イスラム暦: 今日のヒジュラ暦（hijriOf。ウンム・アル＝クラーの計算）と、大事な日まで「あと何日」 ----
+var HC_EVENTS = [["ramadan",9,1],["fitr",10,1],["arafah",12,9],["adha",12,10],["newyear",1,1],["ashura",1,10]];
+let hcCache = null;
+function hijriText(h){ return hcl("fmt").replace("{y}", String(h.y)).replace("{m}", hcl("months")[h.m-1]).replace("{d}", String(h.d)); }
+function hcalEvents(now){
+  const y = now.getFullYear(), m = now.getMonth()+1, d = now.getDate(), key = y+"-"+m+"-"+d;
+  if(hcCache && hcCache.key===key) return hcCache.v;
+  const found = {}; let left = HC_EVENTS.length;
+  for(let i=0;i<=400 && left>0;i++){
+    const x = new Date(Date.UTC(y, m-1, d+i)), g = hijriOf(x.getUTCFullYear(), x.getUTCMonth()+1, x.getUTCDate());
+    if(!g) break;
+    HC_EVENTS.forEach(function(e){ if(!found[e[0]] && g.m===e[1] && g.d===e[2]){ found[e[0]] = { k:e[0], days:i, date:x }; left--; } });
+  }
+  const v = HC_EVENTS.map(function(e){ return found[e[0]]; }).filter(Boolean).sort(function(a,b){ return a.days - b.days; });
+  hcCache = { key:key, v:v }; return v;
+}
+function hcalHtml(){
+  let h = '<div class="listhead ph" id="hchead">'+pageIco("hcal")+'<span>'+esc(hcl("title"))+'</span></div>';
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth()+1, d = now.getDate(), g = hijriOf(y, m, d), R = RMDL[lang] || RMDL.en;
+  if(!g) return h + '<div class="card empty" id="hcnone">'+esc(hcl("nocalc"))+'</div>';
+  h += '<div class="total dark hctoday" id="hctoday"><div class="l">'+esc(hcl("today"))+' · '+esc(rmdDateText(new Date(Date.UTC(y, m-1, d))))+'</div>'
+    + '<div class="n hcdate">'+esc(hijriText(g))+'</div>'
+    + (g.m===9 ? '<div class="hcrmd">🌙 '+esc(R.name)+' · '+esc(R.day.replace("{n}", String(g.d)))+'</div>' : '') + '</div>';
+  h += '<div class="listhead">'+esc(hcl("next"))+'</div><div class="card hclist" id="hclist">';
+  hcalEvents(now).forEach(function(e){
+    const left = e.days===0 ? hcl("isToday") : ((e.days===1 && R.until1) ? R.until1 : R.until).replace("{n}", String(e.days));
+    h += '<div class="hcrow'+(e.days===0?" today":"")+'" data-k="'+e.k+'"><div class="hcl"><b>'+esc(hcl(e.k))+'</b><small>'+esc(rmdDateText(e.date))+'</small></div><span class="hcleft">'+esc(left)+'</span></div>';
+  });
+  return h + '</div><div class="rmdnote">'+esc(R.note)+'</div>';
+}
+
+// ---- ジュムア: 金曜日（このスマホの日付）だけ、TOP の日付の帯の下に出す ----
+function jumuaHtml(){
+  const now = new Date(); if(now.getDay()!==5) return "";
+  let h = '<div class="card jmcard" id="jmcard"><div class="jmtitle">'+pageIco("mosque")+'<span>'+esc(jml("title"))+'</span></div>';
+  if(prayerLoc){ const T = computePrayer(prayerLoc.lat, prayerLoc.lng, prayerLoc.tz, now);
+    h += '<div class="jmrow"><span>'+esc(t("pDhuhr"))+'</span><b dir="ltr">'+hm(T.dhuhr)+'</b><small>'+esc(prayerLocName())+'</small></div>'; }
+  else h += '<div class="jmsub">'+esc(jml("pick"))+'</div>';
+  h += '<div class="jmnote">'+esc(jml("note"))+'</div>';
+  h += '<div class="jmbtns"><button type="button" class="submit jmbtn" id="jmfind" onclick="setTab(\'mosque\')">'+esc(jml("find"))+'</button>'
+    + (prayerLoc ? '' : '<button type="button" class="submit jmbtn2" id="jmpick" onclick="setTab(\'salah\')">'+esc(t("chooseCity"))+'</button>') + '</div>';
+  return h + '</div>';
+}
+let jmLast = "";
+function refreshJumua(){ const b = document.getElementById("jmbox"); if(!b) return; const h = jumuaHtml(); if(h!==jmLast){ jmLast = h; b.innerHTML = h; } }
+
+// ---- 原材料の言葉: 一覧と、さがす（1語でも、原材料の文を貼りつけても） ----
+function igNorm(v){
+  return String(v || "").normalize("NFKC").toLowerCase()
+    .replace(/[\u3041-\u3096]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) + 0x60); })   // ひらがな → カタカナ
+    .replace(/[āâ]/g, "a").replace(/[īî]/g, "i").replace(/[ūû]/g, "u").replace(/[ēê]/g, "e").replace(/[ōô]/g, "o");
+}
+function igMean(w){ return w.m[lang] || w.m.en; }
+function igMatch(w, q){
+  if(!q) return true;
+  if(w.k.some(function(k){ return q.indexOf(igNorm(k)) >= 0; })) return true;   // 貼りつけた文の中に、一覧の言葉がある
+  return igNorm(w.j).indexOf(q) >= 0 || igNorm(w.r).indexOf(q) >= 0 || igNorm(igMean(w)).indexOf(q) >= 0 || igNorm(w.m.en).indexOf(q) >= 0;
+}
+function ingrHtml(){
+  let h = '<div class="listhead" id="ighead">'+esc(igl("title"))+'</div>';
+  h += '<div class="card advlead iglead">'+esc(igl("lead"))+'</div>';
+  h += '<div class="card qfind igfind"><input type="search" id="igfind" placeholder="'+esc(igl("find"))+'" value="'+esc(ui.ingrQ || "")+'" oninput="ingrFilter(this.value)" autocomplete="off"></div>';
+  h += '<div class="ighit" id="ighit" hidden></div><div id="iglist">';
+  ["a","b","c"].forEach(function(c){
+    h += '<div class="igcat igc-'+c+'" data-cat="'+c+'"><div class="igch">'+esc(igl("cat"+c.toUpperCase()))+'</div>'+(c==="c" ? '<div class="igcs">'+esc(igl("catCsub"))+'</div>' : '')+'<div class="card igbox">';
+    IG_WORDS.forEach(function(w, i){ if(w.c!==c) return;
+      h += '<div class="igrow" data-i="'+i+'"><div class="igjp" lang="ja">'+esc(w.j)+'</div>'+(lang==="ja" ? '' : '<div class="igro" dir="ltr" lang="ja-Latn">'+esc(w.r)+'</div>')+'<div class="igm">'+esc(igMean(w))+'</div></div>'; });
+    h += '</div></div>';
+  });
+  h += '</div><div class="empty" id="ignone" style="display:none;">'+esc(igl("none"))+'</div>';
+  return h + '<div class="govnote ignote">⚠️ '+esc(igl("note"))+'</div>';
+}
+function ingrFilter(v){
+  ui.ingrQ = v; const q = igNorm(v).trim(); let n = 0;
+  Array.prototype.forEach.call(document.querySelectorAll("#iglist .igrow"), function(r){ const ok = igMatch(IG_WORDS[+r.getAttribute("data-i")], q); r.style.display = ok ? "" : "none"; if(ok) n++; });
+  Array.prototype.forEach.call(document.querySelectorAll("#iglist .igcat"), function(c){ c.style.display = Array.prototype.some.call(c.querySelectorAll(".igrow"), function(r){ return r.style.display!=="none"; }) ? "" : "none"; });
+  const hit = document.getElementById("ighit"); if(hit){ hit.hidden = !q || !n; hit.textContent = igl("found").replace("{n}", String(n)); }
+  const none = document.getElementById("ignone"); if(none) none.style.display = n ? "none" : "";
+}
+
 function prayerHtml(){
   let h='<div class="listhead ph" id="prayhead">'+pageIco("salah")+'<span>'+esc(t("prayerTitle"))+'</span></div>';
   h += placePickHtml();
@@ -1651,7 +1877,7 @@ function wkFit(){
 }
 window.addEventListener("resize", function(){ wkFit(); });
 function infoBarHtml(){ infoBarLast = infoBarInner(); return '<div class="infobar" id="infobar">'+infoBarLast+'</div>'; }
-function refreshInfoBar(){ const el=document.getElementById("infobar"); if(!el) return; const h=infoBarInner(); if(h!==infoBarLast){ infoBarLast=h; el.innerHTML=h; wkFit(); } }
+function refreshInfoBar(){ refreshJumua(); const el=document.getElementById("infobar"); if(!el) return; const h=infoBarInner(); if(h!==infoBarLast){ infoBarLast=h; el.innerHTML=h; wkFit(); } }
 function fetchWx(){
   if(wxBusy || !currentUser || isAdmin) return;
   if(document.visibilityState==="hidden") return;          // 画面が見えていないときは、取りに行かない
@@ -1681,6 +1907,7 @@ function render(){
 
   startInfoBar();
   html += infoBarHtml();
+  if(ui.tab===HOME_TAB){ jmLast = jumuaHtml(); html += '<div id="jmbox">'+jmLast+'</div>'; }   // 金曜日だけ、ジュムアの枠
   // TOP は、言語ボタンの左に「サポートメニュー」のボタン（押すと、下に一覧が開く）
   html += '<div class="head"><div class="logo">'+APP_ICON_HTML+'</div><h1>'+appNameHtml()+'</h1>'
     + (ui.tab===HOME_TAB ? '<div class="headrow">'+supportMenuHtml()+'<span class="langsw">'+langSwHtml()+'</span></div>' : '<span class="langsw">'+langSwHtml()+'</span>')
@@ -1693,7 +1920,7 @@ function render(){
   if(ui.tab!==HOME_TAB) html += tabsHtml() + groupBarHtml();
   if(ui.tab===HOME_TAB){ html += memoTopHtml(); html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; wkFit(); memoFit(); return; }
 
-  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="study" && ui.tab!=="apply" && ui.tab!=="salah" && ui.tab!=="mosque" && ui.tab!=="halal" && ui.tab!=="quran" && ui.tab!=="qibla"){
+  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="study" && ui.tab!=="apply" && ui.tab!=="salah" && ui.tab!=="mosque" && ui.tab!=="halal" && ui.tab!=="quran" && ui.tab!=="qibla" && ui.tab!=="tasbih" && ui.tab!=="hcal" && ui.tab!=="ingr"){
     html += '<div class="card monthnav">'
       + '<button onclick="moveMonth(-1)" aria-label="'+esc((MONTHNAVL[lang]||MONTHNAVL.en).prev)+'">‹</button>'
       + '<div class="monthlabel">'+label+'</div>'
@@ -1720,6 +1947,12 @@ function render(){
     html += '<div id="praybox">'+prayerHtml()+'</div>';   // お祈りの時間・場所・ラマダン
   } else if(ui.tab==="qibla"){
     html += qiblaPageHtml();   // キブラ（メッカの方角）
+  } else if(ui.tab==="tasbih"){
+    html += tasbihHtml();      // タスビーフ（数を数える）
+  } else if(ui.tab==="hcal"){
+    html += hcalHtml();        // イスラム暦
+  } else if(ui.tab==="ingr"){
+    html += ingrHtml();        // 原材料の言葉
   } else if(ui.tab==="mosque"){
     html += mosqueHtml();
   } else if(ui.tab==="halal"){
@@ -1766,7 +1999,7 @@ function render(){
     html += '<button class="addbtn dark" onclick="openSForm()">'+t("addSchedule")+'</button>';
   } else if(ui.tab==="parts"){
     html += '<button class="addbtn dark" onclick="openPForm()">'+t("addParts")+'</button>';
-  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="study" || ui.tab==="apply" || ui.tab==="salah" || ui.tab==="mosque" || ui.tab==="halal" || ui.tab==="quran" || ui.tab==="qibla"){
+  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="study" || ui.tab==="apply" || ui.tab==="salah" || ui.tab==="mosque" || ui.tab==="halal" || ui.tab==="quran" || ui.tab==="qibla" || ui.tab==="tasbih" || ui.tab==="hcal" || ui.tab==="ingr"){
     html += '';
   } else if(ui.tab==="market"){
     html += '<button class="addbtn dark" onclick="openMForm()">'+t("mktAdd")+'</button>';
@@ -1779,6 +2012,7 @@ function render(){
 
   document.getElementById("app").innerHTML = html;
   barFit();
+  if(ui.tab==="ingr" && ui.ingrQ) ingrFilter(ui.ingrQ);
   if(ui.tab===PRAY_TAB) setupPrayerTimer();
 }
 
@@ -1789,7 +2023,8 @@ function render(){
 var TAB_DEFS = [["pray","tabPray"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["money","tabExpense"],["car","tabCar"],["advisors","tabAdvisors"],["japan","tabJapan"]];
 function tabDefs(){ return TAB_DEFS; }
 var TAB_GROUPS = {
-  pray: [["salah","prayerTitle"],["mosque","tabMosque"],["quran","tabQuran"],["qibla","tabQibla"]],   // キブラ（メッカの方角。2026-12-16 に足した）   // お祈り（お祈りの時間・場所・ラマダン）・モスク（Google マップと、利用者が足したモスク）・コーラン（114章の一覧。押すと Quran.com）
+  pray: [["salah","prayerTitle"],["mosque","tabMosque"],["quran","tabQuran"],["qibla","tabQibla"],["tasbih","tabTasbih"],["hcal","tabHcal"]],   // タスビーフ・イスラム暦（2026-12-17 に足した）
+  halal: [["halal","tabHalal"],["ingr","tabIngr"]],   // ハラールの店: お店（地図・みんなの店）と、原材料の言葉（2026-12-17 に足した）   // キブラ（メッカの方角。2026-12-16 に足した）   // お祈り（お祈りの時間・場所・ラマダン）・モスク（Google マップと、利用者が足したモスク）・コーラン（114章の一覧。押すと Quran.com）
   money: [["expense","tabExpense"],["purchase","tabPurchase"],["estimate","tabEstimate"]],
   car:  [["rikuun","tabRikuun"],["parts","tabParts"]],
   japan: [["study","tabStudy"],["apply","tabApply"]]
@@ -1809,8 +2044,8 @@ function supSub(key){
   var sep = (lang==="ja") ? "・" : " · ";
   function w(T, k){ var o = T[lang] || T.en; return (o && o[k]) ? o[k] : ((T.en && T.en[k]) || ""); }
   var a = [];
-  if(key==="pray") a = [t("prayerTitle"), t("tabMosque"), w(RMDL, "name"), w(QURL, "tab"), qbl("tab")];
-  else if(key==="halal") a = [w(HLL, "kindRest"), w(HLL, "kindShop")];
+  if(key==="pray") a = [t("prayerTitle"), t("tabMosque"), w(RMDL, "name"), w(QURL, "tab"), qbl("tab"), tsl("tab"), hcl("tab")];
+  else if(key==="halal") a = [w(HLL, "kindRest"), w(HLL, "kindShop"), igl("tab")];
   else if(key==="market") a = [t("tabCar"), t("tabParts"), w(MKT_KIND_L, "appliance")];
   else if(key==="car" || key==="money") a = TAB_GROUPS[key].map(function(x){ return t(x[1]); });   // 中のページの名前
   else if(key==="advisors") a = [(w(ADVL, "kind") || {}).other || ""];
@@ -1842,9 +2077,11 @@ function groupOf(k){ for(var g in TAB_GROUPS){ var a = TAB_GROUPS[g]; for(var i=
 // メニューに出す名前（1つ目は「イスラム生活 / Islamic Life」。MENUL の islam。その言葉になければ、英語）
 function menuText(key, tkey){ if(key==="pray") return (MENUL[lang] || MENUL.en).islam || MENUL.en.islam; if(key==="japan") return (STUL[lang] || STUL.en).tab || STUL.en.tab; return t(tkey); }
 // まとまりの中の、ページの名前（切りかえのボタンに出す）
-function pageText(key, tkey){ if(key==="qibla") return qbl("tab"); if(key==="salah") return (QURL[lang] || QURL.en).salah || QURL.en.salah; if(key==="quran") return (QURL[lang] || QURL.en).tab || QURL.en.tab; if(key==="study") return (STUL[lang] || STUL.en).guide || STUL.en.guide; if(key==="apply") return (APPL[lang] || APPL.en).tab || APPL.en.tab; return t(tkey); }
+function pageText(key, tkey){ if(key==="tasbih") return tsl("tab"); if(key==="hcal") return hcl("tab"); if(key==="ingr") return igl("tab"); if(key==="halal") return igl("shops"); if(key==="qibla") return qbl("tab"); if(key==="salah") return (QURL[lang] || QURL.en).salah || QURL.en.salah; if(key==="quran") return (QURL[lang] || QURL.en).tab || QURL.en.tab; if(key==="study") return (STUL[lang] || STUL.en).guide || STUL.en.guide; if(key==="apply") return (APPL[lang] || APPL.en).tab || APPL.en.tab; return t(tkey); }
 // 「イスラム生活」の3つのページの絵（金の線。SVG）。お祈り＝礼拝の敷物（ミフラーブの形）、モスク＝丸屋根と2本の塔と月、コーラン＝書見台の上の本と星
 var PAGE_ICO = {
+  tasbih: '<path d="M25.5 7.7a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0"/><path d="M31.8 13.0a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0"/><path d="M33.2 21.1a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0"/><path d="M29.1 28.2a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0"/><path d="M21.4 31.0a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0"/><path d="M13.7 28.2a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0"/><path d="M9.6 21.1a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0"/><path d="M11.0 13.0a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0"/><path d="M17.3 7.7a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0"/><path d="M24 31v5"/><path d="M20.5 44L24 36L27.5 44Z"/>',   // 数珠（9つの玉と、ふさ）
+  hcal: '<path d="M9 12h30v28H9z"/><path d="M9 19h30"/><path d="M17 8v7M31 8v7"/><path d="M26.5 24.2a7 7 0 1 0 0 11.6a5.8 5.8 0 1 1 0-11.6z"/><path d="M32 27.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/>',   // 暦（月と星）
   qibla: '<path d="M8 15L24 8L40 15V35L24 42L8 35Z"/><path d="M8 15L24 22L40 15"/><path d="M24 22V42"/><path d="M8 21L24 28L40 21"/><path d="M29.5 26v10.5l5-2.2V24z"/>',   // カアバ（立方体・金の帯・扉）
   salah: '<path d="M12 6h24v36H12z"/><path d="M15 6V3M19 6V3M23 6V3M27 6V3M31 6V3M35 6V3M15 45v-3M19 45v-3M23 45v-3M27 45v-3M31 45v-3M35 45v-3"/><path d="M17 37V22Q17 15.5 24 12Q31 15.5 31 22V37Z"/><path d="M24 24.5l2 2-2 2-2-2z"/><path d="M16 40h16"/>',
   mosque: '<path d="M5 43H43"/><path d="M15 43V28H33V43"/><path d="M15.5 28C14.5 21.5 18.5 17.5 24 14.5C29.5 17.5 33.5 21.5 32.5 28"/><path d="M24 14.5V10.5"/><path d="M25.8 5.2a2.8 2.8 0 1 0 0 4.8a2.2 2.2 0 1 1 0-4.8z"/><path d="M7.5 43V20H11.5V43M7.5 20L9.5 13.5L11.5 20M6.5 26H12.5"/><path d="M36.5 43V20H40.5V43M36.5 20L38.5 13.5L40.5 20M35.5 26H41.5"/><path d="M21 43V37.5Q24 33 27 37.5V43"/>',
@@ -1852,7 +2089,7 @@ var PAGE_ICO = {
 };
 // 4つ並びのボタン（イスラム生活）で、名前の1語がボタンの幅に入らないときは、その名前だけ字を小さくする（14px → 10px まで）
 function barFit(){
-  const a = document.querySelectorAll(".carbar.four .pgname");
+  const a = document.querySelectorAll(".carbar.four .pgname, .carbar.six .pgname");
   for(let i=0;i<a.length;i++){ const el = a[i]; el.style.fontSize = ""; let fs = 14;
     while(el.scrollWidth > el.clientWidth + 0.5 && fs > 10){ fs -= 0.5; el.style.fontSize = fs + "px"; } }
 }
@@ -1865,10 +2102,10 @@ function groupBarHtml(){
   if(a.length < 2) return "";   // ページが1つだけのまとまりには、切りかえのボタンを出さない
   for(var d=0;d<TAB_DEFS.length;d++){ if(TAB_DEFS[d][0]===g) label = menuText(g, TAB_DEFS[d][1]); }
   var ico = (g==="pray");   // イスラム生活: 金の線の絵つきの、3つのボタン
-  var h = '<div class="card carbar'+(a.length===2?" two":"")+(a.length===4?" four":"")+(ico?" ico3":"")+'" role="group" aria-label="'+esc(label)+'">';
+  var h = '<div class="card carbar'+(a.length===2?" two":"")+(a.length===4?" four":"")+(a.length===6?" six":"")+(ico?" ico3":"")+'" role="group" aria-label="'+esc(label)+'">';
   for(var i=0;i<a.length;i++){
     var k = a[i][0], on = (ui.tab===k), nm = esc(pageText(k, a[i][1]));
-    h += '<button type="button" class="cartab'+(on?" on":"")+'"'+(on?' aria-current="page"':"")+' onclick="setTab(\''+k+'\')">'+(ico ? pageIco(k)+'<span class="pgname">'+nm+'</span>' : nm)+'</button>';
+    h += '<button type="button" class="cartab'+(on?" on":"")+'"'+(on?' aria-current="page"':"")+' onclick="setTab(\''+k+'\',1)">'+(ico ? pageIco(k)+'<span class="pgname">'+nm+'</span>' : nm)+'</button>';
   }
   return h + '</div>';
 }
@@ -1900,10 +2137,10 @@ document.addEventListener("keydown", function(e){
 });
 // メニュー（☰）のボタン: 上に、TOP の一覧と同じ絵（SUP_ICO。CSS の ::before で出す）、下に名前
 function tabBtn(key,text){ var on = (ui.tab===key) || (groupOf(ui.tab)===key); return '<button type="button" class="tab'+(on?" on":"")+'"'+(on?' aria-current="page"':"")+' onclick="setTab(\''+key+'\')">'+(SUP_ICO[key] ? '<span class="supico s-'+key+'" data-ico="'+SUP_ICO[key]+'" aria-hidden="true"></span>' : '')+'<span class="tname">'+text+'</span></button>'; }
-function setTab(t2){
+function setTab(t2, exact){
   flushMemo();   // ページを出るとき、書きかけのメモを保存する
   // まとまり（「イスラム生活」「自動車」）を選んだら、その中で前に見ていたページ（なければ、最初のページ）を開く
-  if(TAB_GROUPS[t2]){ var g0 = t2, last = ui.lastIn ? ui.lastIn[g0] : ""; t2 = (groupOf(last)===g0) ? last : TAB_GROUPS[g0][0][0]; }
+  if(TAB_GROUPS[t2] && !exact){ var g0 = t2, last = ui.lastIn ? ui.lastIn[g0] : ""; t2 = (groupOf(last)===g0) ? last : TAB_GROUPS[g0][0][0]; }
   var g1 = groupOf(t2); if(g1){ ui.lastIn = ui.lastIn || {}; ui.lastIn[g1] = t2; }
   ui.tab=t2; ui.menuOpen=false; render(); if(t2==="market"){ loadMarket().then(function(){ if(ui.tab==="market") render(); }); } if(t2==="mosque"){ openMosqueTab(); } if(t2==="halal"){ openHalalTab(); } if(t2==="advisors"){ openProsTab(); } if(t2==="quran"){ openQuranTab(); } if(t2==="apply"){ openApplyTab(); } }
 
