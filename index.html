@@ -425,6 +425,12 @@
   .mktrisk p { margin:0 0 4px; font-size:13.5px; }
   .mktrisk p:last-child { margin-bottom:0; }
   .mktnote { background:#eff6ff; color:#1d4ed8; border-radius:12px; padding:10px 12px; font-size:13px; margin-bottom:12px; line-height:1.5; }
+  /* ブロック（2026-12-17）: 通報（灰色）と見分けがつく赤。一覧のボタン・一覧の枠・アカウントの一覧 */
+  .btnblock, .msq .btnblock, .mact .btnblock { color:#b91c1c; border-color:#fca5a5; }
+  .mact { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .mact button { border:1px solid #e2e8f0; background:#fff; color:#334155; border-radius:10px; padding:8px 12px; min-height:44px; font-size:13px; font-weight:700; font-family:inherit; cursor:pointer; }
+  .blkrow { display:flex; align-items:center; justify-content:space-between; gap:10px; border:1px solid #e2e8f0; border-radius:12px; padding:10px 12px; margin-bottom:8px; font-size:14px; background:#fff; }
+  .blkbtn { border:1px solid #fca5a5; background:#fff; color:#b91c1c; border-radius:10px; padding:8px 12px; min-height:44px; font-size:14px; font-weight:700; font-family:inherit; cursor:pointer; flex:none; }
   .itemrow .mcat { width:auto; min-width:66px; max-width:92px; margin:0; padding:6px 8px; font-size:14px; min-height:44px; }
   .gsigninbtn { width:100%; display:flex; align-items:center; justify-content:center; gap:10px; border:1px solid #dadce0; background:#fff; border-radius:12px; padding:14px; font-size:16px; font-weight:600; color:#3c4043; cursor:pointer; font-family:inherit; }
   .gsigninbtn:hover { background:#f8f9fa; }
@@ -955,7 +961,7 @@ async function saveAccounts(){
 // ・読めないあいだに入れた記録は、つながったときに、インターネットの記録と「合わせて」保存する。
 let cloudLoaded = false, cloudBusy = false, cloudTried = false;
 const DB_LISTS = ["expenses","estimates","vehicles","schedules","parts"];
-function emptyDb(){ return { expenses:[], estimates:[], vehicles:[], schedules:[], parts:[] }; }
+function emptyDb(){ return { expenses:[], estimates:[], vehicles:[], schedules:[], parts:[], blocked:{} }; }
 function normList(v){
   const a = Array.isArray(v) ? v : ((v && typeof v==="object") ? Object.keys(v).map(function(k){ return v[k]; }) : []);
   return a.filter(function(x){ return x && typeof x==="object"; });
@@ -966,6 +972,7 @@ function normDb(d){
   if(d && typeof d==="object" && !Array.isArray(d)){
     DB_LISTS.forEach(function(k){ o[k] = normList(d[k]); });
     const mm = cleanMemo(d.memo); if(mm) o.memo = mm;
+    o.blocked = normBlocked(d.blocked);   // ブロックした人（2026-12-17）
   }
   return o;
 }
@@ -994,6 +1001,7 @@ function mergeDb(cloud, local){
   });
   const a = cloud.memo, b = local.memo;
   if(a && b) o.memo = (b.at >= a.at) ? b : a; else if(a || b) o.memo = a || b;
+  o.blocked = Object.assign({}, normBlocked(cloud.blocked), normBlocked(local.blocked));   // ブロックした人は、合わせる（2026-12-17）
   return o;
 }
 async function fetchCloudDb(uid){ const r = await fetch(dataPath(uid)); if(!r.ok) throw new Error("http "+r.status); return await r.json(); }
@@ -1021,6 +1029,7 @@ async function loadUserData(){
   } else if(local){
     db = local;        // 読めなかった：このスマホに残っている記録を出す
   }
+  migrateLocalBlocks();   // 前の版の「この端末だけのブロック」を、アカウントへ移す（2026-12-17）
   loadPhotos();
 }
 // インターネットの記録を読み直して、このスマホの記録と合わせ、保存する（読み込めていなかったときの、やり直し）。できたら true。
@@ -3039,14 +3048,9 @@ async function reportPro(key){
   alert(ok ? M.doneReport : M.reportFailed);
 }
 function hideProOwner(key){
-  const M = MSQL[lang] || MSQL.en;
   const u = proByKey(key);
   if(!u || !u.owner || u.owner===currentUser) return;
-  if(!confirm(M.confHide)) return;
-  const a = getBlockedOwners();
-  if(a.indexOf(u.owner)<0) a.push(u.owner);
-  saveBlockedOwners(a);
-  render();
+  blockOwner(u.owner);
 }
 function prosHtml(){
   const P = PROL[lang] || PROL.en, T = ADVL[lang] || ADVL.en, M = MSQL[lang] || MSQL.en;
@@ -3067,7 +3071,7 @@ function prosHtml(){
     h += '<div class="card profilter"><label for="pro_filter">'+esc(P.filter)+'</label><select id="pro_filter" onchange="setProKind(this.value)">'+o+'</select></div>';
   }
   if(prosState==="err"){ h += '<div class="govnote">⚠️ '+esc(P.loadErr)+'</div>'; }
-  if(hiddenOwners.length){ h += '<div class="mktnote">🚫 '+esc(M.hiddenNote.replace("{n}", String(hiddenOwners.length)))+' <a href="#" onclick="unblockAllOwners();return false;">'+esc(M.unhide)+'</a></div>'; }
+  if(hiddenOwners.length){ h += blockNote(hiddenOwners.length); }
   if(!list.length && prosState!=="err"){ h += '<div class="empty" id="prosempty" style="margin-bottom:12px;">'+esc(waiting ? P.loading : (visible.length ? P.noneKind : P.none))+'</div>'; }
   list.forEach(function(u){
     const mine = (!!u.owner && u.owner===currentUser);
@@ -3080,7 +3084,7 @@ function prosHtml(){
       act = '<button class="proact" onclick="removePro(\''+u.key+'\')">🗑 '+esc(M.del)+'</button>';
     } else {
       act = '<button class="proact" onclick="reportPro(\''+u.key+'\')">🚩 '+esc(M.report)+'</button>'
-          + (u.owner ? '<button class="proact" onclick="hideProOwner(\''+u.key+'\')">🚫 '+esc(M.hide)+'</button>' : '');
+          + (u.owner ? '<button class="proact btnblock" onclick="hideProOwner(\''+u.key+'\')">🚫 '+esc(blk("btn"))+'</button>' : '');
     }
     h += '<div class="card advcard procard">'
       + '<div class="prochips"><span class="chip sky">'+esc(T.kind[u.kind])+'</span><span class="chip amber">'+esc(P.selfChip)+'</span></div>'
@@ -3363,14 +3367,9 @@ async function reportUserMosque(key){
   alert(ok ? T.doneReport : T.reportFailed);
 }
 function hideUserMosqueOwner(key){
-  const T = MSQL[lang] || MSQL.en;
   const u = userMosqueByKey(key);
   if(!u || !u.owner || u.owner===currentUser) return;
-  if(!confirm(T.confHide)) return;
-  const a = getBlockedOwners();
-  if(a.indexOf(u.owner)<0) a.push(u.owner);
-  saveBlockedOwners(a);
-  render();
+  blockOwner(u.owner);
 }
 function mosqueHtml(){
   const T = MSQL[lang] || MSQL.en;
@@ -3397,7 +3396,7 @@ function mosqueHtml(){
     + rulesLinkHtml()
     + '</div>';
   if(userMosquesState==="err"){ h += '<div class="govnote">⚠️ '+esc(T.loadErr)+'</div>'; }
-  if(hiddenOwners.length){ h += '<div class="mktnote">🚫 '+esc(T.hiddenNote.replace("{n}", String(hiddenOwners.length)))+' <a href="#" onclick="unblockAllOwners();return false;">'+esc(T.unhide)+'</a></div>'; }
+  if(hiddenOwners.length){ h += blockNote(hiddenOwners.length); }
   h += '<div class="listhead" id="msqcount">'+esc(T.count.replace("{n}", String(list.length)))+'</div>';
   // 読み込みが終わって、1件もないときだけ、「まだ入っていません」と出す（読み込み中・読めなかったときは、出さない）
   if(!list.length && userMosquesState==="ok"){ h += '<div class="empty" style="margin-bottom:12px;">'+esc(T.none)+'</div>'; }
@@ -3410,7 +3409,7 @@ function mosqueHtml(){
       act = '<button class="msqact" onclick="removeUserMosque(\''+u.key+'\')">🗑 '+esc(T.del)+'</button>';
     } else {
       act = '<button class="msqact" onclick="reportUserMosque(\''+u.key+'\')">🚩 '+esc(T.report)+'</button>'
-          + (u.owner ? '<button class="msqact" onclick="hideUserMosqueOwner(\''+u.key+'\')">🚫 '+esc(T.hide)+'</button>' : '');
+          + (u.owner ? '<button class="msqact btnblock" onclick="hideUserMosqueOwner(\''+u.key+'\')">🚫 '+esc(blk("btn"))+'</button>' : '');
     }
     h += '<div class="row msq msquser"><div class="msqmid">'
       + '<div class="msqname" dir="auto">'+esc(u.name)+'</div>'
@@ -3584,14 +3583,9 @@ async function reportHalal(key){
   alert(ok ? M.doneReport : M.reportFailed);
 }
 function hideHalalOwner(key){
-  const M = MSQL[lang] || MSQL.en;
   const u = halalByKey(key);
   if(!u || !u.owner || u.owner===currentUser) return;
-  if(!confirm(M.confHide)) return;
-  const a = getBlockedOwners();
-  if(a.indexOf(u.owner)<0) a.push(u.owner);
-  saveBlockedOwners(a);
-  render();
+  blockOwner(u.owner);
 }
 function halalHtml(){
   const T = HLL[lang] || HLL.en, M = MSQL[lang] || MSQL.en;
@@ -3617,7 +3611,7 @@ function halalHtml(){
     + '</div>';
   h += '<div class="govnote">'+esc(T.mapNote)+'</div>';
   if(halalState==="err"){ h += '<div class="govnote">⚠️ '+esc(T.loadErr)+'</div>'; }
-  if(hiddenOwners.length){ h += '<div class="mktnote">🚫 '+esc(M.hiddenNote.replace("{n}", String(hiddenOwners.length)))+' <a href="#" onclick="unblockAllOwners();return false;">'+esc(M.unhide)+'</a></div>'; }
+  if(hiddenOwners.length){ h += blockNote(hiddenOwners.length); }
   h += '<div class="listhead">'+esc(M.count.replace("{n}", String(list.length)))+'</div>';
   if(!list.length && halalState!=="err"){ h += '<div class="empty" style="margin-bottom:12px;">'+esc(T.none)+'</div>'; }
   list.forEach(function(x){
@@ -3629,7 +3623,7 @@ function halalHtml(){
       act = '<button class="msqact" onclick="removeHalal(\''+u.key+'\')">🗑 '+esc(M.del)+'</button>';
     } else {
       act = '<button class="msqact" onclick="reportHalal(\''+u.key+'\')">🚩 '+esc(M.report)+'</button>'
-          + (u.owner ? '<button class="msqact" onclick="hideHalalOwner(\''+u.key+'\')">🚫 '+esc(M.hide)+'</button>' : '');
+          + (u.owner ? '<button class="msqact btnblock" onclick="hideHalalOwner(\''+u.key+'\')">🚫 '+esc(blk("btn"))+'</button>' : '');
     }
     h += '<div class="row msq msquser"><div class="msqmid">'
       + '<div class="msqname" dir="auto">'+esc(u.name)+'</div>'
@@ -3741,6 +3735,7 @@ function openAccountSheet(){
     + '<div class="sheethead"><h2>'+esc(A.title)+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
     + (mail ? '<div class="accmail">'+esc(A.signedIn)+' <span dir="ltr">'+esc(mail)+'</span></div>' : '')
     + '<button class="accrow" onclick="closeModal();openRules(false)">'+esc(R.link)+'</button>'
+    + '<button class="accrow" onclick="closeModal();openBlockSheet()">'+esc(blk("accRow").replace("{n}", String(blockedCount())))+'</button>'
     + (pv ? '<a class="accrow" href="'+esc(pv)+'" target="_blank" rel="noopener">'+esc(A.privacy)+'</a>' : '')
     + '<div class="accdel"><div class="govnote">'+esc(A.delNote)+'</div>'
     + '<button class="accdelbtn" onclick="closeModal();deleteMyAccount()">'+esc(A.del)+'</button></div>'
@@ -4586,7 +4581,7 @@ function marketListHtml(){
     if(mktFilterKind && mktKindOf(m)!==mktFilterKind) return false;
     return true;
   });
-  if(getBlockedOwners().length){ h += '<div class="mktnote">🚫 '+getBlockedOwners().length+' '+mktL("hiddenNote")+' <a href="#" onclick="unblockAllOwners();return false;">'+mktL("unhide")+'</a></div>'; }
+  if(getBlockedOwners().length){ h += blockNote(getBlockedOwners().length); }
   h += '<div class="listhead">'+t("mktAll")+'（'+shown.length+'）</div>';
   if(!shown.length) return h + '<div class="empty">'+t("mktNone")+'</div>';
   shown.forEach(function(m){
@@ -4600,7 +4595,7 @@ function marketListHtml(){
       + (m.area? '<div class="mmeta">📍 '+esc(m.area)+'</div>':'')
       + mktContactHtml(m)
       + '<div class="mowner">'+esc(m.ownerName||"")+'</div>'
-      + (mine? '<button class="del medit" onclick="openMForm(\''+m.key+'\')" title="edit">✏️</button><button class="del" onclick="removeMarket(\''+m.key+'\')">🗑</button>' : '<button class="del medit" onclick="reportMarket(\''+m.key+'\')" title="'+mktL("report")+'">🚩</button><button class="del" onclick="hideMarketOwner(\''+m.key+'\')" title="'+mktL("hide")+'">🚫</button>')
+      + (mine? '<button class="del medit" onclick="openMForm(\''+m.key+'\')" title="edit">✏️</button><button class="del" onclick="removeMarket(\''+m.key+'\')">🗑</button>' : '<div class="mact"><button type="button" onclick="reportMarket(\''+m.key+'\')">🚩 '+esc(mktL("report"))+'</button><button type="button" class="btnblock" onclick="hideMarketOwner(\''+m.key+'\')">🚫 '+esc(blk("btn"))+'</button></div>')
       + '</div></div>';
   });
   return h;
@@ -4675,7 +4670,90 @@ const MKT_L = {
   ur:{report:"رپورٹ", hide:"چھپائیں", confReport:"کیا اس اشتہار کو نامناسب مواد کے طور پر رپورٹ کریں؟", doneReport:"رپورٹ ہو گئی۔ شکریہ — ٹیم جائزہ لے گی۔", confHide:"اس فروخت کنندہ کے تمام اشتہارات چھپائیں؟", hiddenNote:"فروخت کنندہ چھپائے گئے ہیں۔", unhide:"دوبارہ دکھائیں"}
 };
 function mktL(k){ var d = MKT_L[lang]||MKT_L.en; return d[k]||MKT_L.en[k]||""; }
-function getBlockedOwners(){ try{ var a = JSON.parse(localStorage.getItem("car-blocked-owners")||"[]"); return Array.isArray(a)?a:[]; }catch(_){ return []; } }
+// ====== ブロック（2026-12-17）: 相手の投稿を、自分の画面に出さない。ブロックは、アカウントに保存する（解除は、アカウントの画面から） ======
+// 文（10の言語）。アプリの言語と同じ並び。入れていない言語は、英語を出す
+const BLKL = {
+  ja:{ btn:"この人をブロック", confBlock:"この人の投稿を、あなたの画面に出さないようにしますか？\n（ブロックは、あなたのアカウントに保存されます。解除は、アカウントの画面から、いつでもできます。相手には知らされません。）", hiddenNote:"{n}人をブロックしています。", manage:"管理", accRow:"🚫 ブロックした人（{n}人）", sheetTitle:"ブロックした人", sheetNote:"ブロックした人の投稿は、あなたの画面に出ません。相手には知らされません。", none:"ブロックしている人は、いません。", since:"ブロックした日: {d}", unblock:"解除", back:"← アカウントへ戻る" },
+  en:{ btn:"Block this user", confBlock:"Stop showing this user's posts to you?\n(The block is saved to your account. You can undo it any time from the Account screen. The user is not told.)", hiddenNote:"You have blocked {n} user(s).", manage:"Manage", accRow:"🚫 Blocked users ({n})", sheetTitle:"Blocked users", sheetNote:"You will not see posts from blocked users. They are not told.", none:"You have not blocked anyone.", since:"Blocked on: {d}", unblock:"Unblock", back:"← Back to Account" },
+  ar:{ btn:"حظر هذا المستخدم", confBlock:"هل تريد إخفاء منشورات هذا المستخدم عنك؟\n(يُحفظ الحظر في حسابك. يمكنك إلغاؤه في أي وقت من شاشة الحساب. لا يُبلَّغ المستخدم.)", hiddenNote:"لقد حظرت {n} مستخدم.", manage:"إدارة", accRow:"🚫 المستخدمون المحظورون ({n})", sheetTitle:"المستخدمون المحظورون", sheetNote:"لن ترى منشورات المستخدمين المحظورين. لا يُبلَّغ المستخدمون.", none:"لم تحظر أحدًا.", since:"تم الحظر في: {d}", unblock:"إلغاء الحظر", back:"العودة إلى الحساب" },
+  ur:{ btn:"اس صارف کو بلاک کریں", confBlock:"کیا آپ اس صارف کی پوسٹس اپنی اسکرین پر نہیں دیکھنا چاہتے؟\n(بلاک آپ کے اکاؤنٹ میں محفوظ ہوگا۔ اکاؤنٹ کی اسکرین سے کسی بھی وقت ختم کر سکتے ہیں۔ صارف کو اطلاع نہیں دی جائے گی۔)", hiddenNote:"آپ نے {n} صارف(ین) کو بلاک کیا ہے۔", manage:"نظم کریں", accRow:"🚫 بلاک کیے گئے صارفین ({n})", sheetTitle:"بلاک کیے گئے صارفین", sheetNote:"بلاک کیے گئے صارفین کی پوسٹس آپ کو نظر نہیں آئیں گی۔ انہیں اطلاع نہیں دی جائے گی۔", none:"آپ نے کسی کو بلاک نہیں کیا۔", since:"بلاک کرنے کی تاریخ: {d}", unblock:"ان بلاک کریں", back:"اکاؤنٹ پر واپس جائیں" },
+  id:{ btn:"Blokir pengguna ini", confBlock:"Berhenti menampilkan postingan pengguna ini kepada Anda?\n(Blokir disimpan di akun Anda. Anda bisa membatalkannya kapan saja dari layar Akun. Pengguna tidak diberi tahu.)", hiddenNote:"Anda telah memblokir {n} pengguna.", manage:"Kelola", accRow:"🚫 Pengguna yang diblokir ({n})", sheetTitle:"Pengguna yang diblokir", sheetNote:"Anda tidak akan melihat postingan dari pengguna yang diblokir. Mereka tidak diberi tahu.", none:"Anda belum memblokir siapa pun.", since:"Diblokir pada: {d}", unblock:"Buka blokir", back:"← Kembali ke Akun" },
+  bn:{ btn:"এই ব্যবহারকারীকে ব্লক করুন", confBlock:"এই ব্যবহারকারীর পোস্ট আপনাকে দেখানো বন্ধ করবেন?\n(ব্লক আপনার অ্যাকাউন্টে সেভ হবে। অ্যাকাউন্ট স্ক্রিন থেকে যেকোনো সময় আনব্লক করতে পারবেন। ব্যবহারকারীকে জানানো হবে না।)", hiddenNote:"আপনি {n} জন ব্যবহারকারীকে ব্লক করেছেন।", manage:"পরিচালনা", accRow:"🚫 ব্লক করা ব্যবহারকারী ({n})", sheetTitle:"ব্লক করা ব্যবহারকারী", sheetNote:"ব্লক করা ব্যবহারকারীদের পোস্ট আপনার স্ক্রিনে দেখাবে না। তাদের জানানো হবে না।", none:"আপনি কাউকে ব্লক করেননি।", since:"ব্লকের তারিখ: {d}", unblock:"আনব্লক", back:"← অ্যাকাউন্টে ফিরুন" },
+  ms:{ btn:"Sekat pengguna ini", confBlock:"Berhenti tunjukkan siaran pengguna ini kepada anda?\n(Sekatan disimpan dalam akaun anda. Anda boleh batalkannya bila-bila masa dari skrin Akaun. Pengguna tidak akan diberitahu.)", hiddenNote:"Anda telah menyekat {n} pengguna.", manage:"Urus", accRow:"🚫 Pengguna yang disekat ({n})", sheetTitle:"Pengguna yang disekat", sheetNote:"Anda tidak akan melihat siaran daripada pengguna yang disekat. Mereka tidak akan diberitahu.", none:"Anda belum menyekat sesiapa.", since:"Disekat pada: {d}", unblock:"Nyahsekat", back:"← Kembali ke Akaun" },
+  tr:{ btn:"Bu kullanıcıyı engelle", confBlock:"Bu kullanıcının gönderilerini size göstermemeyi istiyor musunuz?\n(Engelleme hesabınıza kaydedilir. Hesap ekranından istediğiniz zaman geri alabilirsiniz. Kullanıcıya bildirilmez.)", hiddenNote:"{n} kullanıcıyı engellediniz.", manage:"Yönet", accRow:"🚫 Engellenen kullanıcılar ({n})", sheetTitle:"Engellenen kullanıcılar", sheetNote:"Engellenen kullanıcıların gönderilerini görmezsiniz. Kullanıcılara bildirilmez.", none:"Kimseyi engellemediniz.", since:"Engellenme tarihi: {d}", unblock:"Engeli kaldır", back:"← Hesaba dön" },
+  fa:{ btn:"مسدود کردن این کاربر", confBlock:"آیا می‌خواهید پست‌های این کاربر را دیگر به شما نشان ندهیم؟\n(مسدود کردن در حساب شما ذخیره می‌شود. هر زمان از صفحهٔ حساب می‌توانید آن را لغو کنید. به کاربر اطلاع داده نمی‌شود.)", hiddenNote:"شما {n} کاربر را مسدود کرده‌اید.", manage:"مدیریت", accRow:"🚫 کاربران مسدودشده ({n})", sheetTitle:"کاربران مسدودشده", sheetNote:"پست‌های کاربران مسدودشده را نمی‌بینید. به آن‌ها اطلاع داده نمی‌شود.", none:"شما کسی را مسدود نکرده‌اید.", since:"تاریخ مسدود کردن: {d}", unblock:"رفع مسدودی", back:"بازگشت به حساب" },
+  uz:{ btn:"Bu foydalanuvchini bloklash", confBlock:"Bu foydalanuvchining postlarini sizga ko'rsatmaslikni xohlaysizmi?\n(Blok hisobingizda saqlanadi. Hisob ekranidan istalgan vaqtda bekor qilishingiz mumkin. Foydalanuvchiga xabar berilmaydi.)", hiddenNote:"Siz {n} ta foydalanuvchini bloklagansiz.", manage:"Boshqarish", accRow:"🚫 Bloklangan foydalanuvchilar ({n})", sheetTitle:"Bloklangan foydalanuvchilar", sheetNote:"Bloklangan foydalanuvchilarning postlari sizga ko'rinmaydi. Ularga xabar berilmaydi.", none:"Siz hech kimni bloklamagansiz.", since:"Bloklangan sana: {d}", unblock:"Blokdan chiqarish", back:"← Hisobga qaytish" }
+};
+function blk(k){ var d = BLKL[lang] || BLKL.en; return d[k] != null ? d[k] : BLKL.en[k]; }
+// ブロックの一覧（アカウントの中）の形: { 相手の番号: { at: 時刻 } }。おかしな形は、捨てる
+function normBlocked(v){
+  var o = {};
+  if(v && typeof v==="object" && !Array.isArray(v)){
+    Object.keys(v).forEach(function(k){
+      if(!/^[A-Za-z0-9_-]{1,128}$/.test(k)) return;
+      var at = (v[k] && typeof v[k]==="object") ? Number(v[k].at) : 0;
+      o[k] = { at: (isFinite(at) && at>0) ? at : 0 };
+    });
+  }
+  return o;
+}
+// 前の版の、この端末だけの一覧（"car-blocked-owners"）
+function getLegacyBlocked(){ try{ var a = JSON.parse(localStorage.getItem("car-blocked-owners")||"[]"); return Array.isArray(a)?a:[]; }catch(_){ return []; } }
+// ブロックしている人（アカウントの一覧と、前の版の一覧を、合わせる）
+function getBlockedOwners(){
+  var mine = (typeof db!=="undefined" && db && db.blocked && typeof db.blocked==="object") ? Object.keys(db.blocked) : [];
+  return mine.concat(getLegacyBlocked().filter(function(x){ return mine.indexOf(x)<0; }));
+}
+function blockedCount(){ return getBlockedOwners().length; }
+// 前の版で、この端末だけに保存していたブロックを、ログインした人のアカウントへ移す（1回だけ）
+function migrateLocalBlocks(){
+  if(!currentUser || isAdmin) return;
+  var a = getLegacyBlocked().filter(function(u){ return /^[A-Za-z0-9_-]{1,128}$/.test(u); });
+  if(!a.length) return;
+  db.blocked = normBlocked(db.blocked);
+  a.forEach(function(u){ if(!db.blocked[u]) db.blocked[u] = { at: Date.now() }; });
+  saveBlockedOwners([]);
+  save();
+}
+// ブロックする（ログインしている人だけ。自分の投稿は、できない）
+async function blockOwner(owner){
+  if(needLogin()) return;   // ゲストは、ログインの案内
+  if(!owner || owner===currentUser) return;
+  if(!confirm(blk("confBlock"))) return;
+  db.blocked = normBlocked(db.blocked);
+  db.blocked[owner] = { at: Date.now() };
+  await save();
+  render();
+}
+// ブロックを解除する（アカウントの画面の一覧から）
+async function unblockOwner(owner){
+  if(needLogin()) return;
+  db.blocked = normBlocked(db.blocked);
+  delete db.blocked[owner];
+  saveBlockedOwners(getLegacyBlocked().filter(function(x){ return x!==owner; }));
+  await save();
+  closeModal(); openBlockSheet(); render();
+}
+// ブロックした人の一覧（相手の番号は、画面に出さない）
+function openBlockSheet(){
+  if(needLogin()) return;
+  var B = normBlocked(db.blocked);
+  var keys = Object.keys(B).sort(function(a,b){ return B[b].at - B[a].at; });
+  var rows = "";
+  keys.forEach(function(k){
+    var d = B[k].at ? new Date(B[k].at).toLocaleDateString() : "-";
+    rows += '<div class="blkrow"><span>'+esc(blk("since").replace("{d}", d))+'</span><button type="button" class="blkbtn" onclick="unblockOwner(\''+k+'\')">'+esc(blk("unblock"))+'</button></div>';
+  });
+  if(!keys.length) rows = '<div class="empty">'+esc(blk("none"))+'</div>';
+  openModal('<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
+    + '<div class="sheethead"><h2>'+esc(blk("sheetTitle"))+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
+    + '<div class="govnote">'+esc(blk("sheetNote"))+'</div>'
+    + rows
+    + '<button class="accrow" onclick="closeModal();openAccountSheet()">'+esc(blk("back"))+'</button>'
+    + '</div></div>');
+}
+// 一覧の上の「ブロックしている人が○人います（管理）」の枠
+function blockNote(n){ return '<div class="mktnote">🚫 '+esc(blk("hiddenNote").replace("{n}", String(n)))+' <a href="#" onclick="openBlockSheet();return false;">'+esc(blk("manage"))+'</a></div>'; }
 function isBlockedOwner(o){ return !!o && getBlockedOwners().indexOf(o)>=0; }
 function saveBlockedOwners(a){ try{ localStorage.setItem("car-blocked-owners", JSON.stringify(a)); }catch(_){} }
 async function reportMarket(key){
@@ -4694,13 +4772,8 @@ function hideMarketOwner(key){
   var item = null;
   for(var i=0;i<market.length;i++){ if(market[i].key===key){ item = market[i]; break; } }
   if(!item || !item.owner) return;
-  if(!confirm(mktL("confHide"))) return;
-  var a = getBlockedOwners();
-  if(a.indexOf(item.owner)<0) a.push(item.owner);
-  saveBlockedOwners(a);
-  render();
+  blockOwner(item.owner);
 }
-function unblockAllOwners(){ saveBlockedOwners([]); render(); }
 
 // ====== お知らせ（予定の時間に通知） ======
 let notifiedIds = {};
