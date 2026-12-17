@@ -86,14 +86,15 @@
   .carbar.ico3 { gap:8px; padding:8px; }
   .carbar.ico3 .cartab { min-height:90px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:10px 2px 9px; border:1px solid #e2cd8f; border-radius:14px; background:linear-gradient(180deg,#fffdf6,#f5edd6); color:#0b4d33; box-shadow:inset 0 1px 0 #fff, 0 1px 2px rgba(60,40,0,.06); }
   .carbar.ico3 .cartab.on { background:linear-gradient(160deg,#126a4b 0%,#0b4d33 55%,#063521 100%); border-color:#d4af37; color:#f6e3a6; box-shadow:inset 0 0 0 1px rgba(246,222,150,.35), 0 4px 10px rgba(6,53,33,.35); }
-  .carbar.ico3 .pgico { width:40px; height:40px; }
+  .carbar.ico3 .pgico { width:56px; height:56px; }
   .carbar.ico3 .pgname { max-width:100%; font-size:14px; font-weight:700; letter-spacing:.04em; line-height:1.2; text-align:center; }
-  .pgico { display:block; flex:none; }
-  .pgico * { fill:none; stroke:#a77c22; stroke:url(#gGoldD) #a77c22; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
-  .cartab.on .pgico *, .total .pgico * { stroke:#ecc865; stroke:url(#gGoldL) #ecc865; }
+  /* 6つの絵は、本物らしい絵（/ico/*.webp。2026-12-17 に、金の線から変えた。持ち主が用意した絵の、背景を透明にしたもの）。緑の地の上では、金の光 */
+  .pgico { display:block; flex:none; object-fit:contain; -webkit-user-drag:none; user-select:none; -webkit-touch-callout:none; }
+  .cartab.on .pgico, .total .pgico, .jmtitle .pgico { filter:drop-shadow(0 0 4px rgba(255,226,140,.55)); }
+  .cartab.on .pgico { background:radial-gradient(circle, rgba(255,241,205,.62) 0%, rgba(255,241,205,.25) 45%, rgba(255,241,205,0) 70%); border-radius:50%; }   /* 緑の玉なども、緑の地の上で見えるように、うしろを明るく */
   .listhead.ph { display:flex; align-items:center; gap:6px; }
-  .listhead .pgico { width:22px; height:22px; }
-  .total .pgico { display:inline-block; width:20px; height:20px; vertical-align:-4px; }
+  .listhead .pgico { width:28px; height:28px; }
+  .total .pgico { display:inline-block; width:24px; height:24px; vertical-align:-6px; }
   .monthnav { display:flex; align-items:center; justify-content:space-between; padding:8px; margin-bottom:16px; }
   .monthnav button { border:none; background:none; min-width:48px; min-height:44px; padding:0; border-radius:12px; color:#334155; cursor:pointer; font-size:26px; line-height:1; font-family:inherit; }
   .monthnav button:hover { background:#f1f5f9; }
@@ -535,8 +536,7 @@
   /* ジュムア（金曜日の TOP） */
   .jmcard { margin:0 0 14px; padding:14px 16px; background:linear-gradient(160deg,#126a4b 0%,#0b4d33 55%,#063521 100%); color:#fff; border:1px solid #d4af37; border-radius:16px; }
   .jmtitle { display:flex; align-items:center; gap:8px; font-size:17px; font-weight:800; color:#f6e3a6; line-height:1.4; }
-  .jmtitle .pgico { width:26px; height:26px; }
-  .jmtitle .pgico * { stroke:#ecc865; stroke:url(#gGoldL) #ecc865; }
+  .jmtitle .pgico { width:30px; height:30px; }
   .jmrow { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; margin-top:8px; font-size:15px; }
   .jmrow b { font-size:24px; }
   .jmrow small { font-size:13px; opacity:.9; }
@@ -578,7 +578,6 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); 
 </script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="gGoldL" gradientUnits="userSpaceOnUse" x1="6" y1="4" x2="42" y2="44"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#ecc865"/><stop offset="1" stop-color="#c39130"/></linearGradient><linearGradient id="gGoldD" gradientUnits="userSpaceOnUse" x1="6" y1="4" x2="42" y2="44"><stop offset="0" stop-color="#d6ad4b"/><stop offset=".5" stop-color="#ad7f22"/><stop offset="1" stop-color="#7c5711"/></linearGradient></defs></svg>
 <div id="app"></div>
 
 <script>
@@ -2078,15 +2077,10 @@ function groupOf(k){ for(var g in TAB_GROUPS){ var a = TAB_GROUPS[g]; for(var i=
 function menuText(key, tkey){ if(key==="pray") return (MENUL[lang] || MENUL.en).islam || MENUL.en.islam; if(key==="japan") return (STUL[lang] || STUL.en).tab || STUL.en.tab; return t(tkey); }
 // まとまりの中の、ページの名前（切りかえのボタンに出す）
 function pageText(key, tkey){ if(key==="tasbih") return tsl("tab"); if(key==="hcal") return hcl("tab"); if(key==="ingr") return igl("tab"); if(key==="halal") return igl("shops"); if(key==="qibla") return qbl("tab"); if(key==="salah") return (QURL[lang] || QURL.en).salah || QURL.en.salah; if(key==="quran") return (QURL[lang] || QURL.en).tab || QURL.en.tab; if(key==="study") return (STUL[lang] || STUL.en).guide || STUL.en.guide; if(key==="apply") return (APPL[lang] || APPL.en).tab || APPL.en.tab; return t(tkey); }
-// 「イスラム生活」の3つのページの絵（金の線。SVG）。お祈り＝礼拝の敷物（ミフラーブの形）、モスク＝丸屋根と2本の塔と月、コーラン＝書見台の上の本と星
-var PAGE_ICO = {
-  tasbih: '<path d="M25.5 7.7a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0"/><path d="M31.8 13.0a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0"/><path d="M33.2 21.1a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0"/><path d="M29.1 28.2a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0"/><path d="M21.4 31.0a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0"/><path d="M13.7 28.2a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0"/><path d="M9.6 21.1a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0"/><path d="M11.0 13.0a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0"/><path d="M17.3 7.7a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0"/><path d="M24 31v5"/><path d="M20.5 44L24 36L27.5 44Z"/>',   // 数珠（9つの玉と、ふさ）
-  hcal: '<path d="M9 12h30v28H9z"/><path d="M9 19h30"/><path d="M17 8v7M31 8v7"/><path d="M26.5 24.2a7 7 0 1 0 0 11.6a5.8 5.8 0 1 1 0-11.6z"/><path d="M32 27.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/>',   // 暦（月と星）
-  qibla: '<path d="M8 15L24 8L40 15V35L24 42L8 35Z"/><path d="M8 15L24 22L40 15"/><path d="M24 22V42"/><path d="M8 21L24 28L40 21"/><path d="M29.5 26v10.5l5-2.2V24z"/>',   // カアバ（立方体・金の帯・扉）
-  salah: '<path d="M12 6h24v36H12z"/><path d="M15 6V3M19 6V3M23 6V3M27 6V3M31 6V3M35 6V3M15 45v-3M19 45v-3M23 45v-3M27 45v-3M31 45v-3M35 45v-3"/><path d="M17 37V22Q17 15.5 24 12Q31 15.5 31 22V37Z"/><path d="M24 24.5l2 2-2 2-2-2z"/><path d="M16 40h16"/>',
-  mosque: '<path d="M5 43H43"/><path d="M15 43V28H33V43"/><path d="M15.5 28C14.5 21.5 18.5 17.5 24 14.5C29.5 17.5 33.5 21.5 32.5 28"/><path d="M24 14.5V10.5"/><path d="M25.8 5.2a2.8 2.8 0 1 0 0 4.8a2.2 2.2 0 1 1 0-4.8z"/><path d="M7.5 43V20H11.5V43M7.5 20L9.5 13.5L11.5 20M6.5 26H12.5"/><path d="M36.5 43V20H40.5V43M36.5 20L38.5 13.5L40.5 20M35.5 26H41.5"/><path d="M21 43V37.5Q24 33 27 37.5V43"/>',
-  quran: '<path d="M24 4.5l1.2 2.6 2.6 1.2-2.6 1.2L24 12.1l-1.2-2.6-2.6-1.2 2.6-1.2z"/><path d="M24 17C20 14 13 14 7.5 16V32C13 30 20 30 24 33Z"/><path d="M24 17C28 14 35 14 40.5 16V32C35 30 28 30 24 33Z"/><path d="M11.5 20.5C14.5 19.5 18 19.5 21 21M11.5 24.5C14.5 23.5 18 23.5 21 25M36.5 20.5C33.5 19.5 30 19.5 27 21M36.5 24.5C33.5 23.5 30 23.5 27 25"/><path d="M13 44L31 33.5M35 44L17 33.5"/><path d="M11 44h5M32 44h5"/>'
-};
+// 「イスラム生活」の6つのページの絵（/ico/<名前>.webp。192×192、背景は透明。2026-12-17 に、金の線の絵から、持ち主が用意した本物らしい絵に変えた）
+// お祈り＝赤と金の礼拝の敷物、モスク＝緑の丸屋根と白い塔、コーラン＝書見台の上の開いた聖典、キブラ＝カアバ（金の帯と扉）、
+// タスビーフ＝緑の玉と金の飾りと房、イスラム暦＝三日月の暦。絵を差しかえたら、PAGE_ICO_VER を1つ上げる（古い絵が残らないように）
+var PAGE_ICO = { salah:1, mosque:1, quran:1, qibla:1, tasbih:1, hcal:1 }, PAGE_ICO_VER = 1;
 // 4つ並びのボタン（イスラム生活）で、名前の1語がボタンの幅に入らないときは、その名前だけ字を小さくする（14px → 10px まで）
 function barFit(){
   const a = document.querySelectorAll(".carbar.four .pgname, .carbar.six .pgname");
@@ -2094,7 +2088,7 @@ function barFit(){
     while(el.scrollWidth > el.clientWidth + 0.5 && fs > 10){ fs -= 0.5; el.style.fontSize = fs + "px"; } }
 }
 window.addEventListener("resize", function(){ barFit(); });
-function pageIco(k){ return PAGE_ICO[k] ? '<svg class="pgico" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'+PAGE_ICO[k]+'</svg>' : ""; }
+function pageIco(k){ return PAGE_ICO[k] ? '<img class="pgico" src="/ico/'+k+'.webp?v='+PAGE_ICO_VER+'" alt="" aria-hidden="true" draggable="false">' : ""; }
 // まとまりの中のページを切りかえるボタン（まとまりの外のページでは、出さない）
 function groupBarHtml(){
   var g = groupOf(ui.tab); if(!g) return "";
