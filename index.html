@@ -82,8 +82,6 @@
   .carbar { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:6px; margin-bottom:16px; }
   .cartab { min-width:0; min-height:46px; border:none; background:#f1f5f9; border-radius:10px; padding:8px 4px; font-size:14px; font-weight:600; line-height:1.3; color:#334155; cursor:pointer; font-family:inherit; overflow-wrap:anywhere; }
   .cartab.on { background:#0b4d33; color:#fff; }
-  .carbar.four:not(.ico3) .cartab { font-size:13px; padding:8px 2px; word-break:keep-all; overflow-wrap:anywhere; }   /* 日本留学の4つ（学校・留学紹介・求人・住まい）。文字が4つに入るように、少し小さく。日本語の言葉は途中で折らない（長い英語の言葉だけ、入らなければ折る） */
-  @media (max-width:340px){ .carbar.four:not(.ico3) .cartab { font-size:12px; } }
   .carbar.two { grid-template-columns:repeat(2,1fr); }
   .carbar.four { grid-template-columns:repeat(4,minmax(0,1fr)); }
   .carbar.ico3.four { gap:6px; padding:8px 6px; }
@@ -2161,14 +2159,14 @@ function render(){
 // メニューに出すのは、TAB_DEFS の8つ。「イスラム生活」（前の名前は「お祈り・モスク」）・「経費」・「自動車」・「日本留学」は、いくつかのページをまとめた入口（TAB_GROUPS）。
 // 「経費」（money）の中は、3つのページ: 経費（expense）・仕入れ（purchase）・見積（estimate）。前は「自動車」の中にあった。車の仕事でない人も、使える。
 // 「日本留学」（japan。前の名前は「留学・学校」）の中は、2つのページ: 学校の案内（study）と、留学紹介（apply。前の名前は「留学生の応募」。前は、メニューの8つ目だった）。
-var TAB_DEFS = [["pray","tabPray"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["money","tabExpense"],["car","tabCar"],["advisors","tabAdvisors"],["japan","tabJapan"]];
+var TAB_DEFS = [["pray","tabPray"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["money","tabExpense"],["car","tabCar"],["advisors","tabAdvisors"],["japan","tabJapan"],["jobs","tabJobs"],["rent","tabRent"]];
 function tabDefs(){ return TAB_DEFS; }
 var TAB_GROUPS = {
   pray: [["salah","prayerTitle"],["mosque","tabMosque"],["quran","tabQuran"],["qibla","tabQibla"],["tasbih","tabTasbih"],["hcal","tabHcal"]],   // タスビーフ・イスラム暦（2026-12-17 に足した）
   halal: [["halal","tabHalal"],["ingr","tabIngr"]],   // ハラールの店: お店（地図・みんなの店）と、原材料の言葉（2026-12-17 に足した）   // キブラ（メッカの方角。2026-12-16 に足した）   // お祈り（お祈りの時間・場所・ラマダン）・モスク（Google マップと、利用者が足したモスク）・コーラン（114章の一覧。押すと Quran.com）
   money: [["expense","tabExpense"],["purchase","tabPurchase"],["estimate","tabEstimate"]],
   car:  [["rikuun","tabRikuun"],["parts","tabParts"]],
-  japan: [["study","tabStudy"],["apply","tabApply"],["jobs","tabJobs"],["rent","tabRent"]]
+  japan: [["study","tabStudy"],["apply","tabApply"]]
 };
 // islam: メニューの1つ目（お祈りの時間・モスク・ラマダンのページ）の名前。前の名前は「お祈り・モスク」
 var MENUL = { ja:{ menu:"メニュー", car:"自動車", support:"サポートメニュー", islam:"イスラム生活" }, en:{ menu:"Menu", car:"Cars", support:"Support menu", islam:"Islamic Life" }, ar:{ menu:"القائمة", car:"السيارات", support:"قائمة الدعم", islam:"الحياة الإسلامية" }, ur:{ menu:"مینو", car:"گاڑیاں", support:"سپورٹ مینو", islam:"اسلامی زندگی" } };
@@ -2180,7 +2178,7 @@ var HOME_TAB = "prayer", PRAY_TAB = "salah";
 // 説明は、もう ある言葉を つないで作る（新しい翻訳を、ふやさないため）。
 // 8つの絵は /ico/m-<名前>.webp（168×168、まわりは透明）。2026-12-17 に、絵文字から変えた。絵を差しかえたら、SUP_ICO_VER を1つ上げる
 // イスラム生活＝金の丸屋根のモスク、ハラールの店＝料理の皿、マーケット＝スマホどうしの売り買いと握手、予定＝三日月の暦、経費＝電卓と円の伝票と金貨、自動車＝白い車、法人・税務・ビザ＝書類とかばん、日本留学＝角帽と本（マーケットと経費は 2026-12-17 に差しかえ。SUP_ICO_VER = 2）
-var SUP_ICO = { pray:1, halal:1, market:1, schedule:1, money:1, car:1, advisors:1, japan:1 }, SUP_ICO_VER = 2;
+var SUP_ICO = { pray:1, halal:1, market:1, schedule:1, money:1, car:1, advisors:1, japan:1, jobs:1, rent:1 }, SUP_ICO_VER = 2;
 function supIco(k){ return SUP_ICO[k] ? '<img class="supimg" src="/ico/m-'+k+'.webp?v='+SUP_ICO_VER+'" alt="" draggable="false">' : ""; }
 // ひとことを、ことばごとに、まとめる（「コ／ーラン」のように、ことばの途中で行が変わらないように）
 function supSubHtml(sub){ var sep = (lang==="ja") ? "・" : " · "; return sub.split(sep).map(function(x){ return '<span class="nw">'+esc(x)+'</span>'; }).join(esc(sep)); }
@@ -2194,6 +2192,7 @@ function supSub(key){
   else if(key==="car" || key==="money") a = TAB_GROUPS[key].map(function(x){ return t(x[1]); });   // 中のページの名前
   else if(key==="advisors") a = [(w(ADVL, "kind") || {}).other || ""];
   else if(key==="japan") a = [w(STUL, "guide"), w(APPL, "tab")];   // 中の2つのページの名前
+  else if(key==="jobs" || key==="rent") a = [t(key==="jobs" ? "curSubJobs" : "curSubRent")];
   return a.filter(function(x){ return !!x; }).join(sep);
 }
 // TOP のメニュー: ボタン（言語ボタンの左）と、押すと下に開く一覧。開け閉めは、ほかのページの「メニュー」と同じ（toggleMenu）。
@@ -2498,15 +2497,15 @@ function quranHtml(){
 // 運営が確かめた内容だけを載せる。中身は、下の CURATED に入れる（データベースは使わない。直すときは、運営が中身を伝え、このファイルを直して公開する）。
 // 文字は、入れたとおりに出す（翻訳しない）。アドレスは https:// で始まるものだけ。電話は、数字だけを使う。
 // events（イスラムイベント。「モスク」のページの下に出る）: { title, when, place, note, url, tel }
-// jobs（ムスリムフレンドリー求人。「日本留学」のまとまりの中）: { title, company, place, work, perks, url, tel, checked }
-// rent（外国人歓迎の賃貸物件。同じく「日本留学」のまとまりの中）: { title, place, rent, note, perks, url, tel, checked }
+// jobs（ムスリムフレンドリー求人。メニューの1つ）: { title, company, place, work, perks, url, tel, checked }
+// rent（外国人歓迎の賃貸物件。同じくメニューの1つ）: { title, place, rent, note, perks, url, tel, checked }
 // perks（印。CUR_PERKS にあるものだけ出す）: prayer=礼拝の休憩 / hijab=ヒジャブ着用OK / ramadan=ラマダンへの配慮 / foreign=外国人歓迎 / muslim=ムスリムの生活に理解
 // checked: 運営が確かめた年月（例 "2027-01"）。入れると、「運営が確かめた」の行を出す。
 var CURATED = { events: [], jobs: [], rent: [] };
 var CUR_PERKS = ["prayer","hijab","ramadan","foreign","muslim"];
 // 言葉（ほかの言語は、英語のまま出る。t() が英語に戻す）
 var CUR_L = {
-  ja:{ tabJobs:"求人", tabRent:"住まい（賃貸）", curEventsTitle:"イスラムイベント", curTitleJobs:"求人", curTitleRent:"住まい（賃貸）",
+  ja:{ tabJobs:"求人", tabRent:"賃貸物件", curSubJobs:"礼拝・ヒジャブ・ラマダンに配慮", curSubRent:"外国人歓迎・ムスリムに理解あり", curEventsTitle:"イスラムイベント", curTitleJobs:"求人", curTitleRent:"賃貸物件",
     curLeadEvents:"ラマダン・イード・交流会・モスクのイベントです。運営が確かめた情報だけを載せています。",
     curLeadJobs:"礼拝の休憩・ヒジャブ・ラマダンへの配慮がある会社の求人です。運営が確かめた会社だけを載せています。",
     curLeadRent:"ムスリムの生活習慣に理解がある会社・外国人歓迎の物件です。運営が確かめた会社・物件だけを載せています。",
@@ -2516,7 +2515,7 @@ var CUR_L = {
     curRentNote:"契約の条件は、会社と直接、お話しください。",
     curChecked:"運営が確かめた：{x}", curMore:"くわしく見る", curCall:"電話する",
     curPerk_prayer:"礼拝の休憩", curPerk_hijab:"ヒジャブ着用OK", curPerk_ramadan:"ラマダンへの配慮", curPerk_foreign:"外国人歓迎", curPerk_muslim:"ムスリムの生活に理解" },
-  en:{ tabJobs:"Jobs", tabRent:"Housing (rent)", curEventsTitle:"Islamic events", curTitleJobs:"Jobs", curTitleRent:"Housing (rent)",
+  en:{ tabJobs:"Jobs", tabRent:"Rentals", curSubJobs:"Prayer · Hijab · Ramadan", curSubRent:"Foreigners welcome · Muslim-friendly", curEventsTitle:"Islamic events", curTitleJobs:"Jobs", curTitleRent:"Rentals",
     curLeadEvents:"Ramadan, Eid, meet-ups and mosque events. Only information the operator has checked is listed.",
     curLeadJobs:"Jobs at companies that allow prayer breaks, hijab, and consideration for Ramadan. Only companies the operator has checked are listed.",
     curLeadRent:"Rentals from companies that understand Muslim lifestyles and welcome foreign residents. Only companies and properties the operator has checked are listed.",
@@ -2526,7 +2525,7 @@ var CUR_L = {
     curRentNote:"Please discuss the contract terms directly with the company.",
     curChecked:"Checked by the operator: {x}", curMore:"More details", curCall:"Call",
     curPerk_prayer:"Prayer break", curPerk_hijab:"Hijab OK", curPerk_ramadan:"Ramadan considered", curPerk_foreign:"Welcome to foreigners", curPerk_muslim:"Understands Muslim life" },
-  ar:{ tabJobs:"وظائف", tabRent:"السكن (الإيجار)", curEventsTitle:"الفعاليات الإسلامية", curTitleJobs:"وظائف", curTitleRent:"السكن (الإيجار)",
+  ar:{ tabJobs:"وظائف", tabRent:"الإيجارات", curSubJobs:"صلاة · حجاب · رمضان", curSubRent:"ترحيب بالأجانب · مراعاة المسلمين", curEventsTitle:"الفعاليات الإسلامية", curTitleJobs:"وظائف", curTitleRent:"الإيجارات",
     curLeadEvents:"فعاليات رمضان والعيد واللقاءات وفعاليات المسجد. تُعرض فقط المعلومات التي تحققت منها الإدارة.",
     curLeadJobs:"وظائف في شركات تسمح باستراحة الصلاة والحجاب ومراعاة رمضان. تُعرض فقط الشركات التي تحققت منها الإدارة.",
     curLeadRent:"عروض سكن من شركات تتفهم نمط الحياة الإسلامي وترحب بالأجانب. تُعرض فقط الشركات والعقارات التي تحققت منها الإدارة.",
@@ -2536,7 +2535,7 @@ var CUR_L = {
     curRentNote:"يرجى مناقشة شروط العقد مع الشركة مباشرة.",
     curChecked:"تحققت منه الإدارة: {x}", curMore:"التفاصيل", curCall:"اتصال",
     curPerk_prayer:"استراحة للصلاة", curPerk_hijab:"الحجاب مسموح", curPerk_ramadan:"مراعاة رمضان", curPerk_foreign:"يرحب بالأجانب", curPerk_muslim:"يتفهم الحياة الإسلامية" },
-  ur:{ tabJobs:"ملازمتیں", tabRent:"رہائش (کرایہ)", curEventsTitle:"اسلامی تقریبات", curTitleJobs:"ملازمتیں", curTitleRent:"رہائش (کرایہ)",
+  ur:{ tabJobs:"ملازمتیں", tabRent:"کرایہ کی جائیدادیں", curSubJobs:"نماز · حجاب · رمضان", curSubRent:"غیر ملکیوں کا خیرمقدم · مسلم دوست", curEventsTitle:"اسلامی تقریبات", curTitleJobs:"ملازمتیں", curTitleRent:"کرایہ کی جائیدادیں",
     curLeadEvents:"رمضان، عید، ملاقاتوں اور مسجد کی تقریبات۔ صرف وہ معلومات دکھائی جاتی ہیں جو آپریٹر نے چیک کی ہوں۔",
     curLeadJobs:"ایسی کمپنیوں کی ملازمتیں جو نماز کا وقفہ، حجاب اور رمضان کا خیال رکھتی ہیں۔ صرف وہ کمپنیاں دکھائی جاتی ہیں جو آپریٹر نے چیک کی ہوں۔",
     curLeadRent:"ایسی کمپنیوں کی رہائش جو مسلمانوں کے طرزِ زندگی کو سمجھتی ہیں اور غیر ملکیوں کا خیرمقدم کرتی ہیں۔ صرف وہ کمپنیاں اور جائیدادیں دکھائی جاتی ہیں جو آپریٹر نے چیک کی ہوں۔",
