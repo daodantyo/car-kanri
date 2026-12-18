@@ -1715,11 +1715,12 @@ function guestBack(){
   render(); try { window.scrollTo(0, 0); } catch(e){}
 }
 function guestLinkHtml(){ return '<div class="loginlinks"><a class="loginlink" id="guest_back" href="javascript:void(0)" onclick="guestBack()">🏠 '+esc(gsl("noLogin"))+'</a></div>'; }
-function bottomBarHtml(){
+// noLogin: 鍵の枠（ログイン・新しく登録のボタンつき）が、同じ画面に出ているとき。ログインのボタンは、二つ並べない
+function bottomBarHtml(noLogin){
   if(isGuest){   // ゲスト: バックアップ・アカウント・ログアウトの代わりに、「ログイン・新規登録」1つ
     return '<div class="bottombar">'
       + (ui.tab!==HOME_TAB ? '<button type="button" class="hometop" onclick="goHome()">'+esc((HOMEL[lang]||HOMEL.en).l)+'</button>' : '')
-      + '<button type="button" class="logoutbtn guestlogin" id="guest_login" onclick="openLogin()">'+esc(gsl("loginSignup"))+'</button>'
+      + (noLogin ? '' : '<button type="button" class="logoutbtn guestlogin" id="guest_login" onclick="openLogin()">'+esc(gsl("loginSignup"))+'</button>')
       + loginPrivacyHtml()   // プライバシーポリシー（ログインの画面と同じリンク）
       + '<div class="wxcredit"><span>'+esc((WXL[lang]||WXL.en).credit)+'</span></div>'
       + '</div>';
@@ -2054,7 +2055,7 @@ function render(){
     html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; wkFit(); barFit(); memoFit(); setupPrayerTimer(); return;
   }
   // ゲスト: ログインが要るページは、鍵の枠だけ（記録の一覧・月の切りかえ・追加のボタンは、出さない）
-  if(guestLocked(ui.tab)){ html += guestPageLockHtml(ui.tab) + bottomBarHtml() + '</div>'; document.getElementById("app").innerHTML = html; barFit(); return; }
+  if(guestLocked(ui.tab)){ html += guestPageLockHtml(ui.tab) + bottomBarHtml(true) + '</div>'; document.getElementById("app").innerHTML = html; barFit(); return; }
 
   if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="study" && ui.tab!=="apply" && ui.tab!=="salah" && ui.tab!=="mosque" && ui.tab!=="halal" && ui.tab!=="quran" && ui.tab!=="qibla" && ui.tab!=="tasbih" && ui.tab!=="hcal" && ui.tab!=="ingr"){
     html += '<div class="card monthnav">'
