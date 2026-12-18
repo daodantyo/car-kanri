@@ -30,6 +30,9 @@
   .infobar .wkd .hi { font-size:13px; font-weight:700; }
   .infobar .wkd .lo { font-size:12px; color:#cbd5e1; }
   .infobar .wkd.fri .wd { color:#fde68a; }
+  .infobar .wkd .wkex { margin-top:5px; border-top:1px solid rgba(255,255,255,.18); padding-top:4px; font-size:10px; color:#e2e8f0; line-height:1.35; }
+  .infobar .wkd .wkex div { white-space:nowrap; overflow:hidden; }
+  @media (max-width:340px){ .infobar .wkd .wkex { font-size:9px; } }
   .wxcredit { flex-basis:100%; text-align:center; font-size:12px; margin-top:2px; }
   .wxcredit span { display:inline-block; background:rgba(255,255,255,.78); color:#475569; border-radius:999px; padding:2px 10px; }
   .card { background:#fff; border-radius:16px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
@@ -1956,12 +1959,28 @@ function wxWeek(){
     if(!Array.isArray(e) || typeof e[0]!=="number" || typeof e[1]!=="number" || !isFinite(e[1])) return;
     const loc = new Date((e[0] + tz*3600)*1000);
     const key = wkKey(loc.getUTCFullYear(), loc.getUTCMonth()+1, loc.getUTCDate()), hr = loc.getUTCHours() + loc.getUTCMinutes()/60;
-    const g = by[key] || (by[key] = { hi:-Infinity, lo:Infinity, k:null, sd:99 });
+    const g = by[key] || (by[key] = { hi:-Infinity, lo:Infinity, k:null, sd:99, wn:0, wc:0, hn:0, hc:0, rn:0, rc:0 });
     if(e[1] > g.hi) g.hi = e[1]; if(e[1] < g.lo) g.lo = e[1];
     const k = wxKind(e[2]); if(k && Math.abs(hr-9) < g.sd){ g.sd = Math.abs(hr-9); g.k = k; }
+    // 風・湿度・雨の量（古いお返事には、ないことがある。ないものは、数えない）
+    if(typeof e[3]==="number" && isFinite(e[3])){ g.wn += e[3]; g.wc++; }
+    if(typeof e[4]==="number" && isFinite(e[4])){ g.hn += e[4]; g.hc++; }
+    if(typeof e[5]==="number" && isFinite(e[5])){ g.rn += e[5]; g.rc++; }
   });
-  out.forEach(function(x){ const g = by[x.key]; if(g && isFinite(g.hi)){ x.hi = Math.round(g.hi); x.lo = Math.round(g.lo); x.k = g.k; } });
+  out.forEach(function(x){ const g = by[x.key]; if(g && isFinite(g.hi)){ x.hi = Math.round(g.hi); x.lo = Math.round(g.lo); x.k = g.k;
+    if(g.wc) x.wind = Math.round(g.wn/g.wc*10)/10;     // 風（m/s）: その日の平均
+    if(g.hc) x.hum = Math.round(g.hn/g.hc);            // 湿度（%）: その日の平均
+    if(g.rc) x.rain = Math.round(g.rn*10)/10; } });    // 雨の量（mm）: その日の合計
   return out;
+}
+// 日の下の、風・雨の量・湿度（あるものだけ）
+function wxExtraHtml(x){
+  const a = [];
+  // 日の幅（320px の画面で約44px）に入るように、整数にする。1mm より少ない雨だけ、小数1けた
+  if(typeof x.wind==="number") a.push("<div>💨"+Math.round(x.wind)+"m/s</div>");
+  if(typeof x.rain==="number") a.push("<div>☔"+(x.rain>0 && x.rain<1 ? x.rain.toFixed(1) : Math.round(x.rain))+"mm</div>");
+  if(typeof x.hum==="number") a.push("<div>💧"+x.hum+"%</div>");
+  return a.length ? '<div class="wkex" dir="ltr" aria-hidden="true">'+a.join("")+'</div>' : "";
 }
 function weekRowHtml(){
   const wl = WXL[lang] || WXL.en, u = (lang==="ja") ? "℃" : "°C";
@@ -1973,7 +1992,7 @@ function weekRowHtml(){
     const aria = day + (has && x.k ? " "+wl[x.k.k] : "") + (has ? " "+x.hi+u+" / "+x.lo+u : "");
     h += '<div class="wkd'+(i===0?" today":"")+(x.dt.getDay()===5?" fri":"")+'" role="listitem" aria-label="'+esc(aria)+'" data-d="'+x.key+'">'
       + '<div class="wd" aria-hidden="true">'+esc(wd)+'</div><div class="dt" dir="ltr" aria-hidden="true">'+md+'</div>'
-      + (has ? '<div class="we" aria-hidden="true">'+(x.k ? x.k.e : "")+'</div><div class="hi" dir="ltr" aria-hidden="true">'+x.hi+'°</div><div class="lo" dir="ltr" aria-hidden="true">'+x.lo+'°</div>' : '')
+      + (has ? '<div class="we" aria-hidden="true">'+(x.k ? x.k.e : "")+'</div><div class="hi" dir="ltr" aria-hidden="true">'+x.hi+'°</div><div class="lo" dir="ltr" aria-hidden="true">'+x.lo+'°</div>'+wxExtraHtml(x) : '')
       + '</div>';
   });
   return h + '</div>';

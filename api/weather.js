@@ -45,10 +45,18 @@ async function one(lat, lon) {
       // h: いまの天気（前と同じ形）。次の1時間の天気がある点だけ、先の30時間ぶん
       const code = d.next_1_hours && d.next_1_hours.summary && d.next_1_hours.summary.symbol_code;
       if (typeof code === "string" && h.length < HOURS) h.push([tt, tp, code.slice(0, 40)]);
-      // d: 1週間の天気。気温と、次の12時間（なければ6時間）の天気
+      // d: 1週間の天気。気温と、次の12時間（なければ6時間）の天気。あわせて、風（m/s）・湿度（%）と、
+      // この点が受け持つ時間の雨の量（mm）。1時間ごとの点は1時間ぶん、6時間ごとの点は6時間ぶん。
       const c12 = (d.next_12_hours && d.next_12_hours.summary && d.next_12_hours.summary.symbol_code)
         || (d.next_6_hours && d.next_6_hours.summary && d.next_6_hours.summary.symbol_code) || "";
-      if (pts.length < POINTS) pts.push([tt, tp, typeof c12 === "string" ? c12.slice(0, 40) : ""]);
+      const inst = (d.instant && d.instant.details) || {};
+      const wind = typeof inst.wind_speed === "number" ? Math.round(inst.wind_speed * 10) / 10 : null;
+      const hum = typeof inst.relative_humidity === "number" ? Math.round(inst.relative_humidity) : null;
+      const p1 = d.next_1_hours && d.next_1_hours.details, p6 = d.next_6_hours && d.next_6_hours.details;
+      const rainRaw = (p1 && typeof p1.precipitation_amount === "number") ? p1.precipitation_amount
+        : ((p6 && typeof p6.precipitation_amount === "number") ? p6.precipitation_amount : null);
+      const rain = rainRaw === null ? null : Math.round(rainRaw * 10) / 10;
+      if (pts.length < POINTS) pts.push([tt, tp, typeof c12 === "string" ? c12.slice(0, 40) : "", wind, hum, rain]);
     }
     return (h.length || pts.length) ? { lat: lat, lon: lon, h: h, d: pts } : null;
   } catch (_) {
