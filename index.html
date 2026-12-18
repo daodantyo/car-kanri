@@ -363,6 +363,10 @@
   .advcard .advsub { font-size:13px; color:#475569; line-height:1.5; overflow-wrap:anywhere; }
   .advcard .advbtn { display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:10px; text-decoration:none; border-radius:12px; padding:12px; font-size:15px; font-weight:700; min-height:48px; overflow-wrap:anywhere; }
   .advcard .advbtn.tel { background:#0b4d33; color:#fff; }
+  .currow { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .advcard .advbtn.curdel { background:#fff; color:#b91c1c; border:1px solid #fca5a5; }
+  .curbar { margin:0 0 12px; }
+  .curbar .submit { width:100%; }
   .advcard .advbtn.sub { background:#eff6ff; color:#1d4ed8; }
   .advcard button.advbtn { width:100%; border:none; font-family:inherit; cursor:pointer; }
   .advcard .advbtn.apply { background:#0f766e; color:#fff; }
@@ -2298,7 +2302,7 @@ function setTab(t2, exact){
   // まとまり（「イスラム生活」「自動車」）を選んだら、その中で前に見ていたページ（なければ、最初のページ）を開く
   if(TAB_GROUPS[t2] && !exact){ var g0 = t2, last = ui.lastIn ? ui.lastIn[g0] : ""; t2 = (groupOf(last)===g0) ? last : TAB_GROUPS[g0][0][0]; }
   var g1 = groupOf(t2); if(g1){ ui.lastIn = ui.lastIn || {}; ui.lastIn[g1] = t2; }
-  ui.tab=t2; ui.menuOpen=false; render(); if(t2==="market"){ loadMarket().then(function(){ if(ui.tab==="market") render(); }); } if(t2==="mosque"){ openMosqueTab(); } if(t2==="halal"){ openHalalTab(); } if(t2==="advisors"){ openProsTab(); } if(t2==="quran"){ openQuranTab(); } if(t2==="apply"){ openApplyTab(); } }
+  ui.tab=t2; ui.menuOpen=false; render(); if(t2==="market"){ loadMarket().then(function(){ if(ui.tab==="market") render(); }); } if(t2==="mosque"){ openMosqueTab(); } if(t2==="halal"){ openHalalTab(); } if(t2==="advisors"){ openProsTab(); } if(t2==="jobs" || t2==="rent"){ curOpen(); } if(t2==="quran"){ openQuranTab(); } if(t2==="apply"){ openApplyTab(); } }
 
 // ====== 法人・税務・ビザ（相談できる専門家。無料の紹介） ======
 // - ADVISORS（下の表）は、運営が入れる先生。連絡先は、ここ（アプリの中）に書く。載せるのは、本人が「載せてよい」と言った先生だけ。
@@ -2494,7 +2498,9 @@ function quranHtml(){
   return h;
 }
 // ====== 地域・生活の一覧（イスラムイベント・求人・住まい）======
-// 運営が確かめた内容だけを載せる。中身は、下の CURATED に入れる（データベースは使わない。直すときは、運営が中身を伝え、このファイルを直して公開する）。
+// 運営が確かめた内容だけを載せる。2つの入口がある:
+//   1. 下の CURATED に、運営が中身を入れて、このファイルを直して公開する（events は、この入口だけ）。
+//   2. ログインした人が投稿して、運営（管理者）が「出す」と押す（jobs・rent。api/curated.js）。出ているものは、/api/curated から読む。投稿は、「出す」を押すまで、外には出ない。
 // 文字は、入れたとおりに出す（翻訳しない）。アドレスは https:// で始まるものだけ。電話は、数字だけを使う。
 // events（イスラムイベント。「モスク」のページの下に出る）: { title, when, place, note, url, tel }
 // jobs（ムスリムフレンドリー求人。メニューの1つ）: { title, company, place, work, perks, url, tel, checked }
@@ -2547,6 +2553,72 @@ var CUR_L = {
     curPerk_prayer:"نماز کا وقفہ", curPerk_hijab:"حجاب کی اجازت", curPerk_ramadan:"رمضان کا خیال", curPerk_foreign:"غیر ملکیوں کو خوش آمدید", curPerk_muslim:"مسلم طرزِ زندگی کی سمجھ" }
 };
 Object.keys(CUR_L).forEach(function(k){ if(L[k]) Object.assign(L[k], CUR_L[k]); });
+// 投稿（求人・賃貸物件）の画面の言葉。ほかの言語は、英語のまま出る（t() が英語に戻す）
+var CUR_L2 = {
+  ja:{ curInputJobs:"＋ 求人を入れる", curInputRent:"＋ 賃貸物件を入れる", curNeedLogin:"求人・賃貸物件を入れるには、ログインしてください。",
+    curFormJobs:"求人を入れる", curFormRent:"賃貸物件を入れる", curFTitleJobs:"仕事の名前", curFTitleRent:"物件の名前", curFCompany:"会社の名前",
+    curFPlace:"場所（市・区まで）", curFWork:"仕事の内容", curFRent:"家賃（例: 月6万円から）", curFNote:"ひとこと",
+    curFPerks:"配慮（あてはまるものに、チェック）", curFTel:"電話番号（数字だけでも、ハイフンつきでも）", curFUrl:"ホームページ（https:// で始まるアドレス）",
+    curFHint:"電話かホームページの、どちらか一つは必ず入れてください。", curFMsg:"運営へのひとこと（出しません。確かめるときに、使います）",
+    curFAgree:"書いた内容は、本当です。出す前に、運営が確かめます。", curFSend:"送る",
+    curAlFields:"書いていないところがあります。（＊の欄は、必ず入れてください。文字の数も、見てください）",
+    curAlUrl:"ホームページは、https:// で始まるアドレスで入れてください。", curAlTel:"電話番号は、数字で、8けたから15けたで入れてください。",
+    curAlContact:"電話かホームページを、入れてください。", curAlAgree:"「書いた内容は、本当です」に、チェックを入れてください。",
+    curAlLogin:"ログインしてから、もう一度送ってください。", curSent:"送りました。運営が確かめてから、出ます。",
+    curSendFail:"うまく送れませんでした。少し待ってから、もう一度ためしてください。",
+    curFull:"確かめ待ちの投稿が、いっぱいです。確かめが終わってから、送ってください。", curWait:"少し待ってから、もう一度送ってください。",
+    curMineTitle:"あなたの投稿（運営が確かめ中）", curMineNote:"まだ出ていません。運営が確かめたら、出ます。", curWithdraw:"取り消す",
+    curWithdrawAsk:"この投稿を取り消しますか？", curAdmTitle:"確かめ待ち（管理者だけに見えます）", curAdmNone:"確かめ待ちは、ありません。",
+    curApprove:"出す", curReject:"消す", curAdmMsg:"運営へのひとこと（出ません）", curRemoveApproved:"取り下げる",
+    curRemoveAsk:"この求人（物件）を、出すのをやめますか？", curLoadFail:"読めませんでした。少し待ってから、開き直してください。", curMoreList:"もっと見る" },
+  en:{ curInputJobs:"+ Post a job", curInputRent:"+ Post a rental", curNeedLogin:"Please log in to post a job or rental.",
+    curFormJobs:"Post a job", curFormRent:"Post a rental", curFTitleJobs:"Job title", curFTitleRent:"Property name", curFCompany:"Company name",
+    curFPlace:"Place (city / ward)", curFWork:"Work details", curFRent:"Rent (e.g. from ¥60,000 a month)", curFNote:"Note",
+    curFPerks:"Considerations (tick what applies)", curFTel:"Phone (digits; hyphens are fine)", curFUrl:"Website (starts with https://)",
+    curFHint:"Please enter either a phone number or a website.", curFMsg:"Note to the operator (not shown; used when checking)",
+    curFAgree:"What I wrote is true. The operator will check it before it is shown.", curFSend:"Send",
+    curAlFields:"Some fields are missing or too long. (* fields are required.)", curAlUrl:"The website must start with https://.",
+    curAlTel:"The phone number must be 8 to 15 digits.", curAlContact:"Please enter a phone number or a website.",
+    curAlAgree:"Please tick \"What I wrote is true.\"", curAlLogin:"Please log in and send again.",
+    curSent:"Sent. It will appear after the operator checks it.", curSendFail:"Could not send. Please try again a little later.",
+    curFull:"There are too many posts waiting to be checked. Please send after they are checked.", curWait:"Please wait a little and try again.",
+    curMineTitle:"Your posts (being checked by the operator)", curMineNote:"Not shown yet. It will appear once the operator checks it.", curWithdraw:"Withdraw",
+    curWithdrawAsk:"Withdraw this post?", curAdmTitle:"Waiting to be checked (only admins can see)", curAdmNone:"Nothing is waiting.",
+    curApprove:"Publish", curReject:"Delete", curAdmMsg:"Note to operator (not shown)", curRemoveApproved:"Take down",
+    curRemoveAsk:"Take this job (property) down?", curLoadFail:"Could not load. Please reopen in a moment.", curMoreList:"More" },
+  ar:{ curInputJobs:"+ أضف وظيفة", curInputRent:"+ أضف عقاراً للإيجار", curNeedLogin:"يرجى تسجيل الدخول لإضافة وظيفة أو عقار للإيجار.",
+    curFormJobs:"أضف وظيفة", curFormRent:"أضف عقاراً للإيجار", curFTitleJobs:"اسم الوظيفة", curFTitleRent:"اسم العقار", curFCompany:"اسم الشركة",
+    curFPlace:"المكان (المدينة / الحي)", curFWork:"تفاصيل العمل", curFRent:"الإيجار (مثلاً: من ¥60,000 شهرياً)", curFNote:"ملاحظة",
+    curFPerks:"مراعاة (ضع علامة على ما ينطبق)", curFTel:"رقم الهاتف (أرقام فقط، والشرطة مقبولة)", curFUrl:"الموقع الإلكتروني (يبدأ بـ https://)",
+    curFHint:"يرجى إدخال رقم هاتف أو موقع إلكتروني على الأقل.", curFMsg:"ملاحظة للمشرف (لا تُعرض؛ تُستخدم عند المراجعة)",
+    curFAgree:"ما كتبته صحيح. سيتحقق المشرف منه قبل نشره.", curFSend:"إرسال",
+    curAlFields:"بعض الحقول ناقصة أو طويلة جداً. (الحقول التي عليها * مطلوبة.)", curAlUrl:"يجب أن يبدأ الموقع الإلكتروني بـ https://.",
+    curAlTel:"يجب أن يتكون رقم الهاتف من 8 إلى 15 رقماً.", curAlContact:"يرجى إدخال رقم هاتف أو موقع إلكتروني.",
+    curAlAgree:"يرجى وضع علامة على \"ما كتبته صحيح.\"", curAlLogin:"يرجى تسجيل الدخول ثم الإرسال مرة أخرى.",
+    curSent:"تم الإرسال. سيظهر بعد أن يتحقق منه المشرف.", curSendFail:"تعذّر الإرسال. يرجى المحاولة مرة أخرى بعد قليل.",
+    curFull:"هناك عدد كبير من الطلبات بانتظار المراجعة. يرجى الإرسال بعد مراجعتها.", curWait:"يرجى الانتظار قليلاً ثم المحاولة مرة أخرى.",
+    curMineTitle:"طلباتك (قيد مراجعة المشرف)", curMineNote:"لم تظهر بعد. ستظهر بعد أن يتحقق منها المشرف.", curWithdraw:"سحب",
+    curWithdrawAsk:"هل تريد سحب هذا الطلب؟", curAdmTitle:"بانتظار المراجعة (يراها المشرفون فقط)", curAdmNone:"لا يوجد شيء بانتظار المراجعة.",
+    curApprove:"نشر", curReject:"حذف", curAdmMsg:"ملاحظة للمشرف (لا تظهر)", curRemoveApproved:"إزالته من النشر",
+    curRemoveAsk:"هل تريد إزالة هذه الوظيفة (العقار) من النشر؟", curLoadFail:"تعذّر التحميل. يرجى إعادة فتح الصفحة بعد قليل.", curMoreList:"المزيد" },
+  ur:{ curInputJobs:"+ ملازمت شامل کریں", curInputRent:"+ کرایہ کی جائیداد شامل کریں", curNeedLogin:"ملازمت یا کرایہ کی جائیداد شامل کرنے کے لیے لاگ اِن کریں۔",
+    curFormJobs:"ملازمت شامل کریں", curFormRent:"کرایہ کی جائیداد شامل کریں", curFTitleJobs:"ملازمت کا نام", curFTitleRent:"جائیداد کا نام", curFCompany:"کمپنی کا نام",
+    curFPlace:"جگہ (شہر / علاقہ)", curFWork:"کام کی تفصیل", curFRent:"کرایہ (مثلاً: ماہانہ ¥60,000 سے)", curFNote:"نوٹ",
+    curFPerks:"رعایات (جو لاگو ہوں ان پر نشان لگائیں)", curFTel:"فون نمبر (صرف ہندسے، ہائفن ٹھیک ہے)", curFUrl:"ویب سائٹ (https:// سے شروع ہو)",
+    curFHint:"براہ کرم فون نمبر یا ویب سائٹ میں سے کوئی ایک ضرور درج کریں۔", curFMsg:"منتظم کے لیے نوٹ (ظاہر نہیں ہوگا؛ جانچ کے وقت استعمال ہوگا)",
+    curFAgree:"میں نے جو لکھا ہے وہ درست ہے۔ دکھانے سے پہلے منتظم اس کی تصدیق کرے گا۔", curFSend:"بھیجیں",
+    curAlFields:"کچھ خانے خالی ہیں یا بہت لمبے ہیں۔ (* والے خانے ضروری ہیں۔)", curAlUrl:"ویب سائٹ https:// سے شروع ہونی چاہیے۔",
+    curAlTel:"فون نمبر 8 سے 15 ہندسوں کا ہونا چاہیے۔", curAlContact:"براہ کرم فون نمبر یا ویب سائٹ درج کریں۔",
+    curAlAgree:"براہ کرم \"میں نے جو لکھا ہے وہ درست ہے\" پر نشان لگائیں۔", curAlLogin:"براہ کرم لاگ اِن کریں اور دوبارہ بھیجیں۔",
+    curSent:"بھیج دیا گیا۔ منتظم کی تصدیق کے بعد یہ دکھایا جائے گا۔", curSendFail:"بھیجا نہیں جا سکا۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔",
+    curFull:"تصدیق کے انتظار میں بہت سی پوسٹیں ہیں۔ ان کی تصدیق کے بعد بھیجیں۔", curWait:"تھوڑا انتظار کریں اور دوبارہ کوشش کریں۔",
+    curMineTitle:"آپ کی پوسٹس (منتظم کی جانچ جاری ہے)", curMineNote:"ابھی ظاہر نہیں ہوئی۔ منتظم کی تصدیق کے بعد ظاہر ہوگی۔", curWithdraw:"واپس لیں",
+    curWithdrawAsk:"کیا یہ پوسٹ واپس لینی ہے؟", curAdmTitle:"تصدیق کے انتظار میں (صرف منتظمین دیکھ سکتے ہیں)", curAdmNone:"کوئی چیز تصدیق کے انتظار میں نہیں ہے۔",
+    curApprove:"شائع کریں", curReject:"حذف کریں", curAdmMsg:"منتظم کے لیے نوٹ (ظاہر نہیں ہوتا)", curRemoveApproved:"شائع ہونا بند کریں",
+    curRemoveAsk:"کیا یہ ملازمت (جائیداد) شائع ہونا بند کریں؟", curLoadFail:"لوڈ نہیں ہو سکا۔ تھوڑی دیر بعد دوبارہ کھولیں۔", curMoreList:"مزید دیکھیں" }
+};
+Object.keys(CUR_L2).forEach(function(k){ if(L[k]) Object.assign(L[k], CUR_L2[k]); });
+
 // 見出し（ページの名前）
 function curTitleFor(kind){ return kind==="events" ? t("curEventsTitle") : (kind==="jobs" ? t("curTitleJobs") : t("curTitleRent")); }
 function curLeadFor(kind){ return t(kind==="events" ? "curLeadEvents" : (kind==="jobs" ? "curLeadJobs" : "curLeadRent")); }
@@ -2581,15 +2653,217 @@ function curCardHtml(kind, it){
 }
 // 運営が入れた一覧を描く（イベントは「モスク」のページの下、求人・住まいは、それぞれのページ）
 function curatedHtml(kind){
-  const list = (Array.isArray(CURATED[kind]) ? CURATED[kind] : []).filter(function(it){ return it && String(it.title||"").trim(); });
   // イベントは、入っていなければ、モスクのページには何も出さない（今までの画面のまま）
-  if(!list.length && kind==="events") return "";
+  if(kind==="events"){
+    const list = (Array.isArray(CURATED[kind]) ? CURATED[kind] : []).filter(function(it){ return it && String(it.title||"").trim(); });
+    if(!list.length) return "";
+    let h = '<div class="listhead">'+esc(curTitleFor(kind))+'</div>';
+    h += '<div class="card advlead">'+esc(curLeadFor(kind))+'<div class="free">'+esc(t("curDisclaimer"))+'</div></div>';
+    list.forEach(function(it){ h += curCardHtml(kind, it); });
+    return h;
+  }
   let h = '<div class="listhead">'+esc(curTitleFor(kind))+'</div>';
   h += '<div class="card advlead">'+esc(curLeadFor(kind))+'<div class="free">'+esc(t("curDisclaimer"))+'</div></div>';
-  if(!list.length) return h + '<div class="empty">'+esc(t("curNone"))+'</div>';
-  list.forEach(function(it){ h += curCardHtml(kind, it); });
+  h += curInputHtml(kind);
+  // 下の3つは、読み込みが終わったとき、この場所だけを描き直す（入力の途中の内容が、消えないように）
+  h += '<div id="cur_mine_'+kind+'">'+curMineHtml(kind)+'</div>';
+  h += '<div id="cur_adm_'+kind+'">'+curAdminHtml(kind)+'</div>';
+  h += '<div id="cur_list_'+kind+'">'+curListHtml(kind)+'</div>';
   return h;
 }
+
+// ====== 求人・賃貸物件を、ログインした人が入れる（api/curated.js） ======
+// 入れたものは、運営（管理者）が「出す」と押すまで、外には出ない。出ているものは、/api/curated（だれでも読める）から来る。
+// 入れる画面は、別の箱（モーダル）。書きかけの内容は、送れなかったときのために、CUR_DRAFT に持つ。
+const CURATED_API = "/api/curated";
+const CUR_MAX = { title:60, company:60, place:80, work:300, rent:60, note:300, msg:300, url:200 };   // api/curated.js の MAX と、同じにする
+const CUR_MIN = { title:2, place:2, work:2, rent:2 };                                              // api/curated.js の MIN と、同じにする
+const CUR_TEL_RE = /^\+?\d{8,15}$/;                                                                // api/curated.js の TEL_RE と、同じにする
+const CUR_URL_RE = /^https:\/\/[^\s<>"'`\\]+\.[^\s<>"'`\\]+$/;                                   // api/curated.js の URL_RE と、同じにする
+var CUR_REMOTE = { jobs:null, rent:null, err:false };     // 出しているもの（null＝まだ読んでいない）
+var CUR_MINE = { items:null, err:false };                 // 自分の投稿（まだ確かめていないもの）
+var CUR_PEND = { st:"", items:[], more:false, skip:0 };   // 管理者だけ: 確かめ待ち
+var CUR_DRAFT = { jobs:null, rent:null }, CUR_BUSY = false;
+
+function curLoggedIn(){ try{ return !!(currentUser && !isGuest && fbAuth.currentUser && fbAuth.currentUser.uid===currentUser); } catch(e){ return false; } }
+async function curToken(){ try{ const u = fbAuth.currentUser; if(u && u.uid===currentUser) return await u.getIdToken(); } catch(e){} return ""; }
+// /api/curated を呼ぶ。needLogin のときは、ログインの証明（ID トークン）を付ける。status: 0＝ログインの証明がない / -1＝つながらない
+async function curApi(method, query, body, needLogin){
+  let tok = "";
+  if(needLogin){ tok = await curToken(); if(!tok) return { status:0, data:null }; }
+  try{
+    const o = { method:method, cache:"no-store", headers:{} };
+    if(tok) o.headers["Authorization"] = "Bearer " + tok;
+    if(body){ o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(body); }
+    const r = await fetch(CURATED_API + (query || ""), o);
+    let d = null; try{ d = await r.json(); } catch(e){}
+    return { status:r.status, data:d };
+  } catch(e){ return { status:-1, data:null }; }
+}
+function curOpen(){ curLoadPublic(); curLoadMine(); if(isAdminUser()) curLoadPending(0); }
+function curRefresh(){
+  ["jobs","rent"].forEach(function(k){
+    const a = document.getElementById("cur_list_"+k); if(a) a.innerHTML = curListHtml(k);
+    const b = document.getElementById("cur_mine_"+k); if(b) b.innerHTML = curMineHtml(k);
+    const c = document.getElementById("cur_adm_"+k); if(c) c.innerHTML = curAdminHtml(k);
+  });
+}
+async function curLoadPublic(){
+  const x = await curApi("GET", "", null, false);
+  if(x.status===200 && x.data){ CUR_REMOTE = { jobs: Array.isArray(x.data.jobs) ? x.data.jobs : [], rent: Array.isArray(x.data.rent) ? x.data.rent : [], err:false }; }
+  else { CUR_REMOTE = { jobs: CUR_REMOTE.jobs, rent: CUR_REMOTE.rent, err: CUR_REMOTE.jobs===null }; }
+  curRefresh();
+}
+async function curLoadMine(){
+  if(!curLoggedIn()){ CUR_MINE = { items:null, err:false }; curRefresh(); return; }
+  const x = await curApi("GET", "?mine=1", null, true);
+  if(x.status===200 && x.data && Array.isArray(x.data.items)) CUR_MINE = { items:x.data.items, err:false };
+  else CUR_MINE = { items: CUR_MINE.items, err:true };
+  curRefresh();
+}
+// 管理者だけ: 確かめ待ちの投稿（10人ずつ。「もっと見る」で、つづき）
+async function curLoadPending(skip){
+  if(!isAdminUser()) return;
+  skip = skip > 0 ? Math.floor(skip) : 0;
+  const keep = skip ? CUR_PEND.items : [];
+  CUR_PEND = { st:"loading", items:keep, more:false, skip:skip };
+  curRefresh();
+  const x = await curApi("GET", "?pending=1" + (skip ? "&skip=" + skip : ""), null, true);
+  if(x.status===200 && x.data && Array.isArray(x.data.items)) CUR_PEND = { st:"ok", items:keep.concat(x.data.items), more:!!x.data.more, skip:skip };
+  else CUR_PEND = { st:"err", items:[], more:false, skip:0 };
+  curRefresh();
+}
+// 一覧（運営が「出す」と押したもの ＋ 運営が手で入れたもの）
+function curListHtml(kind){
+  const r = CUR_REMOTE[kind], admin = isAdminUser();
+  const list = (Array.isArray(CURATED[kind]) ? CURATED[kind] : []).concat(Array.isArray(r) ? r : [])
+    .filter(function(it){ return it && String(it.title||"").trim(); });
+  if(!list.length){
+    if(r===null) return CUR_REMOTE.err ? '<div class="empty">'+esc(t("curLoadFail"))+'</div>' : "";
+    return '<div class="empty">'+esc(t("curNone"))+'</div>';
+  }
+  let h = "";
+  list.forEach(function(it){
+    h += curCardHtml(kind, it);
+    if(admin && it.sid) h += '<div class="currow"><button type="button" class="advbtn curdel" onclick="curRemoveApproved(\''+esc(it.sid)+'\')">'+esc(t("curRemoveApproved"))+'</button></div>';
+  });
+  return h;
+}
+// 自分の投稿（まだ出ていないもの）
+function curMineHtml(kind){
+  if(!curLoggedIn()) return "";
+  if(CUR_MINE.items===null){ return CUR_MINE.err ? '<div class="govnote">'+esc(t("curLoadFail"))+'</div>' : ""; }
+  const items = CUR_MINE.items.filter(function(x){ return x && x.kind===kind; });
+  if(!items.length) return "";
+  let h = '<div class="listhead">'+esc(t("curMineTitle"))+'</div>';
+  items.forEach(function(x){
+    h += '<div class="card advcard curmine"><div class="advname">'+esc(String(x.title||""))+'</div>'
+      + curLine(t("curPlace"), x.place)
+      + (kind==="jobs" ? curLine(t("curWork"), x.work) : curLine(t("curRent"), x.rent))
+      + '<div class="advsub">'+esc(t("curMineNote"))+'</div>'
+      + '<div class="currow"><button type="button" class="advbtn curdel" onclick="curWithdraw(\''+esc(x.sid)+'\')">'+esc(t("curWithdraw"))+'</button></div></div>';
+  });
+  return h;
+}
+// 管理者だけ: 確かめ待ち（出す・消す）
+function curAdminHtml(kind){
+  if(!isAdminUser()) return "";
+  let h = '<div class="listhead">'+esc(t("curAdmTitle"))+'</div>';
+  if(CUR_PEND.st==="err") return h + '<div class="govnote">'+esc(t("curLoadFail"))+'</div>';
+  const items = CUR_PEND.items.filter(function(x){ return x && x.kind===kind; });
+  if(!items.length && CUR_PEND.st==="ok") return h + '<div class="govnote">'+esc(t("curAdmNone"))+'</div>';
+  items.forEach(function(x){
+    h += curCardHtml(kind, x)
+      + '<div class="card advcard curadm">' + curLine(t("curAdmMsg"), x.msg)
+      + '<div class="currow"><button type="button" class="advbtn tel" onclick="curDecide(\'approve\',\''+esc(x.uid)+'\',\''+esc(x.sid)+'\')">'+esc(t("curApprove"))+'</button>'
+      + '<button type="button" class="advbtn curdel" onclick="curDecide(\'reject\',\''+esc(x.uid)+'\',\''+esc(x.sid)+'\')">'+esc(t("curReject"))+'</button></div></div>';
+  });
+  if(CUR_PEND.more) h += '<button type="button" class="submit dark" onclick="curLoadPending('+(CUR_PEND.skip+10)+')">'+esc(t("curMoreList"))+'</button>';
+  return h;
+}
+function curInputHtml(kind){
+  if(!curLoggedIn()) return '<div class="govnote">'+esc(t("curNeedLogin"))+'</div>';
+  return '<div class="curbar"><button type="button" class="submit dark" onclick="curOpenForm(\''+kind+'\')">'+esc(t(kind==="jobs" ? "curInputJobs" : "curInputRent"))+'</button></div>';
+}
+// 入れる画面（箱）。書きかけは、CUR_DRAFT から、戻す
+function curOpenForm(kind){
+  if(!curLoggedIn()){ alert(t("curAlLogin")); return; }
+  const d = CUR_DRAFT[kind] || {}, isJobs = kind==="jobs", star = ' <span class="req" aria-hidden="true">*</span>';
+  const val = function(k){ return esc(d[k] || ""); };
+  const perks = CUR_PERKS.map(function(p){ return '<label class="chk"><input type="checkbox" name="cf_perk" value="'+p+'"'+((d.perks||[]).indexOf(p)>=0 ? " checked" : "")+'><span>'+esc(t("curPerk_"+p))+'</span></label>'; }).join("");
+  const m0 = document.getElementById("modal"); if(m0) m0.remove();
+  openModal('<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
+    + '<div class="sheethead"><h2>'+esc(t(isJobs ? "curFormJobs" : "curFormRent"))+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
+    + '<label for="cf_title">'+esc(t(isJobs ? "curFTitleJobs" : "curFTitleRent"))+star+'</label><input type="text" id="cf_title" maxlength="'+CUR_MAX.title+'" dir="auto" value="'+val("title")+'">'
+    + (isJobs ? '<label for="cf_company">'+esc(t("curFCompany"))+'</label><input type="text" id="cf_company" maxlength="'+CUR_MAX.company+'" dir="auto" value="'+val("company")+'">' : "")
+    + '<label for="cf_place">'+esc(t("curFPlace"))+star+'</label><input type="text" id="cf_place" maxlength="'+CUR_MAX.place+'" dir="auto" value="'+val("place")+'">'
+    + (isJobs
+        ? '<label for="cf_work">'+esc(t("curFWork"))+star+'</label><textarea class="protext" id="cf_work" maxlength="'+CUR_MAX.work+'" dir="auto">'+val("work")+'</textarea>'
+        : '<label for="cf_rent">'+esc(t("curFRent"))+star+'</label><input type="text" id="cf_rent" maxlength="'+CUR_MAX.rent+'" dir="auto" value="'+val("rent")+'">'
+          + '<label for="cf_note">'+esc(t("curFNote"))+'</label><textarea class="protext" id="cf_note" maxlength="'+CUR_MAX.note+'" dir="auto">'+val("note")+'</textarea>')
+    + '<label>'+esc(t("curFPerks"))+'</label>' + perks
+    + '<label for="cf_tel">'+esc(t("curFTel"))+'</label><input type="text" id="cf_tel" maxlength="16" dir="ltr" inputmode="tel" value="'+val("tel")+'">'
+    + '<label for="cf_url">'+esc(t("curFUrl"))+'</label><input type="text" id="cf_url" maxlength="'+CUR_MAX.url+'" dir="ltr" inputmode="url" value="'+val("url")+'">'
+    + '<div class="prohint">'+esc(t("curFHint"))+'</div>'
+    + '<label for="cf_msg">'+esc(t("curFMsg"))+'</label><textarea class="protext" id="cf_msg" maxlength="'+CUR_MAX.msg+'" dir="auto">'+val("msg")+'</textarea>'
+    + '<label class="chk"><input type="checkbox" id="cf_ok"><span>'+esc(t("curFAgree"))+'</span></label>'
+    + '<button type="button" class="submit applygo" id="cf_send" onclick="curSubmit(\''+kind+'\')">'+esc(t("curFSend"))+'</button>'
+    + '</div></div>');
+}
+function curFormRead(kind){
+  const g = function(id){ const e = document.getElementById(id); return e ? String(e.value || "") : ""; };
+  const d = { kind:kind, title:msqClean(g("cf_title"), CUR_MAX.title), place:msqClean(g("cf_place"), CUR_MAX.place),
+              tel:g("cf_tel").replace(/[^0-9+]/g, "").slice(0, 16), url:msqClean(g("cf_url"), CUR_MAX.url),
+              perks:Array.from(document.querySelectorAll('input[name="cf_perk"]:checked')).map(function(e){ return e.value; }),
+              msg:msqClean(g("cf_msg"), CUR_MAX.msg) };
+  if(kind==="jobs"){ d.company = msqClean(g("cf_company"), CUR_MAX.company); d.work = msqClean(g("cf_work"), CUR_MAX.work); }
+  else { d.rent = msqClean(g("cf_rent"), CUR_MAX.rent); d.note = msqClean(g("cf_note"), CUR_MAX.note); }
+  return d;
+}
+// 送る前の確かめ（api/curated.js と同じ決まり）。いけないところの、文の名前を返す。よければ ""
+function curCheck(d){
+  if(d.title.length < CUR_MIN.title || d.place.length < CUR_MIN.place || (d.kind==="jobs" ? d.work.length < CUR_MIN.work : d.rent.length < CUR_MIN.rent)) return "curAlFields";
+  if(d.url && !CUR_URL_RE.test(d.url)) return "curAlUrl";
+  if(d.tel && !CUR_TEL_RE.test(d.tel)) return "curAlTel";
+  if(!d.url && !d.tel) return "curAlContact";
+  return "";
+}
+async function curSubmit(kind){
+  if(CUR_BUSY || !document.getElementById("cf_title")) return;
+  const d = curFormRead(kind);
+  CUR_DRAFT[kind] = d;   // 送れなかったときのために、書いた内容を持っておく
+  const bad = curCheck(d);
+  if(bad){ alert(t(bad)); return; }
+  const ok = document.getElementById("cf_ok");
+  if(!ok || !ok.checked){ alert(t("curAlAgree")); return; }
+  CUR_BUSY = true;
+  const btn = document.getElementById("cf_send"); if(btn) btn.disabled = true;
+  const x = await curApi("POST", "", d, true);
+  CUR_BUSY = false;
+  if(x.status===200){ CUR_DRAFT[kind] = null; closeModal(); alert(t("curSent")); await curLoadMine(); return; }
+  if(btn) btn.disabled = false;
+  alert(t(x.status===429 ? "curWait" : x.status===409 ? "curFull" : x.status===400 ? "curAlFields" : (x.status===0 || x.status===401) ? "curAlLogin" : "curSendFail"));
+}
+async function curWithdraw(sid){
+  if(!confirm(t("curWithdrawAsk"))) return;
+  const x = await curApi("DELETE", "?sid=" + encodeURIComponent(sid), null, true);
+  if(x.status===200 || x.status===404) await curLoadMine(); else alert(t("curSendFail"));
+}
+// 管理者: 出す（approve）・消す（reject）
+async function curDecide(what, uid, sid){
+  if(CUR_BUSY || !isAdminUser()) return;
+  CUR_BUSY = true;
+  const x = await curApi("POST", "?" + what + "=1", { uid:uid, sid:sid }, true);
+  CUR_BUSY = false;
+  if(x.status===200){ await curLoadPending(0); if(what==="approve") await curLoadPublic(); }
+  else alert(t("curSendFail"));
+}
+async function curRemoveApproved(sid){
+  if(!isAdminUser() || !confirm(t("curRemoveAsk"))) return;
+  const x = await curApi("DELETE", "?approved=" + encodeURIComponent(sid), null, true);
+  if(x.status===200 || x.status===404) await curLoadPublic(); else alert(t("curSendFail"));
+}
+
 function studyHtml(){
   const T = ADVL[lang] || ADVL.en, U = STUL[lang] || STUL.en, A = APPL[lang] || APPL.en;
   let h = '<div class="card advlead">'+esc(U.lead1)+'<div class="free">'+esc(T.gov)+'</div></div>';
