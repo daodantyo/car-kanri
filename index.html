@@ -82,6 +82,8 @@
   .carbar { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:6px; margin-bottom:16px; }
   .cartab { min-width:0; min-height:46px; border:none; background:#f1f5f9; border-radius:10px; padding:8px 4px; font-size:14px; font-weight:600; line-height:1.3; color:#334155; cursor:pointer; font-family:inherit; overflow-wrap:anywhere; }
   .cartab.on { background:#0b4d33; color:#fff; }
+  .carbar.four:not(.ico3) .cartab { font-size:13px; padding:8px 2px; word-break:keep-all; overflow-wrap:anywhere; }   /* 日本留学の4つ（学校・留学紹介・求人・住まい）。文字が4つに入るように、少し小さく。日本語の言葉は途中で折らない（長い英語の言葉だけ、入らなければ折る） */
+  @media (max-width:340px){ .carbar.four:not(.ico3) .cartab { font-size:12px; } }
   .carbar.two { grid-template-columns:repeat(2,1fr); }
   .carbar.four { grid-template-columns:repeat(4,minmax(0,1fr)); }
   .carbar.ico3.four { gap:6px; padding:8px 6px; }
@@ -2057,7 +2059,7 @@ function render(){
   // ゲスト: ログインが要るページは、鍵の枠だけ（記録の一覧・月の切りかえ・追加のボタンは、出さない）
   if(guestLocked(ui.tab)){ html += guestPageLockHtml(ui.tab) + bottomBarHtml(true) + '</div>'; document.getElementById("app").innerHTML = html; barFit(); return; }
 
-  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="study" && ui.tab!=="apply" && ui.tab!=="salah" && ui.tab!=="mosque" && ui.tab!=="halal" && ui.tab!=="quran" && ui.tab!=="qibla" && ui.tab!=="tasbih" && ui.tab!=="hcal" && ui.tab!=="ingr"){
+  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="study" && ui.tab!=="apply" && ui.tab!=="salah" && ui.tab!=="mosque" && ui.tab!=="halal" && ui.tab!=="quran" && ui.tab!=="qibla" && ui.tab!=="tasbih" && ui.tab!=="hcal" && ui.tab!=="ingr" && ui.tab!=="jobs" && ui.tab!=="rent"){
     html += '<div class="card monthnav">'
       + '<button onclick="moveMonth(-1)" aria-label="'+esc((MONTHNAVL[lang]||MONTHNAVL.en).prev)+'">‹</button>'
       + '<div class="monthlabel">'+label+'</div>'
@@ -2076,6 +2078,8 @@ function render(){
     html += advisorsHtml();
   } else if(ui.tab==="study"){
     html += studyHtml();
+  } else if(ui.tab==="jobs" || ui.tab==="rent"){
+    html += curatedHtml(ui.tab);
   } else if(ui.tab==="quran"){
     html += quranHtml();
   } else if(ui.tab==="apply"){
@@ -2091,7 +2095,7 @@ function render(){
   } else if(ui.tab==="ingr"){
     html += ingrHtml();        // 原材料の言葉
   } else if(ui.tab==="mosque"){
-    html += mosqueHtml();
+    html += mosqueHtml() + curatedHtml("events");
   } else if(ui.tab==="halal"){
     html += halalHtml();
   } else if(ui.tab==="market"){
@@ -2136,7 +2140,7 @@ function render(){
     html += '<button class="addbtn dark" onclick="openSForm()">'+t("addSchedule")+'</button>';
   } else if(ui.tab==="parts"){
     html += '<button class="addbtn dark" onclick="openPForm()">'+t("addParts")+'</button>';
-  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="study" || ui.tab==="apply" || ui.tab==="salah" || ui.tab==="mosque" || ui.tab==="halal" || ui.tab==="quran" || ui.tab==="qibla" || ui.tab==="tasbih" || ui.tab==="hcal" || ui.tab==="ingr"){
+  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="study" || ui.tab==="apply" || ui.tab==="salah" || ui.tab==="mosque" || ui.tab==="halal" || ui.tab==="quran" || ui.tab==="qibla" || ui.tab==="tasbih" || ui.tab==="hcal" || ui.tab==="ingr" || ui.tab==="jobs" || ui.tab==="rent"){
     html += '';
   } else if(ui.tab==="market"){
     html += '<button class="addbtn dark" onclick="openMForm()">'+t("mktAdd")+'</button>';
@@ -2164,7 +2168,7 @@ var TAB_GROUPS = {
   halal: [["halal","tabHalal"],["ingr","tabIngr"]],   // ハラールの店: お店（地図・みんなの店）と、原材料の言葉（2026-12-17 に足した）   // キブラ（メッカの方角。2026-12-16 に足した）   // お祈り（お祈りの時間・場所・ラマダン）・モスク（Google マップと、利用者が足したモスク）・コーラン（114章の一覧。押すと Quran.com）
   money: [["expense","tabExpense"],["purchase","tabPurchase"],["estimate","tabEstimate"]],
   car:  [["rikuun","tabRikuun"],["parts","tabParts"]],
-  japan: [["study","tabStudy"],["apply","tabApply"]]
+  japan: [["study","tabStudy"],["apply","tabApply"],["jobs","tabJobs"],["rent","tabRent"]]
 };
 // islam: メニューの1つ目（お祈りの時間・モスク・ラマダンのページ）の名前。前の名前は「お祈り・モスク」
 var MENUL = { ja:{ menu:"メニュー", car:"自動車", support:"サポートメニュー", islam:"イスラム生活" }, en:{ menu:"Menu", car:"Cars", support:"Support menu", islam:"Islamic Life" }, ar:{ menu:"القائمة", car:"السيارات", support:"قائمة الدعم", islam:"الحياة الإسلامية" }, ur:{ menu:"مینو", car:"گاڑیاں", support:"سپورٹ مینو", islam:"اسلامی زندگی" } };
@@ -2488,6 +2492,103 @@ function quranHtml(){
       + '<span class="qgo" aria-hidden="true">↗</span></a>';
   });
   h += '</div><div class="card qmsg" id="qnone"'+(shown ? ' style="display:none"' : '')+'>'+esc(T.none)+'</div>';
+  return h;
+}
+// ====== 地域・生活の一覧（イスラムイベント・求人・住まい）======
+// 運営が確かめた内容だけを載せる。中身は、下の CURATED に入れる（データベースは使わない。直すときは、運営が中身を伝え、このファイルを直して公開する）。
+// 文字は、入れたとおりに出す（翻訳しない）。アドレスは https:// で始まるものだけ。電話は、数字だけを使う。
+// events（イスラムイベント。「モスク」のページの下に出る）: { title, when, place, note, url, tel }
+// jobs（ムスリムフレンドリー求人。「日本留学」のまとまりの中）: { title, company, place, work, perks, url, tel, checked }
+// rent（外国人歓迎の賃貸物件。同じく「日本留学」のまとまりの中）: { title, place, rent, note, perks, url, tel, checked }
+// perks（印。CUR_PERKS にあるものだけ出す）: prayer=礼拝の休憩 / hijab=ヒジャブ着用OK / ramadan=ラマダンへの配慮 / foreign=外国人歓迎 / muslim=ムスリムの生活に理解
+// checked: 運営が確かめた年月（例 "2027-01"）。入れると、「運営が確かめた」の行を出す。
+var CURATED = { events: [], jobs: [], rent: [] };
+var CUR_PERKS = ["prayer","hijab","ramadan","foreign","muslim"];
+// 言葉（ほかの言語は、英語のまま出る。t() が英語に戻す）
+var CUR_L = {
+  ja:{ tabJobs:"求人", tabRent:"住まい（賃貸）", curEventsTitle:"イスラムイベント", curTitleJobs:"求人", curTitleRent:"住まい（賃貸）",
+    curLeadEvents:"ラマダン・イード・交流会・モスクのイベントです。運営が確かめた情報だけを載せています。",
+    curLeadJobs:"礼拝の休憩・ヒジャブ・ラマダンへの配慮がある会社の求人です。運営が確かめた会社だけを載せています。",
+    curLeadRent:"ムスリムの生活習慣に理解がある会社・外国人歓迎の物件です。運営が確かめた会社・物件だけを載せています。",
+    curDisclaimer:"載せるときに、運営が確かめた内容です。今の内容かどうかは、直接、お問い合わせください。",
+    curNone:"まだ、載せているものがありません。",
+    curWhen:"日時", curPlace:"場所", curCompany:"会社", curWork:"仕事の内容", curRent:"家賃",
+    curRentNote:"契約の条件は、会社と直接、お話しください。",
+    curChecked:"運営が確かめた：{x}", curMore:"くわしく見る", curCall:"電話する",
+    curPerk_prayer:"礼拝の休憩", curPerk_hijab:"ヒジャブ着用OK", curPerk_ramadan:"ラマダンへの配慮", curPerk_foreign:"外国人歓迎", curPerk_muslim:"ムスリムの生活に理解" },
+  en:{ tabJobs:"Jobs", tabRent:"Housing (rent)", curEventsTitle:"Islamic events", curTitleJobs:"Jobs", curTitleRent:"Housing (rent)",
+    curLeadEvents:"Ramadan, Eid, meet-ups and mosque events. Only information the operator has checked is listed.",
+    curLeadJobs:"Jobs at companies that allow prayer breaks, hijab, and consideration for Ramadan. Only companies the operator has checked are listed.",
+    curLeadRent:"Rentals from companies that understand Muslim lifestyles and welcome foreign residents. Only companies and properties the operator has checked are listed.",
+    curDisclaimer:"The operator checked this information when it was listed. Please contact them directly to confirm the current details.",
+    curNone:"Nothing is listed yet.",
+    curWhen:"When", curPlace:"Place", curCompany:"Company", curWork:"Work", curRent:"Rent",
+    curRentNote:"Please discuss the contract terms directly with the company.",
+    curChecked:"Checked by the operator: {x}", curMore:"More details", curCall:"Call",
+    curPerk_prayer:"Prayer break", curPerk_hijab:"Hijab OK", curPerk_ramadan:"Ramadan considered", curPerk_foreign:"Welcome to foreigners", curPerk_muslim:"Understands Muslim life" },
+  ar:{ tabJobs:"وظائف", tabRent:"السكن (الإيجار)", curEventsTitle:"الفعاليات الإسلامية", curTitleJobs:"وظائف", curTitleRent:"السكن (الإيجار)",
+    curLeadEvents:"فعاليات رمضان والعيد واللقاءات وفعاليات المسجد. تُعرض فقط المعلومات التي تحققت منها الإدارة.",
+    curLeadJobs:"وظائف في شركات تسمح باستراحة الصلاة والحجاب ومراعاة رمضان. تُعرض فقط الشركات التي تحققت منها الإدارة.",
+    curLeadRent:"عروض سكن من شركات تتفهم نمط الحياة الإسلامي وترحب بالأجانب. تُعرض فقط الشركات والعقارات التي تحققت منها الإدارة.",
+    curDisclaimer:"تحققت الإدارة من هذه المعلومات عند إضافتها. يرجى الاتصال بهم مباشرة للتأكد من التفاصيل الحالية.",
+    curNone:"لا توجد عناصر معروضة حتى الآن.",
+    curWhen:"الموعد", curPlace:"المكان", curCompany:"الشركة", curWork:"طبيعة العمل", curRent:"الإيجار",
+    curRentNote:"يرجى مناقشة شروط العقد مع الشركة مباشرة.",
+    curChecked:"تحققت منه الإدارة: {x}", curMore:"التفاصيل", curCall:"اتصال",
+    curPerk_prayer:"استراحة للصلاة", curPerk_hijab:"الحجاب مسموح", curPerk_ramadan:"مراعاة رمضان", curPerk_foreign:"يرحب بالأجانب", curPerk_muslim:"يتفهم الحياة الإسلامية" },
+  ur:{ tabJobs:"ملازمتیں", tabRent:"رہائش (کرایہ)", curEventsTitle:"اسلامی تقریبات", curTitleJobs:"ملازمتیں", curTitleRent:"رہائش (کرایہ)",
+    curLeadEvents:"رمضان، عید، ملاقاتوں اور مسجد کی تقریبات۔ صرف وہ معلومات دکھائی جاتی ہیں جو آپریٹر نے چیک کی ہوں۔",
+    curLeadJobs:"ایسی کمپنیوں کی ملازمتیں جو نماز کا وقفہ، حجاب اور رمضان کا خیال رکھتی ہیں۔ صرف وہ کمپنیاں دکھائی جاتی ہیں جو آپریٹر نے چیک کی ہوں۔",
+    curLeadRent:"ایسی کمپنیوں کی رہائش جو مسلمانوں کے طرزِ زندگی کو سمجھتی ہیں اور غیر ملکیوں کا خیرمقدم کرتی ہیں۔ صرف وہ کمپنیاں اور جائیدادیں دکھائی جاتی ہیں جو آپریٹر نے چیک کی ہوں۔",
+    curDisclaimer:"یہ معلومات شامل کرتے وقت آپریٹر نے چیک کی تھیں۔ موجودہ تفصیلات کی تصدیق کے لیے براہِ راست رابطہ کریں۔",
+    curNone:"ابھی تک کچھ شامل نہیں کیا گیا۔",
+    curWhen:"وقت", curPlace:"جگہ", curCompany:"کمپنی", curWork:"کام", curRent:"کرایہ",
+    curRentNote:"معاہدے کی شرائط کمپنی سے براہِ راست طے کریں۔",
+    curChecked:"آپریٹر نے چیک کیا: {x}", curMore:"مزید تفصیل", curCall:"کال کریں",
+    curPerk_prayer:"نماز کا وقفہ", curPerk_hijab:"حجاب کی اجازت", curPerk_ramadan:"رمضان کا خیال", curPerk_foreign:"غیر ملکیوں کو خوش آمدید", curPerk_muslim:"مسلم طرزِ زندگی کی سمجھ" }
+};
+Object.keys(CUR_L).forEach(function(k){ if(L[k]) Object.assign(L[k], CUR_L[k]); });
+// 見出し（ページの名前）
+function curTitleFor(kind){ return kind==="events" ? t("curEventsTitle") : (kind==="jobs" ? t("curTitleJobs") : t("curTitleRent")); }
+function curLeadFor(kind){ return t(kind==="events" ? "curLeadEvents" : (kind==="jobs" ? "curLeadJobs" : "curLeadRent")); }
+// 行（ラベルがあれば「ラベル: 中身」。空なら何も出さない）
+function curLine(label, v){ const s = String(v==null ? "" : v).trim(); if(!s) return ""; return '<div class="advsub">'+(label ? esc(label)+': ' : "")+esc(s)+'</div>'; }
+// 印（礼拝の休憩など）。CUR_PERKS にないものは出さない
+function curPerksHtml(it){
+  const ps = (Array.isArray(it.perks) ? it.perks : []).filter(function(p){ return CUR_PERKS.indexOf(p)>=0; });
+  return ps.length ? '<div>'+ps.map(function(p){ return '<span class="chip sky">'+esc(t("curPerk_"+p))+'</span>'; }).join(" ")+'</div>' : "";
+}
+// ボタン（くわしく見る・電話）。アドレスは https:// だけ、電話は数字だけ
+function curLinksHtml(it){
+  let h = "";
+  const url = /^https:\/\/[^\s<>"'`\\]+\.[^\s<>"'`\\]+$/.test(String(it.url||"")) ? String(it.url) : "";
+  const tel = String(it.tel||"").replace(/[^0-9+]/g, "");
+  if(url) h += '<a class="advbtn" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">🔗 '+esc(t("curMore"))+'</a>';
+  if(tel.length >= 8) h += '<a class="advbtn tel" href="tel:'+esc(tel)+'"><span>📞 '+esc(t("curCall"))+'</span><span dir="ltr">'+esc(String(it.tel))+'</span></a>';
+  return h;
+}
+function curCardHtml(kind, it){
+  const checked = /^\d{4}-\d{2}$/.test(String(it.checked||"")) ? String(it.checked) : "";
+  let h = '<div class="card advcard">' + curPerksHtml(it) + '<div class="advname">'+esc(String(it.title||""))+'</div>';
+  if(kind==="events"){
+    h += curLine(t("curWhen"), it.when) + curLine(t("curPlace"), it.place) + curLine("", it.note);
+  } else if(kind==="jobs"){
+    h += curLine(t("curCompany"), it.company) + curLine(t("curPlace"), it.place) + curLine(t("curWork"), it.work);
+  } else {
+    h += curLine(t("curPlace"), it.place) + curLine(t("curRent"), it.rent) + curLine("", it.note) + curLine("", t("curRentNote"));
+  }
+  if(checked) h += '<div class="advsub">'+esc(t("curChecked").replace("{x}", checked))+'</div>';
+  return h + curLinksHtml(it) + '</div>';
+}
+// 運営が入れた一覧を描く（イベントは「モスク」のページの下、求人・住まいは、それぞれのページ）
+function curatedHtml(kind){
+  const list = (Array.isArray(CURATED[kind]) ? CURATED[kind] : []).filter(function(it){ return it && String(it.title||"").trim(); });
+  // イベントは、入っていなければ、モスクのページには何も出さない（今までの画面のまま）
+  if(!list.length && kind==="events") return "";
+  let h = '<div class="listhead">'+esc(curTitleFor(kind))+'</div>';
+  h += '<div class="card advlead">'+esc(curLeadFor(kind))+'<div class="free">'+esc(t("curDisclaimer"))+'</div></div>';
+  if(!list.length) return h + '<div class="empty">'+esc(t("curNone"))+'</div>';
+  list.forEach(function(it){ h += curCardHtml(kind, it); });
   return h;
 }
 function studyHtml(){
@@ -4431,12 +4532,12 @@ function areaOptionsHtml(sel){
 function setMktArea(v){ mktFilterArea = v; render(); }
 function setMktKind(v){ mktFilterKind = v; render(); }
 // マーケットの種類。car と part は、前からあるもの。ふやすときは、ここと MKT_KIND_L に足す
-const MKT_KINDS = ["car","part","bike","truck","tire","caracc","tool","appliance","phone","home","other"];
+const MKT_KINDS = ["car","part","bike","bicycle","truck","tire","caracc","tool","appliance","phone","home","clothes","leaving","other"];
 const MKT_KIND_L = {
-  ja:{ bike:"バイク", truck:"トラック・重機", tire:"タイヤ・ホイール", caracc:"カー用品", tool:"工具・機械", appliance:"家電", phone:"スマホ・パソコン", home:"家具・生活用品", other:"その他" },
-  en:{ bike:"Motorcycle", truck:"Truck / machinery", tire:"Tires / wheels", caracc:"Car accessories", tool:"Tools", appliance:"Appliances", phone:"Phone / PC", home:"Furniture / home", other:"Other" },
-  ar:{ bike:"دراجة نارية", truck:"شاحنة / معدات", tire:"إطارات / جنوط", caracc:"إكسسوارات السيارة", tool:"عُدد / آلات", appliance:"أجهزة منزلية", phone:"هاتف / حاسوب", home:"أثاث / منزل", other:"أخرى" },
-  ur:{ bike:"موٹر سائیکل", truck:"ٹرک / مشینری", tire:"ٹائر / رِم", caracc:"گاڑی کا سامان", tool:"اوزار / مشینیں", appliance:"گھریلو آلات", phone:"فون / کمپیوٹر", home:"فرنیچر / گھریلو سامان", other:"دیگر" }
+  ja:{ bike:"バイク", truck:"トラック・重機", tire:"タイヤ・ホイール", caracc:"カー用品", tool:"工具・機械", appliance:"家電", phone:"スマホ・パソコン", home:"家具・生活用品", bicycle:"自転車", clothes:"民族衣装・服", leaving:"帰国・引っ越しの不用品", other:"その他" },
+  en:{ bike:"Motorcycle", truck:"Truck / machinery", tire:"Tires / wheels", caracc:"Car accessories", tool:"Tools", appliance:"Appliances", phone:"Phone / PC", home:"Furniture / home", bicycle:"Bicycles", clothes:"Traditional clothes / clothing", leaving:"Items when leaving Japan / moving", other:"Other" },
+  ar:{ bike:"دراجة نارية", truck:"شاحنة / معدات", tire:"إطارات / جنوط", caracc:"إكسسوارات السيارة", tool:"عُدد / آلات", appliance:"أجهزة منزلية", phone:"هاتف / حاسوب", home:"أثاث / منزل", bicycle:"دراجات هوائية", clothes:"ملابس وأزياء تقليدية", leaving:"أغراض عند المغادرة أو الانتقال", other:"أخرى" },
+  ur:{ bike:"موٹر سائیکل", truck:"ٹرک / مشینری", tire:"ٹائر / رِم", caracc:"گاڑی کا سامان", tool:"اوزار / مشینیں", appliance:"گھریلو آلات", phone:"فون / کمپیوٹر", home:"فرنیچر / گھریلو سامان", bicycle:"سائیکلیں", clothes:"روایتی لباس اور کپڑے", leaving:"جاپان چھوڑنے یا منتقل ہونے کا سامان", other:"دیگر" }
 };
 // 出品の種類を、きまった名前にそろえる（種類が無い古い出品は「車」。知らない種類は「その他」）
 function mktKindOf(m){ const k = m ? String(m.kind||"") : ""; if(!k) return "car"; return MKT_KINDS.indexOf(k) >= 0 ? k : "other"; }
@@ -4444,7 +4545,7 @@ function mktKindName(k){
   if(k==="car") return t("mktCar");
   if(k==="part") return t("mktPart");
   const L = MKT_KIND_L[lang] || MKT_KIND_L.en;
-  return L[k] || L.other;
+  return L[k] || MKT_KIND_L.en[k] || L.other;
 }
 function mktKindOptionsHtml(sel){
   return MKT_KINDS.map(function(k){ return '<option value="'+k+'"'+(sel===k?" selected":"")+'>'+esc(mktKindName(k))+'</option>'; }).join("");
