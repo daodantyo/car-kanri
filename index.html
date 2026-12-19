@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MUSLIM SUPPORT JAPAN</title>
+<link rel="preload" href="/fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; background:#f4f0e4; color:#1e293b; }
@@ -14,6 +15,18 @@
   .logo img, .loginlogo img { width:100%; height:100%; display:block; border-radius:inherit; object-fit:cover; }
   .logo, .loginlogo { overflow:hidden; flex:none; }
   .appname { white-space:nowrap; }
+  /* 2026-12-19: アプリの名前を、かざりのある文字にした（Cinzel。アプリの中の /fonts から読む。外には、つながない。読めないときは、前と同じ文字）。
+     TOP には、名前の上に、「ビスミッラー」の書（絵）と、金の線。アイコンには、金のふち。 */
+  @font-face { font-family:"MSJ Cinzel"; src:url("/fonts/cinzel-latin.woff2") format("woff2"); font-weight:400 900; font-style:normal; font-display:swap; }
+  .head h1 .appname { font-family:"MSJ Cinzel", -apple-system, "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; font-weight:800; font-size:clamp(15px, 5.1vw, 21px); letter-spacing:.05em; color:#0b4d33; text-shadow:none; }
+  .head .logo { width:46px; height:46px; border-radius:13px; box-shadow:0 0 0 2px #d4af37, 0 2px 6px rgba(11,77,51,.3); }
+  @media (max-width:350px){ .head .logo { width:40px; height:40px; border-radius:12px; } }
+  .bsmbox { margin:2px 0 10px; text-align:center; }
+  .bsmbox img { display:block; margin:0 auto; width:clamp(150px, 49vw, 200px); height:auto; }
+  .bsmline { display:flex; align-items:center; gap:10px; margin-top:4px; color:#b8901a; direction:ltr; }
+  .bsmline i { flex:1; height:1px; background:linear-gradient(90deg, rgba(201,162,39,0), #c9a227); }
+  .bsmline i:last-child { background:linear-gradient(90deg, #c9a227, rgba(201,162,39,0)); }
+  .bsmline svg { width:14px; height:14px; flex:none; }
   .logo { width:40px; height:40px; border-radius:12px; background:#fff; color:#015e30; display:flex; align-items:center; justify-content:center; font-size:22px; box-shadow:0 1px 3px rgba(15,23,42,.22); }
   .infobar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 12px; background:#0b4d33; color:#fff; border-radius:12px; padding:9px 14px; margin-bottom:10px; font-size:14px; font-weight:700; line-height:1.35; min-height:40px; }
   .infobar .iwx { display:flex; align-items:center; gap:6px; margin-inline-start:auto; font-weight:600; }
@@ -891,6 +904,15 @@ function mx(k){ return (MISCL[lang] && MISCL[lang][k]!=null) ? MISCL[lang][k] : 
 function appNameHtml(){ return '<span class="appname" dir="ltr">'+esc(t("appTitle"))+'</span>'; }
 var SALAM_HTML = '<div class="salam"><span class="ar" lang="ar" dir="rtl">السلام عليكم</span><span class="tr">Assalamu Alaikum</span></div>';
 var APP_ICON_HTML = '<img src="/icon-192.png" alt="" width="40" height="40" decoding="sync">';
+// TOP の、名前の上: 「ビスミッラー」（慈悲あまねく慈愛深きアッラーの御名において）の書と、金の線（三日月と星）。2026-12-19
+// 書は、文字ではなく絵（/ico/bismillah.webp。758×237、まわりは透明。Amiri という書体で描いた）。どの端末でも、同じ形で出すため。
+// 文字の並びは、クルアーン 1:1（Tanzil のウスマーニー体と同じ）。絵を差しかえたら、BSM_VER を1つ上げる
+var BSM_VER = 1, BSM_ALT = "\u0628\u0633\u0645 \u0627\u0644\u0644\u0647 \u0627\u0644\u0631\u062D\u0645\u0646 \u0627\u0644\u0631\u062D\u064A\u0645";
+var BSM_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.3 2.2a9.8 9.8 0 1 0 9.1 13.6 7.6 7.6 0 1 1-9.1-13.6z"/><path fill="currentColor" d="M17.6 6.2l.8 2.3h2.4l-1.9 1.5.7 2.3-2-1.4-2 1.4.7-2.3-1.9-1.5h2.4z"/></svg>';
+function bsmHtml(){
+  return '<div class="bsmbox" id="bsmbox"><img id="bsmimg" src="/ico/bismillah.webp?v='+BSM_VER+'" width="758" height="237" alt="'+BSM_ALT+'" lang="ar" draggable="false">'
+    + '<div class="bsmline" aria-hidden="true"><i></i>'+BSM_STAR+'<i></i></div></div>';
+}
 function langSwHtml(){
   var cur = ""; LANGS.forEach(function(a){ if(a[0]===lang) cur = a[1]; });
   var h = '<span class="lgico" aria-hidden="true">🌐</span><span class="lgfit"><span class="lgfit-t" aria-hidden="true">'+esc(cur)+'</span><select class="langsel" aria-label="Language" onchange="setLang(this.value)">';
@@ -2044,6 +2066,7 @@ function render(){
   startInfoBar();
   html += infoBarHtml();
   if(ui.tab===HOME_TAB){ jmLast = jumuaHtml(); html += '<div id="jmbox">'+jmLast+'</div>'; }   // 金曜日だけ、ジュムアの枠
+  if(ui.tab===HOME_TAB) html += bsmHtml();   // TOP だけ: 名前の上に、「ビスミッラー」の書
   // TOP は、言語ボタンの左に「サポートメニュー」のボタン（押すと、下に一覧が開く）
   html += '<div class="head"><div class="logo">'+APP_ICON_HTML+'</div><h1>'+appNameHtml()+'</h1>'
     + (ui.tab===HOME_TAB ? '<div class="headrow">'+supportMenuHtml()+'<span class="langsw">'+langSwHtml()+'</span></div>' : '<span class="langsw">'+langSwHtml()+'</span>')
