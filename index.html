@@ -301,6 +301,7 @@
   .memofold .mf-open { flex:none; white-space:nowrap; color:#1d4ed8; font-weight:600; font-size:13px; }
   .advlead { font-size:14px; line-height:1.6; color:#1e293b; padding:14px 16px; margin-bottom:12px; }
   .advlead .free { margin-top:8px; font-size:12.5px; color:#475569; background:#f1f5f9; border-radius:10px; padding:8px 10px; }
+  .advlead .free.noref { font-size:13.5px; font-weight:700; color:#7c2d12; background:#fff7ed; border:1px solid #fdba74; }
   .advcard { padding:16px; margin-bottom:12px; }
   .advcard .advbtn.line { background:#07803a; color:#fff; }
   .advcard .advbtn.wa { background:#075e54; color:#fff; }
@@ -2548,7 +2549,8 @@ var CUR_PERKS = ["prayer","hijab","ramadan","foreign","muslim"];
 var CUR_L = {
   ja:{ tabJobs:"求人", tabRent:"賃貸物件", curSubJobs:"礼拝・ヒジャブ・ラマダンに配慮", curSubRent:"外国人歓迎・ムスリムに理解あり", curEventsTitle:"イスラムイベント", curTitleJobs:"求人", curTitleRent:"賃貸物件",
     curLeadEvents:"ラマダン・イード・交流会・モスクのイベントです。運営が確かめた情報だけを載せています。",
-    curLeadJobs:"礼拝の休憩・ヒジャブ・ラマダンへの配慮がある会社の求人です。運営が確かめた会社だけを載せています。",
+    curLeadJobs:"礼拝の休憩・ヒジャブ・ラマダンへの配慮がある会社の求人を、載せる場所です。運営が、内容を見てから、載せています。",
+    curJobsNote:"このアプリは、仕事の紹介（あっせん）はしていません。応募・連絡は、会社に直接してください。条件や、今も募集しているかも、会社に直接、確かめてください。",
     curLeadRent:"ムスリムの生活習慣に理解がある会社・外国人歓迎の物件です。運営が確かめた会社・物件だけを載せています。",
     curDisclaimer:"載せるときに、運営が確かめた内容です。今の内容かどうかは、直接、お問い合わせください。",
     curNone:"まだ、載せているものがありません。",
@@ -2558,7 +2560,8 @@ var CUR_L = {
     curPerk_prayer:"礼拝の休憩", curPerk_hijab:"ヒジャブ着用OK", curPerk_ramadan:"ラマダンへの配慮", curPerk_foreign:"外国人歓迎", curPerk_muslim:"ムスリムの生活に理解" },
   en:{ tabJobs:"Jobs", tabRent:"Rentals", curSubJobs:"Prayer · Hijab · Ramadan", curSubRent:"Foreigners welcome · Muslim-friendly", curEventsTitle:"Islamic events", curTitleJobs:"Jobs", curTitleRent:"Rentals",
     curLeadEvents:"Ramadan, Eid, meet-ups and mosque events. Only information the operator has checked is listed.",
-    curLeadJobs:"Jobs at companies that allow prayer breaks, hijab, and consideration for Ramadan. Only companies the operator has checked are listed.",
+    curLeadJobs:"A place for job postings from companies that allow prayer breaks, hijab, and consideration for Ramadan. The operator looks at each posting before it is listed.",
+    curJobsNote:"This app does not introduce or arrange jobs (it is not a job placement service). Please apply to and contact the company directly, and check the conditions and whether the job is still open with the company.",
     curLeadRent:"Rentals from companies that understand Muslim lifestyles and welcome foreign residents. Only companies and properties the operator has checked are listed.",
     curDisclaimer:"The operator checked this information when it was listed. Please contact them directly to confirm the current details.",
     curNone:"Nothing is listed yet.",
@@ -2568,7 +2571,8 @@ var CUR_L = {
     curPerk_prayer:"Prayer break", curPerk_hijab:"Hijab OK", curPerk_ramadan:"Ramadan considered", curPerk_foreign:"Welcome to foreigners", curPerk_muslim:"Understands Muslim life" },
   ar:{ tabJobs:"وظائف", tabRent:"الإيجارات", curSubJobs:"صلاة · حجاب · رمضان", curSubRent:"ترحيب بالأجانب · مراعاة المسلمين", curEventsTitle:"الفعاليات الإسلامية", curTitleJobs:"وظائف", curTitleRent:"الإيجارات",
     curLeadEvents:"فعاليات رمضان والعيد واللقاءات وفعاليات المسجد. تُعرض فقط المعلومات التي تحققت منها الإدارة.",
-    curLeadJobs:"وظائف في شركات تسمح باستراحة الصلاة والحجاب ومراعاة رمضان. تُعرض فقط الشركات التي تحققت منها الإدارة.",
+    curLeadJobs:"مكان لعرض إعلانات وظائف من شركات تسمح باستراحة الصلاة والحجاب ومراعاة رمضان. تراجع الإدارة كل إعلان قبل عرضه.",
+    curJobsNote:"هذا التطبيق لا يقدّم خدمة التوظيف أو الوساطة في العمل. يرجى التقديم والتواصل مع الشركة مباشرة، والتأكد منها من الشروط ومن أن الوظيفة ما زالت متاحة.",
     curLeadRent:"عروض سكن من شركات تتفهم نمط الحياة الإسلامي وترحب بالأجانب. تُعرض فقط الشركات والعقارات التي تحققت منها الإدارة.",
     curDisclaimer:"تحققت الإدارة من هذه المعلومات عند إضافتها. يرجى الاتصال بهم مباشرة للتأكد من التفاصيل الحالية.",
     curNone:"لا توجد عناصر معروضة حتى الآن.",
@@ -2578,7 +2582,8 @@ var CUR_L = {
     curPerk_prayer:"استراحة للصلاة", curPerk_hijab:"الحجاب مسموح", curPerk_ramadan:"مراعاة رمضان", curPerk_foreign:"يرحب بالأجانب", curPerk_muslim:"يتفهم الحياة الإسلامية" },
   ur:{ tabJobs:"ملازمتیں", tabRent:"کرایہ کی جائیدادیں", curSubJobs:"نماز · حجاب · رمضان", curSubRent:"غیر ملکیوں کا خیرمقدم · مسلم دوست", curEventsTitle:"اسلامی تقریبات", curTitleJobs:"ملازمتیں", curTitleRent:"کرایہ کی جائیدادیں",
     curLeadEvents:"رمضان، عید، ملاقاتوں اور مسجد کی تقریبات۔ صرف وہ معلومات دکھائی جاتی ہیں جو آپریٹر نے چیک کی ہوں۔",
-    curLeadJobs:"ایسی کمپنیوں کی ملازمتیں جو نماز کا وقفہ، حجاب اور رمضان کا خیال رکھتی ہیں۔ صرف وہ کمپنیاں دکھائی جاتی ہیں جو آپریٹر نے چیک کی ہوں۔",
+    curLeadJobs:"یہ ان کمپنیوں کی ملازمتوں کے اشتہارات کی جگہ ہے جو نماز کا وقفہ، حجاب اور رمضان کا خیال رکھتی ہیں۔ آپریٹر ہر اشتہار کو دکھانے سے پہلے دیکھتا ہے۔",
+    curJobsNote:"یہ ایپ ملازمت دلوانے یا ایجنٹ کا کام نہیں کرتی۔ درخواست اور رابطہ براہِ راست کمپنی سے کریں، اور شرائط اور یہ کہ ملازمت ابھی دستیاب ہے یا نہیں، کمپنی سے خود معلوم کریں۔",
     curLeadRent:"ایسی کمپنیوں کی رہائش جو مسلمانوں کے طرزِ زندگی کو سمجھتی ہیں اور غیر ملکیوں کا خیرمقدم کرتی ہیں۔ صرف وہ کمپنیاں اور جائیدادیں دکھائی جاتی ہیں جو آپریٹر نے چیک کی ہوں۔",
     curDisclaimer:"یہ معلومات شامل کرتے وقت آپریٹر نے چیک کی تھیں۔ موجودہ تفصیلات کی تصدیق کے لیے براہِ راست رابطہ کریں۔",
     curNone:"ابھی تک کچھ شامل نہیں کیا گیا۔",
@@ -2698,7 +2703,8 @@ function curatedHtml(kind){
     return h;
   }
   let h = '<div class="listhead">'+esc(curTitleFor(kind))+'</div>';
-  h += '<div class="card advlead">'+esc(curLeadFor(kind))+'<div class="free">'+esc(t("curDisclaimer"))+'</div></div>';
+  // 求人: 「仕事の紹介（あっせん）は、していません」のことわり書きを、目立つ色で出す（2026-12-19）
+  h += '<div class="card advlead">'+esc(curLeadFor(kind))+(kind==="jobs" ? '<div class="free noref" id="cur_noref">'+esc(t("curJobsNote"))+'</div>' : '<div class="free">'+esc(t("curDisclaimer"))+'</div>')+'</div>';
   h += curInputHtml(kind);
   // 下の3つは、読み込みが終わったとき、この場所だけを描き直す（入力の途中の内容が、消えないように）
   h += '<div id="cur_mine_'+kind+'">'+curMineHtml(kind)+'</div>';
