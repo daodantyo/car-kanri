@@ -517,6 +517,7 @@
   .memolocal { margin-top:6px; font-size:13px; line-height:1.4; color:#5a4410; }   /* ゲストのメモ帳の一言（この端末の中だけ）。2026-12-18 */
   .supmemolock button { margin-inline-start:auto; min-height:44px; padding:0 16px; border:none; border-radius:999px; background:#0b4d33; color:#fff; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit; }
   .topisl { margin-bottom:4px; }
+  .topislbox.off { display:none; }   /* メニューを開いている間は、出さない */
   .suplk { flex:none; font-size:12px; font-weight:600; color:#475569; background:#f1f5f9; border-radius:999px; padding:3px 8px; white-space:nowrap; }
   .suplk.lk { color:#92400e; background:#fef3c7; }
   .mbody .medit { inset-inline-end:48px; }
@@ -1219,9 +1220,9 @@ function hm(h){ if(h===null||isNaN(h)) return "--:--"; h=fixH(h); let hh=Math.fl
 function setupPrayerTimer(){ if(prayerTimer) clearInterval(prayerTimer); prayerTimer=setInterval(function(){ if((currentUser || isGuest) && !isAdmin && (ui.tab===PRAY_TAB || ui.tab===HOME_TAB)){ refreshPrayBox(); } else { clearInterval(prayerTimer); prayerTimer=null; } }, 60000); }
 // お祈りの所だけを、描き直す（都市をえらんでいる最中は、さわらない）
 function refreshPrayBox(){
-  const box = document.getElementById("praybox"); if(!box || ui.tab!==PRAY_TAB) return;   // お祈りのページだけ（2026-12-17: TOP には、お祈りの時間を出さない）
+  const box = document.getElementById("praybox"); if(!box || (ui.tab!==PRAY_TAB && ui.tab!==HOME_TAB)) return;   // お祈りのページと、TOP（2026-12-19: TOP にも出す）
   const a = document.activeElement; if(a && a.tagName==="SELECT" && box.contains(a)) return;
-  box.innerHTML = prayerHtml();
+  box.innerHTML = prayerHtml({ ramadan: ui.tab!==HOME_TAB });   // TOP では、ラマダンの枠を出さない
 }
 // ====== ラマダン ======
 // ヒジュラ暦は、端末の計算（ウンム・アル＝クラー暦）。月の見え方で、1日ずれることがあるので、画面にも、そう書く。
@@ -1568,14 +1569,16 @@ function ingrFilter(v){
   const none = document.getElementById("ignone"); if(none) none.style.display = n ? "none" : "";
 }
 
-function prayerHtml(){
+// opts.ramadan === false のとき、ラマダンの枠を出さない（TOP）。お祈りのページでは出す
+function prayerHtml(opts){
+  const rmd = !(opts && opts.ramadan === false);
   let h='<div class="listhead ph" id="prayhead">'+pageIco("salah")+'<span>'+esc(t("prayerTitle"))+'</span></div>';
   h += placePickHtml();
   // 天気は、いちばん上の帯（日付のとなり）に出す。ここには、出さない
-  if(!prayerLoc) return h + ramadanHtml(null);
+  if(!prayerLoc) return h + (rmd ? ramadanHtml(null) : "");
   const now=new Date();
   const T=computePrayer(prayerLoc.lat,prayerLoc.lng,prayerLoc.tz,now);
-  h += ramadanHtml(T);   // ラマダン（あと何日／何日目・サフール・イフタール）
+  if(rmd) h += ramadanHtml(T);   // ラマダン（あと何日／何日目・サフール・イフタール）
   const utcH=now.getUTCHours()+now.getUTCMinutes()/60;
   const localH=fixH(utcH+prayerLoc.tz);
   const only=[["pFajr",T.fajr],["pDhuhr",T.dhuhr],["pAsr",T.asr],["pMaghrib",T.maghrib],["pIsha",T.isha]];
@@ -2051,10 +2054,10 @@ function render(){
 
   // ほかのページは、「メニュー」のボタン（押すと開く）と、まとまりのボタン。（TOP のメニューは、上の見出しの中）
   if(ui.tab!==HOME_TAB) html += tabsHtml() + groupBarHtml();
-  // TOP（2026-12-17 から）: メモ帳（サポートメニューのいちばん上）と、下のボタン。イスラム生活・お祈りの時間は、TOP には出さない。
+  // TOP: イスラム生活（見出し・6つのボタン・お祈りの時間。2026-12-19 に戻した）と、下のボタン。メモ帳は、サポートメニューのいちばん上。
   // ゲストには、いちばん下に、ログインしなくても使える、という案内
   if(ui.tab===HOME_TAB){
-    // 2026-12-17: TOP には、6つのボタンとお祈りの時間を出さない（お祈りのページ・メニューの「イスラム生活」から開く）
+    html += topIslHtml();
     if(isGuest) html += guestTopHtml();
     html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; wkFit(); barFit(); memoFit(); setupPrayerTimer(); return;
   }
@@ -2160,10 +2163,11 @@ function render(){
 }
 
 // ====== タブのメニュー（ボタン1つにまとめる） ======
-// メニューに出すのは、TAB_DEFS の8つ。「イスラム生活」（前の名前は「お祈り・モスク」）・「経費」・「自動車」・「日本留学」は、いくつかのページをまとめた入口（TAB_GROUPS）。
+// 2026-12-19: 「イスラム生活」は、メニューから外した。TOP（メニューを閉じた画面）に、そのまま出す（6つのボタンと、お祈りの時間）。ほかのページからは「🏠 TOP」で戻る。
+// メニューに出すのは、TAB_DEFS の9つ。「イスラム生活」（前の名前は「お祈り・モスク」）・「経費」・「自動車」・「日本留学」は、いくつかのページをまとめた入口（TAB_GROUPS）。
 // 「経費」（money）の中は、3つのページ: 経費（expense）・仕入れ（purchase）・見積（estimate）。前は「自動車」の中にあった。車の仕事でない人も、使える。
 // 「日本留学」（japan。前の名前は「留学・学校」）の中は、2つのページ: 学校の案内（study）と、留学紹介（apply。前の名前は「留学生の応募」。前は、メニューの8つ目だった）。
-var TAB_DEFS = [["pray","tabPray"],["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["money","tabExpense"],["car","tabCar"],["advisors","tabAdvisors"],["japan","tabJapan"],["jobs","tabJobs"],["rent","tabRent"]];
+var TAB_DEFS = [["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["money","tabExpense"],["car","tabCar"],["advisors","tabAdvisors"],["japan","tabJapan"],["jobs","tabJobs"],["rent","tabRent"]];
 function tabDefs(){ return TAB_DEFS; }
 var TAB_GROUPS = {
   pray: [["salah","prayerTitle"],["mosque","tabMosque"],["quran","tabQuran"],["qibla","tabQibla"],["tasbih","tabTasbih"],["hcal","tabHcal"]],   // タスビーフ・イスラム暦（2026-12-17 に足した）
@@ -2172,13 +2176,13 @@ var TAB_GROUPS = {
   car:  [["rikuun","tabRikuun"],["parts","tabParts"]],
   japan: [["study","tabStudy"],["apply","tabApply"]]
 };
-// islam: メニューの1つ目（お祈りの時間・モスク・ラマダンのページ）の名前。前の名前は「お祈り・モスク」
+// islam: TOP の「イスラム生活」の見出しの名前（6つのボタンの上。2026-12-19 まで、メニューの1つ目の行だった）。前の名前は「お祈り・モスク」
 var MENUL = { ja:{ menu:"メニュー", car:"自動車", support:"サポートメニュー", islam:"イスラム生活" }, en:{ menu:"Menu", car:"Cars", support:"Support menu", islam:"Islamic Life" }, ar:{ menu:"القائمة", car:"السيارات", support:"قائمة الدعم", islam:"الحياة الإسلامية" }, ur:{ menu:"مینو", car:"گاڑیاں", support:"سپورٹ مینو", islam:"اسلامی زندگی" } };
 Object.keys(MENUL).forEach(function(k){ if(L[k]){ L[k].menuLabel = MENUL[k].menu; L[k].tabCar = MENUL[k].car; } });
-// 「TOPページへ戻る」。TOP は、アプリを開いたときの最初のページ（「モスク」のボタンと、メモ帳）。
-// お祈りの時間・場所・ラマダンは、「お祈り」のページ（PRAY_TAB = "salah"）。モスクは、別の「モスク」のページ（"mosque"）。
+// 「TOPページへ戻る」。TOP は、アプリを開いたときの最初のページ（イスラム生活: 見出し・6つのボタン・お祈りの時間。メモ帳は、サポートメニューの中）。
+// 「お祈り」のページ（PRAY_TAB = "salah"）には、お祈りの時間・場所に加えて、ラマダンの枠も出る。モスクは、別の「モスク」のページ（"mosque"）。
 var HOME_TAB = "prayer", PRAY_TAB = "salah";
-// TOP に出す、「サポートメニュー」の一覧（メニューの8つを、絵と、ひとことの説明つきで、ならべる）。
+// TOP に出す、「サポートメニュー」の一覧（メニューの9つを、絵と、ひとことの説明つきで、ならべる）。「イスラム生活」の絵（m-pray）は、TOP の見出しに使う。
 // 説明は、もう ある言葉を つないで作る（新しい翻訳を、ふやさないため）。
 // 8つの絵は /ico/m-<名前>.webp（168×168、まわりは透明）。2026-12-17 に、絵文字から変えた。絵を差しかえたら、SUP_ICO_VER を1つ上げる
 // イスラム生活＝金の丸屋根のモスク、ハラールの店＝料理の皿、マーケット＝スマホどうしの売り買いと握手、予定＝三日月の暦、経費＝電卓と円の伝票と金貨、自動車＝白い車、法人・税務・ビザ＝書類とかばん、日本留学＝角帽と本（マーケットと経費は 2026-12-17 に差しかえ。SUP_ICO_VER = 2）
@@ -2190,8 +2194,7 @@ function supSub(key){
   var sep = (lang==="ja") ? "・" : " · ";
   function w(T, k){ var o = T[lang] || T.en; return (o && o[k]) ? o[k] : ((T.en && T.en[k]) || ""); }
   var a = [];
-  if(key==="pray") a = [t("prayerTitle"), t("tabMosque"), w(RMDL, "name"), w(QURL, "tab"), qbl("tab"), tsl("tab"), hcl("tab")];
-  else if(key==="halal") a = [w(HLL, "kindRest"), w(HLL, "kindShop"), igl("tab")];
+  if(key==="halal") a =[w(HLL, "kindRest"), w(HLL, "kindShop"), igl("tab")];
   else if(key==="market") a = [t("tabCar"), t("tabParts"), w(MKT_KIND_L, "appliance")];
   else if(key==="car" || key==="money") a = TAB_GROUPS[key].map(function(x){ return t(x[1]); });   // 中のページの名前
   else if(key==="advisors") a = [(w(ADVL, "kind") || {}).other || ""];
@@ -2213,6 +2216,14 @@ function guestHintHtml(k){
   if(k==="schedule" || k==="money") return '<span class="suplk lk">'+esc(gsl("lock"))+'</span>';
   return "";
 }
+// TOP のイスラム生活（2026-12-19）: 見出し（メニューの行にあった絵と名前）・6つのボタン・お祈りの時間。
+// メニューを開いている間は、出さない（.off。開け閉めは setMenuOpen が、描き直さずに切りかえる）。
+function topIslHtml(){
+  return '<div id="topislbox" class="topislbox'+(ui.menuOpen ? " off" : "")+'">'
+    + '<div class="listhead ph" id="topislhead">'+supIco("pray").replace('class="supimg"', 'class="pgico"')+'<span>'+esc(menuText("pray"))+'</span></div>'
+    + '<div class="topisl">' + groupBarHtml("pray") + '</div>'
+    + '<div id="praybox">' + prayerHtml({ ramadan:false }) + '</div></div>';
+}
 function supportMenuHtml(){
   var open = !!ui.menuOpen, name = esc((MENUL[lang]||MENUL.en).support || MENUL.en.support);
   var h = '<button type="button" id="supbtn" class="supbtn" aria-haspopup="true" aria-controls="supmenu" aria-expanded="'+open+'" onclick="toggleMenu()">'
@@ -2222,8 +2233,7 @@ function supportMenuHtml(){
   var defs = tabDefs();
   for(var j=0;j<defs.length;j++){
     var k = defs[j][0], sub = supSub(k);
-    // 「イスラム生活」の行の id は、前の「モスク」のボタンと同じ（go_mosque）にしておく
-    h += '<button type="button" class="suprow" id="'+(k==="pray" ? "go_mosque" : "sup_"+k)+'" data-k="'+k+'" onclick="setTab(\''+k+'\')">'
+    h += '<button type="button" class="suprow" id="sup_'+k+'" data-k="'+k+'" onclick="setTab(\''+k+'\')">'
       + '<span class="supico s-'+k+'" aria-hidden="true">'+supIco(k)+'</span>'
       + '<span class="suptxt"><b>'+esc(menuText(k, defs[j][1]))+'</b>'+(sub ? '<small>'+supSubHtml(sub)+'</small>' : '')+'</span>'
       + guestHintHtml(k)
@@ -2235,7 +2245,7 @@ var HOMEL = { ja:{ s:"🏠 TOP", l:"🏠 TOPページへ戻る" }, en:{ s:"🏠 
 function goHome(){ setTab(HOME_TAB); try { window.scrollTo(0, 0); } catch(e){} }
 // そのページが入っている、まとまりの名前（"pray" / "car"）。入っていなければ ""
 function groupOf(k){ for(var g in TAB_GROUPS){ var a = TAB_GROUPS[g]; for(var i=0;i<a.length;i++){ if(a[i][0]===k) return g; } } return ""; }
-// メニューに出す名前（1つ目は「イスラム生活 / Islamic Life」。MENUL の islam。その言葉になければ、英語）
+// メニューに出す名前。"pray" は、TOP の見出し「イスラム生活 / Islamic Life」（MENUL の islam。その言葉になければ、英語）
 function menuText(key, tkey){ if(key==="pray") return (MENUL[lang] || MENUL.en).islam || MENUL.en.islam; if(key==="japan") return (STUL[lang] || STUL.en).tab || STUL.en.tab; return t(tkey); }
 // まとまりの中の、ページの名前（切りかえのボタンに出す）
 function pageText(key, tkey){ if(key==="tasbih") return tsl("tab"); if(key==="hcal") return hcl("tab"); if(key==="ingr") return igl("tab"); if(key==="halal") return igl("shops"); if(key==="qibla") return qbl("tab"); if(key==="salah") return (QURL[lang] || QURL.en).salah || QURL.en.salah; if(key==="quran") return (QURL[lang] || QURL.en).tab || QURL.en.tab; if(key==="study") return (STUL[lang] || STUL.en).guide || STUL.en.guide; if(key==="apply") return (APPL[lang] || APPL.en).tab || APPL.en.tab; return t(tkey); }
@@ -2254,7 +2264,7 @@ function pageIco(k){ return PAGE_ICO[k] ? '<img class="pgico" src="/ico/'+k+'.we
 // まとまりの中のページを切りかえるボタン（まとまりの外のページでは、出さない）
 function groupBarHtml(g0){
   var g = g0 || groupOf(ui.tab); if(!g || !TAB_GROUPS[g]) return "";   // g0: TOP では "pray"（イスラム生活の6つ。どれも「いまのページ」ではない）
-  var a = TAB_GROUPS[g], label = "";
+  var a = TAB_GROUPS[g], label = (g==="pray") ? menuText("pray") : "";   // イスラム生活は、メニュー（TAB_DEFS）に無い
   if(a.length < 2) return "";   // ページが1つだけのまとまりには、切りかえのボタンを出さない
   for(var d=0;d<TAB_DEFS.length;d++){ if(TAB_DEFS[d][0]===g) label = menuText(g, TAB_DEFS[d][1]); }
   var ico = (g==="pray");   // イスラム生活: 金の線の絵つきの、3つのボタン
@@ -2283,6 +2293,8 @@ function setMenuOpen(open){
   var box = document.getElementById("tabmenu") || document.getElementById("supmenu"), btn = document.getElementById("tabmenubtn") || document.getElementById("supbtn");
   if(box) box.classList.toggle("open", ui.menuOpen);
   if(btn) btn.setAttribute("aria-expanded", ui.menuOpen ? "true" : "false");
+  var ti = document.getElementById("topislbox");   // TOP のイスラム生活: メニューを開いている間は、出さない
+  if(ti){ ti.classList.toggle("off", ui.menuOpen); if(!ui.menuOpen) barFit(); }
   if(ui.menuOpen) memoFit();   // メモ帳は、サポートメニューの中（閉じている間は、高さが測れない）
 }
 function toggleMenu(){ setMenuOpen(!ui.menuOpen); }
