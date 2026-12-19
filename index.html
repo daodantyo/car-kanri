@@ -96,11 +96,15 @@
   .cartab { min-width:0; min-height:46px; border:none; background:#f1f5f9; border-radius:10px; padding:8px 4px; font-size:14px; font-weight:600; line-height:1.3; color:#334155; cursor:pointer; font-family:inherit; overflow-wrap:anywhere; }
   .cartab.on { background:#0b4d33; color:#fff; }
   .carbar.two { grid-template-columns:repeat(2,1fr); }
+  .duetop { display:flex; width:100%; align-items:center; justify-content:space-between; gap:8px; text-align:start; border:2px solid #f59e0b; background:#fffbeb; color:#92400e; border-radius:14px; padding:11px 14px; margin-bottom:12px; font-family:inherit; font-size:15px; font-weight:700; line-height:1.45; cursor:pointer; }
+  .duetop span { min-width:0; overflow-wrap:anywhere; } .duetop b { flex:none; color:#1d4ed8; font-weight:600; }
+  .duetop.over { border-color:#dc2626; background:#fef2f2; color:#991b1b; }
   .carbar.four { grid-template-columns:repeat(4,minmax(0,1fr)); }
   .carbar.ico3.four { gap:6px; padding:8px 6px; }
   .carbar.ico3.four .pgname { letter-spacing:0; overflow-wrap:normal; word-break:normal; }   /* 言葉の途中では折らない（入らないときは barFit で字を小さく） */
   .carbar.one { grid-template-columns:1fr; }
   #praybox { margin-bottom:22px; }
+  .cartab .bp { display:inline-block; }
   .carbar.one .cartab { min-height:54px; font-size:17px; font-weight:700; }
   /* 「イスラム生活」の3つのボタン（お祈り・モスク・コーラン）: 金の線の絵（SVG。スマホの絵文字は使わない。どの機種でも同じに見える） */
   .carbar.ico3 { gap:8px; padding:8px; }
@@ -966,7 +970,7 @@ function applyDir(){ document.documentElement.dir = RTL_LANGS[lang] ? "rtl" : "l
 function monthLabel(y,m){ return lang==="ja" ? (y+"年"+m+"月") : (MONTHS_EN[m-1]+" "+y); }
 
 // ====== データ ======
-let db = { expenses:[], estimates:[], vehicles:[], schedules:[], parts:[] };   // 形は normDb() でそろえる
+let db = { expenses:[], estimates:[], vehicles:[], schedules:[], parts:[], cardue:[] };   // 形は normDb() でそろえる
 let currentUser = null, isAdmin = false, accounts = {};
 // ログインしないで使う人（ゲスト。2026-12-17 から）。ゲストの記録（メモ・予定・経費など）は、作らない・読まない・インターネットに送らない。
 // loginOpen: ゲストが「ログイン・新規登録」を押して、ログインの画面を見ているとき
@@ -991,8 +995,8 @@ async function saveAccounts(){
 // ・読めなかったときは、このスマホに残っている記録を出す（空の記録で、上書きしない）。
 // ・読めないあいだに入れた記録は、つながったときに、インターネットの記録と「合わせて」保存する。
 let cloudLoaded = false, cloudBusy = false, cloudTried = false;
-const DB_LISTS = ["expenses","estimates","vehicles","schedules","parts"];
-function emptyDb(){ return { expenses:[], estimates:[], vehicles:[], schedules:[], parts:[], blocked:{} }; }
+const DB_LISTS = ["expenses","estimates","vehicles","schedules","parts","cardue"];   // cardue: 車検・保険の期限（2026-12-20）
+function emptyDb(){ return { expenses:[], estimates:[], vehicles:[], schedules:[], parts:[], cardue:[], blocked:{} }; }
 function normList(v){
   const a = Array.isArray(v) ? v : ((v && typeof v==="object") ? Object.keys(v).map(function(k){ return v[k]; }) : []);
   return a.filter(function(x){ return x && typeof x==="object"; });
@@ -1710,7 +1714,7 @@ function resetPass(){
 // - ログインしている人の画面と動きは、前と同じ。
 var GSTL = {"ja": {"b1": "ログインしなくても使えます。", "b2": "予定・経費を保存するときだけ、ログインが要ります。", "loginSignup": "ログイン・新規登録", "lockT": "{x}は、ログインすると使えます", "lockB": "ログインすると、あなたの記録は、インターネットに保存されます。スマホを替えても、なくなりません。", "login": "ログイン", "signup": "新しく登録（無料）", "view": "見るだけ", "lock": "🔒 ログイン", "actT": "追加や報告は、ログインすると使えます", "actB": "自分が書いたものを、あとで自分で消せるように、ログインした人だけが書きこめます。見るだけなら、ログインはいりません。", "noLogin": "ログインせずに使う", "memoLocal": "ログインしていないあいだ、メモは、この端末の中だけに残ります。"}, "en": {"b1": "You can use this app without logging in.", "b2": "You only need to log in to save schedules and expenses.", "loginSignup": "Log in / Sign up", "lockT": "{x} is available after you log in", "lockB": "When you log in, your records are saved on the internet. They are not lost even if you change your phone.", "login": "Log in", "signup": "Create an account (free)", "view": "View only", "lock": "🔒 Log in", "actT": "Adding and reporting are available after you log in", "actB": "Only logged-in users can post, so that you can delete your own posts later. You can view everything without logging in.", "noLogin": "Use without logging in", "memoLocal": "Without logging in, your notes are kept only on this device."}, "ar": {"b1": "يمكنك استخدام التطبيق دون تسجيل الدخول.", "b2": "تحتاج إلى تسجيل الدخول فقط لحفظ المواعيد والمصروفات.", "loginSignup": "تسجيل الدخول / إنشاء حساب", "lockT": "«{x}» متاح بعد تسجيل الدخول", "lockB": "عند تسجيل الدخول تُحفظ سجلاتك على الإنترنت، ولا تضيع حتى إذا غيّرت هاتفك.", "login": "تسجيل الدخول", "signup": "إنشاء حساب (مجانًا)", "view": "للعرض فقط", "lock": "🔒 تسجيل الدخول", "actT": "الإضافة والإبلاغ متاحان بعد تسجيل الدخول", "actB": "لا يمكن النشر إلا للمستخدمين المسجلين، حتى تتمكن من حذف ما نشرته لاحقًا. يمكنك مشاهدة كل شيء دون تسجيل الدخول.", "noLogin": "الاستخدام دون تسجيل الدخول", "memoLocal": "بدون تسجيل الدخول، تُحفظ الملاحظات على هذا الجهاز فقط."}, "ur": {"b1": "آپ لاگ ان کیے بغیر بھی ایپ استعمال کر سکتے ہیں۔", "b2": "صرف شیڈول اور اخراجات محفوظ کرنے کے لیے لاگ ان ضروری ہے۔", "loginSignup": "لاگ ان / نیا اکاؤنٹ", "lockT": "«{x}» لاگ ان کرنے کے بعد استعمال ہو سکتا ہے", "lockB": "لاگ ان کرنے پر آپ کا ریکارڈ انٹرنیٹ پر محفوظ ہوتا ہے۔ فون بدلنے پر بھی ضائع نہیں ہوتا۔", "login": "لاگ ان", "signup": "نیا اکاؤنٹ بنائیں (مفت)", "view": "صرف دیکھنے کے لیے", "lock": "🔒 لاگ ان", "actT": "شامل کرنا اور رپورٹ کرنا لاگ ان کے بعد ممکن ہے", "actB": "صرف لاگ ان صارفین پوسٹ کر سکتے ہیں، تاکہ آپ بعد میں اپنی پوسٹ خود حذف کر سکیں۔ دیکھنے کے لیے لاگ ان کی ضرورت نہیں۔", "noLogin": "لاگ ان کیے بغیر استعمال کریں", "memoLocal": "لاگ ان کیے بغیر، نوٹس صرف اس ڈیوائس پر محفوظ رہتے ہیں۔"}, "id": {"b1": "Aplikasi ini bisa dipakai tanpa login.", "b2": "Login hanya diperlukan untuk menyimpan jadwal dan pengeluaran.", "loginSignup": "Login / Daftar", "lockT": "{x} bisa dipakai setelah login", "lockB": "Setelah login, catatan Anda disimpan di internet. Tidak hilang walaupun Anda ganti ponsel.", "login": "Login", "signup": "Daftar akun baru (gratis)", "view": "Hanya lihat", "lock": "🔒 Login", "actT": "Menambah dan melapor bisa dilakukan setelah login", "actB": "Hanya pengguna yang login yang bisa memposting, agar Anda bisa menghapus postingan sendiri nanti. Melihat semua isi tidak perlu login.", "noLogin": "Pakai tanpa login", "memoLocal": "Tanpa login, catatan hanya disimpan di perangkat ini."}, "bn": {"b1": "লগইন না করেও এই অ্যাপ ব্যবহার করতে পারবেন।", "b2": "শুধু সময়সূচি ও খরচ সংরক্ষণ করতে লগইন লাগবে।", "loginSignup": "লগইন / নিবন্ধন", "lockT": "লগইন করলে {x} ব্যবহার করা যাবে", "lockB": "লগইন করলে আপনার রেকর্ড ইন্টারনেটে সংরক্ষিত থাকে। ফোন বদলালেও হারাবে না।", "login": "লগইন", "signup": "নতুন অ্যাকাউন্ট খুলুন (বিনামূল্যে)", "view": "শুধু দেখা", "lock": "🔒 লগইন", "actT": "যোগ করা ও রিপোর্ট করা লগইন করার পর করা যাবে", "actB": "শুধু লগইন করা ব্যবহারকারীরাই পোস্ট করতে পারেন, যাতে পরে নিজের পোস্ট নিজে মুছতে পারেন। দেখার জন্য লগইন লাগে না।", "noLogin": "লগইন ছাড়া ব্যবহার করুন", "memoLocal": "লগইন না করলে নোট শুধু এই ডিভাইসে থাকবে।"}, "ms": {"b1": "Aplikasi ini boleh digunakan tanpa log masuk.", "b2": "Log masuk hanya diperlukan untuk menyimpan jadual dan perbelanjaan.", "loginSignup": "Log masuk / Daftar", "lockT": "{x} boleh digunakan selepas log masuk", "lockB": "Selepas log masuk, rekod anda disimpan di internet. Ia tidak hilang walaupun anda menukar telefon.", "login": "Log masuk", "signup": "Daftar akaun baharu (percuma)", "view": "Lihat sahaja", "lock": "🔒 Log masuk", "actT": "Menambah dan melapor boleh dilakukan selepas log masuk", "actB": "Hanya pengguna yang log masuk boleh menyiarkan, supaya anda boleh memadam siaran sendiri kemudian. Melihat tidak memerlukan log masuk.", "noLogin": "Guna tanpa log masuk", "memoLocal": "Tanpa log masuk, nota hanya disimpan pada peranti ini."}, "tr": {"b1": "Bu uygulamayı giriş yapmadan kullanabilirsiniz.", "b2": "Yalnızca program ve gider kaydetmek için giriş gerekir.", "loginSignup": "Giriş yap / Kayıt ol", "lockT": "{x}, giriş yaptıktan sonra kullanılabilir", "lockB": "Giriş yaptığınızda kayıtlarınız internette saklanır. Telefonunuzu değiştirseniz de kaybolmaz.", "login": "Giriş yap", "signup": "Yeni hesap oluştur (ücretsiz)", "view": "Yalnızca görüntüleme", "lock": "🔒 Giriş", "actT": "Ekleme ve bildirme, giriş yaptıktan sonra yapılabilir", "actB": "Paylaştıklarınızı daha sonra kendiniz silebilmeniz için yalnızca giriş yapan kullanıcılar paylaşım yapabilir. Görüntülemek için giriş gerekmez.", "noLogin": "Giriş yapmadan kullan", "memoLocal": "Giriş yapmadan yazılan notlar yalnızca bu cihazda saklanır."}, "fa": {"b1": "می‌توانید بدون ورود به حساب از برنامه استفاده کنید.", "b2": "فقط برای ذخیرهٔ برنامه و هزینه‌ها باید وارد شوید.", "loginSignup": "ورود / ثبت‌نام", "lockT": "«{x}» پس از ورود به حساب در دسترس است", "lockB": "وقتی وارد شوید، سوابق شما در اینترنت ذخیره می‌شود و با عوض کردن گوشی هم از بین نمی‌رود.", "login": "ورود", "signup": "ساخت حساب جدید (رایگان)", "view": "فقط مشاهده", "lock": "🔒 ورود", "actT": "افزودن و گزارش دادن پس از ورود به حساب ممکن است", "actB": "فقط کاربرانی که وارد شده‌اند می‌توانند مطلب بگذارند، تا بعداً بتوانید مطلب خودتان را پاک کنید. برای دیدن، ورود لازم نیست.", "noLogin": "استفاده بدون ورود", "memoLocal": "بدون ورود به حساب، یادداشت‌ها فقط روی همین دستگاه ذخیره می‌شوند."}, "uz": {"b1": "Bu ilovadan tizimga kirmasdan ham foydalanishingiz mumkin.", "b2": "Faqat reja va xarajatlarni saqlash uchun tizimga kirish kerak.", "loginSignup": "Kirish / Ro'yxatdan o'tish", "lockT": "{x} tizimga kirgandan keyin ishlaydi", "lockB": "Tizimga kirsangiz, yozuvlaringiz internetda saqlanadi. Telefonni almashtirsangiz ham yo'qolmaydi.", "login": "Kirish", "signup": "Yangi hisob ochish (bepul)", "view": "Faqat ko'rish", "lock": "🔒 Kirish", "actT": "Qo'shish va shikoyat qilish tizimga kirgandan keyin mumkin", "actB": "Keyinchalik o'z e'loningizni o'zingiz o'chira olishingiz uchun faqat tizimga kirganlar e'lon joylay oladi. Ko'rish uchun kirish shart emas.", "noLogin": "Kirmasdan foydalanish", "memoLocal": "Tizimga kirmasdan yozilgan eslatmalar faqat shu qurilmada saqlanadi."}};
 function gsl(k){ var d = GSTL[lang] || GSTL.en; return d[k] != null ? d[k] : GSTL.en[k]; }
-var GUEST_LOCKED = { schedule:"tabSchedule", expense:"tabExpense", purchase:"tabPurchase", estimate:"tabEstimate", parts:"tabParts" };
+var GUEST_LOCKED = { schedule:"tabSchedule", expense:"tabExpense", purchase:"tabPurchase", estimate:"tabEstimate", parts:"tabParts", stock:"tabStock", cardue:"tabDue" };
 function guestLocked(k){ return isGuest && !!GUEST_LOCKED[k]; }
 // 鍵の枠（ログイン・新しく登録のボタンつき）
 function lockCardHtml(title, body){
@@ -2081,14 +2085,14 @@ function render(){
   // TOP: イスラム生活（見出し・6つのボタン・お祈りの時間。2026-12-19 に戻した）と、下のボタン。メモ帳は、サポートメニューのいちばん上。
   // ゲストには、いちばん下に、ログインしなくても使える、という案内
   if(ui.tab===HOME_TAB){
-    html += topIslHtml();
+    html += carDueTopHtml() + topIslHtml();   // 車検・保険の期限が近いときだけ、お知らせ
     if(isGuest) html += guestTopHtml();
     html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; wkFit(); barFit(); memoFit(); setupPrayerTimer(); return;
   }
   // ゲスト: ログインが要るページは、鍵の枠だけ（記録の一覧・月の切りかえ・追加のボタンは、出さない）
   if(guestLocked(ui.tab)){ html += guestPageLockHtml(ui.tab) + bottomBarHtml(true) + '</div>'; document.getElementById("app").innerHTML = html; barFit(); return; }
 
-  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="study" && ui.tab!=="apply" && ui.tab!=="salah" && ui.tab!=="mosque" && ui.tab!=="halal" && ui.tab!=="quran" && ui.tab!=="qibla" && ui.tab!=="tasbih" && ui.tab!=="hcal" && ui.tab!=="ingr" && ui.tab!=="jobs" && ui.tab!=="rent"){
+  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="study" && ui.tab!=="apply" && ui.tab!=="salah" && ui.tab!=="mosque" && ui.tab!=="halal" && ui.tab!=="quran" && ui.tab!=="qibla" && ui.tab!=="tasbih" && ui.tab!=="hcal" && ui.tab!=="ingr" && ui.tab!=="jobs" && ui.tab!=="rent" && !CARX_TABS[ui.tab]){
     html += '<div class="card monthnav">'
       + '<button onclick="moveMonth(-1)" aria-label="'+esc((MONTHNAVL[lang]||MONTHNAVL.en).prev)+'">‹</button>'
       + '<div class="monthlabel">'+label+'</div>'
@@ -2129,6 +2133,8 @@ function render(){
     html += halalHtml();
   } else if(ui.tab==="market"){
     html += marketListHtml();
+  } else if(CARX_TABS[ui.tab]){
+    html += carxHtml();        // 在庫と利益・車検と保険の期限・車のことば（/car/app.js）
   } else if(isPur){
     const vs = [...db.vehicles].sort((a,b)=>b.date.localeCompare(a.date));
     const vt = vs.reduce((s,v)=>s+Number(v.cost||0),0);
@@ -2169,7 +2175,7 @@ function render(){
     html += '<button class="addbtn dark" onclick="openSForm()">'+t("addSchedule")+'</button>';
   } else if(ui.tab==="parts"){
     html += '<button class="addbtn dark" onclick="openPForm()">'+t("addParts")+'</button>';
-  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="study" || ui.tab==="apply" || ui.tab==="salah" || ui.tab==="mosque" || ui.tab==="halal" || ui.tab==="quran" || ui.tab==="qibla" || ui.tab==="tasbih" || ui.tab==="hcal" || ui.tab==="ingr" || ui.tab==="jobs" || ui.tab==="rent"){
+  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="study" || ui.tab==="apply" || ui.tab==="salah" || ui.tab==="mosque" || ui.tab==="halal" || ui.tab==="quran" || ui.tab==="qibla" || ui.tab==="tasbih" || ui.tab==="hcal" || ui.tab==="ingr" || ui.tab==="jobs" || ui.tab==="rent" || CARX_TABS[ui.tab]){
     html += '';
   } else if(ui.tab==="market"){
     html += '<button class="addbtn dark" onclick="openMForm()">'+t("mktAdd")+'</button>';
@@ -2191,13 +2197,58 @@ function render(){
 // メニューに出すのは、TAB_DEFS の9つ。「イスラム生活」（前の名前は「お祈り・モスク」）・「経費」・「自動車」・「日本留学」は、いくつかのページをまとめた入口（TAB_GROUPS）。
 // 「経費」（money）の中は、3つのページ: 経費（expense）・仕入れ（purchase）・見積（estimate）。前は「自動車」の中にあった。車の仕事でない人も、使える。
 // 「日本留学」（japan。前の名前は「留学・学校」）の中は、2つのページ: 学校の案内（study）と、留学紹介（apply。前の名前は「留学生の応募」。前は、メニューの8つ目だった）。
+// ====== 自動車の3つのページ（在庫と利益 stock・車検と保険の期限 cardue・車のことば carwords。2026-12-20） ======
+// 中身は、別のファイル（/car/app.js と、言葉ごとの /car/l-xx.js）。そのページを開いたときに、読み込む。直したら、CARX_VER を1つ上げる
+var CARX_TABS = { stock:1, cardue:1, carwords:1 }, CARX_VER = 1, carxSt = 0;   // carxSt: 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
+var CARXL = {
+  ja:{"tabStock":"在庫と利益","tabDue":"車検・保険の期限","tabWords":"車のことば","dueK_shaken":"車検","dueK_jibai":"自賠責保険","dueK_nini":"任意保険","dueTopLeft":"{k}まで あと{n}日：{x}","dueTopToday":"{k}の期限は 今日です：{x}","dueTopOver":"{k}の期限が {n}日 すぎています：{x}","dueTopMore":"（ほか{n}件）","dueTopSee":"見る","carxErr":"読み込めませんでした。電波のよい所で、もう一度ためしてください。","carxRetry":"もう一度"},
+  en:{"tabStock":"Stock & profit","tabDue":"Inspection & insurance dates","tabWords":"Car words","dueK_shaken":"Vehicle inspection (shaken)","dueK_jibai":"Compulsory insurance (jibaiseki)","dueK_nini":"Voluntary insurance","dueTopLeft":"{k}: {n} days left — {x}","dueTopToday":"{k} expires today — {x}","dueTopOver":"{k} expired {n} days ago — {x}","dueTopMore":"(+{n} more)","dueTopSee":"View","carxErr":"Could not load this page. Please check your connection and try again.","carxRetry":"Try again"},
+  ar:{"tabStock":"المخزون والربح","tabDue":"مواعيد الفحص والتأمين","tabWords":"كلمات السيارات","dueK_shaken":"فحص السيارة (shaken)","dueK_jibai":"التأمين الإلزامي (jibaiseki)","dueK_nini":"التأمين الاختياري","dueTopLeft":"{k}: الأيام المتبقية {n} — {x}","dueTopToday":"{k}: ينتهي اليوم — {x}","dueTopOver":"{k}: انتهى، أيام التأخير {n} — {x}","dueTopMore":"(+{n} أخرى)","dueTopSee":"عرض","carxErr":"تعذّر تحميل الصفحة. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.","carxRetry":"حاول مرة أخرى"},
+  ur:{"tabStock":"اسٹاک اور منافع","tabDue":"انسپکشن، انشورنس کی تاریخیں","tabWords":"گاڑی کے الفاظ","dueK_shaken":"گاڑی کی انسپکشن (shaken)","dueK_jibai":"لازمی انشورنس (jibaiseki)","dueK_nini":"اختیاری انشورنس","dueTopLeft":"{k}: {n} دن باقی — {x}","dueTopToday":"{k}: آج آخری دن ہے — {x}","dueTopOver":"{k}: تاریخ {n} دن پہلے گزر چکی — {x}","dueTopMore":"(مزید {n})","dueTopSee":"دیکھیں","carxErr":"یہ صفحہ نہیں کھل سکا۔ اپنا انٹرنیٹ کنکشن چیک کریں اور دوبارہ کوشش کریں۔","carxRetry":"دوبارہ کوشش کریں"}
+};
+Object.keys(CARXL).forEach(function(k){ if(L[k]) Object.assign(L[k], CARXL[k]); });
+function carxLoad(src, cb){
+  var s = document.createElement("script"), done = false;
+  function fin(ok){ if(done) return; done = true; cb(ok); }
+  s.src = src; s.async = true; s.onload = function(){ fin(true); }; s.onerror = function(){ fin(false); };
+  setTimeout(function(){ fin(false); }, 15000);
+  document.head.appendChild(s);
+}
+function carxErrHtml(){ return '<div class="empty" id="carx_err">'+esc(t("carxErr"))+'<br><button type="button" class="docbtn" id="carx_retry" style="margin:12px 0 0" onclick="carxSt=0;render()">'+esc(t("carxRetry"))+'</button></div>'; }
+function carxHtml(){
+  if(carxSt===2 && window.carxPage) return window.carxPage(ui.tab);
+  if(carxSt===0){ carxSt = 1; carxLoad("/car/app.js?v="+CARX_VER, function(ok){ carxSt = (ok && window.carxPage) ? 2 : 3; if(CARX_TABS[ui.tab]) render(); }); }
+  return carxSt===3 ? carxErrHtml() : '<div class="empty" id="carx_wait">'+esc(t("loading"))+'</div>';
+}
+// 期限まで、あと何日か（今日 = 0。過ぎていたら、マイナス。日付でなければ null）
+var CARDUE_KINDS = ["shaken","jibai","nini"];   // 車検・自賠責保険・任意保険
+function carDueDays(iso){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||"")); if(!m) return null;
+  var a = todayStr().split("-");
+  return Math.round((Date.UTC(+m[1], +m[2]-1, +m[3]) - Date.UTC(+a[0], +a[1]-1, +a[2])) / 86400000);
+}
+// 英語だけ: 数が1のとき、「1 days」「1 words」を「1 day」「1 word」にする（/car/app.js も使う）
+function carxOne(s){
+  if(lang!=="en") return s;
+  return String(s).replace(/(^|\D)1 days\b/, function(m, a){ return a + "1 day"; }).replace(/(^|\D)1 words\b/, function(m, a){ return a + "1 word"; });
+}
+// TOP のお知らせ: 期限が30日以内（または、過ぎている）ものがあるときだけ、いちばん近い1つを出す。押すと、期限のページ
+function carDueTopHtml(){
+  if(!currentUser || isGuest) return "";
+  var best = null, cnt = 0;
+  (db.cardue||[]).forEach(function(c){ CARDUE_KINDS.forEach(function(k){ var n = carDueDays(c[k]); if(n===null || n>30) return; cnt++; if(!best || n<best.n) best = { n:n, k:k, x:String(c.name||"") }; }); });
+  if(!best) return "";
+  var s = carxOne(t(best.n<0 ? "dueTopOver" : (best.n===0 ? "dueTopToday" : "dueTopLeft")).split("{k}").join(t("dueK_"+best.k)).split("{n}").join(String(Math.abs(best.n)))).split("{x}").join(best.x);
+  if(cnt>1) s += " " + t("dueTopMore").split("{n}").join(String(cnt-1));
+  return '<button type="button" id="duetop" class="duetop'+(best.n<0 ? " over" : "")+'" onclick="setTab(\'cardue\',1)"><span>🚗 '+esc(s)+'</span><b>'+esc(t("dueTopSee"))+' ›</b></button>';
+}
 var TAB_DEFS = [["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["money","tabExpense"],["car","tabCar"],["advisors","tabAdvisors"],["japan","tabJapan"],["jobs","tabJobs"],["rent","tabRent"]];
 function tabDefs(){ return TAB_DEFS; }
 var TAB_GROUPS = {
   pray: [["salah","prayerTitle"],["mosque","tabMosque"],["quran","tabQuran"],["qibla","tabQibla"],["tasbih","tabTasbih"],["hcal","tabHcal"]],   // タスビーフ・イスラム暦（2026-12-17 に足した）
   halal: [["halal","tabHalal"],["ingr","tabIngr"]],   // ハラールの店: お店（地図・みんなの店）と、原材料の言葉（2026-12-17 に足した）   // キブラ（メッカの方角。2026-12-16 に足した）   // お祈り（お祈りの時間・場所・ラマダン）・モスク（Google マップと、利用者が足したモスク）・コーラン（114章の一覧。押すと Quran.com）
   money: [["expense","tabExpense"],["purchase","tabPurchase"],["estimate","tabEstimate"]],
-  car:  [["rikuun","tabRikuun"],["parts","tabParts"]],
+  car:  [["rikuun","tabRikuun"],["parts","tabParts"],["stock","tabStock"],["cardue","tabDue"],["carwords","tabWords"]],   // 在庫と利益・車検と保険の期限・車のことば（2026-12-20。中身は /car/app.js）
   japan: [["study","tabStudy"],["apply","tabApply"]]
 };
 // islam: TOP の「イスラム生活」の見出しの名前（6つのボタンの上。2026-12-19 まで、メニューの1つ目の行だった）。前の名前は「お祈り・モスク」
@@ -2295,9 +2346,15 @@ function groupBarHtml(g0){
   var h = '<div class="card carbar'+(a.length===2?" two":"")+(a.length===4?" four":"")+(a.length===6?" six":"")+(ico?" ico3":"")+'" role="group" aria-label="'+esc(label)+'">';
   for(var i=0;i<a.length;i++){
     var k = a[i][0], on = (ui.tab===k), nm = esc(pageText(k, a[i][1]));
-    h += '<button type="button" class="cartab'+(on?" on":"")+'"'+(on?' aria-current="page"':"")+' onclick="setTab(\''+k+'\',1)">'+(ico ? pageIco(k)+'<span class="pgname">'+nm+'</span>' : nm)+'</button>';
+    h += '<button type="button" class="cartab'+(on?" on":"")+'"'+(on?' aria-current="page"':"")+' onclick="setTab(\''+k+'\',1)">'+(ico ? pageIco(k)+'<span class="pgname">'+nm+'</span>' : barNameHtml(nm))+'</button>';
   }
   return h + '</div>';
+}
+// ボタンの名前に「・」があるときは、そこで行を変える（「車検・保険の期／限」のように、ことばの途中で切れないように。2026-12-20）
+function barNameHtml(nm){
+  if(nm.indexOf("・") < 0) return nm;
+  var a = nm.split("・");
+  return a.map(function(x, i){ return '<span class="bp">'+x+(i < a.length-1 ? "・" : "")+'</span>'; }).join("");
 }
 function tabsHtml(){
   var open = !!ui.menuOpen;
