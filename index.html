@@ -275,6 +275,26 @@
   .praytime.next { outline:2px solid #4f46e5; }
   .prayname { font-weight:600; }
   .praytm { font-size:20px; font-weight:700; }
+  /* お祈りの時間に、アザーンを流す（スイッチ・ためしに聞く・時間のお知らせの帯） */
+  .adhanbox { background:#fff; border-radius:14px; box-shadow:0 1px 3px rgba(0,0,0,.06); padding:12px 14px; margin:0 0 10px; }
+  label.adhansw { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0; font-size:15px; font-weight:600; color:#1e293b; cursor:pointer; min-height:44px; }
+  label.adhansw .adhanlb { flex:1; min-width:0; line-height:1.4; }
+  /* スイッチ: さわれる所は 50×44。見える所（::before の丸い帯）は 50×30 */
+  label.adhansw input { -webkit-appearance:none; appearance:none; flex:none; width:50px; height:44px; margin:0; padding:0; border:0; border-radius:0; background:transparent; position:relative; cursor:pointer; }
+  label.adhansw input::before { content:""; position:absolute; left:0; top:7px; width:50px; height:30px; border-radius:999px; background:#cbd5e1; transition:background-color .15s; }
+  label.adhansw input::after { content:""; position:absolute; top:10px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.3); transition:transform .15s; }
+  label.adhansw input:checked::before { background:#0b4d33; }
+  label.adhansw input:checked::after { transform:translateX(20px); }
+  label.adhansw input:focus { box-shadow:none; }
+  label.adhansw input:focus-visible::before { outline:3px solid #2563eb; outline-offset:2px; }
+  .adhanmore { margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0; }
+  .adhannote { font-size:13px; color:#475569; line-height:1.6; }
+  .adhantry { display:inline-block; margin-top:10px; border:1.5px solid #0b4d33; background:#fff; color:#0b4d33; border-radius:999px; padding:9px 16px; min-height:44px; font-size:14px; font-weight:700; font-family:inherit; cursor:pointer; }
+  .adhancredit { font-size:12px; color:#64748b; margin-top:8px; line-height:1.5; overflow-wrap:anywhere; }
+  #adhanbar { position:fixed; left:10px; right:10px; top:10px; z-index:60; max-width:520px; margin:0 auto; box-sizing:border-box; background:#0b4d33; color:#fff; border:2px solid #d4af37; border-radius:14px; padding:10px 12px; box-shadow:0 8px 24px rgba(15,23,42,.4); display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
+  #adhanbar .t { flex:1 1 150px; min-width:0; font-size:16px; font-weight:700; line-height:1.4; }
+  #adhanbar button { flex:none; border:0; border-radius:999px; padding:9px 14px; min-height:44px; font-size:14px; font-weight:700; font-family:inherit; background:#fff; color:#0b4d33; cursor:pointer; }
+  #adhanbar button.x { background:rgba(255,255,255,.18); color:#fff; }
   .gcalbtn { display:block; text-align:center; margin-top:10px; text-decoration:none; background:#eff6ff; color:#1d4ed8; border-radius:12px; padding:12px 10px; min-height:44px; box-sizing:border-box; font-size:14px; font-weight:600; }
   .gcalbtn:hover { background:#dbeafe; }
   .memocard { padding:14px; margin-bottom:12px; }
@@ -952,7 +972,7 @@ function loadLangPack(l, cb){
   document.head.appendChild(s);
 }
 // ログインしていないとき: ログインの画面を見ている → ログインの画面。ゲスト → TOP など。ログインの確認が、まだ終わっていない → 何もしない（終わったら、描く）
-function redrawAll(){ applyDir(); if(currentUser===null){ if(loginOpen) showLogin(); else if(isGuest) render(); } else if(isAdmin){ showAdmin(); } else { render(); } }
+function redrawAll(){ applyDir(); if(currentUser===null){ if(loginOpen) showLogin(); else if(isGuest) render(); } else if(isAdmin){ showAdmin(); } else { render(); } adhanBarDraw(); }
 function setLang(l){
   if(!isLang(l)) return;
   var seq = ++langSeq;
@@ -1251,6 +1271,141 @@ function refreshPrayBox(){
   const a = document.activeElement; if(a && a.tagName==="SELECT" && box.contains(a)) return;
   box.innerHTML = prayerHtml({ ramadan: ui.tab!==HOME_TAB });   // TOP では、ラマダンの枠を出さない
 }
+// ====== お祈りの時間に、アザーンを流す（2026-12-20） ======
+// スイッチは、この端末の中に覚える（はじめはオフ）。アプリを開いている間だけ、鳴る（閉じている間・画面が消えている間は、鳴らない）。
+// 録音は /audio/adhan.mp3（Wikimedia Commons の録音。CC0）。日の出は、お祈りではないので、鳴らさない。録音を替えたら、ADHAN_VER を1つ上げる
+var ADHANL = {
+  ja:{"adhanSw":"時間になったら、アザーンを流す","adhanNote":"アプリを開いている間だけ、鳴ります。スマホの音量を上げてください。","adhanTry":"ためしに聞く","adhanStop":"止める","adhanNow":"{p}の時間です","adhanPlay":"アザーンを聞く","adhanClose":"閉じる","adhanCredit":"録音：Aaqib Azeez（Wikimedia Commons・CC0）","adhanErr":"音を出せませんでした。電波のよい所で、もう一度ためしてください。"},
+  en:{"adhanSw":"Play the adhan at prayer times","adhanNote":"It sounds only while this app is open. Please turn up your phone's volume.","adhanTry":"Try it","adhanStop":"Stop","adhanNow":"It is time for {p}","adhanPlay":"Play the adhan","adhanClose":"Close","adhanCredit":"Recording: Aaqib Azeez (Wikimedia Commons, CC0)","adhanErr":"Could not play the sound. Please check your connection and try again."},
+  ar:{"adhanSw":"تشغيل الأذان عند دخول وقت الصلاة","adhanNote":"يعمل الصوت فقط عندما يكون التطبيق مفتوحًا. يُرجى رفع صوت الهاتف.","adhanTry":"استماع تجريبي","adhanStop":"إيقاف","adhanNow":"حان وقت صلاة {p}","adhanPlay":"تشغيل الأذان","adhanClose":"إغلاق","adhanCredit":"التسجيل: Aaqib Azeez (Wikimedia Commons, CC0)","adhanErr":"تعذّر تشغيل الصوت. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى."},
+  ur:{"adhanSw":"نماز کے وقت اذان چلائیں","adhanNote":"آواز صرف اس وقت آتی ہے جب یہ ایپ کھلی ہو۔ براہِ کرم فون کی آواز اونچی رکھیں۔","adhanTry":"سن کر دیکھیں","adhanStop":"روکیں","adhanNow":"{p} کا وقت ہو گیا ہے","adhanPlay":"اذان چلائیں","adhanClose":"بند کریں","adhanCredit":"ریکارڈنگ: Aaqib Azeez (Wikimedia Commons, CC0)","adhanErr":"آواز نہیں چل سکی۔ اپنا انٹرنیٹ کنکشن چیک کریں اور دوبارہ کوشش کریں۔"}
+};
+Object.keys(ADHANL).forEach(function(k){ if(L[k]) Object.assign(L[k], ADHANL[k]); });
+var ADHAN_SRC = "/audio/adhan.mp3", ADHAN_VER = 1;
+var ADHAN_PRAYERS = [["pFajr","fajr"],["pDhuhr","dhuhr"],["pAsr","asr"],["pMaghrib","maghrib"],["pIsha","isha"]];
+var adhanFlag = null, adhanAudio = null, adhanPlaying = false, adhanUnlocked = false, adhanUnlockAt = 0, adhanSeq = 0, adhanTimer = null;
+var adhanBarKey = null, adhanBarTap = false, adhanBarAt = 0, adhanBarWas = "", adhanLastMem = null;
+function adhanOn(){ if(adhanFlag===null){ try{ adhanFlag = localStorage.getItem("car-adhan")==="1"; }catch(_){ adhanFlag = false; } } return adhanFlag; }
+function adhanEl(){
+  if(!adhanAudio){
+    adhanAudio = new Audio(); adhanAudio.preload = "auto"; adhanAudio.src = ADHAN_SRC + "?v=" + ADHAN_VER;
+    adhanAudio.addEventListener("ended", function(){ adhanPlaying = false; adhanBarKey = null; adhanSync(); });   // 終わったら、お知らせの帯も消す
+    adhanAudio.addEventListener("pause", function(){ if(adhanPlaying && !adhanAudio.ended){ adhanPlaying = false; adhanSync(); } });   // 電話などで、止まったとき
+    adhanAudio.addEventListener("error", function(){ if(adhanPlaying){ adhanPlaying = false; adhanSync(); } });
+  }
+  return adhanAudio;
+}
+// はじめから流す。うまくいけば true、だめなら false、途中で止められたら null
+function adhanStart(){
+  var a = adhanEl(), p = null, seq = ++adhanSeq;
+  adhanPlaying = true;
+  try{ if(a.error) a.load(); a.muted = false; a.currentTime = 0; p = a.play(); }catch(_){ p = null; }
+  adhanSync();
+  if(!p || typeof p.then!=="function"){ adhanPlaying = !a.paused; adhanSync(); return Promise.resolve(adhanPlaying); }
+  return p.then(function(){ adhanUnlocked = true; return true; },
+    function(){ if(seq!==adhanSeq) return null; adhanPlaying = false; adhanSync(); return false; });
+}
+function adhanStop(){
+  adhanSeq++;
+  if(adhanAudio){ try{ adhanAudio.pause(); adhanAudio.currentTime = 0; }catch(_){} }
+  adhanPlaying = false; adhanSync();
+}
+// 画面にさわったときに、音を出せるようにしておく（音を消して、少しだけ流して、止める）。ブラウザは、さわる前の音を、止めることがあるため
+function adhanUnlock(){
+  if(adhanUnlocked || adhanPlaying || !adhanOn() || Date.now() - adhanUnlockAt < 10000) return;
+  adhanUnlockAt = Date.now();
+  var a = adhanEl(), p = null;
+  try{ a.muted = true; p = a.play(); }catch(_){ p = null; }
+  if(p && typeof p.then==="function"){
+    p.then(function(){ if(!adhanPlaying){ try{ a.pause(); a.currentTime = 0; }catch(_){} } a.muted = false; adhanUnlocked = true; },
+      function(){ a.muted = false; });
+  } else { try{ if(!adhanPlaying) a.pause(); a.muted = false; }catch(_){} }
+}
+function adhanSet(on){
+  adhanFlag = !!on;
+  try{ if(on) localStorage.setItem("car-adhan","1"); else localStorage.removeItem("car-adhan"); }catch(_){}
+  var m = document.getElementById("adhan_more"), box = document.getElementById("adhanbox");   // 説明と「ためしに聞く」は、オンの間だけ、ページに置く
+  if(on && !m && box) box.insertAdjacentHTML("beforeend", adhanMoreHtml());
+  if(!on && m) m.remove();
+  if(on){ adhanUnlock(); adhanTimerStart(); }
+  else { adhanBarKey = null; adhanStop(); }
+}
+function adhanTry(){
+  if(adhanPlaying){ adhanBarKey = null; adhanStop(); return; }
+  adhanStart().then(function(ok){ if(ok===false) alert(t("adhanErr")); });
+}
+// 「ためしに聞く／止める」のボタンと、お知らせの帯を、いまの様子に合わせる
+function adhanSync(){
+  var b = document.getElementById("adhan_try");
+  if(b) b.textContent = adhanPlaying ? "■ " + t("adhanStop") : "▶ " + t("adhanTry");
+  adhanBarDraw();
+}
+function adhanMoreHtml(){
+  return '<div class="adhanmore" id="adhan_more">'
+    + '<div class="adhannote">'+esc(t("adhanNote"))+'</div>'
+    + '<button type="button" class="adhantry" id="adhan_try" onclick="adhanTry()">'+esc(adhanPlaying ? "■ " + t("adhanStop") : "▶ " + t("adhanTry"))+'</button>'
+    + '<div class="adhancredit">'+esc(t("adhanCredit"))+'</div>'
+    + '</div>';
+}
+function adhanHtml(){
+  var on = adhanOn();
+  return '<div class="adhanbox" id="adhanbox">'
+    + '<label class="adhansw"><span class="adhanlb">🔔 '+esc(t("adhanSw"))+'</span><input type="checkbox" role="switch" id="adhan_on"'+(on ? ' checked' : '')+' onchange="adhanSet(this.checked)"></label>'
+    + (on ? adhanMoreHtml() : '')
+    + '</div>';
+}
+// 画面に出している時刻（hm と同じ丸め方）を、1日の「分」にする
+function adhanMin(h){ h = fixH(h); var hh = Math.floor(h), mm = Math.round((h - hh) * 60); return (hh * 60 + mm) % 1440; }
+// いまが、お祈りの時間（その分から、2分あとまで）なら、その名前（pFajr など）。ちがえば null
+function adhanDue(now){
+  if(!prayerLoc) return null;
+  var T = computePrayer(prayerLoc.lat, prayerLoc.lng, prayerLoc.tz, now);
+  var cur = ((now.getUTCHours() * 60 + now.getUTCMinutes() + Math.round(prayerLoc.tz * 60)) % 1440 + 1440) % 1440;
+  for(var i = 0; i < ADHAN_PRAYERS.length; i++){
+    var h = T[ADHAN_PRAYERS[i][1]]; if(h === null || h === undefined || isNaN(h)) continue;
+    var d = ((cur - adhanMin(h)) % 1440 + 1440) % 1440;
+    if(d <= 2) return ADHAN_PRAYERS[i][0];
+  }
+  return null;
+}
+function adhanLastGet(){ if(adhanLastMem) return adhanLastMem; try{ return JSON.parse(localStorage.getItem("car-adhan-last") || "null"); }catch(_){ return null; } }
+function adhanLastSet(o){ adhanLastMem = o; try{ localStorage.setItem("car-adhan-last", JSON.stringify(o)); }catch(_){} }
+function adhanCheck(){
+  if(!adhanOn() || !(currentUser || isGuest) || isAdmin) return;
+  var now = new Date(), k = adhanDue(now); if(!k) return;
+  var last = adhanLastGet();
+  if(last && last.k === k && Math.abs(now.getTime() - last.ts) < 30 * 60000) return;   // 同じお祈りで、2回は鳴らさない
+  adhanLastSet({ k:k, ts:now.getTime() });
+  adhanBarKey = k; adhanBarTap = false; adhanBarAt = now.getTime();
+  adhanStart().then(function(ok){ if(ok === false && adhanBarKey === k){ adhanBarTap = true; adhanBarDraw(); } });   // 音を出せなかったら、「アザーンを聞く」のボタンを出す
+}
+// 時間のお知らせの帯（画面のいちばん上）。#app の外に置く（描き直しても、消えない）
+function adhanBarDraw(){
+  var el = document.getElementById("adhanbar");
+  if(!adhanBarKey){ if(el) el.remove(); adhanBarWas = ""; return; }
+  var h = '<div class="t">🕌 '+esc(t("adhanNow").replace("{p}", t(adhanBarKey)))+'</div>';
+  if(adhanPlaying) h += '<button type="button" id="adhanbar_stop" onclick="adhanBarEnd()">■ '+esc(t("adhanStop"))+'</button>';
+  else {
+    if(adhanBarTap) h += '<button type="button" id="adhanbar_play" onclick="adhanBarPlay()">▶ '+esc(t("adhanPlay"))+'</button>';
+    h += '<button type="button" class="x" id="adhanbar_close" onclick="adhanBarEnd()">'+esc(t("adhanClose"))+'</button>';
+  }
+  if(!el){ el = document.createElement("div"); el.id = "adhanbar"; el.setAttribute("role","alert"); document.body.appendChild(el); adhanBarWas = ""; }
+  if(h !== adhanBarWas){ el.innerHTML = h; adhanBarWas = h; }
+}
+function adhanBarEnd(){ adhanBarKey = null; if(adhanPlaying) adhanStop(); else adhanBarDraw(); }
+function adhanBarPlay(){
+  adhanBarTap = false;
+  adhanStart().then(function(ok){ if(ok === false){ adhanBarTap = true; adhanBarDraw(); alert(t("adhanErr")); } });
+}
+function adhanTick(){
+  if(adhanBarKey && !adhanPlaying && Date.now() - adhanBarAt > 600000){ adhanBarKey = null; adhanBarDraw(); }   // 10分たったら、帯を消す
+  adhanCheck();
+}
+function adhanTimerStart(){ if(!adhanTimer) adhanTimer = setInterval(adhanTick, 20000); }
+if(adhanOn()) adhanTimerStart();
+document.addEventListener("click", adhanUnlock, true);
+document.addEventListener("touchend", adhanUnlock, true);
+document.addEventListener("visibilitychange", function(){ if(document.visibilityState==="visible" && adhanOn()) adhanTick(); });
 // ====== ラマダン ======
 // ヒジュラ暦は、端末の計算（ウンム・アル＝クラー暦）。月の見え方で、1日ずれることがあるので、画面にも、そう書く。
 var RMDL = {
@@ -1617,6 +1772,7 @@ function prayerHtml(opts){
     h += '<div style="font-size:13px;opacity:.85;margin-top:6px;">'+t("nextPrayer")+'：'+t(nextName)+'</div>';
     h += '<div class="n" style="font-size:24px;">'+t("remain")+' '+rh+'h '+String(rm<0?0:rm).padStart(2,"0")+'m</div>'; }
   h += '</div>';
+  h += adhanHtml();   // 時間になったら、アザーンを流すスイッチ
   const all=[["pFajr",T.fajr],["pSunrise",T.sunrise],["pDhuhr",T.dhuhr],["pAsr",T.asr],["pMaghrib",T.maghrib],["pIsha",T.isha]];
   all.forEach(function(row){ const isNext=(row[0]===nextName);
     h+='<div class="praytime'+(isNext?" next":"")+'"><div class="prayname">'+t(row[0])+'</div><div class="praytm">'+hm(row[1])+'</div></div>'; });
