@@ -277,16 +277,14 @@
   .praytm { font-size:20px; font-weight:700; }
   /* お祈りの時間に、アザーンを流す（スイッチ・ためしに聞く・時間のお知らせの帯） */
   .adhanbox { background:#fff; border-radius:14px; box-shadow:0 1px 3px rgba(0,0,0,.06); padding:12px 14px; margin:0 0 10px; }
-  label.adhansw { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0; font-size:15px; font-weight:600; color:#1e293b; cursor:pointer; min-height:44px; }
-  label.adhansw .adhanlb { flex:1; min-width:0; line-height:1.4; }
-  /* スイッチ: さわれる所は 50×44。見える所（::before の丸い帯）は 50×30 */
-  label.adhansw input { -webkit-appearance:none; appearance:none; flex:none; width:50px; height:44px; margin:0; padding:0; border:0; border-radius:0; background:transparent; position:relative; cursor:pointer; }
-  label.adhansw input::before { content:""; position:absolute; left:0; top:7px; width:50px; height:30px; border-radius:999px; background:#cbd5e1; transition:background-color .15s; }
-  label.adhansw input::after { content:""; position:absolute; top:10px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.3); transition:transform .15s; }
-  label.adhansw input:checked::before { background:#0b4d33; }
-  label.adhansw input:checked::after { transform:translateX(20px); }
-  label.adhansw input:focus { box-shadow:none; }
-  label.adhansw input:focus-visible::before { outline:3px solid #2563eb; outline-offset:2px; }
+  .adhansw { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; margin:0; font-size:15px; font-weight:600; color:#1e293b; min-height:44px; }
+  .adhansw .adhanlb { flex:1 1 170px; min-width:0; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere; }   /* 日本語は、「、」の所で折る。せまい画面では、ボタンが下の行に回る */
+  /* ON / OFF の2つのボタン（読む順に ON・OFF。右から左へ書く言葉では、右が ON）。選んでいるほうに、色が付く（ON は緑・OFF は灰色） */
+  .adhanseg { flex:none; display:inline-flex; margin-inline-start:auto; border-radius:999px; background:#e2e8f0; }
+  .adhanseg button { border:0; margin:0; background:transparent; color:#475569; min-width:56px; min-height:44px; padding:0 10px; border-radius:999px; font-size:15px; font-weight:800; font-family:inherit; letter-spacing:.03em; cursor:pointer; }
+  .adhanseg button.sel { color:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+  .adhanseg button.sel.on { background:#0b4d33; }
+  .adhanseg button.sel.off { background:#64748b; }
   .adhanmore { margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0; }
   .adhannote { font-size:13px; color:#475569; line-height:1.6; }
   .adhantry { display:inline-block; margin-top:10px; border:1.5px solid #0b4d33; background:#fff; color:#0b4d33; border-radius:999px; padding:9px 16px; min-height:44px; font-size:14px; font-weight:700; font-family:inherit; cursor:pointer; }
@@ -1272,10 +1270,10 @@ function refreshPrayBox(){
   box.innerHTML = prayerHtml({ ramadan: ui.tab!==HOME_TAB });   // TOP では、ラマダンの枠を出さない
 }
 // ====== お祈りの時間に、アザーンを流す（2026-12-20） ======
-// スイッチは、この端末の中に覚える（はじめはオフ）。アプリを開いている間だけ、鳴る（閉じている間・画面が消えている間は、鳴らない）。
+// 「ON」「OFF」の2つのボタンで切りかえる。どちらかは、この端末の中に覚える（はじめは OFF）。アプリを開いている間だけ、鳴る（閉じている間・画面が消えている間は、鳴らない）。
 // 録音は /audio/adhan.mp3（Wikimedia Commons の録音。CC0）。日の出は、お祈りではないので、鳴らさない。録音を替えたら、ADHAN_VER を1つ上げる
 var ADHANL = {
-  ja:{"adhanSw":"時間になったら、アザーンを流す","adhanNote":"アプリを開いている間だけ、鳴ります。スマホの音量を上げてください。","adhanTry":"ためしに聞く","adhanStop":"止める","adhanNow":"{p}の時間です","adhanPlay":"アザーンを聞く","adhanClose":"閉じる","adhanCredit":"録音：Aaqib Azeez（Wikimedia Commons・CC0）","adhanErr":"音を出せませんでした。電波のよい所で、もう一度ためしてください。"},
+  ja:{"adhanSw":"時間になったら、アザーンの音声を流す","adhanNote":"アプリを開いている間だけ、鳴ります。スマホの音量を上げてください。","adhanTry":"ためしに聞く","adhanStop":"止める","adhanNow":"{p}の時間です","adhanPlay":"アザーンを聞く","adhanClose":"閉じる","adhanCredit":"録音：Aaqib Azeez（Wikimedia Commons・CC0）","adhanErr":"音を出せませんでした。電波のよい所で、もう一度ためしてください。"},
   en:{"adhanSw":"Play the adhan at prayer times","adhanNote":"It sounds only while this app is open. Please turn up your phone's volume.","adhanTry":"Try it","adhanStop":"Stop","adhanNow":"It is time for {p}","adhanPlay":"Play the adhan","adhanClose":"Close","adhanCredit":"Recording: Aaqib Azeez (Wikimedia Commons, CC0)","adhanErr":"Could not play the sound. Please check your connection and try again."},
   ar:{"adhanSw":"تشغيل الأذان عند دخول وقت الصلاة","adhanNote":"يعمل الصوت فقط عندما يكون التطبيق مفتوحًا. يُرجى رفع صوت الهاتف.","adhanTry":"استماع تجريبي","adhanStop":"إيقاف","adhanNow":"حان وقت صلاة {p}","adhanPlay":"تشغيل الأذان","adhanClose":"إغلاق","adhanCredit":"التسجيل: Aaqib Azeez (Wikimedia Commons, CC0)","adhanErr":"تعذّر تشغيل الصوت. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى."},
   ur:{"adhanSw":"نماز کے وقت اذان چلائیں","adhanNote":"آواز صرف اس وقت آتی ہے جب یہ ایپ کھلی ہو۔ براہِ کرم فون کی آواز اونچی رکھیں۔","adhanTry":"سن کر دیکھیں","adhanStop":"روکیں","adhanNow":"{p} کا وقت ہو گیا ہے","adhanPlay":"اذان چلائیں","adhanClose":"بند کریں","adhanCredit":"ریکارڈنگ: Aaqib Azeez (Wikimedia Commons, CC0)","adhanErr":"آواز نہیں چل سکی۔ اپنا انٹرنیٹ کنکشن چیک کریں اور دوبارہ کوشش کریں۔"}
@@ -1324,6 +1322,9 @@ function adhanUnlock(){
 function adhanSet(on){
   adhanFlag = !!on;
   try{ if(on) localStorage.setItem("car-adhan","1"); else localStorage.removeItem("car-adhan"); }catch(_){}
+  var bOn = document.getElementById("adhan_on"), bOff = document.getElementById("adhan_off");   // 選んでいるほうに、色を付ける
+  if(bOn){ bOn.className = "on" + (on ? " sel" : ""); bOn.setAttribute("aria-pressed", on ? "true" : "false"); }
+  if(bOff){ bOff.className = "off" + (on ? "" : " sel"); bOff.setAttribute("aria-pressed", on ? "false" : "true"); }
   var m = document.getElementById("adhan_more"), box = document.getElementById("adhanbox");   // 説明と「ためしに聞く」は、オンの間だけ、ページに置く
   if(on && !m && box) box.insertAdjacentHTML("beforeend", adhanMoreHtml());
   if(!on && m) m.remove();
@@ -1350,7 +1351,11 @@ function adhanMoreHtml(){
 function adhanHtml(){
   var on = adhanOn();
   return '<div class="adhanbox" id="adhanbox">'
-    + '<label class="adhansw"><span class="adhanlb">🔔 '+esc(t("adhanSw"))+'</span><input type="checkbox" role="switch" id="adhan_on"'+(on ? ' checked' : '')+' onchange="adhanSet(this.checked)"></label>'
+    + '<div class="adhansw"><span class="adhanlb" id="adhan_lb">🔔 '+esc(t("adhanSw"))+'</span>'
+    +   '<span class="adhanseg" id="adhan_seg" role="group" aria-labelledby="adhan_lb">'
+    +     '<button type="button" id="adhan_on" class="on'+(on ? ' sel' : '')+'" aria-pressed="'+(on ? 'true' : 'false')+'" onclick="adhanSet(true)">ON</button>'
+    +     '<button type="button" id="adhan_off" class="off'+(on ? '' : ' sel')+'" aria-pressed="'+(on ? 'false' : 'true')+'" onclick="adhanSet(false)">OFF</button>'
+    +   '</span></div>'
     + (on ? adhanMoreHtml() : '')
     + '</div>';
 }
