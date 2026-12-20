@@ -64,7 +64,6 @@ function cxCss(){
     ".cxb{flex:1 1 0;min-width:0;min-height:44px;border:none;background:#f1f5f9;color:#334155;border-radius:12px;padding:10px 6px;font-family:inherit;font-size:14px;font-weight:700;line-height:1.3;cursor:pointer;overflow-wrap:anywhere}",
     ".cxb.on{background:#0b4d33;color:#fff}",
     ".cxlink{display:block;width:100%;min-height:40px;margin-top:6px;border:none;background:none;color:#1d4ed8;font-family:inherit;font-size:14px;font-weight:600;line-height:1.3;cursor:pointer;text-decoration:underline}",
-    ".cxadd{display:block;box-sizing:border-box;margin:12px 0 0}",
     ".cxsub{font-size:15px;font-weight:700;color:#0f172a;margin:-6px 0 12px;overflow-wrap:anywhere}",
     ".cxcl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:15px;color:#1e293b}",
     ".cxcl span:first-child{min-width:0;overflow-wrap:anywhere}.cxcl .r{flex:none;display:flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}",
@@ -132,7 +131,7 @@ function cxStockHtml(){
   if(!all.length) h += '<div class="empty" id="cx_none">'+esc(cx("stNone"))+'</div>';
   else if(!list.length) h += '<div class="empty" id="cx_none">'+esc(cx("stNoneF"))+'</div>';
   list.forEach(function(v){ h += cxStockCard(v); });
-  h += '</div><button type="button" class="addrow cxadd" id="cx_addbuy" onclick="openVForm()">'+esc(cx("stAddBuy"))+'</button>';
+  h += '</div>';   // 「＋ 仕入れを追加」は、画面の下の、いつものボタン（carxFab）
   return h;
 }
 function cxStockCard(v){
@@ -267,7 +266,7 @@ function cxDueHtml(){
     if(c.memo) h += '<div class="cxmemo">'+esc(c.memo)+'</div>';
     h += '</div>';
   });
-  h += '</div><button type="button" class="addrow cxadd" id="cx_adddue" onclick="cxDueOpen()">'+esc(cx("duAdd"))+'</button>';
+  h += '</div>';   // 「＋ 車を追加」は、画面の下の、いつものボタン（carxFab）
   return h;
 }
 function cxDueOpen(el){
@@ -431,4 +430,12 @@ function cxWordsCat(c){
   for(var i=0;i<b.length;i++){ var on = b[i].getAttribute("data-c")===c; b[i].classList.toggle("on", on); b[i].setAttribute("aria-pressed", on ? "true" : "false"); }
   cxWordsFilter();
 }
+// 画面の下の「追加」ボタン（ほかのページの「＋ 仕入れを追加」と、同じ形・同じ場所。index.html の render から）
+function carxFab(tab){
+  if(!currentUser || isGuest || !cxReady()) return "";
+  if(tab==="stock") return '<button class="addbtn dark" id="cx_addbuy" onclick="openVForm()">'+esc(cx("stAddBuy"))+'</button>';
+  if(tab==="cardue") return '<button class="addbtn dark" id="cx_adddue" onclick="cxDueOpen()">'+esc(cx("duAdd"))+'</button>';
+  return "";
+}
 window.carxPage = carxPage;
+window.carxFab = carxFab;

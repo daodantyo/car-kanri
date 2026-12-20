@@ -2175,7 +2175,9 @@ function render(){
     html += '<button class="addbtn dark" onclick="openSForm()">'+t("addSchedule")+'</button>';
   } else if(ui.tab==="parts"){
     html += '<button class="addbtn dark" onclick="openPForm()">'+t("addParts")+'</button>';
-  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="study" || ui.tab==="apply" || ui.tab==="salah" || ui.tab==="mosque" || ui.tab==="halal" || ui.tab==="quran" || ui.tab==="qibla" || ui.tab==="tasbih" || ui.tab==="hcal" || ui.tab==="ingr" || ui.tab==="jobs" || ui.tab==="rent" || CARX_TABS[ui.tab]){
+  } else if(CARX_TABS[ui.tab]){
+    html += (carxSt===2 && window.carxFab) ? window.carxFab(ui.tab) : '';   // 在庫と利益「＋ 仕入れを追加」・期限「＋ 車を追加」（/car/app.js。車のことばには、ない）
+  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="study" || ui.tab==="apply" || ui.tab==="salah" || ui.tab==="mosque" || ui.tab==="halal" || ui.tab==="quran" || ui.tab==="qibla" || ui.tab==="tasbih" || ui.tab==="hcal" || ui.tab==="ingr" || ui.tab==="jobs" || ui.tab==="rent"){
     html += '';
   } else if(ui.tab==="market"){
     html += '<button class="addbtn dark" onclick="openMForm()">'+t("mktAdd")+'</button>';
@@ -2199,7 +2201,7 @@ function render(){
 // 「日本留学」（japan。前の名前は「留学・学校」）の中は、2つのページ: 学校の案内（study）と、留学紹介（apply。前の名前は「留学生の応募」。前は、メニューの8つ目だった）。
 // ====== 自動車の3つのページ（在庫と利益 stock・車検と保険の期限 cardue・車のことば carwords。2026-12-20） ======
 // 中身は、別のファイル（/car/app.js と、言葉ごとの /car/l-xx.js）。そのページを開いたときに、読み込む。直したら、CARX_VER を1つ上げる
-var CARX_TABS = { stock:1, cardue:1, carwords:1 }, CARX_VER = 1, carxSt = 0;   // carxSt: 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
+var CARX_TABS = { stock:1, cardue:1, carwords:1 }, CARX_VER = 2, carxSt = 0;   // carxSt: 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
 var CARXL = {
   ja:{"tabStock":"在庫と利益","tabDue":"車検・保険の期限","tabWords":"車のことば","dueK_shaken":"車検","dueK_jibai":"自賠責保険","dueK_nini":"任意保険","dueTopLeft":"{k}まで あと{n}日：{x}","dueTopToday":"{k}の期限は 今日です：{x}","dueTopOver":"{k}の期限が {n}日 すぎています：{x}","dueTopMore":"（ほか{n}件）","dueTopSee":"見る","carxErr":"読み込めませんでした。電波のよい所で、もう一度ためしてください。","carxRetry":"もう一度"},
   en:{"tabStock":"Stock & profit","tabDue":"Inspection & insurance dates","tabWords":"Car words","dueK_shaken":"Vehicle inspection (shaken)","dueK_jibai":"Compulsory insurance (jibaiseki)","dueK_nini":"Voluntary insurance","dueTopLeft":"{k}: {n} days left — {x}","dueTopToday":"{k} expires today — {x}","dueTopOver":"{k} expired {n} days ago — {x}","dueTopMore":"(+{n} more)","dueTopSee":"View","carxErr":"Could not load this page. Please check your connection and try again.","carxRetry":"Try again"},
