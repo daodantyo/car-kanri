@@ -475,7 +475,10 @@
   .blkrow { display:flex; align-items:center; justify-content:space-between; gap:10px; border:1px solid #e2e8f0; border-radius:12px; padding:10px 12px; margin-bottom:8px; font-size:14px; background:#fff; }
   .blkbtn { border:1px solid #fca5a5; background:#fff; color:#b91c1c; border-radius:10px; padding:8px 12px; min-height:44px; font-size:14px; font-weight:700; font-family:inherit; cursor:pointer; flex:none; }
   .itemrow .mcat { width:auto; min-width:66px; max-width:92px; margin:0; padding:6px 8px; font-size:14px; min-height:44px; }
-  .gsigninbtn { width:100%; display:flex; align-items:center; justify-content:center; gap:10px; border:1px solid #dadce0; background:#fff; border-radius:12px; padding:14px; font-size:16px; font-weight:600; color:#3c4043; cursor:pointer; font-family:inherit; }
+  .gsigninbtn { width:100%; display:flex; align-items:center; justify-content:center; gap:10px; border:1px solid #dadce0; background:#fff; border-radius:12px; padding:14px; min-height:52px; font-size:16px; font-weight:600; color:#3c4043; cursor:pointer; font-family:inherit; }
+  .gsigninbtn svg { flex:none; width:20px; height:20px; }
+  .loginor { display:flex; align-items:center; gap:10px; margin:14px 0 12px; color:#64748b; font-size:13px; }
+  .loginor::before, .loginor::after { content:""; flex:1; height:1px; background:#e2e8f0; }
   .gsigninbtn:hover { background:#f8f9fa; }
   .mktfilter { display:flex; gap:8px; margin-bottom:12px; }
   .mktfilter select { flex:1; min-width:0; min-height:44px; margin:0; padding:10px 12px; font-size:14px; border-radius:12px; }
@@ -1833,6 +1836,7 @@ function showLogin(msg){
       + '<input type="email" id="em_email" placeholder="'+x.email+'" autocomplete="username" style="margin-bottom:8px;">'
       + '<input type="password" id="em_pass" placeholder="'+x.pass+'" autocomplete="new-password" style="margin-bottom:12px;">'
       + '<button class="submit green" onclick="emailAuth()">'+x.signup+'</button>'
+      + googleBtnHtml(x, gtxt)
       + '<div class="loginlinks"><a class="loginlink" href="javascript:void(0)" onclick="setAuthMode(\'login\')">'+sBack+'</a></div>'
       + guestLinkHtml()
       + '<div style="text-align:center;margin-top:8px;"><span class="langsw" style="display:inline-flex;">'+langSwHtml()+'</span></div>'
@@ -1848,12 +1852,20 @@ function showLogin(msg){
     + '<input type="email" id="em_email" placeholder="'+x.email+'" autocomplete="username" style="margin-bottom:8px;">'
     + '<input type="password" id="em_pass" placeholder="'+x.pass+'" autocomplete="current-password" style="margin-bottom:12px;">'
     + '<button class="submit dark" onclick="emailAuth()">'+x.login+'</button>'
+    + googleBtnHtml(x, gtxt)
     + '<div class="loginlinks"><a class="loginlink" href="javascript:void(0)" onclick="setAuthMode(\'signup\')">'+(mx("m8"))+'</a></div>'
     + ('<div class="loginlinks" style="margin-top:-4px;"><a class="loginlink sub" href="javascript:void(0)" onclick="setAuthMode(\'reset\')">'+(mx("m9"))+'</a></div>')
     + guestLinkHtml()
     + '<div style="text-align:center;margin-top:8px;"><span class="langsw" style="display:inline-flex;">'+langSwHtml()+'</span></div>'
     + loginPrivacyHtml()
     + '</div></div>';
+}
+// 「または」の線と、「Google でログイン」のボタン（ログインと、新規登録の画面）。はじめて Google で入った人は、そのまま登録になる
+function googleBtnHtml(x, gtxt){
+  return '<div class="loginor"><span>'+esc(x.or)+'</span></div>'
+    + '<button type="button" class="gsigninbtn" id="g_login" onclick="googleLogin()">'
+    + '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>'
+    + '<span>'+esc(gtxt)+'</span></button>';
 }
 function resetPass(){
   var email = (document.getElementById("em_email").value||"").trim();
@@ -1975,19 +1987,42 @@ function emailAuth(){
     showLogin(m);
   });
 }
+// Google でログイン。スマホ・入れたアプリ（Google Play・ホーム画面）では、ページを移る方式（別の窓を開く方式は、アプリに戻れないことがある）。
+// パソコンでは、別の窓の方式。窓を開けないときは、ページを移る方式で、もう一度。
+function googleUseRedirect(){
+  try{
+    if(typeof BK_TWA!=="undefined" && BK_TWA) return true;
+    if((window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone) return true;
+    var ua = navigator.userAgent || "";
+    if(/Android|iPhone|iPad|iPod/i.test(ua)) return true;
+    if(/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) return true;   // iPad
+  }catch(_){}
+  return false;
+}
+// うまくいかなかったときの文（日本語と英語。ほかのログインの知らせと同じ）。最後に、理由の印（auth/…）を付ける
+function googleErrText(e){
+  var code = (e && e.code) || "", ja = (lang==="ja"), m;
+  if(code==="auth/operation-not-allowed") m = ja ? "Google でのログインは、いま使えません。メールでログインしてください。" : "Google sign-in is not available right now. Please log in with email.";
+  else if(code==="auth/unauthorized-domain") m = ja ? "このアドレスからは、Google でログインできません。メールでログインしてください。" : "Google sign-in is not allowed from this address. Please log in with email.";
+  else if(code==="auth/network-request-failed") m = ja ? "インターネットにつながりませんでした。電波のよい所で、もう一度ためしてください。" : "Network error. Please check your connection and try again.";
+  else if(code==="auth/account-exists-with-different-credential") m = ja ? "このメールアドレスは、別の方法で登録されています。メールでログインしてください。" : "This email is registered with another sign-in method. Please log in with email.";
+  else if(code==="auth/web-storage-unsupported" || code==="auth/operation-not-supported-in-this-environment") m = ja ? "このブラウザでは、Google でログインできません。Chrome や Safari で開くか、メールでログインしてください。" : "Google sign-in does not work in this browser. Please open the app in Chrome or Safari, or log in with email.";
+  else if(code==="auth/user-disabled") m = ja ? "このアカウントは、使えなくなっています。" : "This account has been disabled.";
+  else m = ja ? "Google でログインできませんでした。もう一度ためすか、メールでログインしてください。" : "Could not sign in with Google. Please try again, or log in with email.";
+  return m + (code ? " (" + code + ")" : "");
+}
+function googleLoading(){ try { document.getElementById("app").innerHTML = '<div style="padding:60px 20px;text-align:center;color:#94a3b8;">'+t("loading")+'</div>'; } catch(_){} }
 function googleLogin(){
   var provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
+  function viaRedirect(){ googleLoading(); fbAuth.signInWithRedirect(provider).catch(function(e2){ showLogin(googleErrText(e2)); }); }
+  if(googleUseRedirect()){ viaRedirect(); return; }
   fbAuth.signInWithPopup(provider).catch(function(e){
     var code = (e && e.code) || "";
-    // ポップアップが塞がれた/使えない環境だけ、リダイレクト方式で再挑戦
-    if(code==="auth/popup-blocked" || code==="auth/operation-not-supported-in-this-environment" || code==="auth/cancelled-popup-request"){
-      try { document.getElementById("app").innerHTML = '<div style="padding:60px 20px;text-align:center;color:#94a3b8;">'+t("loading")+'</div>'; } catch(_){}
-      fbAuth.signInWithRedirect(provider).catch(function(e2){ showLogin((e2&&e2.message)||"login error"); });
-      return;
-    }
-    if(code==="auth/popup-closed-by-user"){ showLogin(); return; }
-    showLogin((e&&e.message)||"login error");
+    // 窓が開けない・使えないときだけ、ページを移る方式で、もう一度
+    if(code==="auth/popup-blocked" || code==="auth/operation-not-supported-in-this-environment"){ viaRedirect(); return; }
+    if(code==="auth/popup-closed-by-user" || code==="auth/cancelled-popup-request" || code==="auth/user-cancelled"){ if(!fbAuth.currentUser) showLogin(); return; }   // 自分で閉じた
+    showLogin(googleErrText(e));
   });
 }
 async function doLogin(){
@@ -5919,8 +5954,8 @@ var I18N_ROOTS = { CATS:CATS, L:L, MISCL:MISCL, CLOUDL:CLOUDL, RMDL:RMDL, LOGINL
 if(XLANG[lang] && !applyLangPack(lang)){ loadLangPack(lang, function(ok){ if(ok) redrawAll(); }); }
 applyDir();
 let accountLinkDone = false;
-fbAuth.getRedirectResult().catch(function(e){
-  if(e && e.message){ setTimeout(function(){ if(!fbAuth.currentUser) showLogin(e.message); }, 800); }
+fbAuth.getRedirectResult().catch(function(e){   // Google のページから戻ってきたときの、まちがいの知らせ
+  if(e && (e.code || e.message)){ setTimeout(function(){ if(!fbAuth.currentUser) showLogin(googleErrText(e)); }, 800); }
 });
 fbAuth.onAuthStateChanged(function(user){
   if(user){
