@@ -4,6 +4,7 @@
   "private": true,
   "description": "MUSLIM SUPPORT JAPAN (web app). The api/ folder holds the Vercel functions; this file lists what they need.",
   "dependencies": {
-    "@vercel/blob": "2.9.0"
+    "@vercel/blob": "2.9.0",
+    "@vercel/queue": "0.12.1"
   }
 }
