@@ -21,7 +21,7 @@ const BODY_MAX = 12 * 1024;
 const TEST_DELAY_SEC = 20;
 const HOUR_MS = 3600 * 1000;
 // 1時間あたりの上限（このサーバー1台で）。ふつうの使い方では、当たらない
-const LIMITS = { ipSets: 20, ipTests: 6, subSets: 10, subTests: 6, allSets: 600, allTests: 120 };
+const LIMITS = { ipSets: 60, ipTests: 6, subSets: 10, subTests: 6, allSets: 600, allTests: 120 };
 const marks = new Map();
 let queueMemo = null;
 function queueOf() { if (!queueMemo) queueMemo = new QueueClient(); return queueMemo; }

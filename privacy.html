@@ -42,6 +42,7 @@
         <li>We keep your email address (for login), the records you type in, and the posts you publish.</li>
         <li>If you send a student application (to be introduced to schools), we keep what you wrote in the form. Only you and SHEER LLC can see it.</li>
         <li>Your location is used on your phone to calculate prayer times. It is not sent to us. Only when you tap the button that shows nearby mosques in Google Maps, your approximate location is passed to Google Maps.</li>
+        <li>Prayer-time notifications are off unless you turn them on. If you do, the push address of your device and the prayer times for the next 30 days are sent to our server (not your location itself).</li>
         <li>You can delete your account and your data in the app at any time.</li>
       </ul>
     </div>
@@ -57,7 +58,7 @@
       <li><b>Location.</b> Only when you tap “Use my location” on the “Islamic Life” page (prayer times and mosques). Your location is used on your device to calculate prayer times and to pick the city for the weather, and is saved on your device only. It is not sent to our servers. Only when you tap the button that shows nearby mosques in Google Maps, the approximate place you chose (your location rounded to about 1 km, or the city you picked) is put in the link, so that Google Maps can show the mosques around it. Buttons that open Google Maps hand you over to Google Maps, which follows Google’s own privacy policy.</li>
       <li><b>Other services.</b> Buttons and links that open another service (Google Maps, Google Calendar, WhatsApp, LINE, official websites) take you to that service. What you send there, for example the text of a plan you add to Google Calendar, is handled under that service’s own privacy policy.</li>
       <li><b>Photos.</b> Photos you attach to your own records (vehicles, parts) stay on your device. A photo you attach to a Market listing is uploaded and is public.</li>
-      <li><b>Notifications.</b> If you allow notifications, the app shows reminders for your schedule on your device. Nothing is sent to us for this.</li>
+      <li><b>Notifications.</b> If you allow notifications, the app shows reminders for your schedule on your device. Nothing is sent to us for these reminders. <b>Prayer-time notifications</b> (“Notify me even when the app is closed”) work differently, and only if you turn them on. When you turn them on, the app sends our server: the push address of this device (a long code made by the notification service of your browser or phone — Google, Apple, Mozilla or Microsoft — which lets us send a notification to this device), the prayer times for the next 30 days, and the words shown in the notification (in your language). Your location itself, your name and your account are not sent. But prayer times depend on the place, so the times show roughly which region you are in. At each prayer time our server sends the notification, encrypted, through that notification service. When you turn the switch off, the push address is cancelled and our server stops at its next try. If you do not open the app for 30 days, the notifications stop by themselves.</li>
       <li><b>Data stored on your device.</b> Your language, a copy of your records, a note written without logging in (kept only on this device, never sent online), your prayer place, the list of posters you chose to hide, your agreement to the posting rules, and a few small settings of the screen (for example, whether the Notes box is folded, and a mark that a change is not yet saved online). The app does not use advertising cookies.</li>
       <li><b>Technical data.</b> When the app loads, the services that host and deliver it (Vercel, Google and Cloudflare) receive standard technical data such as your IP address and browser type, as with any website. We do not use this data to identify you.</li>
     </ul>
@@ -77,12 +78,13 @@
       <li><b>Other users:</b> only the posts you publish.</li>
       <li><b>Schools:</b> if you sent a student application, we give your information to a school only after we ask you and you agree.</li>
       <li><b>Service providers we use to run the app:</b> Google LLC (Firebase Authentication and Firebase Realtime Database: login and storage), Vercel Inc. (hosting, and storage of student applications) and Cloudflare, Inc. (delivery of program files). Weather is fetched by our server from MET Norway for a fixed list of cities; no information about you is sent for it.</li>
+      <li><b>Notification services:</b> only if you turn on prayer-time notifications. The waiting list of these notifications is kept by Vercel Inc. Each notification is delivered through the notification service of your browser or phone (run by Google, Apple, Mozilla or Microsoft). It is encrypted, so that service cannot read its text.</li>
       <li><b>Authorities:</b> when the law requires it.</li>
     </ul>
     <p>We do not sell your information and we do not give it to advertising companies.</p>
 
     <h3>4. Where it is stored</h3>
-    <p>Account and app data are stored on Google’s Firebase servers in the United States. Student applications are stored in Vercel’s storage service (Vercel Blob) in the United States.</p>
+    <p>Account and app data are stored on Google’s Firebase servers in the United States. Student applications are stored in Vercel’s storage service (Vercel Blob) in the United States. The waiting list of prayer-time notifications is kept by Vercel’s queue service; our server runs in the United States.</p>
 
     <h3>5. Security</h3>
     <p>Data is sent over encrypted connections (HTTPS). Passwords are handled by Firebase Authentication. No online service is perfectly secure, so please do not type highly sensitive information (for example bank account numbers or ID numbers) into the app.</p>
@@ -92,6 +94,7 @@
       <li>We keep your information while you have an account.</li>
       <li>You can edit or delete each record and each of your posts in the app at any time.</li>
       <li>A student application is kept until you withdraw it (“Withdraw the application” on the “School introduction” page), until you delete your account, or until we delete it because it is no longer needed for the school introduction.</li>
+      <li><b>Prayer-time notifications:</b> the push address, the prayer times and the notification words are kept only in the waiting list. They are not linked to your account. After you turn the switch off, they are removed at the next prayer time, when our server finds that the address was cancelled. Even if the switch stays on, they are removed within 30 days after you last opened the app. Deleting your account does not stop these notifications; please turn the switch off.</li>
       <li><b>To delete your account:</b> open the app, tap “⚙️ Account” at the bottom of the screen, then “Delete my account”. This immediately deletes your login account, all your records, your Market listings, the mosques and halal places you added, your registration as a professional, and your student application. Details: <a href="/delete-account.html">How to delete your account</a>.</li>
       <li><b>What can remain after deletion:</b> reports (the account ID and the name of the reported item, without your email address), which we keep as safety records for as long as they are needed to prevent abuse; standard technical logs kept by the hosting services under their own rules; copies saved inside the app on your other devices, until you clear the app’s data on those devices; and, if you sent a student application, the messages we already exchanged with you by WhatsApp, email or LINE, and anything a school already received with your agreement.</li>
     </ul>
@@ -122,6 +125,7 @@
         <li>保存するのは、メールアドレス（ログイン用）、あなたが入力した記録、あなたが公開した投稿です。</li>
         <li>留学生の応募（学校の紹介の申し込み）を送ったときは、フォームに書いた内容を保存します。見られるのは、あなたと、当社だけです。</li>
         <li>位置情報は、お祈りの時刻を計算するために、あなたのスマホの中で使います。当社には送られません。「近くのモスクを見る（Google マップ）」のボタンを押したときだけ、だいたいの場所が、Google マップに渡されます。</li>
+        <li>お祈りの時間の通知は、あなたが ON にしたときだけ、動きます。ON にすると、このスマホの「通知の宛先」と、これから30日ぶんのお祈りの時刻が、当社のサーバーに送られます（位置情報そのものは、送りません）。</li>
         <li>アカウントとデータは、いつでも、アプリの中で削除できます。</li>
       </ul>
     </div>
@@ -137,7 +141,7 @@
       <li><b>位置情報。</b> 「イスラム生活」のページ（お祈りの時間・モスク）で「現在地を使う」を押したときだけ、使います。お祈りの時刻を計算し、天気を出す都市を決めるために、あなたの端末の中で使い、端末の中にだけ保存します。当社のサーバーには送りません。「近くのモスクを見る（Google マップ）」のボタンを押したときだけ、Google マップが、そのまわりのモスクを出せるように、だいたいの場所（現在地を、約1km の細かさに丸めたもの。または、えらんだ都市）を、リンクに入れて渡します。Google マップを開くボタンは、Google マップに移動します。その先は、Google のプライバシーポリシーに従います。</li>
       <li><b>ほかのサービス。</b> ほかのサービス（Google マップ・Google カレンダー・WhatsApp・LINE・役所などのサイト）を開くボタンやリンクは、そのサービスに移動します。そこで送る内容（たとえば、Google カレンダーに入れる予定の文）は、そのサービスのプライバシーポリシーに従って扱われます。</li>
       <li><b>写真。</b> 自分の記録（車両・部品）に付けた写真は、端末の中にだけ残ります。マーケットの出品に付けた写真は、アップロードされ、公開されます。</li>
-      <li><b>通知。</b> 通知を許可すると、予定のお知らせを、端末に表示します。このために当社へ送る情報は、ありません。</li>
+      <li><b>通知。</b> 通知を許可すると、予定のお知らせを、端末に表示します。このお知らせのために当社へ送る情報は、ありません。<b>お祈りの時間の通知</b>（「アプリを閉じていても、通知で知らせる」）は、別のしくみで、あなたが ON にしたときだけ、動きます。ON にすると、アプリは、当社のサーバーに、次のものを送ります：このスマホの「通知の宛先」（ブラウザやスマホの通知サービス〈Google・Apple・Mozilla・Microsoft のどれか〉が作る、長い文字。この端末に通知を届けるために使います）、これから30日ぶんのお祈りの時刻、通知に出す言葉（あなたの言語）。位置情報そのもの・お名前・アカウントは、送りません。ただし、お祈りの時刻は、場所によって変わるので、時刻から、おおよその地域が分かります。お祈りの時刻になると、当社のサーバーが、その通知サービスを通して、暗号化した通知を送ります。OFF にすると、通知の宛先は取り消され、サーバーは、つぎに送ろうとしたときに止まります。30日アプリを開かないと、通知は、自動で止まります。</li>
       <li><b>端末に保存する情報。</b> 言語、記録のコピー、ログインしないで書いたメモ（この端末の中だけ。インターネットには送りません）、お祈りの場所、非表示にした投稿者の一覧、投稿のきまりへの同意、画面の小さな設定（メモ帳を小さくしているか、まだインターネットに保存できていない、という印など）。広告用のクッキーは、使いません。</li>
       <li><b>技術的な情報。</b> アプリを読み込むとき、アプリを置いているサービス（Vercel・Google・Cloudflare）は、どのウェブサイトでも同じように、IPアドレスやブラウザの種類などの情報を受け取ります。当社は、これを、あなたを特定するためには使いません。</li>
     </ul>
@@ -157,12 +161,13 @@
       <li><b>ほかの利用者：</b> あなたが公開した投稿だけ。</li>
       <li><b>学校：</b> 留学生の応募を送った方の情報は、当社があなたに確認して、あなたが同意したときだけ、学校に渡します。</li>
       <li><b>アプリを動かすために使っているサービス：</b> Google LLC（Firebase Authentication と Firebase Realtime Database。ログインと保存）、Vercel Inc.（アプリの置き場所。留学生の応募の保存）、Cloudflare, Inc.（プログラムのファイルの配信）。天気は、当社のサーバーが、決まった都市の分を、MET Norway（ノルウェー気象研究所）から取ります。このとき、あなたの情報は送りません。</li>
+      <li><b>通知サービス：</b> お祈りの時間の通知を ON にしたときだけ。通知の順番待ちは、Vercel Inc. が保存します。通知は、あなたのブラウザやスマホの通知サービス（Google・Apple・Mozilla・Microsoft のどれか）を通して届きます。暗号化しているので、通知サービスは、通知の文を読めません。</li>
       <li><b>公的機関：</b> 法令で求められたとき。</li>
     </ul>
     <p>情報を売ることは、ありません。広告会社に渡すことも、ありません。</p>
 
     <h3>4. 保存する場所</h3>
-    <p>アカウントとアプリのデータは、アメリカ合衆国にある、Google の Firebase のサーバーに保存します。留学生の応募は、アメリカ合衆国にある、Vercel の保存サービス（Vercel Blob）に保存します。</p>
+    <p>アカウントとアプリのデータは、アメリカ合衆国にある、Google の Firebase のサーバーに保存します。留学生の応募は、アメリカ合衆国にある、Vercel の保存サービス（Vercel Blob）に保存します。お祈りの時間の通知の順番待ちは、Vercel のキューのサービスに保存します（当社のサーバーは、アメリカ合衆国で動いています）。</p>
 
     <h3>5. 安全のための対策</h3>
     <p>データは、暗号化された通信（HTTPS）で送ります。パスワードは、Firebase Authentication が扱います。インターネットのサービスに、完全な安全は、ありません。銀行の口座番号や、身分証の番号など、特に大切な情報は、アプリに入力しないでください。</p>
@@ -172,6 +177,7 @@
       <li>アカウントがある間、情報を保存します。</li>
       <li>記録と投稿は、いつでも、アプリの中で、1つずつ直したり、消したりできます。</li>
       <li>留学生の応募は、あなたが取り消すまで（「留学紹介」のページの「応募を取り消す」）、アカウントを削除するまで、または、学校の紹介に必要がなくなって当社が消すまで、保存します。</li>
+      <li><b>お祈りの時間の通知：</b> 通知の宛先・お祈りの時刻・通知の言葉は、順番待ちの中にだけ、保存します。アカウントとは、結び付けていません。スイッチを OFF にすると、つぎのお祈りの時刻に、サーバーが「宛先が取り消された」と分かった時点で、消えます。ON のままでも、最後にアプリを開いてから30日以内に、消えます。アカウントを削除しても、この通知は止まりません。スイッチを OFF にしてください。</li>
       <li><b>アカウントを削除するには：</b> アプリを開き、画面のいちばん下の「⚙️ アカウント」→「アカウントを削除」を押します。ログイン用のアカウント、すべての記録、マーケットの出品、追加したモスクとハラールの店、専門家としての登録、留学生の応募が、すぐに消えます。くわしくは、<a href="/delete-account.html">アカウントの削除の方法</a>。</li>
       <li><b>削除のあとに残ることがあるもの：</b> 通報の記録（アカウントIDと、通報された投稿の名前。メールアドレスは入りません）は、不正を防ぐために必要な間、安全のための記録として残します。アプリを置いているサービスの技術的な記録は、そのサービスの決まりに従って残ります。ほかの端末のアプリの中に保存されたコピーは、その端末でアプリのデータを消すまで、残ります。留学生の応募を送った方は、すでに WhatsApp・メール・LINE でやりとりした内容と、あなたの同意を得て、すでに学校に渡した情報は、残ります。</li>
     </ul>
@@ -200,6 +206,7 @@
       <li>نحفظ بريدك الإلكتروني (لتسجيل الدخول)، والسجلات التي تدخلها، والمنشورات التي تنشرها.</li>
       <li>إذا أرسلت طلب «التعريف بالمدارس»، نحفظ ما كتبته في النموذج: الاسم، الجنسية، وسيلة الاتصال وغيرها. لا يراه إلا أنت وشركة SHEER LLC، ولا نعطيه لمدرسة إلا بموافقتك. يمكنك تعديله أو سحبه في أي وقت.</li>
       <li>موقعك يُستخدم داخل هاتفك لحساب أوقات الصلاة، ولا يُرسل إلينا. عند الضغط على زر عرض المساجد القريبة في خرائط Google فقط، يُرسَل موقعك التقريبي إلى خرائط Google.</li>
+      <li>إشعارات أوقات الصلاة متوقفة إلا إذا فعّلتها. عند تفعيلها يُرسَل إلى خادمنا عنوان الإشعارات الخاص بجهازك وأوقات الصلاة للثلاثين يومًا القادمة ونص الإشعار، ولا يُرسَل موقعك نفسه.</li>
       <li>يمكنك حذف حسابك وبياناتك من داخل التطبيق في أي وقت: «⚙️ الحساب» ثم «حذف حسابي». <a href="/delete-account.html">طريقة الحذف</a></li>
     </ul>
     <p class="note">النص الكامل لسياسة الخصوصية بالإنجليزية واليابانية في الأعلى.</p>
@@ -212,6 +219,7 @@
       <li>ہم آپ کی ای میل (لاگ اِن کے لیے)، آپ کے درج کیے ہوئے ریکارڈ، اور آپ کی شائع کی ہوئی پوسٹس محفوظ رکھتے ہیں۔</li>
       <li>اگر آپ «اسکول کا تعارف» کی درخواست بھیجیں، تو ہم فارم میں لکھی ہوئی معلومات محفوظ رکھتے ہیں: نام، قومیت، رابطہ وغیرہ۔ اسے صرف آپ اور SHEER LLC دیکھ سکتے ہیں، اور ہم اسے آپ کی رضامندی کے بغیر کسی اسکول کو نہیں دیتے۔ آپ اسے کسی بھی وقت درست کر سکتے ہیں یا واپس لے سکتے ہیں۔</li>
       <li>آپ کا مقام آپ کے فون کے اندر نماز کے اوقات کے حساب کے لیے استعمال ہوتا ہے، ہمیں نہیں بھیجا جاتا۔ صرف جب آپ Google Maps میں قریبی مساجد دکھانے والا بٹن دبائیں، تو آپ کا اندازاً مقام Google Maps کو دیا جاتا ہے۔</li>
+      <li>نماز کے اوقات کی اطلاعات بند رہتی ہیں جب تک آپ خود آن نہ کریں۔ آن کرنے پر آپ کے آلے کا اطلاعاتی پتہ، اگلے 30 دن کے نماز کے اوقات اور اطلاع کے الفاظ ہمارے سرور کو بھیجے جاتے ہیں؛ آپ کا مقام خود نہیں بھیجا جاتا۔</li>
       <li>آپ کسی بھی وقت ایپ کے اندر اپنا اکاؤنٹ اور ڈیٹا حذف کر سکتے ہیں: «⚙️ اکاؤنٹ» پھر «میرا اکاؤنٹ حذف کریں»۔ <a href="/delete-account.html">حذف کرنے کا طریقہ</a></li>
     </ul>
     <p class="note">پرائیویسی پالیسی کا مکمل متن اوپر انگریزی اور جاپانی میں ہے۔</p>

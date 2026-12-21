@@ -288,6 +288,7 @@
   .adhanmore { margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0; }
   .adhannote { font-size:13px; color:#475569; line-height:1.6; }
   .adhantry { display:inline-block; margin-top:10px; border:1.5px solid #0b4d33; background:#fff; color:#0b4d33; border-radius:999px; padding:9px 16px; min-height:44px; font-size:14px; font-weight:700; font-family:inherit; cursor:pointer; }
+  .pushmsg { margin-top:10px; font-weight:700; color:#0b4d33; }
   .adhancredit { font-size:12px; color:#64748b; margin-top:8px; line-height:1.5; overflow-wrap:anywhere; }
   #adhanbar { position:fixed; left:10px; right:10px; top:10px; z-index:60; max-width:520px; margin:0 auto; box-sizing:border-box; background:#0b4d33; color:#fff; border:2px solid #d4af37; border-radius:14px; padding:10px 12px; box-shadow:0 8px 24px rgba(15,23,42,.4); display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
   #adhanbar .t { flex:1 1 150px; min-width:0; font-size:16px; font-weight:700; line-height:1.4; }
@@ -973,7 +974,7 @@ function loadLangPack(l, cb){
   document.head.appendChild(s);
 }
 // ログインしていないとき: ログインの画面を見ている → ログインの画面。ゲスト → TOP など。ログインの確認が、まだ終わっていない → 何もしない（終わったら、描く）
-function redrawAll(){ applyDir(); if(currentUser===null){ if(loginOpen) showLogin(); else if(isGuest) render(); } else if(isAdmin){ showAdmin(); } else { render(); } adhanBarDraw(); }
+function redrawAll(){ applyDir(); if(currentUser===null){ if(loginOpen) showLogin(); else if(isGuest) render(); } else if(isAdmin){ showAdmin(); } else { render(); } adhanBarDraw(); pushSyncSoon(); }
 function setLang(l){
   if(!isLang(l)) return;
   var seq = ++langSeq;
@@ -1192,7 +1193,7 @@ const CITIES = [
 ];
 function cityLabel(c){ return lang==="ja"?c.ja:c.en; }
 let prayerLoc = null, prayerTimer = null;
-function savePrayerLoc(){ try{ localStorage.setItem("car-pray-"+localUid(), JSON.stringify(prayerLoc)); }catch(_){} }
+function savePrayerLoc(){ try{ localStorage.setItem("car-pray-"+localUid(), JSON.stringify(prayerLoc)); }catch(_){} pushSyncSoon(); }
 function loadPrayerLoc(){
   prayerLoc=null;
   try{ const r=localStorage.getItem("car-pray-"+localUid()); if(r) prayerLoc=JSON.parse(r); }catch(_){}
@@ -1200,6 +1201,7 @@ function loadPrayerLoc(){
   if(prayerLoc && !prayerLoc.here && Object.keys(L).some(function(k){ return L[k].locLabel===prayerLoc.name; })){
     prayerLoc.here=true; prayerLoc.near=nearestCity(prayerLoc.lat,prayerLoc.lng);
   }
+  pushSyncSoon();
 }
 // いちばん近い都市（一覧の中）。50km より遠ければ -1
 function nearestCity(lat,lng){
@@ -1414,6 +1416,189 @@ if(adhanOn()) adhanTimerStart();
 document.addEventListener("click", adhanUnlock, true);
 document.addEventListener("touchend", adhanUnlock, true);
 document.addEventListener("visibilitychange", function(){ if(document.visibilityState==="visible" && adhanOn()) adhanTick(); });
+// ====== アプリを閉じていても、お祈りの時間を、通知で知らせる（2026-12-21） ======
+// 「ON」にすると、このスマホの「通知の宛先」と、これから30日ぶんのお祈りの時刻と、通知に出す言葉を、サーバー（/api/push）に預ける。時刻になると、サーバーが通知を送る。
+// 場所（緯度・経度）・名前・ログインの情報は、送らない。「OFF」にすると、宛先を取り消す（サーバーは、つぎに送ろうとしたときに、止まる）。
+// 宛先は、アプリを開いたときに、作り直す（場所・言葉を変えたとき／1日たったとき）。30日アプリを開かないと、通知は止まる。
+// 通知を押すと、アプリが開いて、時間のお知らせの帯が出る（アザーンのスイッチが ON なら、アザーンも流す）。文を変えたら PUSH_VER を1つ上げる
+var PUSHL = {
+  ja:{"pushSw":"アプリを閉じていても、通知で知らせる","pushNote":"お祈りの時間に、スマホに通知が出ます。1〜2分おくれることがあります。30日アプリを開かないと、通知は止まります。","pushTry":"ためしの通知を送る","pushTrySent":"20秒ほどで、通知が届きます。アプリを閉じて、お待ちください。","pushTryGot":"ためしの通知が届きました。","pushWait":"設定しています…","pushOk":"通知をONにしました。","pushNoSup":"このブラウザでは、通知を使えません。iPhone は、このアプリをホーム画面に追加してから、ためしてください。","pushDenied":"通知が許可されていません。スマホの設定で、このアプリの通知を許可してください。","pushFail":"うまくいきませんでした。少し待って、電波のよい所で、もう一度ためしてください。","pushBody":"押すと、アプリが開いて、アザーンを聞けます。","pushTestT":"ためしの通知です","pushTestB":"通知は、きちんと届いています。"},
+  en:{"pushSw":"Notify me even when the app is closed","pushNote":"A notification appears on your phone at prayer times. It may be 1–2 minutes late. Notifications stop if you do not open the app for 30 days.","pushTry":"Send a test notification","pushTrySent":"The notification will arrive in about 20 seconds. Please close the app and wait.","pushTryGot":"The test notification arrived.","pushWait":"Setting up…","pushOk":"Notifications are on.","pushNoSup":"This browser cannot use notifications. On iPhone, add this app to your Home Screen first, then try again.","pushDenied":"Notifications are not allowed. Please allow notifications for this app in your phone's settings.","pushFail":"It did not work. Please wait a little, check your connection and try again.","pushBody":"Tap to open the app and hear the adhan.","pushTestT":"This is a test notification","pushTestB":"Notifications are working."},
+  ar:{"pushSw":"أرسل لي إشعارًا حتى عند إغلاق التطبيق","pushNote":"يظهر إشعار على هاتفك عند دخول وقت الصلاة. قد يتأخر دقيقة أو دقيقتين. تتوقف الإشعارات إذا لم تفتح التطبيق لمدة 30 يومًا.","pushTry":"إرسال إشعار تجريبي","pushTrySent":"سيصل الإشعار خلال نحو 20 ثانية. يُرجى إغلاق التطبيق والانتظار.","pushTryGot":"وصل الإشعار التجريبي.","pushWait":"جارٍ الإعداد…","pushOk":"تم تفعيل الإشعارات.","pushNoSup":"هذا المتصفح لا يدعم الإشعارات. على iPhone، أضف هذا التطبيق إلى الشاشة الرئيسية أولًا ثم حاول مرة أخرى.","pushDenied":"الإشعارات غير مسموح بها. يُرجى السماح بإشعارات هذا التطبيق من إعدادات الهاتف.","pushFail":"لم تنجح العملية. انتظر قليلًا وتأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.","pushBody":"اضغط لفتح التطبيق والاستماع إلى الأذان.","pushTestT":"هذا إشعار تجريبي","pushTestB":"الإشعارات تعمل بشكل صحيح."},
+  ur:{"pushSw":"ایپ بند ہو تب بھی اطلاع دیں","pushNote":"نماز کے وقت آپ کے فون پر اطلاع آئے گی۔ اس میں 1 سے 2 منٹ کی تاخیر ہو سکتی ہے۔ اگر آپ 30 دن تک ایپ نہ کھولیں تو اطلاعات بند ہو جائیں گی۔","pushTry":"آزمائشی اطلاع بھیجیں","pushTrySent":"اطلاع تقریباً 20 سیکنڈ میں پہنچے گی۔ براہِ کرم ایپ بند کر کے انتظار کریں۔","pushTryGot":"آزمائشی اطلاع پہنچ گئی۔","pushWait":"ترتیب دیا جا رہا ہے…","pushOk":"اطلاعات آن ہو گئیں۔","pushNoSup":"یہ براؤزر اطلاعات استعمال نہیں کر سکتا۔ iPhone پر پہلے اس ایپ کو ہوم اسکرین میں شامل کریں، پھر دوبارہ کوشش کریں۔","pushDenied":"اطلاعات کی اجازت نہیں ہے۔ براہِ کرم فون کی ترتیبات میں اس ایپ کی اطلاعات کی اجازت دیں۔","pushFail":"کام نہیں ہو سکا۔ تھوڑا انتظار کریں، انٹرنیٹ کنکشن چیک کریں اور دوبارہ کوشش کریں۔","pushBody":"ایپ کھولنے اور اذان سننے کے لیے دبائیں۔","pushTestT":"یہ آزمائشی اطلاع ہے","pushTestB":"اطلاعات ٹھیک کام کر رہی ہیں۔"}
+};
+Object.keys(PUSHL).forEach(function(k){ if(L[k]) Object.assign(L[k], PUSHL[k]); });
+var PUSH_VER = 1, PUSH_DAYS = 30, PUSH_FRESH_MS = 86400000, PUSH_LATE_MS = 20 * 60000;
+var pushFlag = null, pushBusy = false, pushSeq = 0, pushMsgKey = "", pushTryAt = 0, pushFailN = 0, pushClean = false, pushSoonT = null, pushTestN = 0;
+function pushCan(){ try{ return ("serviceWorker" in navigator) && ("PushManager" in window) && ("Notification" in window); }catch(_){ return false; } }
+function pushOn(){ if(pushFlag===null){ try{ pushFlag = localStorage.getItem("car-push")==="1"; }catch(_){ pushFlag = false; } } return pushFlag; }
+function pushFlagSet(on){ pushFlag = !!on; try{ if(on) localStorage.setItem("car-push","1"); else { localStorage.removeItem("car-push"); localStorage.removeItem("car-push-reg"); } }catch(_){} }
+function pushInfoGet(){ try{ return JSON.parse(localStorage.getItem("car-push-reg") || "null"); }catch(_){ return null; } }
+// 予約を作り直すかどうかの目印（場所・言葉・文の版）
+function pushSig(){ return [PUSH_VER, lang, Number(prayerLoc.lat).toFixed(3), Number(prayerLoc.lng).toFixed(3), prayerLoc.tz].join("|"); }
+function pushReg(){
+  return new Promise(function(ok, ng){
+    var tm = setTimeout(function(){ ng(new Error("sw")); }, 8000);
+    navigator.serviceWorker.ready.then(function(r){ clearTimeout(tm); ok(r); }, function(e){ clearTimeout(tm); ng(e); });
+  });
+}
+function pushKeyBytes(k){
+  var b = String(k).replace(/-/g,"+").replace(/_/g,"/"); while(b.length % 4) b += "=";
+  var raw = atob(b), a = new Uint8Array(raw.length); for(var i = 0; i < raw.length; i++) a[i] = raw.charCodeAt(i); return a;
+}
+// これから30日ぶんの、お祈りの時刻。[1970年からの分, お祈りの番号（0=ファジュル … 4=イシャー）] を、早い順に。画面に出す時刻と、同じ計算・同じ丸め（日の出は、入れない）
+function pushTimes(now){
+  var tz = Number(prayerLoc.tz) || 0, off = Math.round(tz * 60), nowMin = Math.floor(now.getTime() / 60000), out = [];
+  var b = new Date(now.getTime() + off * 60000), y = b.getUTCFullYear(), m = b.getUTCMonth(), d = b.getUTCDate();   // その場所の、きょうの日付
+  for(var i = 0; i <= PUSH_DAYS; i++){
+    var u = new Date(Date.UTC(y, m, d + i)), T = computePrayer(prayerLoc.lat, prayerLoc.lng, tz, new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate(), 12));
+    var day0 = Math.round(u.getTime() / 60000) - off;
+    for(var k = 0; k < ADHAN_PRAYERS.length; k++){
+      var h = T[ADHAN_PRAYERS[k][1]]; if(h === null || h === undefined || isNaN(h)) continue;
+      var em = day0 + adhanMin(h);
+      if(em > nowMin && em <= nowMin + PUSH_DAYS * 1440) out.push([em, k]);
+    }
+  }
+  out.sort(function(a, c){ return a[0] - c[0]; });
+  return out.filter(function(x, i){ return i === 0 || x[0] > out[i - 1][0]; }).slice(0, 150);
+}
+function pushTexts(){ return { t: ADHAN_PRAYERS.map(function(p){ return t("adhanNow").replace("{p}", t(p[0])); }), b: t("pushBody") }; }
+function pushPost(body){
+  return fetch("/api/push", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(body) })
+    .then(function(r){ if(!r.ok) throw new Error("push " + r.status); return r.json(); });
+}
+function pushUnsub(){ return pushReg().then(function(r){ return r.pushManager.getSubscription(); }).then(function(x){ return x ? x.unsubscribe() : false; }); }
+// 宛先を作り直して、30日ぶんの時刻を、サーバーに預ける。前の宛先は、取り消す（前の予約は、つぎに送ろうとしたときに、止まる）
+// ※ 同じ宛先のまま、もう一度 預けても、サーバーは、前の予約を続ける（新しい内容に、ならない）。だから、いつも、宛先から作り直す
+function pushRegister(){
+  var sig = pushSig(), reg = null;
+  return pushReg().then(function(r){ reg = r; return fetch("/api/push?op=key"); })
+    .then(function(r){ if(!r.ok) throw new Error("key " + r.status); return r.json(); })
+    .then(function(j){
+      return reg.pushManager.getSubscription().then(function(old){ return old ? old.unsubscribe().catch(function(){}) : null; })
+        .then(function(){ return reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey: pushKeyBytes(j.key) }); });
+    })
+    .then(function(sub){
+      var times = pushTimes(new Date()); if(!times.length) throw new Error("times");
+      return pushPost({ op:"set", sub: sub.toJSON(), times: times, texts: pushTexts() });
+    })
+    .then(function(j){ try{ localStorage.setItem("car-push-reg", JSON.stringify({ ts: Date.now(), sig: sig, n: j.n })); }catch(_){} return true; });
+}
+// 通知を出してよいかを、スマホに聞く（古いブラウザは、答えを、関数で返す）
+function pushAsk(){
+  return new Promise(function(res){
+    var done = false; function fin(r){ if(done) return; done = true; res(r || Notification.permission); }
+    try{ var p = Notification.requestPermission(fin); if(p && typeof p.then==="function") p.then(fin, function(){ fin("denied"); }); }catch(_){ fin("denied"); }
+  });
+}
+function pushDraw(){ var el = document.getElementById("pushbox"); if(el) el.outerHTML = pushHtml(); }
+function pushSet(on){
+  if(!on){
+    if(!pushOn() && !pushBusy) return;
+    pushSeq++; pushBusy = false; pushFlagSet(false); pushMsgKey = ""; pushClean = false; pushDraw();
+    if(pushCan()) pushUnsub().then(function(){ pushClean = true; }, function(){});   // だめなら、つぎにアプリを開いたとき、もう一度
+    return;
+  }
+  if(pushBusy || pushOn()) return;
+  if(!pushCan()){ alert(t("pushNoSup")); return; }
+  if(!prayerLoc) return;
+  if(Notification.permission==="denied"){ alert(t("pushDenied")); return; }
+  var seq = ++pushSeq;
+  pushBusy = true; pushMsgKey = "pushWait"; pushDraw();
+  pushAsk().then(function(p){
+    if(seq!==pushSeq) return;
+    if(p!=="granted"){ pushBusy = false; pushMsgKey = ""; pushDraw(); alert(t("pushDenied")); return; }
+    return pushRegister().then(function(){
+      if(seq!==pushSeq){ pushGone(); return; }                       // そのあいだに、OFF が押された
+      pushBusy = false; pushFailN = 0; pushFlagSet(true); pushMsgKey = "pushOk"; pushDraw();
+    }, function(){
+      pushClean = false;
+      if(seq!==pushSeq) return;
+      pushBusy = false; pushMsgKey = ""; pushDraw(); alert(t("pushFail"));
+    });
+  });
+}
+// 途中で OFF にされたときの、あと片づけ
+function pushGone(){ pushClean = false; try{ localStorage.removeItem("car-push-reg"); }catch(_){} pushUnsub().then(function(){ pushClean = true; }, function(){}); }
+// ためしの通知（20秒ほどあとに、サーバーから届く）
+function pushTest(){
+  if(!pushOn()) return;
+  if(pushBusy){ if(pushTestN++ < 8){ pushMsgKey = "pushWait"; pushDraw(); setTimeout(pushTest, 1500); } else pushTestN = 0; return; }
+  pushTestN = 0;
+  var seq = ++pushSeq; pushBusy = true; pushMsgKey = "pushWait"; pushDraw();
+  function cur(){ return pushReg().then(function(r){ return r.pushManager.getSubscription(); }); }
+  cur().then(function(x){ return x || pushRegister().then(cur); })
+    .then(function(x){ if(!x) throw new Error("nosub"); return pushPost({ op:"test", sub: x.toJSON(), texts:{ t: t("pushTestT"), b: t("pushTestB") } }); })
+    .then(function(){ if(seq!==pushSeq) return; pushBusy = false; pushMsgKey = "pushTrySent"; pushDraw(); },
+      function(){ if(seq!==pushSeq) return; pushBusy = false; pushMsgKey = ""; pushDraw(); alert(t("pushFail")); });
+}
+// アプリを開いたとき・場所や言葉を変えたときに、予約を、いまの内容に合わせる（だまって、やる）
+function pushSync(){
+  if(pushBusy || !pushCan()) return;
+  var now = Date.now();
+  if(!pushOn()){                                   // OFF なのに、宛先が残っていたら、取り消す（OFF にしたとき、電波がなかった、など）
+    if(pushClean || now - pushTryAt < 60000) return;
+    pushTryAt = now;
+    pushUnsub().then(function(){ pushClean = true; }, function(){});
+    return;
+  }
+  if(Notification.permission!=="granted"){ pushFlagSet(false); pushMsgKey = ""; pushDraw(); return; }   // スマホの設定で、通知を切られた
+  if(!prayerLoc || isAdmin) return;
+  var info = pushInfoGet();
+  if(info && info.sig===pushSig() && now >= info.ts && now - info.ts < PUSH_FRESH_MS) return;
+  var wait = (pushFailN ? 600000 : 10000) - (now - pushTryAt);          // つづけて何回も、作り直さない（だめだったあとは、10分あける）
+  if(wait > 0){ if(!pushSoonT) pushSoonT = setTimeout(function(){ pushSoonT = null; pushSync(); }, wait + 200); return; }
+  pushTryAt = now;
+  var seq = ++pushSeq; pushBusy = true;
+  pushRegister().then(function(){
+    if(seq!==pushSeq){ pushGone(); return; }
+    pushBusy = false; pushFailN = 0; pushSyncSoon();                     // そのあいだに、場所や言葉が変わっていたら、もう一度
+  }, function(){ if(seq!==pushSeq) return; pushBusy = false; pushFailN++; });
+}
+function pushSyncSoon(){ if(pushSoonT) clearTimeout(pushSoonT); pushSoonT = setTimeout(function(){ pushSoonT = null; pushSync(); }, 1500); }
+function pushMoreHtml(){
+  return '<div class="adhanmore" id="push_more">'
+    + '<div class="adhannote">'+esc(t("pushNote"))+'</div>'
+    + '<button type="button" class="adhantry" id="push_try" onclick="pushTest()">'+esc(t("pushTry"))+'</button>'
+    + '</div>';
+}
+function pushHtml(){
+  var on = pushOn();
+  return '<div class="adhanbox" id="pushbox">'
+    + '<div class="adhansw"><span class="adhanlb" id="push_lb">📲 '+esc(t("pushSw"))+'</span>'
+    +   '<span class="adhanseg" id="push_seg" role="group" aria-labelledby="push_lb">'
+    +     '<button type="button" id="push_on" class="on'+(on ? ' sel' : '')+'" aria-pressed="'+(on ? 'true' : 'false')+'" onclick="pushSet(true)">ON</button>'
+    +     '<button type="button" id="push_off" class="off'+(on ? '' : ' sel')+'" aria-pressed="'+(on ? 'false' : 'true')+'" onclick="pushSet(false)">OFF</button>'
+    +   '</span></div>'
+    + (on ? pushMoreHtml() : '')
+    + (pushMsgKey ? '<div class="adhannote pushmsg" id="push_msg" role="status">'+esc(t(pushMsgKey))+'</div>' : '')
+    + '</div>';
+}
+// 通知が届いた（アプリを見ているとき）／通知を押して、アプリが開いた。時間のお知らせの帯を出す。20分より前の通知は、開くだけ
+function pushArrive(d, tapped){
+  if(!d) return;
+  if(d.test){ pushMsgKey = "pushTryGot"; pushDraw(); return; }
+  var k = Number(d.k), at = Number(d.at); if(!(k >= 0 && k < ADHAN_PRAYERS.length) || k !== Math.floor(k) || !isFinite(at) || isAdmin) return;
+  var now = Date.now(), late = now - at * 60000; if(late < -120000 || late > PUSH_LATE_MS) return;
+  var key = ADHAN_PRAYERS[k][0], last = adhanLastGet();
+  if(!tapped && last && last.k===key && Math.abs(now - last.ts) < 30 * 60000) return;   // もう、アプリの中で知らせた
+  if(adhanPlaying && adhanBarKey===key) return;
+  adhanLastSet({ k:key, ts:now });
+  adhanBarKey = key; adhanBarAt = now; adhanBarTap = !adhanOn();                         // アザーンのスイッチが OFF なら、「アザーンを聞く」のボタンだけ出す
+  if(adhanOn()) adhanStart().then(function(ok){ if(ok===false && adhanBarKey===key){ adhanBarTap = true; adhanBarDraw(); } });
+  else adhanBarDraw();
+  setTimeout(function(){ if(adhanBarKey===key && adhanBarAt===now && !adhanPlaying){ adhanBarKey = null; adhanBarDraw(); } }, 600000);   // 10分たったら、帯を消す（アザーンのスイッチが OFF のときは、見はるタイマーが動いていないため）
+}
+try{ if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", function(e){ var d = e.data; if(d && (d.type==="adhan-push" || d.type==="adhan-open")) pushArrive(d, d.type==="adhan-open"); }); }catch(_){}
+document.addEventListener("visibilitychange", function(){ if(document.visibilityState==="visible") pushSyncSoon(); });
+setTimeout(pushSync, 4000);
+// 通知を押して開いたとき（アドレスに ?adhan=番号&at=時刻 が付く）。読み込み直しても、もう一度は出さないように、アドレスから消す
+(function(){
+  var m = /[?&]adhan=(\d)&at=(\d{6,10})(?:&|$)/.exec(location.search), tst = /[?&]pushtest=1(?:&|$)/.test(location.search);
+  if(!m && !tst) return;
+  try{ history.replaceState(null, "", location.pathname + location.hash); }catch(_){}
+  setTimeout(function(){ pushArrive(m ? { k:Number(m[1]), at:Number(m[2]) } : { test:1 }, true); }, 500);
+})();
 // ====== ラマダン ======
 // ヒジュラ暦は、端末の計算（ウンム・アル＝クラー暦）。月の見え方で、1日ずれることがあるので、画面にも、そう書く。
 var RMDL = {
@@ -1781,6 +1966,7 @@ function prayerHtml(opts){
     h += '<div class="n" style="font-size:24px;">'+t("remain")+' '+rh+'h '+String(rm<0?0:rm).padStart(2,"0")+'m</div>'; }
   h += '</div>';
   h += adhanHtml();   // 時間になったら、アザーンを流すスイッチ
+  h += pushHtml();    // アプリを閉じていても、通知で知らせるスイッチ
   const all=[["pFajr",T.fajr],["pSunrise",T.sunrise],["pDhuhr",T.dhuhr],["pAsr",T.asr],["pMaghrib",T.maghrib],["pIsha",T.isha]];
   all.forEach(function(row){ const isNext=(row[0]===nextName);
     h+='<div class="praytime'+(isNext?" next":"")+'"><div class="prayname">'+t(row[0])+'</div><div class="praytm">'+hm(row[1])+'</div></div>'; });
