@@ -7,7 +7,7 @@
   ],
   "functions": {
     "api/weather.js": { "maxDuration": 30 },
-    "api/qprobe-recv.js": { "experimentalTriggers": [{ "type": "queue/v2beta", "topic": "qprobe" }] }
+    "api/push-run.js": { "maxDuration": 30, "experimentalTriggers": [{ "type": "queue/v2beta", "topic": "adhan", "retryAfterSeconds": 15, "maxDeliveries": 6 }] }
   },
   "headers": [
     {
