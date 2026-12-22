@@ -1021,7 +1021,14 @@ const DB_LISTS = ["expenses","estimates","vehicles","schedules","parts","cardue"
 function emptyDb(){ return { expenses:[], estimates:[], vehicles:[], schedules:[], parts:[], cardue:[], blocked:{} }; }
 function normList(v){
   const a = Array.isArray(v) ? v : ((v && typeof v==="object") ? Object.keys(v).map(function(k){ return v[k]; }) : []);
-  return a.filter(function(x){ return x && typeof x==="object"; });
+  return a.filter(function(x){ return x && typeof x==="object"; }).map(normId);
+}
+// 記録の番号（id）は、数だけ。数でない番号は、いつも同じ数に直す（番号は、ボタンの中に、そのまま入るため。2026-12-22）
+function normId(x){
+  const id = x.id; if(typeof id==="number" || id===undefined || id===null) return x;
+  const s = (typeof id==="string") ? id : JSON.stringify(id); let n = 7;
+  if(/^[0-9]{1,15}$/.test(s)) n = Number(s); else for(let i=0;i<s.length;i++) n = (n*131 + s.charCodeAt(i)) % 9007199254;
+  return Object.assign({}, x, { id:n });
 }
 // どんな形の記録でも、決まった形にそろえる（古い版の記録・欠けた記録でも、アプリが止まらないように）
 function normDb(d){
@@ -4751,7 +4758,7 @@ function gcalUrl(s){
     const nx = new Date(Number(s.date.slice(0,4)), Number(s.date.slice(5,7))-1, Number(s.date.slice(8,10))+1);
     dates = d+"/"+nx.getFullYear()+String(nx.getMonth()+1).padStart(2,"0")+String(nx.getDate()).padStart(2,"0");
   }
-  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(s.text||"") + "&dates=" + dates;
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(s.text||"") + "&dates=" + String(dates).replace(/[^0-9T\/]/g,"");   // 日付と時刻の所は、数と「T」「/」だけ
 }
 
 // ====== メモ帳（自分のメモ。日付ではじまる行は、予定表に入れられる。予定表から、Googleカレンダーへ） ======
@@ -5263,11 +5270,22 @@ let mEditKey = null;
 const MARKET = FIREBASE_URL + "/car-kanri/market.json";
 function marketRef(key){ return FIREBASE_URL + "/car-kanri/market/" + key + ".json"; }
 let market = [], mformKind = "car", mformPhoto = "";
+// マーケットの出品は、ほかの人が入れたもの。わるい中身が入っていても、画面の中でプログラムが動かないように、読むときに確かめる（2026-12-22）
+// ・番号（key）は、きまった形だけ ・写真は、このアプリが作る形（中に入っている画像）だけ。よその住所の写真は、出さない ・値段は、数だけ
+function mktPhotoOk(p){ return (typeof p==="string" && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/]+={0,2}$/.test(p)) ? p : ""; }
+function mktParse(d){
+  const out = []; if(!d || typeof d!=="object") return out;
+  Object.keys(d).forEach(function(k){
+    const v = d[k]; if(!/^[-\w]{1,40}$/.test(k) || !v || typeof v!=="object") return;
+    out.push(Object.assign({}, v, { key:k, photo:mktPhotoOk(v.photo), price:Number(v.price)||0 }));
+  });
+  return out;
+}
 async function loadMarket(){
   market = [];
   try {
     const r = await fetch(MARKET);
-    if(r.ok){ const d = await r.json(); if(d && typeof d==="object"){ market = Object.keys(d).map(k=>Object.assign({key:k}, d[k])); } }
+    if(r.ok){ market = mktParse(await r.json()); }
   } catch(e){}
   market.sort((a,b)=>(b.ts||0)-(a.ts||0));
 }
@@ -5463,7 +5481,7 @@ function marketListHtml(){
   shown.forEach(function(m){
     const mine = (m.owner===currentUser) || isAdminUser();
     h += '<div class="mcard">'
-      + (m.photo? '<img class="mphoto" src="'+m.photo+'" onclick="viewPhotoSrc(this.src)">':'')
+      + (m.photo? '<img class="mphoto" src="'+esc(m.photo)+'" onclick="viewPhotoSrc(this.src)">':'')
       + '<div class="mbody">'
       + '<div class="mkind">'+esc(mktKindName(mktKindOf(m)))+'</div>'
       + '<div class="mname">'+esc(m.name)+'</div>'
@@ -5476,7 +5494,7 @@ function marketListHtml(){
   });
   return h;
 }
-function viewPhotoSrc(src){ if(!src) return; openModal('<div class="overlay" onclick="closeModal(event)" style="align-items:center;"><img src="'+src+'" style="max-width:92%;max-height:88vh;border-radius:12px;"></div>'); }
+function viewPhotoSrc(src){ if(!src) return; openModal('<div class="overlay" onclick="closeModal(event)" style="align-items:center;"><img src="'+esc(src)+'" style="max-width:92%;max-height:88vh;border-radius:12px;"></div>'); }
 
 function setMKind(k){ mformKind = MKT_KINDS.indexOf(k) >= 0 ? k : "other"; }
 function onPickMPhoto(input){
@@ -5502,10 +5520,10 @@ function openMForm(key){
     + '<div class="sheethead"><h2>'+title+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
     + '<label>'+t("mktKind")+'</label><select id="m_kind" onchange="setMKind(this.value)">'+mktKindOptionsHtml(mformKind)+'</select>'
     + '<label>'+t("mktName")+'</label><input type="text" id="m_name" value="'+(it?esc(it.name||""):"")+'" placeholder="'+esc(t("phMktName"))+'">'
-    + '<label>'+t("mktPrice")+'</label><div class="yeninput"><span>¥</span><input type="number" inputmode="numeric" id="m_price" value="'+(it&&it.price?it.price:"")+'" placeholder="0"></div>'
+    + '<label>'+t("mktPrice")+'</label><div class="yeninput"><span>¥</span><input type="number" inputmode="numeric" id="m_price" value="'+(it&&it.price?esc(it.price):"")+'" placeholder="0"></div>'
     + '<label>'+t("mktArea")+'</label><select id="m_area">'+areaOptionsHtml(it?(it.area||""):"")+'</select>'
     + mktContactFormHtml(it)
-    + '<label>'+t("photo")+'</label><div id="mphotoprev">'+(mformPhoto? '<div class="photoedit"><img src="'+mformPhoto+'"><button type="button" onclick="clearMPhoto()">✕</button></div>' : '')+'</div>'
+    + '<label>'+t("photo")+'</label><div id="mphotoprev">'+(mformPhoto? '<div class="photoedit"><img src="'+esc(mformPhoto)+'"><button type="button" onclick="clearMPhoto()">✕</button></div>' : '')+'</div>'
     + '<label class="addrow" style="cursor:pointer;display:block;text-align:center;">'+t("addPhoto")+'<input type="file" accept="image/*" style="display:none;" onchange="onPickMPhoto(this)"></label>'
     + '<button class="submit dark" onclick="submitMarket()">'+btn+'</button>'
     + '</div></div>';
