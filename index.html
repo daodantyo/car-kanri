@@ -1001,6 +1001,8 @@ let isGuest = false, loginOpen = false;
 function localUid(){ return currentUser || "guest"; }
 function dataPath(uid){ return FIREBASE_URL + "/car-kanri/data/" + encodeURIComponent(uid) + ".json"; }
 
+// データベースへ送るとき、ログインの証明（ID トークン）を付ける。ログインしていないときは、付けない（だれでも読める所だけ、読める）
+async function dbAuth(url){ let tok = ""; try { const u = fbAuth.currentUser; if(u) tok = await u.getIdToken(); } catch(e){} return tok ? url + "?auth=" + encodeURIComponent(tok) : url; }
 async function fetchAccounts(){
   try { const r = await fetch(FIREBASE_URL+"/car-kanri/accounts.json"); if(r.ok){ const d=await r.json(); accounts = d||{}; } } catch(e){ accounts = accounts||{}; }
   if(!accounts || Object.keys(accounts).length===0){
@@ -1068,9 +1070,9 @@ function mergeDb(cloud, local){
   o.blocked = Object.assign({}, normBlocked(cloud.blocked), normBlocked(local.blocked));   // ブロックした人は、合わせる（2026-12-17）
   return o;
 }
-async function fetchCloudDb(uid){ const r = await fetch(dataPath(uid)); if(!r.ok) throw new Error("http "+r.status); return await r.json(); }
+async function fetchCloudDb(uid){ const r = await fetch(await dbAuth(dataPath(uid))); if(!r.ok) throw new Error("http "+r.status); return await r.json(); }
 async function putCloudDb(uid){
-  try { const r = await fetch(dataPath(uid), { method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify(db) }); return !!(r && r.ok); }
+  try { const r = await fetch(await dbAuth(dataPath(uid)), { method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify(db) }); return !!(r && r.ok); }
   catch(e){ return false; }
 }
 async function loadUserData(){
@@ -1131,6 +1133,7 @@ async function save(){
     setUnsynced(uid, true);
     return await syncCloud();
   }
+  setUnsynced(uid, true);
   const ok = await putCloudDb(uid);
   setUnsynced(uid, !ok);
   return ok;
@@ -2279,7 +2282,7 @@ async function delUser(uid){
   if(!confirm(t("confDel"))) return;
   delete accounts[uid];
   await saveAccounts();
-  try { await fetch(dataPath(uid), { method:"DELETE" }); } catch(e){}
+  try { await fetch(await dbAuth(dataPath(uid)), { method:"DELETE" }); } catch(e){}
   showAdmin();
 }
 async function changeAdminPass(){
@@ -3887,8 +3890,8 @@ async function submitPro(){
   let ok = false;
   try {
     const r = mine
-      ? await fetch(proRef(mine.key), { method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) })
-      : await fetch(PROS_DB, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) });
+      ? await fetch(await dbAuth(proRef(mine.key)), { method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) })
+      : await fetch(await dbAuth(PROS_DB), { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) });
     ok = r.ok;
   } catch(e){ ok = false; }
   proSending = false;
@@ -3911,7 +3914,7 @@ async function removePro(key){
   if(!mine && !isAdminUser()) return;
   if(!confirm(mine ? P.confDel : P.confDelAdmin)) return;
   let ok = false;
-  try { const r = await fetch(proRef(key), { method:"DELETE" }); ok = r.ok; } catch(e){ ok = false; }
+  try { const r = await fetch(await dbAuth(proRef(key)), { method:"DELETE" }); ok = r.ok; } catch(e){ ok = false; }
   if(!ok){ alert(M.delFailed); return; }
   await loadPros();
   if(ui.tab==="advisors") render();
@@ -3924,7 +3927,7 @@ async function reportPro(key){
   if(!confirm(P.confReport)) return;
   let ok = false;
   try {
-    const r = await fetch(FIREBASE_URL + "/car-kanri/reports.json", { method:"POST", headers:{"Content-Type":"application/json"},
+    const r = await fetch(await dbAuth(FIREBASE_URL + "/car-kanri/reports.json"), { method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({ kind:"pro", itemKey:key, itemName:u.name, itemPlace:u.pref, owner:u.owner||"", reporter:currentUser||"", ts:Date.now() }) });
     ok = r.ok;
   } catch(e){ ok = false; }
@@ -4206,7 +4209,7 @@ async function submitMosque(){
   if(btn){ btn.disabled = true; btn.textContent = T.sending; }
   let ok = false;
   try {
-    const r = await fetch(MOSQUE_DB, { method:"POST", headers:{"Content-Type":"application/json"},
+    const r = await fetch(await dbAuth(MOSQUE_DB), { method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({ name:name, pref:pref, city:city, owner:currentUser, ts:Date.now() }) });
     ok = r.ok;
   } catch(e){ ok = false; }
@@ -4230,7 +4233,7 @@ async function removeUserMosque(key){
   if(!mine && !isAdminUser()) return;
   if(!confirm(mine ? T.confDel : T.confDelAdmin)) return;
   let ok = false;
-  try { const r = await fetch(mosqueRef(key), { method:"DELETE" }); ok = r.ok; } catch(e){ ok = false; }
+  try { const r = await fetch(await dbAuth(mosqueRef(key)), { method:"DELETE" }); ok = r.ok; } catch(e){ ok = false; }
   if(!ok){ alert(T.delFailed); return; }
   await loadUserMosques();
   if(ui.tab==="mosque") render();
@@ -4243,7 +4246,7 @@ async function reportUserMosque(key){
   if(!confirm(T.confReport)) return;
   let ok = false;
   try {
-    const r = await fetch(FIREBASE_URL + "/car-kanri/reports.json", { method:"POST", headers:{"Content-Type":"application/json"},
+    const r = await fetch(await dbAuth(FIREBASE_URL + "/car-kanri/reports.json"), { method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({ kind:"mosque", itemKey:key, itemName:u.name, itemPlace:u.pref + (u.city ? " " + u.city : ""), owner:u.owner||"", reporter:currentUser||"", ts:Date.now() }) });
     ok = r.ok;
   } catch(e){ ok = false; }
@@ -4422,7 +4425,7 @@ async function submitHalal(){
   if(btn){ btn.disabled = true; btn.textContent = M.sending; }
   let ok = false;
   try {
-    const r = await fetch(HALAL_DB, { method:"POST", headers:{"Content-Type":"application/json"},
+    const r = await fetch(await dbAuth(HALAL_DB), { method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({ kind:kind, name:name, pref:pref, city:city, owner:currentUser, ts:Date.now() }) });
     ok = r.ok;
   } catch(e){ ok = false; }
@@ -4446,7 +4449,7 @@ async function removeHalal(key){
   if(!mine && !isAdminUser()) return;
   if(!confirm(mine ? T.confDel : T.confDelAdmin)) return;
   let ok = false;
-  try { const r = await fetch(halalRef(key), { method:"DELETE" }); ok = r.ok; } catch(e){ ok = false; }
+  try { const r = await fetch(await dbAuth(halalRef(key)), { method:"DELETE" }); ok = r.ok; } catch(e){ ok = false; }
   if(!ok){ alert(M.delFailed); return; }
   await loadHalal();
   if(ui.tab==="halal") render();
@@ -4459,7 +4462,7 @@ async function reportHalal(key){
   if(!confirm(T.confReport)) return;
   let ok = false;
   try {
-    const r = await fetch(FIREBASE_URL + "/car-kanri/reports.json", { method:"POST", headers:{"Content-Type":"application/json"},
+    const r = await fetch(await dbAuth(FIREBASE_URL + "/car-kanri/reports.json"), { method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({ kind:"halal", itemKey:key, itemName:u.name, itemPlace:u.pref + (u.city ? " " + u.city : ""), owner:u.owner||"", reporter:currentUser||"", ts:Date.now() }) });
     ok = r.ok;
   } catch(e){ ok = false; }
@@ -4635,7 +4638,7 @@ async function deleteOwnedIn(path, uid){
   for(let i=0;i<keys.length;i++){
     const v = d[keys[i]];
     if(v && typeof v==="object" && v.owner===uid){
-      const x = await fetch(FIREBASE_URL + "/car-kanri/" + path + "/" + encodeURIComponent(keys[i]) + ".json", { method:"DELETE" });
+      const x = await fetch(await dbAuth(FIREBASE_URL + "/car-kanri/" + path + "/" + encodeURIComponent(keys[i]) + ".json"), { method:"DELETE" });
       if(!x.ok) throw new Error("delete " + path);
       n++;
     }
@@ -4672,7 +4675,7 @@ async function deleteMyAccount(){
     // 2b. 留学生の応募（鍵つきの場所。あれば、消える）
     { const x = await applyCall("DELETE", ""); if(x.status!==200) throw new Error("delete apply"); }
     // 3. 自分の記録
-    const r = await fetch(dataPath(uid), { method:"DELETE" });
+    const r = await fetch(await dbAuth(dataPath(uid)), { method:"DELETE" });
     if(!r.ok) throw new Error("delete data");
     // 4. この端末に残っている写し
     ["car-photos-", "car-pray-", "car-rules-ok-", "car-unsynced-", "car-apply-"].forEach(function(k){ try { localStorage.removeItem(k + uid); } catch(_){} });
@@ -5289,9 +5292,9 @@ async function loadMarket(){
   } catch(e){}
   market.sort((a,b)=>(b.ts||0)-(a.ts||0));
 }
-async function postMarket(item){ try{ await fetch(MARKET,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(item)});}catch(e){} }
-async function delMarketItem(key){ try{ await fetch(marketRef(key),{method:"DELETE"});}catch(e){} }
-async function patchMarketItem(key, obj){ try{ await fetch(marketRef(key),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)});}catch(e){} }
+async function postMarket(item){ try{ await fetch(await dbAuth(MARKET),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(item)});}catch(e){} }
+async function delMarketItem(key){ try{ await fetch(await dbAuth(marketRef(key)),{method:"DELETE"});}catch(e){} }
+async function patchMarketItem(key, obj){ try{ await fetch(await dbAuth(marketRef(key)),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)});}catch(e){} }
 
 function areaOptionsHtml(sel){
   let o = '<option value=""'+(sel===""?" selected":"")+'>'+t("areaAll")+'</option>';
@@ -5657,7 +5660,7 @@ async function reportMarket(key){
   if(!item) return;
   if(!confirm(mktL("confReport"))) return;
   try{
-    await fetch(FIREBASE_URL + "/car-kanri/reports.json", {method:"POST", headers:{"Content-Type":"application/json"},
+    await fetch(await dbAuth(FIREBASE_URL + "/car-kanri/reports.json"), {method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({ itemKey:key, itemName:item.name||"", owner:item.owner||"", reporter:currentUser||"", ts:Date.now() })});
   }catch(e){}
   alert(mktL("doneReport"));
