@@ -27,6 +27,10 @@ const ADMIN_EMAILS = require("./_admin");
 const MAX = { name: 60, nat: 40, area: 60, msg: 300, contact: 100 };
 const OPTS = { where: ["jp", "out"], jp: ["none", "basic", "n3", "n2"], start: ["apr", "jul", "oct", "jan", "und"] };
 const LANGS = ["en", "ar", "ur", "id", "bn", "ms", "tr", "fa", "uz", "ja"];
+// 同意の版。1＝「合同会社SHEER に送る」だけ（前の文）。2＝「SHEER がえらんだ留学の代理店に渡す」ことにも、同意した。
+// 画面（index.html の APPLY_AGREE）が、いまの同意の文にチェックして送ったときだけ、2 が来る。来ないとき・前に送ったものは、1 として扱う。
+// 送り直すたびに、そのときの値で、上書きする（前の画面から直したら、1 に戻る＝渡す前に、本人に聞く）。
+const AGREE_NOW = 2;
 const BODY_MAX = 8192;      // 送られてくる文の大きさ（これより大きいものは、断る）
 const LIST_MAX = 10;        // 管理者に、1回で返す件数（少なくして、読み出しの回数を、おさえる）
 const WAIT_MS = 15 * 1000;  // 同じ人が、つづけて送り直せるまでの時間
@@ -91,14 +95,15 @@ function makeRecord(input, uid, old, now) {
   const first = (old && Number(old.ts) > 0) ? Number(old.ts) : now;
   return { v: 1, uid: uid, name: name, nat: nat, where: where, jp: jp, start: start,
            area: clean(input.area, MAX.area), msg: clean(input.msg, MAX.msg), contact: contact,
-           lang: LANGS.indexOf(lang) >= 0 ? lang : "", ts: first, edited: old ? now : 0 };
+           lang: LANGS.indexOf(lang) >= 0 ? lang : "", ts: first, edited: old ? now : 0,
+           agree: input.agree === AGREE_NOW ? AGREE_NOW : 1 };
 }
 // しまってあるものを、返す形にする（知らない項目は、落とす）
 function tidy(o) {
   if (!o || typeof o !== "object" || !uidOk(o.uid)) return null;
   return { uid: o.uid, name: clean(o.name, MAX.name), nat: clean(o.nat, MAX.nat), where: String(o.where || ""), jp: String(o.jp || ""), start: String(o.start || ""),
            area: clean(o.area, MAX.area), msg: clean(o.msg, MAX.msg), contact: clean(o.contact, MAX.contact), lang: String(o.lang || ""),
-           ts: Number(o.ts) || 0, edited: Number(o.edited) || 0 };
+           ts: Number(o.ts) || 0, edited: Number(o.edited) || 0, agree: Number(o.agree) === AGREE_NOW ? AGREE_NOW : 1 };
 }
 
 async function readPath(pathname) {
