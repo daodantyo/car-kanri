@@ -52,14 +52,16 @@
       <li><b>Account.</b> Your email address. Your password is checked by Google’s Firebase Authentication; we cannot see it. If you choose “Sign in with Google”, Firebase Authentication receives the email address, name and profile picture address of your Google account; the app itself only uses the email address. An account ID (a random-looking code) is created for you.</li>
       <li><b>Records you enter.</b> Expenses, estimates and invoices, purchases (goods or vehicles; if you enter them, also the costs, the selling price and the status of each item), the inspection and insurance dates of your cars (the name of the car; the plate number, if you enter it), parts, schedule and notes (the Notes box on the first page). They contain what you type, which can include the names of your customers and suppliers. They are saved online under your account ID, so that you can use them on another phone. They are not shown to other users in the app.</li>
       <li><b>Posts you publish.</b> Market listings (item name, price, area, the contact details you choose to write, and a photo), and the mosques and halal places you add (name, prefecture, city or area). If you register as a professional on the “Company · Tax · Visa” page: your qualification, name or office name, registration number, prefecture, languages, the contact details you choose to write (phone, email, website) and a short note. These posts are visible to everyone who uses the app. They are saved together with your account ID, not with your email address.</li>
+      <li><b>Message board.</b> If you write on the message board (in “Community”): the nickname you choose, your text, and the time. Posts and replies are visible to everyone who uses the app, including people who are not logged in. They are saved together with your account ID, not with your email address. Please do not write private details such as a phone number or an address. To stop repeated posting, the time of your last post or message (a time only) is also kept.</li>
+      <li><b>Messages to us.</b> If you send a message from “Contact us” (in “Community”): the name you write (optional), your text, our replies, and the times. They are saved under your account ID. Only you and SHEER LLC can see them.</li>
       <li><b>Student application.</b> Only if you send the form on the “School introduction” page (in “Study in Japan”): your name, nationality, whether you live in Japan or outside Japan, your Japanese level, when you want to start, the area where you want to study, your message, and the contact you write (for example a WhatsApp number, an email address or a LINE ID). It is saved together with your account ID, the language of the app, and the date. It is not shown to other users: only you and SHEER LLC can see it. To make sure of this, the app sends a short-lived proof of your login to our server each time it saves or shows your application.</li>
-      <li><b>Reports.</b> If you report a post: which post it is, your account ID, the account ID of the person who posted it, and the time.</li>
+      <li><b>Reports.</b> If you report a post: which post it is (its name; for a message-board post, the first 100 letters of its text), your account ID, the account ID of the person who posted it, and the time. Only SHEER LLC can read reports.</li>
       <li><b>Blocks.</b> The account IDs of the people you block, and the date you blocked them. They are kept only in your account, are used to hide those people's posts from your screen, and are deleted when you delete your account.</li>
       <li><b>Location.</b> Only when you tap “Use my location” on the “Islamic Life” page (prayer times and mosques). Your location is used on your device to calculate prayer times and to pick the city for the weather, and is saved on your device only. It is not sent to our servers. Only when you tap the button that shows nearby mosques in Google Maps, the approximate place you chose (your location rounded to about 1 km, or the city you picked) is put in the link, so that Google Maps can show the mosques around it. Buttons that open Google Maps hand you over to Google Maps, which follows Google’s own privacy policy.</li>
       <li><b>Other services.</b> Buttons and links that open another service (Google Maps, Google Calendar, WhatsApp, LINE, official websites) take you to that service. What you send there, for example the text of a plan you add to Google Calendar, is handled under that service’s own privacy policy.</li>
       <li><b>Photos.</b> Photos you attach to your own records (vehicles, parts) stay on your device. A photo you attach to a Market listing is uploaded and is public.</li>
       <li><b>Notifications.</b> If you allow notifications, the app shows reminders for your schedule on your device. Nothing is sent to us for these reminders. <b>Prayer-time notifications</b> (“Notify me even when the app is closed”) work differently, and only if you turn them on. When you turn them on, the app sends our server: the push address of this device (a long code made by the notification service of your browser or phone — Google, Apple, Mozilla or Microsoft — which lets us send a notification to this device), the prayer times for the next 30 days, and the words shown in the notification (in your language). Your location itself, your name and your account are not sent. But prayer times depend on the place, so the times show roughly which region you are in. At each prayer time our server sends the notification, encrypted, through that notification service. When you turn the switch off, the push address is cancelled and our server stops at its next try. If you do not open the app for 30 days, the notifications stop by themselves.</li>
-      <li><b>Data stored on your device.</b> Your language, a copy of your records, a note written without logging in (kept only on this device, never sent online), your prayer place, the list of posters you chose to hide, your agreement to the posting rules, and a few small settings of the screen (for example, whether the Notes box is folded, and a mark that a change is not yet saved online). The app does not use advertising cookies.</li>
+      <li><b>Data stored on your device.</b> Your language, a copy of your records, a note written without logging in (kept only on this device, never sent online), your prayer place, the list of posters you chose to hide, your agreement to the posting rules, the nickname you last used on the message board, and a few small settings of the screen (for example, whether the Notes box is folded, and a mark that a change is not yet saved online). The app does not use advertising cookies.</li>
       <li><b>Technical data.</b> When the app loads, the services that host and deliver it (Vercel, Google and Cloudflare) receive standard technical data such as your IP address and browser type, as with any website. We do not use this data to identify you.</li>
     </ul>
 
@@ -67,6 +69,7 @@
     <ul>
       <li>To provide the functions of the app and to let you use your records on more than one device.</li>
       <li>To show public posts (Market, mosques, halal places, registered professionals) to users.</li>
+      <li>To show the message board to users, and to answer the messages you send us from “Contact us”.</li>
       <li>To introduce schools to people who send a student application, and to contact them about it.</li>
       <li>To keep the service safe: to handle reports, remove posts that break the posting rules, and stop accounts that keep breaking them.</li>
       <li>To answer your inquiries.</li>
@@ -93,10 +96,11 @@
     <ul>
       <li>We keep your information while you have an account.</li>
       <li>You can edit or delete each record and each of your posts in the app at any time.</li>
+      <li>On the message board, you can delete each of your posts and replies at any time (they cannot be edited). Deleting a post also deletes the replies to it. You can delete your whole conversation with us on the “Contact us” page at any time; otherwise it is kept until you delete your account, or until we delete it because it is no longer needed. SHEER LLC can delete message-board posts that break the posting rules.</li>
       <li>A student application is kept until you withdraw it (“Withdraw the application” on the “School introduction” page), until you delete your account, or until we delete it because it is no longer needed for the school introduction.</li>
       <li><b>Prayer-time notifications:</b> the push address, the prayer times and the notification words are kept only in the waiting list. They are not linked to your account. After you turn the switch off, they are removed at the next prayer time, when our server finds that the address was cancelled. Even if the switch stays on, they are removed within 30 days after you last opened the app. Deleting your account does not stop these notifications; please turn the switch off.</li>
-      <li><b>To delete your account:</b> open the app, tap “⚙️ Account” at the bottom of the screen, then “Delete my account”. This immediately deletes your login account, all your records, your Market listings, the mosques and halal places you added, your registration as a professional, and your student application. Details: <a href="/delete-account.html">How to delete your account</a>.</li>
-      <li><b>What can remain after deletion:</b> reports (the account ID and the name of the reported item, without your email address), which we keep as safety records for as long as they are needed to prevent abuse; standard technical logs kept by the hosting services under their own rules; copies saved inside the app on your other devices, until you clear the app’s data on those devices; and, if you sent a student application, the messages we already exchanged with you by WhatsApp, email or LINE, and anything a school already received with your agreement.</li>
+      <li><b>To delete your account:</b> open the app, tap “⚙️ Account” at the bottom of the screen, then “Delete my account”. This immediately deletes your login account, all your records, your Market listings, the mosques and halal places you added, your registration as a professional, your student application, your message-board posts and replies, and your conversation with us on the “Contact us” page. Details: <a href="/delete-account.html">How to delete your account</a>.</li>
+      <li><b>What can remain after deletion:</b> reports (the account ID and the name of the reported item — for a message-board post, the first 100 letters of its text — without your email address), which we keep as safety records for as long as they are needed to prevent abuse; standard technical logs kept by the hosting services under their own rules; copies saved inside the app on your other devices, until you clear the app’s data on those devices; and, if you sent a student application, the messages we already exchanged with you by WhatsApp, email or LINE, and anything a school already received with your agreement.</li>
     </ul>
 
     <h3>7. Your choices</h3>
@@ -135,14 +139,16 @@
       <li><b>アカウント。</b> メールアドレス。パスワードは、Google の Firebase Authentication が確認します。当社は、パスワードを見ることができません。「Google でログイン」を選んだときは、Firebase Authentication が、Google アカウントのメールアドレス・名前・プロフィール画像のアドレスを受け取ります。アプリが使うのは、メールアドレスだけです。あなた用のアカウントID（でたらめに見える文字の列）が作られます。</li>
       <li><b>あなたが入力した記録。</b> 経費、見積・請求書、仕入れ（商品・車両。入れたときは、かかった経費・売った値段・在庫の印も）、車検・保険の期限（車の名前。入れたときは、ナンバーも）、部品、予定、メモ帳。あなたが入力した内容が入ります（お客様や仕入先の名前などが入ることがあります）。別のスマホでも使えるように、アカウントIDごとに、インターネット上に保存します。アプリの中で、ほかの利用者には表示しません。</li>
       <li><b>あなたが公開した投稿。</b> マーケットの出品（品名・価格・地域・あなたが書いた連絡先・写真）と、あなたが追加したモスク・ハラールの店（名前・都道府県・市区町村）。「法人・税務・ビザ」のページで、専門家として登録したときは、資格・名前（事務所の名前）・登録番号・都道府県・対応できる言葉・あなたが書いた連絡先（電話・メール・ホームページ）・ひとこと。これらは、アプリを使う人みんなに見えます。メールアドレスではなく、アカウントIDといっしょに保存します。</li>
+      <li><b>掲示板。</b> 「コミュニケーション」の掲示板に書いたとき：あなたが決めた名前（ニックネーム）、書いた文、時刻。書きこみと返事は、アプリを使うすべての人に見えます（ログインしていない人にも見えます）。メールアドレスではなく、アカウントIDと一緒に保存します。電話番号や住所など、知られたくないことは、書かないでください。続けて何度も書くことを防ぐために、最後に書いた時刻（時刻だけ）も保存します。</li>
+      <li><b>お問い合わせ。</b> 「コミュニケーション」の「お問い合わせ」から送ったとき：あなたが書いた名前（なくてもかまいません）、書いた文、当社の返事、時刻。あなたのアカウントIDの下に保存します。見られるのは、あなたと当社だけです。</li>
       <li><b>留学生の応募。</b> 「日本留学」の中の「留学紹介」のページで、フォームを送ったときだけ：お名前、国籍、いま住んでいる所（日本か、日本以外か）、日本語のレベル、入学したい時期、勉強したい地域、メッセージ、あなたが書いた連絡先（WhatsApp の番号・メールアドレス・LINE の ID など）。アカウントID、アプリの言語、日付といっしょに保存します。ほかの利用者には表示しません。見られるのは、あなたと、当社だけです。そのために、応募を保存するとき・表示するときに、ログインしていることの証明（短い時間だけ使えるもの）を、アプリから当社のサーバーに送ります。</li>
-      <li><b>通報。</b> 投稿を通報したとき：どの投稿か、あなたのアカウントID、投稿した人のアカウントID、時刻。</li>
+      <li><b>通報。</b> 投稿を通報したとき：どの投稿か（投稿の名前。掲示板の書きこみのときは、文のはじめの100文字）、あなたのアカウントID、投稿した人のアカウントID、時刻。通報を読めるのは、当社だけです。</li>
       <li><b>ブロック。</b> あなたがブロックした人のアカウントIDと、ブロックした日。あなたのアカウントの中にだけ保存し、あなたの画面で、その人の投稿を出さないために使います。アカウントを削除すると、消えます。</li>
       <li><b>位置情報。</b> 「イスラム生活」のページ（お祈りの時間・モスク）で「現在地を使う」を押したときだけ、使います。お祈りの時刻を計算し、天気を出す都市を決めるために、あなたの端末の中で使い、端末の中にだけ保存します。当社のサーバーには送りません。「近くのモスクを見る（Google マップ）」のボタンを押したときだけ、Google マップが、そのまわりのモスクを出せるように、だいたいの場所（現在地を、約1km の細かさに丸めたもの。または、えらんだ都市）を、リンクに入れて渡します。Google マップを開くボタンは、Google マップに移動します。その先は、Google のプライバシーポリシーに従います。</li>
       <li><b>ほかのサービス。</b> ほかのサービス（Google マップ・Google カレンダー・WhatsApp・LINE・役所などのサイト）を開くボタンやリンクは、そのサービスに移動します。そこで送る内容（たとえば、Google カレンダーに入れる予定の文）は、そのサービスのプライバシーポリシーに従って扱われます。</li>
       <li><b>写真。</b> 自分の記録（車両・部品）に付けた写真は、端末の中にだけ残ります。マーケットの出品に付けた写真は、アップロードされ、公開されます。</li>
       <li><b>通知。</b> 通知を許可すると、予定のお知らせを、端末に表示します。このお知らせのために当社へ送る情報は、ありません。<b>お祈りの時間の通知</b>（「アプリを閉じていても、通知で知らせる」）は、別のしくみで、あなたが ON にしたときだけ、動きます。ON にすると、アプリは、当社のサーバーに、次のものを送ります：このスマホの「通知の宛先」（ブラウザやスマホの通知サービス〈Google・Apple・Mozilla・Microsoft のどれか〉が作る、長い文字。この端末に通知を届けるために使います）、これから30日ぶんのお祈りの時刻、通知に出す言葉（あなたの言語）。位置情報そのもの・お名前・アカウントは、送りません。ただし、お祈りの時刻は、場所によって変わるので、時刻から、おおよその地域が分かります。お祈りの時刻になると、当社のサーバーが、その通知サービスを通して、暗号化した通知を送ります。OFF にすると、通知の宛先は取り消され、サーバーは、つぎに送ろうとしたときに止まります。30日アプリを開かないと、通知は、自動で止まります。</li>
-      <li><b>端末に保存する情報。</b> 言語、記録のコピー、ログインしないで書いたメモ（この端末の中だけ。インターネットには送りません）、お祈りの場所、非表示にした投稿者の一覧、投稿のきまりへの同意、画面の小さな設定（メモ帳を小さくしているか、まだインターネットに保存できていない、という印など）。広告用のクッキーは、使いません。</li>
+      <li><b>端末に保存する情報。</b> 言語、記録のコピー、ログインしないで書いたメモ（この端末の中だけ。インターネットには送りません）、お祈りの場所、非表示にした投稿者の一覧、投稿のきまりへの同意、掲示板で最後に使った名前（ニックネーム）、画面の小さな設定（メモ帳を小さくしているか、まだインターネットに保存できていない、という印など）。広告用のクッキーは、使いません。</li>
       <li><b>技術的な情報。</b> アプリを読み込むとき、アプリを置いているサービス（Vercel・Google・Cloudflare）は、どのウェブサイトでも同じように、IPアドレスやブラウザの種類などの情報を受け取ります。当社は、これを、あなたを特定するためには使いません。</li>
     </ul>
 
@@ -150,6 +156,7 @@
     <ul>
       <li>アプリの機能を提供するため。記録を、複数の端末で使えるようにするため。</li>
       <li>公開の投稿（マーケット・モスク・ハラールの店・専門家の登録）を、利用者に表示するため。</li>
+      <li>掲示板を、利用者に表示するため。「お問い合わせ」から届いた文に、返事をするため。</li>
       <li>留学生の応募を送った方に、学校を紹介するため。そのことで、連絡するため。</li>
       <li>サービスを安全に保つため（通報への対応、きまりに合わない投稿の削除、くり返す人のアカウントの停止）。</li>
       <li>お問い合わせに答えるため。</li>
@@ -176,10 +183,11 @@
     <ul>
       <li>アカウントがある間、情報を保存します。</li>
       <li>記録と投稿は、いつでも、アプリの中で、1つずつ直したり、消したりできます。</li>
+      <li>掲示板の書きこみと返事は、いつでも、1つずつ消せます（直すことは、できません）。書きこみを消すと、その返事も消えます。「お問い合わせ」のやりとりは、そのページで、いつでも、まとめて消せます。消さないときは、アカウントを削除するまで、または、必要がなくなって当社が消すまで、保存します。投稿のきまりに合わない掲示板の書きこみは、当社が消すことがあります。</li>
       <li>留学生の応募は、あなたが取り消すまで（「留学紹介」のページの「応募を取り消す」）、アカウントを削除するまで、または、学校の紹介に必要がなくなって当社が消すまで、保存します。</li>
       <li><b>お祈りの時間の通知：</b> 通知の宛先・お祈りの時刻・通知の言葉は、順番待ちの中にだけ、保存します。アカウントとは、結び付けていません。スイッチを OFF にすると、つぎのお祈りの時刻に、サーバーが「宛先が取り消された」と分かった時点で、消えます。ON のままでも、最後にアプリを開いてから30日以内に、消えます。アカウントを削除しても、この通知は止まりません。スイッチを OFF にしてください。</li>
-      <li><b>アカウントを削除するには：</b> アプリを開き、画面のいちばん下の「⚙️ アカウント」→「アカウントを削除」を押します。ログイン用のアカウント、すべての記録、マーケットの出品、追加したモスクとハラールの店、専門家としての登録、留学生の応募が、すぐに消えます。くわしくは、<a href="/delete-account.html">アカウントの削除の方法</a>。</li>
-      <li><b>削除のあとに残ることがあるもの：</b> 通報の記録（アカウントIDと、通報された投稿の名前。メールアドレスは入りません）は、不正を防ぐために必要な間、安全のための記録として残します。アプリを置いているサービスの技術的な記録は、そのサービスの決まりに従って残ります。ほかの端末のアプリの中に保存されたコピーは、その端末でアプリのデータを消すまで、残ります。留学生の応募を送った方は、すでに WhatsApp・メール・LINE でやりとりした内容と、あなたの同意を得て、すでに学校に渡した情報は、残ります。</li>
+      <li><b>アカウントを削除するには：</b> アプリを開き、画面のいちばん下の「⚙️ アカウント」→「アカウントを削除」を押します。ログイン用のアカウント、すべての記録、マーケットの出品、追加したモスクとハラールの店、専門家としての登録、留学生の応募、掲示板の書きこみと返事、「お問い合わせ」のやりとりが、すぐに消えます。くわしくは、<a href="/delete-account.html">アカウントの削除の方法</a>。</li>
+      <li><b>削除のあとに残ることがあるもの：</b> 通報の記録（アカウントIDと、通報された投稿の名前。掲示板の書きこみのときは、文のはじめの100文字。メールアドレスは入りません）は、不正を防ぐために必要な間、安全のための記録として残します。アプリを置いているサービスの技術的な記録は、そのサービスの決まりに従って残ります。ほかの端末のアプリの中に保存されたコピーは、その端末でアプリのデータを消すまで、残ります。留学生の応募を送った方は、すでに WhatsApp・メール・LINE でやりとりした内容と、あなたの同意を得て、すでに学校に渡した情報は、残ります。</li>
     </ul>
 
     <h3>7. あなたができること</h3>
@@ -205,6 +213,7 @@
       <li>لا توجد إعلانات ولا أدوات تتبع، ولا نبيع بياناتك.</li>
       <li>نحفظ بريدك الإلكتروني (لتسجيل الدخول)، والسجلات التي تدخلها، والمنشورات التي تنشرها.</li>
       <li>إذا أرسلت طلب «التعريف بالمدارس»، نحفظ ما كتبته في النموذج: الاسم، الجنسية، وسيلة الاتصال وغيرها. لا يراه إلا أنت وشركة SHEER LLC، ولا نعطيه لمدرسة إلا بموافقتك. يمكنك تعديله أو سحبه في أي وقت.</li>
+      <li>ما تكتبه في «لوحة الرسائل» يراه كل من يستخدم التطبيق، فلا تكتب فيه رقم هاتفك أو عنوانك. ما ترسله من «اتصل بنا» لا يراه إلا أنت وشركة SHEER LLC. يمكنك حذف ما كتبته في أي وقت.</li>
       <li>موقعك يُستخدم داخل هاتفك لحساب أوقات الصلاة، ولا يُرسل إلينا. عند الضغط على زر عرض المساجد القريبة في خرائط Google فقط، يُرسَل موقعك التقريبي إلى خرائط Google.</li>
       <li>إشعارات أوقات الصلاة متوقفة إلا إذا فعّلتها. عند تفعيلها يُرسَل إلى خادمنا عنوان الإشعارات الخاص بجهازك وأوقات الصلاة للثلاثين يومًا القادمة ونص الإشعار، ولا يُرسَل موقعك نفسه.</li>
       <li>يمكنك حذف حسابك وبياناتك من داخل التطبيق في أي وقت: «⚙️ الحساب» ثم «حذف حسابي». <a href="/delete-account.html">طريقة الحذف</a></li>
@@ -218,6 +227,7 @@
       <li>کوئی اشتہار نہیں، کوئی ٹریکنگ نہیں، اور ہم آپ کا ڈیٹا فروخت نہیں کرتے۔</li>
       <li>ہم آپ کی ای میل (لاگ اِن کے لیے)، آپ کے درج کیے ہوئے ریکارڈ، اور آپ کی شائع کی ہوئی پوسٹس محفوظ رکھتے ہیں۔</li>
       <li>اگر آپ «اسکول کا تعارف» کی درخواست بھیجیں، تو ہم فارم میں لکھی ہوئی معلومات محفوظ رکھتے ہیں: نام، قومیت، رابطہ وغیرہ۔ اسے صرف آپ اور SHEER LLC دیکھ سکتے ہیں، اور ہم اسے آپ کی رضامندی کے بغیر کسی اسکول کو نہیں دیتے۔ آپ اسے کسی بھی وقت درست کر سکتے ہیں یا واپس لے سکتے ہیں۔</li>
+      <li>«پیغام بورڈ» پر لکھی ہوئی بات ایپ استعمال کرنے والے سب لوگ دیکھ سکتے ہیں، اس لیے وہاں اپنا فون نمبر یا پتہ نہ لکھیں۔ «ہم سے رابطہ کریں» سے بھیجی ہوئی بات صرف آپ اور SHEER LLC دیکھ سکتے ہیں۔ آپ اپنی لکھی ہوئی چیزیں کسی بھی وقت حذف کر سکتے ہیں۔</li>
       <li>آپ کا مقام آپ کے فون کے اندر نماز کے اوقات کے حساب کے لیے استعمال ہوتا ہے، ہمیں نہیں بھیجا جاتا۔ صرف جب آپ Google Maps میں قریبی مساجد دکھانے والا بٹن دبائیں، تو آپ کا اندازاً مقام Google Maps کو دیا جاتا ہے۔</li>
       <li>نماز کے اوقات کی اطلاعات بند رہتی ہیں جب تک آپ خود آن نہ کریں۔ آن کرنے پر آپ کے آلے کا اطلاعاتی پتہ، اگلے 30 دن کے نماز کے اوقات اور اطلاع کے الفاظ ہمارے سرور کو بھیجے جاتے ہیں؛ آپ کا مقام خود نہیں بھیجا جاتا۔</li>
       <li>آپ کسی بھی وقت ایپ کے اندر اپنا اکاؤنٹ اور ڈیٹا حذف کر سکتے ہیں: «⚙️ اکاؤنٹ» پھر «میرا اکاؤنٹ حذف کریں»۔ <a href="/delete-account.html">حذف کرنے کا طریقہ</a></li>

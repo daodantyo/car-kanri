@@ -559,6 +559,11 @@
   .topisl { margin-bottom:4px; }
   .topislbox.off { display:none; }   /* メニューを開いている間は、出さない */
   .suplk { flex:none; font-size:12px; font-weight:600; color:#475569; background:#f1f5f9; border-radius:999px; padding:3px 8px; white-space:nowrap; }
+  /* コミュニケーション: 新しい返事・お問い合わせの数の印（赤い丸。0 のときは、出さない） */
+  .talkn { flex:none; box-sizing:border-box; min-width:22px; height:22px; padding:0 6px; border-radius:999px; background:#dc2626; color:#fff; font-size:12px; font-weight:700; line-height:22px; text-align:center; }
+  .talkn[hidden] { display:none !important; }
+  .supbtn .talkn, .menubtn .talkn { min-width:12px; width:12px; height:12px; padding:0; font-size:0; border:2px solid #fff; }
+  .cartab .talkn { display:inline-block; margin-inline-start:6px; vertical-align:middle; }
   .suplk.lk { color:#92400e; background:#fef3c7; }
   .mbody .medit { inset-inline-end:48px; }
   .no-print {}
@@ -2484,7 +2489,7 @@ function render(){
   // ゲスト: ログインが要るページは、鍵の枠だけ（記録の一覧・月の切りかえ・追加のボタンは、出さない）
   if(guestLocked(ui.tab)){ html += guestPageLockHtml(ui.tab) + bottomBarHtml(true) + '</div>'; document.getElementById("app").innerHTML = html; barFit(); return; }
 
-  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="study" && ui.tab!=="apply" && ui.tab!=="salah" && ui.tab!=="mosque" && ui.tab!=="halal" && ui.tab!=="quran" && ui.tab!=="qibla" && ui.tab!=="tasbih" && ui.tab!=="hcal" && ui.tab!=="ingr" && ui.tab!=="jobs" && ui.tab!=="rent" && !CARX_TABS[ui.tab]){
+  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="study" && ui.tab!=="apply" && ui.tab!=="salah" && ui.tab!=="mosque" && ui.tab!=="halal" && ui.tab!=="quran" && ui.tab!=="qibla" && ui.tab!=="tasbih" && ui.tab!=="hcal" && ui.tab!=="ingr" && ui.tab!=="jobs" && ui.tab!=="rent" && !CARX_TABS[ui.tab] && !TALK_TABS[ui.tab]){
     html += '<div class="card monthnav">'
       + '<button onclick="moveMonth(-1)" aria-label="'+esc((MONTHNAVL[lang]||MONTHNAVL.en).prev)+'">‹</button>'
       + '<div class="monthlabel">'+label+'</div>'
@@ -2525,6 +2530,8 @@ function render(){
     html += halalHtml();
   } else if(ui.tab==="market"){
     html += marketListHtml();
+  } else if(TALK_TABS[ui.tab]){
+    html += talkHtml();        // コミュニケーション: 掲示板・お問い合わせ（/talk/app.js）
   } else if(CARX_TABS[ui.tab]){
     html += carxHtml();        // 在庫と利益・車検と保険の期限・車のことば（/car/app.js）
   } else if(isPur){
@@ -2567,6 +2574,8 @@ function render(){
     html += '<button class="addbtn dark" onclick="openSForm()">'+t("addSchedule")+'</button>';
   } else if(ui.tab==="parts"){
     html += '<button class="addbtn dark" onclick="openPForm()">'+t("addParts")+'</button>';
+  } else if(TALK_TABS[ui.tab]){
+    html += '';   // 掲示板の「＋ 書きこむ」は、ページの中にある
   } else if(CARX_TABS[ui.tab]){
     html += (carxSt===2 && window.carxFab) ? window.carxFab(ui.tab) : '';   // 在庫と利益「＋ 仕入れを追加」・期限「＋ 車を追加」（/car/app.js。車のことばには、ない）
   } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="study" || ui.tab==="apply" || ui.tab==="salah" || ui.tab==="mosque" || ui.tab==="halal" || ui.tab==="quran" || ui.tab==="qibla" || ui.tab==="tasbih" || ui.tab==="hcal" || ui.tab==="ingr" || ui.tab==="jobs" || ui.tab==="rent"){
@@ -2614,6 +2623,111 @@ function carxHtml(){
   if(carxSt===0){ carxSt = 1; carxLoad("/car/app.js?v="+CARX_VER, function(ok){ carxSt = (ok && window.carxPage) ? 2 : 3; if(CARX_TABS[ui.tab]) render(); }); }
   return carxSt===3 ? carxErrHtml() : '<div class="empty" id="carx_wait">'+esc(t("loading"))+'</div>';
 }
+// ====== コミュニケーション（掲示板 board・お問い合わせ contact。2026-12-24） ======
+// 中身は、別のファイル（/talk/app.js）。そのページを開いたときに、読み込む。直したら、TALK_VER を1つ上げる
+// しまう場所（Firebase）: /car-kanri/board（みんなが読める）・/car-kanri/inbox/<利用者の番号>（本人と運営だけ）・/car-kanri/talkLast（続けて書けないようにする、時刻の印）
+var TALK_TABS = { board:1, contact:1 }, TALK_VER = 1, talkSt = 0;   // talkSt: 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
+// メニューに出す名前（10の言葉）。ページの中の言葉は、/talk/app.js
+var TALKL = {
+  ja:{ tab:"コミュニケーション", board:"掲示板", contact:"お問い合わせ" },
+  en:{ tab:"Community", board:"Message board", contact:"Contact us" },
+  ar:{ tab:"التواصل", board:"لوحة الرسائل", contact:"اتصل بنا" },
+  ur:{ tab:"رابطہ", board:"پیغام بورڈ", contact:"ہم سے رابطہ کریں" },
+  id:{ tab:"Komunikasi", board:"Papan pesan", contact:"Hubungi kami" },
+  bn:{ tab:"যোগাযোগ", board:"বার্তা বোর্ড", contact:"আমাদের লিখুন" },
+  ms:{ tab:"Komunikasi", board:"Papan mesej", contact:"Hubungi kami" },
+  tr:{ tab:"İletişim", board:"Mesaj panosu", contact:"Bize ulaşın" },
+  fa:{ tab:"ارتباط", board:"تابلوی پیام", contact:"تماس با ما" },
+  uz:{ tab:"Muloqot", board:"Xabarlar taxtasi", contact:"Biz bilan aloqa" }
+};
+function tkl(k){ var d = TALKL[lang] || TALKL.en; return d[k] != null ? d[k] : TALKL.en[k]; }
+function talkHtml(){
+  if(talkSt===2 && window.talkPage) return window.talkPage(ui.tab);
+  if(talkSt===0){ talkSt = 1; carxLoad("/talk/app.js?v="+TALK_VER, function(ok){ talkSt = (ok && window.talkPage) ? 2 : 3; if(TALK_TABS[ui.tab]) render(); }); }
+  return talkSt===3
+    ? '<div class="empty" id="talk_err">'+esc(t("carxErr"))+'<br><button type="button" class="docbtn" id="talk_retry" style="margin:12px 0 0" onclick="talkSt=0;render()">'+esc(t("carxRetry"))+'</button></div>'
+    : '<div class="empty" id="talk_wait">'+esc(t("loading"))+'</div>';
+}
+// お問い合わせの1人ぶん（{ name, seenU, seenA, m:{ 番号:{ from:"user"|"admin", text, ts } } }）から、やりとりを、古い順に並べる。おかしな形は、捨てる
+function talkMsgs(box){
+  var a = [];
+  if(box && typeof box==="object" && box.m && typeof box.m==="object"){
+    Object.keys(box.m).forEach(function(k){
+      var v = box.m[k];
+      if(!/^[A-Za-z0-9_-]{12,40}$/.test(k) || !v || typeof v!=="object" || (v.from!=="user" && v.from!=="admin") || typeof v.text!=="string" || !isFinite(Number(v.ts))) return;
+      a.push({ id:k, from:v.from, text:v.text.slice(0, 500), ts:Number(v.ts) });
+    });
+  }
+  a.sort(function(x, y){ return x.ts - y.ts; });
+  return a;
+}
+// まだ読んでいない数: 利用者＝運営からの返事の数、運営＝新しいお問い合わせがある人の数
+function talkUnreadUser(box){ var s = Number(box && box.seenU) || 0; return talkMsgs(box).filter(function(m){ return m.from==="admin" && m.ts > s; }).length; }
+// 運営から見て、新しい文があるか: 運営が読んだ時刻より後で、運営の最後の返事より後の、利用者の文
+function talkFresh(box){
+  var s = Number(box && box.seenA) || 0, ms = talkMsgs(box);
+  ms.forEach(function(m){ if(m.from==="admin" && m.ts > s) s = m.ts; });
+  return ms.some(function(m){ return m.from==="user" && m.ts > s; });
+}
+function talkUnreadAdmin(all){
+  var n = 0;
+  if(all && typeof all==="object") Object.keys(all).forEach(function(u){ if(talkFresh(all[u])) n++; });
+  return n;
+}
+var talkN = 0, talkSeq = 0, talkAt = 0, TALK_STAMP_WAIT = 21000;
+// 通報に入れる名前・場所: 文字にして、200文字まで（データベースのルールが、大きな通報を断るため）
+function repStr(v){ return String(v==null ? "" : v).slice(0, 200); }
+function talkBadgeHtml(){ return '<span class="talkn"'+(talkN ? '' : ' hidden')+'>'+(talkN > 99 ? "99+" : String(talkN))+'</span>'; }
+// 印の数を変える（画面は、描き直さない。入力中の文字を、消さないため）
+function talkSet(n){
+  n = Math.max(0, Math.floor(Number(n) || 0)); talkN = n;
+  var a = document.querySelectorAll(".talkn");
+  for(var i=0;i<a.length;i++){ a[i].textContent = n > 99 ? "99+" : String(n); a[i].hidden = !n; }
+}
+// ログインしたとき・アプリに戻ったとき（5分に1回まで）に、数を確かめる。ゲストは、何も読まない
+async function talkCheck(){
+  var seq = ++talkSeq, n = 0; talkAt = Date.now();
+  if(currentUser && !isGuest){
+    try {
+      if(isAdminUser()){
+        var r = await fetch(await dbAuth(FIREBASE_URL + "/car-kanri/inbox.json")); if(r.ok) n += talkUnreadAdmin(await r.json());
+        var u2 = await dbAuth(FIREBASE_URL + "/car-kanri/reports.json"), r2 = await fetch(u2 + (u2.indexOf("?") < 0 ? "?" : "&") + "shallow=true");   // 数だけ（中身は、読まない）
+        if(r2.ok){ var d = await r2.json(); if(d && typeof d==="object") n += Math.min(Object.keys(d).length, 200); }
+      } else {
+        var r3 = await fetch(await dbAuth(FIREBASE_URL + "/car-kanri/inbox/" + encodeURIComponent(currentUser) + ".json")); if(r3.ok) n = talkUnreadUser(await r3.json());
+      }
+    } catch(_){}
+  }
+  if(seq===talkSeq) talkSet(n);
+}
+document.addEventListener("visibilitychange", function(){ if(document.visibilityState==="visible" && currentUser && !isGuest && Date.now() - talkAt > 300000) talkCheck(); });
+// アカウントを消すとき: 掲示板に書いたもの・ほかの人の書きこみへの返事・お問い合わせを、消す
+async function deleteTalkOf(uid){
+  const r = await fetch(FIREBASE_URL + "/car-kanri/board.json");
+  // 掲示板は、だれでも読める。「読めない（401・403）」のは、データベースのルールに、まだ掲示板がないとき＝書かれたものもない。そのときは、何もしない（アカウントの削除を、止めない）
+  if(r.status===401 || r.status===403) return;
+  if(!r.ok) throw new Error("load board");
+  const d = await r.json();
+  const del = async function(path){ const x = await fetch(await dbAuth(FIREBASE_URL + "/car-kanri/" + path + ".json"), { method:"DELETE" }); if(!x.ok) throw new Error("delete " + path); };
+  if(d && typeof d==="object"){
+    const keys = Object.keys(d);
+    for(let i=0;i<keys.length;i++){
+      const v = d[keys[i]]; if(!v || typeof v!=="object") continue;
+      if(v.owner===uid){ await del("board/" + encodeURIComponent(keys[i])); continue; }
+      if(v.r && typeof v.r==="object"){
+        const rk = Object.keys(v.r);
+        for(let j=0;j<rk.length;j++){ if(v.r[rk[j]] && v.r[rk[j]].owner===uid) await del("board/" + encodeURIComponent(keys[i]) + "/r/" + encodeURIComponent(rk[j])); }
+      }
+    }
+  }
+  await del("inbox/" + encodeURIComponent(uid));
+  // 続けて書けないようにする印（時刻だけ）。書いてから20秒は、ルールが消させない（401）。そのときだけ、21秒待って、もう一度
+  const stamp = async function(){ const x = await fetch(await dbAuth(FIREBASE_URL + "/car-kanri/talkLast/" + encodeURIComponent(uid) + ".json"), { method:"DELETE" }); return x.ok ? 0 : x.status; };
+  let st = await stamp();
+  if(st===401){ await new Promise(function(done){ setTimeout(done, TALK_STAMP_WAIT); }); st = await stamp(); }
+  if(st) throw new Error("delete talkLast");
+  ["car-talk-name-", "car-talk-last-"].forEach(function(k){ try { localStorage.removeItem(k + uid); } catch(_){} });
+}
 // 期限まで、あと何日か（今日 = 0。過ぎていたら、マイナス。日付でなければ null）
 var CARDUE_KINDS = ["shaken","jibai","nini"];   // 車検・自賠責保険・任意保険
 function carDueDays(iso){
@@ -2636,14 +2750,15 @@ function carDueTopHtml(){
   if(cnt>1) s += " " + t("dueTopMore").split("{n}").join(String(cnt-1));
   return '<button type="button" id="duetop" class="duetop'+(best.n<0 ? " over" : "")+'" onclick="setTab(\'cardue\',1)"><span>🚗 '+esc(s)+'</span><b>'+esc(t("dueTopSee"))+' ›</b></button>';
 }
-var TAB_DEFS = [["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["money","tabExpense"],["car","tabCar"],["advisors","tabAdvisors"],["japan","tabJapan"],["jobs","tabJobs"],["rent","tabRent"]];
+var TAB_DEFS = [["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["money","tabExpense"],["car","tabCar"],["advisors","tabAdvisors"],["japan","tabJapan"],["jobs","tabJobs"],["rent","tabRent"],["talk","tabTalk"]];
 function tabDefs(){ return TAB_DEFS; }
 var TAB_GROUPS = {
   pray: [["salah","prayerTitle"],["mosque","tabMosque"],["quran","tabQuran"],["qibla","tabQibla"],["tasbih","tabTasbih"],["hcal","tabHcal"]],   // タスビーフ・イスラム暦（2026-12-17 に足した）
   halal: [["halal","tabHalal"],["ingr","tabIngr"]],   // ハラールの店: お店（地図・みんなの店）と、原材料の言葉（2026-12-17 に足した）   // キブラ（メッカの方角。2026-12-16 に足した）   // お祈り（お祈りの時間・場所・ラマダン）・モスク（Google マップと、利用者が足したモスク）・コーラン（114章の一覧。押すと Quran.com）
   money: [["expense","tabExpense"],["purchase","tabPurchase"],["estimate","tabEstimate"]],
   car:  [["rikuun","tabRikuun"],["parts","tabParts"],["stock","tabStock"],["cardue","tabDue"],["carwords","tabWords"]],   // 在庫と利益・車検と保険の期限・車のことば（2026-12-20。中身は /car/app.js）
-  japan: [["study","tabStudy"],["apply","tabApply"]]
+  japan: [["study","tabStudy"],["apply","tabApply"]],
+  talk: [["board","tabBoard"],["contact","tabContact"]]   // コミュニケーション: 掲示板・お問い合わせ（2026-12-24。中身は /talk/app.js。名前は TALKL）
 };
 // islam: TOP の「イスラム生活」の見出しの名前（6つのボタンの上。2026-12-19 まで、メニューの1つ目の行だった）。前の名前は「お祈り・モスク」
 var MENUL = { ja:{ menu:"メニュー", car:"自動車", support:"サポートメニュー", islam:"イスラム生活" }, en:{ menu:"Menu", car:"Cars", support:"Support menu", islam:"Islamic Life" }, ar:{ menu:"القائمة", car:"السيارات", support:"قائمة الدعم", islam:"الحياة الإسلامية" }, ur:{ menu:"مینو", car:"گاڑیاں", support:"سپورٹ مینو", islam:"اسلامی زندگی" } };
@@ -2655,7 +2770,7 @@ var HOME_TAB = "prayer", PRAY_TAB = "salah";
 // 説明は、もう ある言葉を つないで作る（新しい翻訳を、ふやさないため）。
 // 8つの絵は /ico/m-<名前>.webp（168×168、まわりは透明）。2026-12-17 に、絵文字から変えた。絵を差しかえたら、SUP_ICO_VER を1つ上げる
 // イスラム生活＝金の丸屋根のモスク、ハラールの店＝料理の皿、マーケット＝スマホどうしの売り買いと握手、予定＝三日月の暦、経費＝電卓と円の伝票と金貨、自動車＝白い車、法人・税務・ビザ＝書類とかばん、日本留学＝角帽と本（マーケットと経費は 2026-12-17 に差しかえ。SUP_ICO_VER = 2）
-var SUP_ICO = { pray:1, halal:1, market:1, schedule:1, money:1, car:1, advisors:1, japan:1, jobs:1, rent:1 }, SUP_ICO_VER = 2;
+var SUP_ICO = { pray:1, halal:1, market:1, schedule:1, money:1, car:1, advisors:1, japan:1, jobs:1, rent:1, talk:1 }, SUP_ICO_VER = 2;
 function supIco(k){ return SUP_ICO[k] ? '<img class="supimg" src="/ico/m-'+k+'.webp?v='+SUP_ICO_VER+'" alt="" draggable="false">' : ""; }
 // ひとことを、ことばごとに、まとめる（「コ／ーラン」のように、ことばの途中で行が変わらないように）
 function supSubHtml(sub){ var sep = (lang==="ja") ? "・" : " · "; return sub.split(sep).map(function(x){ return '<span class="nw">'+esc(x)+'</span>'; }).join(esc(sep)); }
@@ -2669,6 +2784,7 @@ function supSub(key){
   else if(key==="advisors") a = [(w(ADVL, "kind") || {}).other || ""];
   else if(key==="japan") a = [w(STUL, "guide"), w(APPL, "tab")];   // 中の2つのページの名前
   else if(key==="jobs" || key==="rent") a = [t(key==="jobs" ? "curSubJobs" : "curSubRent")];
+  else if(key==="talk") a = [tkl("board"), tkl("contact")];   // 中の2つのページの名前
   return a.filter(function(x){ return !!x; }).join(sep);
 }
 // TOP のメニュー: ボタン（言語ボタンの左）と、押すと下に開く一覧。開け閉めは、ほかのページの「メニュー」と同じ（toggleMenu）。
@@ -2696,7 +2812,7 @@ function topIslHtml(){
 function supportMenuHtml(){
   var open = !!ui.menuOpen, name = esc((MENUL[lang]||MENUL.en).support || MENUL.en.support);
   var h = '<button type="button" id="supbtn" class="supbtn" aria-haspopup="true" aria-controls="supmenu" aria-expanded="'+open+'" onclick="toggleMenu()">'
-    + '<span class="sb-ico" aria-hidden="true">☰</span><span class="sb-name">'+name+'</span><span class="sb-caret" aria-hidden="true">▾</span></button>'
+    + '<span class="sb-ico" aria-hidden="true">☰</span><span class="sb-name">'+name+'</span>'+talkBadgeHtml()+'<span class="sb-caret" aria-hidden="true">▾</span></button>'
     + '<div id="supmenu" class="card supmenu'+(open ? " open" : "")+'" role="group" aria-label="'+name+'">'
     + supMemoHtml();
   var defs = tabDefs();
@@ -2705,7 +2821,7 @@ function supportMenuHtml(){
     h += '<button type="button" class="suprow" id="sup_'+k+'" data-k="'+k+'" onclick="setTab(\''+k+'\')">'
       + '<span class="supico s-'+k+'" aria-hidden="true">'+supIco(k)+'</span>'
       + '<span class="suptxt"><b>'+esc(menuText(k, defs[j][1]))+'</b>'+(sub ? '<small>'+supSubHtml(sub)+'</small>' : '')+'</span>'
-      + guestHintHtml(k)
+      + guestHintHtml(k) + (k==="talk" ? talkBadgeHtml() : "")
       + '<span class="supgo" aria-hidden="true">›</span></button>';
   }
   return h + '</div>';
@@ -2715,9 +2831,9 @@ function goHome(){ setTab(HOME_TAB); try { window.scrollTo(0, 0); } catch(e){} }
 // そのページが入っている、まとまりの名前（"pray" / "car"）。入っていなければ ""
 function groupOf(k){ for(var g in TAB_GROUPS){ var a = TAB_GROUPS[g]; for(var i=0;i<a.length;i++){ if(a[i][0]===k) return g; } } return ""; }
 // メニューに出す名前。"pray" は、TOP の見出し「イスラム生活 / Islamic Life」（MENUL の islam。その言葉になければ、英語）
-function menuText(key, tkey){ if(key==="pray") return (MENUL[lang] || MENUL.en).islam || MENUL.en.islam; if(key==="japan") return (STUL[lang] || STUL.en).tab || STUL.en.tab; return t(tkey); }
+function menuText(key, tkey){ if(key==="talk") return tkl("tab"); if(key==="pray") return (MENUL[lang] || MENUL.en).islam || MENUL.en.islam; if(key==="japan") return (STUL[lang] || STUL.en).tab || STUL.en.tab; return t(tkey); }
 // まとまりの中の、ページの名前（切りかえのボタンに出す）
-function pageText(key, tkey){ if(key==="tasbih") return tsl("tab"); if(key==="hcal") return hcl("tab"); if(key==="ingr") return igl("tab"); if(key==="halal") return igl("shops"); if(key==="qibla") return qbl("tab"); if(key==="salah") return (QURL[lang] || QURL.en).salah || QURL.en.salah; if(key==="quran") return (QURL[lang] || QURL.en).tab || QURL.en.tab; if(key==="study") return (STUL[lang] || STUL.en).guide || STUL.en.guide; if(key==="apply") return (APPL[lang] || APPL.en).tab || APPL.en.tab; return t(tkey); }
+function pageText(key, tkey){ if(key==="board" || key==="contact") return tkl(key); if(key==="tasbih") return tsl("tab"); if(key==="hcal") return hcl("tab"); if(key==="ingr") return igl("tab"); if(key==="halal") return igl("shops"); if(key==="qibla") return qbl("tab"); if(key==="salah") return (QURL[lang] || QURL.en).salah || QURL.en.salah; if(key==="quran") return (QURL[lang] || QURL.en).tab || QURL.en.tab; if(key==="study") return (STUL[lang] || STUL.en).guide || STUL.en.guide; if(key==="apply") return (APPL[lang] || APPL.en).tab || APPL.en.tab; return t(tkey); }
 // 「イスラム生活」の6つのページの絵（/ico/<名前>.webp。192×192、背景は透明。2026-12-17 に、金の線の絵から、持ち主が用意した本物らしい絵に変えた）
 // お祈り＝赤と金の礼拝の敷物、モスク＝緑の丸屋根と白い塔、コーラン＝書見台の上の開いた聖典、キブラ＝カアバ（金の帯と扉）、
 // タスビーフ＝緑の玉と金の飾りと房、イスラム暦＝三日月の暦。絵を差しかえたら、PAGE_ICO_VER を1つ上げる（古い絵が残らないように）
@@ -2740,7 +2856,7 @@ function groupBarHtml(g0){
   var h = '<div class="card carbar'+(a.length===2?" two":"")+(a.length===4?" four":"")+(a.length===6?" six":"")+(ico?" ico3":"")+'" role="group" aria-label="'+esc(label)+'">';
   for(var i=0;i<a.length;i++){
     var k = a[i][0], on = (ui.tab===k), nm = esc(pageText(k, a[i][1]));
-    h += '<button type="button" class="cartab'+(on?" on":"")+'"'+(on?' aria-current="page"':"")+' onclick="setTab(\''+k+'\',1)">'+(ico ? pageIco(k)+'<span class="pgname">'+nm+'</span>' : barNameHtml(nm))+'</button>';
+    h += '<button type="button" class="cartab'+(on?" on":"")+'"'+(on?' aria-current="page"':"")+' onclick="setTab(\''+k+'\',1)">'+(ico ? pageIco(k)+'<span class="pgname">'+nm+'</span>' : barNameHtml(nm))+(k==="contact" ? talkBadgeHtml() : "")+'</button>';
   }
   return h + '</div>';
 }
@@ -2757,7 +2873,7 @@ function tabsHtml(){
   for(var j=0;j<defs.length;j++){ items += tabBtn(defs[j][0], menuText(defs[j][0], defs[j][1])); }
   return '<div class="card tabs">'
     + '<button type="button" id="tabmenubtn" class="menubtn" aria-haspopup="true" aria-controls="tabmenu" aria-expanded="'+open+'" onclick="toggleMenu()">'
-    + '<span class="mb-ico" aria-hidden="true">☰</span><span class="mb-name">'+t("menuLabel")+'</span><span class="mb-caret" aria-hidden="true">▾</span></button>'
+    + '<span class="mb-ico" aria-hidden="true">☰</span><span class="mb-name">'+t("menuLabel")+'</span>'+talkBadgeHtml()+'<span class="mb-caret" aria-hidden="true">▾</span></button>'
     + (ui.tab!==HOME_TAB ? '<button type="button" class="homebtn" onclick="goHome()" aria-label="'+esc((HOMEL[lang]||HOMEL.en).l)+'">'+esc((HOMEL[lang]||HOMEL.en).s)+'</button>' : '')
     + '<div id="tabmenu" class="tabmenu'+(open?" open":"")+'">'+items+'</div>'
     + '</div>';
@@ -2789,7 +2905,7 @@ function setTab(t2, exact){
   // まとまり（「イスラム生活」「自動車」）を選んだら、その中で前に見ていたページ（なければ、最初のページ）を開く
   if(TAB_GROUPS[t2] && !exact){ var g0 = t2, last = ui.lastIn ? ui.lastIn[g0] : ""; t2 = (groupOf(last)===g0) ? last : TAB_GROUPS[g0][0][0]; }
   var g1 = groupOf(t2); if(g1){ ui.lastIn = ui.lastIn || {}; ui.lastIn[g1] = t2; }
-  ui.tab=t2; ui.menuOpen=false; render(); if(t2==="market"){ loadMarket().then(function(){ if(ui.tab==="market") render(); }); } if(t2==="mosque"){ openMosqueTab(); } if(t2==="halal"){ openHalalTab(); } if(t2==="advisors"){ openProsTab(); } if(t2==="jobs" || t2==="rent"){ curOpen(); } if(t2==="quran"){ openQuranTab(); } if(t2==="apply"){ openApplyTab(); } }
+  ui.tab=t2; ui.menuOpen=false; render(); if(t2==="market"){ loadMarket().then(function(){ if(ui.tab==="market") render(); }); } if(t2==="mosque"){ openMosqueTab(); } if(t2==="halal"){ openHalalTab(); } if(t2==="advisors"){ openProsTab(); } if(t2==="jobs" || t2==="rent"){ curOpen(); } if(t2==="quran"){ openQuranTab(); } if(t2==="apply"){ openApplyTab(); } if(TALK_TABS[t2] && window.talkOpen){ window.talkOpen(t2); } }
 
 // ====== 法人・税務・ビザ（相談できる専門家。無料の紹介） ======
 // - ADVISORS（下の表）は、運営が入れる先生。連絡先は、ここ（アプリの中）に書く。載せるのは、本人が「載せてよい」と言った先生だけ。
@@ -3928,7 +4044,7 @@ async function reportPro(key){
   let ok = false;
   try {
     const r = await fetch(await dbAuth(FIREBASE_URL + "/car-kanri/reports.json"), { method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({ kind:"pro", itemKey:key, itemName:u.name, itemPlace:u.pref, owner:u.owner||"", reporter:currentUser||"", ts:Date.now() }) });
+      body: JSON.stringify({ kind:"pro", itemKey:key, itemName:repStr(u.name), itemPlace:repStr(u.pref), owner:u.owner||"", reporter:currentUser||"", ts:Date.now() }) });
     ok = r.ok;
   } catch(e){ ok = false; }
   alert(ok ? M.doneReport : M.reportFailed);
@@ -4247,7 +4363,7 @@ async function reportUserMosque(key){
   let ok = false;
   try {
     const r = await fetch(await dbAuth(FIREBASE_URL + "/car-kanri/reports.json"), { method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({ kind:"mosque", itemKey:key, itemName:u.name, itemPlace:u.pref + (u.city ? " " + u.city : ""), owner:u.owner||"", reporter:currentUser||"", ts:Date.now() }) });
+      body: JSON.stringify({ kind:"mosque", itemKey:key, itemName:repStr(u.name), itemPlace:repStr(u.pref + (u.city ? " " + u.city : "")), owner:u.owner||"", reporter:currentUser||"", ts:Date.now() }) });
     ok = r.ok;
   } catch(e){ ok = false; }
   alert(ok ? T.doneReport : T.reportFailed);
@@ -4463,7 +4579,7 @@ async function reportHalal(key){
   let ok = false;
   try {
     const r = await fetch(await dbAuth(FIREBASE_URL + "/car-kanri/reports.json"), { method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({ kind:"halal", itemKey:key, itemName:u.name, itemPlace:u.pref + (u.city ? " " + u.city : ""), owner:u.owner||"", reporter:currentUser||"", ts:Date.now() }) });
+      body: JSON.stringify({ kind:"halal", itemKey:key, itemName:repStr(u.name), itemPlace:repStr(u.pref + (u.city ? " " + u.city : "")), owner:u.owner||"", reporter:currentUser||"", ts:Date.now() }) });
     ok = r.ok;
   } catch(e){ ok = false; }
   alert(ok ? M.doneReport : M.reportFailed);
@@ -4672,6 +4788,7 @@ async function deleteMyAccount(){
     await deleteOwnedIn("mosques", uid);
     await deleteOwnedIn("halal", uid);
     await deleteOwnedIn("pros", uid);
+    await deleteTalkOf(uid);   // 掲示板の書きこみ・返事と、お問い合わせ
     // 2b. 留学生の応募（鍵つきの場所。あれば、消える）
     { const x = await applyCall("DELETE", ""); if(x.status!==200) throw new Error("delete apply"); }
     // 3. 自分の記録
@@ -5661,7 +5778,7 @@ async function reportMarket(key){
   if(!confirm(mktL("confReport"))) return;
   try{
     await fetch(await dbAuth(FIREBASE_URL + "/car-kanri/reports.json"), {method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({ itemKey:key, itemName:item.name||"", owner:item.owner||"", reporter:currentUser||"", ts:Date.now() })});
+      body: JSON.stringify({ itemKey:key, itemName:repStr(item.name), owner:item.owner||"", reporter:currentUser||"", ts:Date.now() })});
   }catch(e){}
   alert(mktL("doneReport"));
 }
@@ -6168,12 +6285,14 @@ fbAuth.onAuthStateChanged(function(user){
   if(user){
     currentUser = user.uid; isAdmin = false; isGuest = false; loginOpen = false;
     document.getElementById("app").innerHTML = '<div style="padding:60px 20px;text-align:center;color:#94a3b8;">'+t("loading")+'</div>';
-    loadUserData().then(function(){ if(typeof loadPrayerLoc==="function") loadPrayerLoc(); mergeGuestMemo(); render();
+    if(window.talkReset) window.talkReset();   // 前の人の、お問い合わせを、残さない
+    loadUserData().then(function(){ if(typeof loadPrayerLoc==="function") loadPrayerLoc(); mergeGuestMemo(); render(); talkCheck();
       if(!accountLinkDone && /[?&]account=1(&|$)/.test(location.search)){ accountLinkDone = true; openAccountSheet(); } });
   } else {
     // ログインしていない（はじめて開いた・ログアウトした）: ゲストとして、TOP を出す（ログインの画面は、ボタンを押したときだけ）
     const was = currentUser;
     currentUser = null; isAdmin = false; isGuest = true;
+    talkSeq++; talkSet(0); if(window.talkReset) window.talkReset();   // お問い合わせの印と中身を、消す
     db = emptyDb(); cloudLoaded = false; cloudBusy = false; cloudTried = false;   // 前の人の記録を、画面にも、メモリにも、残さない
     { const gm = readGuestMemo(); if(gm) db.memo = gm; }   // ログインしていない人のメモ（この端末の中だけ）
     memoDirty = false; memoState = ""; photos = {};
