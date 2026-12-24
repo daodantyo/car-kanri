@@ -27,7 +27,7 @@ const ADMIN_EMAILS = require("./_admin");
 const MAX = { name: 60, nat: 40, area: 60, msg: 300, contact: 100 };
 const OPTS = { where: ["jp", "out"], jp: ["none", "basic", "n3", "n2"], start: ["apr", "jul", "oct", "jan", "und"] };
 const LANGS = ["en", "ar", "ur", "id", "bn", "ms", "tr", "fa", "uz", "ja"];
-// 同意の版。1＝「合同会社SHEER に送る」だけ（前の文）。2＝「SHEER がえらんだ留学の代理店に渡す」ことにも、同意した。
+// 同意の版。1＝「運営（合同会社SHEER）に送る」だけ（前の文）。2＝「運営がえらんだ留学の代理店に渡す」ことにも、同意した。
 // 画面（index.html の APPLY_AGREE）が、いまの同意の文にチェックして送ったときだけ、2 が来る。来ないとき・前に送ったものは、1 として扱う。
 // 送り直すたびに、そのときの値で、上書きする（前の画面から直したら、1 に戻る＝渡す前に、本人に聞く）。
 const AGREE_NOW = 2;
