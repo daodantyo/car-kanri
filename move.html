@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MUSLIM SUPPORT JAPAN</title>
+<style>
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#f4f0e4; color:#0b4d33; font-family:-apple-system, "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; text-align:center; line-height:1.8; font-size:15px; }
+  img { width:84px; height:84px; border-radius:20px; margin-bottom:14px; }
+  a { color:#0b4d33; }
+</style>
+</head>
+<body>
+<img src="/icon-192.png" alt="">
+<div>Getting ready…<br>準備しています…</div>
+<noscript><p><a href="/">MUSLIM SUPPORT JAPAN</a></p></noscript>
+<script>
+// ====== 住所の引っ越し（2026-12-25） ======
+// アプリの住所を、car-kanri-sigma.vercel.app から muslimsupportjapan.com に変えた。スマホの中だけにあるもの（車・部品の写真・都市・タスビーフの数・
+// ログインしていない人のメモなど）は、住所ごとに別の入れ物に入っているので、そのままだと、新しい住所からは見えない。それを、1回だけ、運ぶページ。
+//   はじまり: 新しい住所の index.html（新しい Android アプリで開いたときだけ）が、このページを開く。
+//   流れ:     新しい住所 →（合言葉と、カギの片方）→ 前の住所 →（カギをかけた中身）→ 新しい住所 → … 中身が多いときは、分けて、くり返す。
+//   中身は、アドレスの「#」のうしろに入れる（サーバーには、送られない）。履歴に残っても読めないように、カギをかける（ECDH P-256 ＋ AES-GCM。開けるカギは、新しい住所の、開いている間だけの入れ物の中）。
+//   前の住所の中身は、消さない。ただし、お祈りの通知は、2つの住所から二重に届かないように、前の住所では OFF にして、新しい住所で ON にする。
+//   うまくいかなかったら、そのままアプリを開く（つぎにアプリを開いたとき、もう一度。3回まで）。
+(function(){
+  var NEW = "https://muslimsupportjapan.com", OLD = "https://car-kanri-sigma.vercel.app";
+  var PART_BYTES = 270000, MAX_PARTS = 80, MAX_MS = 300000, VALUE_MAX = 5300000, KEEP_MS = 5000;
+
+  // 運んでよいものの一覧。名前と、中身の形。ここにないものは、運ばない・受け取らない
+  var ID = "[A-Za-z0-9_-]{1,128}", PHOTO = /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/]+=*$/;
+  function obj(s){ var o = JSON.parse(s); return (o && typeof o === "object" && !Array.isArray(o)) ? o : null; }
+  function num(x){ return typeof x === "number" && isFinite(x); }
+  var RULES = [
+    ["^car-photos-" + ID + "$", function(s){   // 写真でないものが、まざっていたら、それだけ除く
+      var o = obj(s), out = {}, bad = 0; if(!o) return false;
+      Object.keys(o).forEach(function(k){ if(/^[A-Za-z0-9_-]{1,40}$/.test(k) && typeof o[k] === "string" && PHOTO.test(o[k])) out[k] = o[k]; else bad++; });
+      return Object.keys(out).length ? (bad ? JSON.stringify(out) : true) : false; }],
+    ["^car-pray-" + ID + "$", function(s){ var o = obj(s); return !!o && s.length < 2000 && num(o.lat) && num(o.lng) && Math.abs(o.lat) <= 90 && Math.abs(o.lng) <= 180; }],
+    ["^car-tsb-" + ID + "$", function(s){ return s.length < 20000 && !!obj(s); }],
+    ["^car-guest-memo$", function(s){ var o = obj(s); return !!o && typeof o.text === "string"; }],
+    ["^car-lang$", function(s){ return /^[a-z]{2}$/.test(s); }],
+    ["^car-adhan$", function(s){ return s === "1"; }],
+    ["^car-blocked-owners$", function(s){ var a = JSON.parse(s); return Array.isArray(a) && a.every(function(x){ return typeof x === "string" && x.length <= 128; }); }],
+    ["^car-rules-ok-" + ID + "$", function(s){ return /^\d{1,3}$/.test(s); }],
+    ["^car-backup-at-" + ID + "$", function(s){ return /^\d{1,16}$/.test(s); }],
+    ["^car-unsynced-" + ID + "$", function(s){ return s === "1"; }],
+    ["^car-kanri-data-v1_" + ID + "$", function(s){ return !!obj(s); }]
+  ].map(function(r){ return [new RegExp(r[0]), r[1]]; });
+  function rule(k){ for(var i = 0; i < RULES.length; i++) if(RULES[i][0].test(k)) return RULES[i][1]; return null; }
+  // しまってよい中身を返す（だめなら null）
+  function fit(k, v){ var f = rule(k), r; if(!f || typeof v !== "string" || !v || v.length > VALUE_MAX) return null; try { r = f(v); } catch(e){ return null; } return typeof r === "string" ? r : (r ? v : null); }
+
+  // 文字と、バイトと、アドレスに入れられる文字
+  function b64(buf){ var a = new Uint8Array(buf), s = ""; for(var i = 0; i < a.length; i += 8192) s += String.fromCharCode.apply(null, a.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function un64(s){ s = s.replace(/-/g, "+").replace(/_/g, "/"); while(s.length % 4) s += "="; var r = atob(s), a = new Uint8Array(r.length); for(var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
+  function bytes(s){ return new TextEncoder().encode(s); }
+  var C = window.crypto && crypto.subtle, EC = { name:"ECDH", namedCurve:"P-256" };
+  function pubIn(s){ return C.importKey("raw", un64(s), EC, false, []); }
+  function shared(priv, pub, use){ return C.deriveKey({ name:"ECDH", public:pub }, priv, { name:"AES-GCM", length:256 }, false, [use]); }
+  function limit(p, ms){ return Promise.race([p, new Promise(function(ok){ setTimeout(ok, ms); })]); }
+
+  // ----- 前の住所: たのまれた分（part 番目）を、カギをかけて、返す -----
+  function collect(){   // 運ぶものを、名前の順に。記録の写し（car-kanri-data-v1_…）は、インターネットにまだ保存できていないときだけ
+    var ks = [], i, k; for(i = 0; i < localStorage.length; i++){ k = localStorage.key(i); if(k && rule(k)) ks.push(k); }
+    return ks.sort().filter(function(k){
+      var m = /^car-kanri-data-v1_(.+)$/.exec(k) || /^car-unsynced-(.+)$/.exec(k);
+      return !m || (localStorage.getItem("car-unsynced-" + m[1]) === "1" && !!localStorage.getItem("car-kanri-data-v1_" + m[1]));
+    }).map(function(k){ return [k, fit(k, localStorage.getItem(k))]; }).filter(function(x){ return x[1] !== null; });
+  }
+  function split(items){   // [[名前, 中身（とちゅうまでのことも）, 続きがあるか], …] を、1回分ずつに分ける
+    var parts = [], cur = [], room = PART_BYTES;
+    items.forEach(function(it){
+      var k = it[0], v = it[1], at = 0;
+      while(at < v.length){
+        var end = Math.min(v.length, at + 30000), c = v.charCodeAt(end - 1);
+        if(end < v.length && c >= 0xD800 && c <= 0xDBFF) end--;   // 絵文字などの、とちゅうで切らない
+        var s = v.slice(at, end), n = bytes(JSON.stringify(s)).length, last = cur[cur.length - 1];
+        if(n + k.length + 40 > room){ parts.push(cur); cur = []; room = PART_BYTES; last = null; }
+        if(last && last[0] === k){ last[1] += s; room -= n; } else { last = [k, s, 1]; cur.push(last); room -= n + k.length + 40; }
+        at = end; last[2] = at < v.length ? 1 : 0;
+      }
+    });
+    parts.push(cur); return parts;
+  }
+  function pushOff(){   // 前の住所の、お祈りの通知を止める。ON だったかを返す（1回目で、とちゅうで終わったときのために、覚えておく）
+    var on = false; try { on = localStorage.getItem("car-push") === "1" || localStorage.getItem("msj-mv-push") === "1"; if(on) localStorage.setItem("msj-mv-push", "1"); } catch(e){}
+    if(!on) return Promise.resolve(false);
+    return limit(Promise.resolve().then(function(){ return navigator.serviceWorker.getRegistration("/"); }).then(function(r){ return r && r.pushManager ? r.pushManager.getSubscription() : null; })
+      .then(function(x){ return x ? x.unsubscribe() : null; }).catch(function(){}), KEEP_MS).then(function(){ try { localStorage.removeItem("car-push"); localStorage.removeItem("car-push-reg"); } catch(e){} return true; });
+  }
+  function answer(){
+    var m = /^#q=([0-9a-f]{32})\.(\d{1,3})\.([A-Za-z0-9_-]{87})$/.exec(location.hash);
+    if(!m) return location.replace("/");
+    // 新しい住所から来たときだけ。ほかのページからのリンクでは、何も出さない・通知も止めない
+    if(document.referrer.indexOf(NEW + "/") !== 0) return location.replace(NEW + "/move.html#x");
+    var n = m[1], p = Number(m[2]), parts = split(collect()), last = p >= parts.length - 1, iv = crypto.getRandomValues(new Uint8Array(12)), mine, head;
+    return (last ? pushOff() : Promise.resolve(false)).then(function(on){ head = n + "." + p + "." + (last ? 1 : 0) + "." + (on ? 1 : 0); return C.generateKey(EC, false, ["deriveKey"]); })
+      .then(function(k){ mine = k; return pubIn(m[3]); }).then(function(pub){ return shared(mine.privateKey, pub, "encrypt"); })
+      .then(function(k){ return C.encrypt({ name:"AES-GCM", iv:iv, additionalData:bytes(head) }, k, bytes(JSON.stringify(parts[p] || []))); })
+      .then(function(d){ return C.exportKey("raw", mine.publicKey).then(function(pub){ location.replace(NEW + "/move.html#r=" + head + "." + b64(pub) + "." + b64(iv) + "." + b64(d)); }); });
+  }
+
+  // ----- 新しい住所: たのむ・受け取る -----
+  function leave(done, on){   // アプリを開く
+    var mine = false; try { mine = !!(sessionStorage.getItem("msj-mv") || sessionStorage.getItem("msj-mv-go")); } catch(e){}
+    if(!mine) return location.replace("/");   // 引っ越しのとちゅうではない（このページへの、ただのリンク）
+    try { sessionStorage.removeItem("msj-mv-go"); sessionStorage.removeItem("msj-mv"); sessionStorage.removeItem("msj-mv-tmp"); sessionStorage.setItem("msj-mv-skip", String(Date.now())); } catch(e){}
+    try { if(done) localStorage.setItem("msj-moved", "1"); if(on && localStorage.getItem("car-push") !== "1") localStorage.setItem("car-push-want", String(Date.now())); } catch(e){}
+    location.replace("/?app=2");
+  }
+  function ask(st){ sessionStorage.setItem("msj-mv", JSON.stringify(st)); sessionStorage.removeItem("msj-mv-go"); location.replace(OLD + "/move.html#q=" + st.n + "." + st.p + "." + st.pub); }
+  function begin(){
+    sessionStorage.removeItem("msj-mv-tmp");
+    var n = ""; crypto.getRandomValues(new Uint8Array(16)).forEach(function(x){ n += (x < 16 ? "0" : "") + x.toString(16); });
+    return C.generateKey(EC, true, ["deriveKey"]).then(function(k){
+      return Promise.all([C.exportKey("raw", k.publicKey), C.exportKey("jwk", k.privateKey)]);
+    }).then(function(a){ ask({ n:n, p:0, t:Date.now(), pub:b64(a[0]), key:a[1], lost:0 }); });
+  }
+  function put(st, k, v){   // もう中身があるものは、上書きしない。形がおかしいものは、入れない
+    if(localStorage.getItem(k) !== null || (v = fit(k, v)) === null) return;
+    try { localStorage.setItem(k, v); } catch(e){ st.lost = 1; }
+  }
+  function take(st, list){
+    if(!Array.isArray(list)) throw new Error("list");
+    list.forEach(function(x){
+      if(!Array.isArray(x) || typeof x[0] !== "string" || typeof x[1] !== "string" || !rule(x[0]) || localStorage.getItem(x[0]) !== null) return;
+      var k = x[0], tmp = null, v = x[1]; try { tmp = JSON.parse(sessionStorage.getItem("msj-mv-tmp") || "null"); } catch(e){}
+      if(tmp && tmp[0] === k) v = tmp[1] + v;
+      if(x[2]){ if(st.lost !== k) try { sessionStorage.setItem("msj-mv-tmp", JSON.stringify([k, v])); } catch(e){ st.lost = k; sessionStorage.removeItem("msj-mv-tmp"); } return; }
+      if(tmp) sessionStorage.removeItem("msj-mv-tmp");
+      if(st.lost === k){ st.lost = 1; return; }   // とちゅうが、欠けている
+      put(st, k, v);
+    });
+  }
+  function receive(){
+    var h = location.hash, st = null; try { st = JSON.parse(sessionStorage.getItem("msj-mv") || "null"); } catch(e){}
+    history.replaceState(null, "", "/move.html");   // アドレスから、中身を消す
+    var m = /^#r=([0-9a-f]{32})\.(\d{1,3})\.([01])\.([01])\.([A-Za-z0-9_-]{87})\.([A-Za-z0-9_-]{16})\.([A-Za-z0-9_-]{22,})$/.exec(h);
+    if(!m || !st || st.n !== m[1] || st.p !== Number(m[2]) || !(Date.now() - st.t < MAX_MS)) return leave(false);
+    var last = m[3] === "1", on = m[4] === "1";
+    return Promise.all([C.importKey("jwk", st.key, EC, false, ["deriveKey"]), pubIn(m[5])]).then(function(a){ return shared(a[0], a[1], "decrypt"); })
+      .then(function(k){ return C.decrypt({ name:"AES-GCM", iv:un64(m[6]), additionalData:bytes([m[1], m[2], m[3], m[4]].join(".")) }, k, un64(m[7])); })
+      .then(function(d){
+        take(st, JSON.parse(new TextDecoder().decode(d)));
+        if(last) return leave(!st.lost, on);
+        st.p++; if(st.p >= MAX_PARTS || navigator.onLine === false) return leave(false);
+        ask(st);
+      });
+  }
+
+  function start(){
+    if(location.origin === OLD) return answer();
+    if(location.origin !== NEW) return location.replace("/");
+    if(location.hash) return receive();
+    if(sessionStorage.getItem("msj-mv-go") === "1") return begin();
+    return location.replace("/");
+  }
+  // どこかで失敗したら、止まらずに、アプリを開く（前の住所で失敗したときは、新しい住所へ帰る。合言葉が合わないので、そのままアプリが開く）
+  function fail(){ if(location.origin === OLD) location.replace(NEW + "/move.html#x"); else leave(false); }
+  Promise.resolve().then(start).catch(fail);
+})();
+</script>
+</body>
+</html>

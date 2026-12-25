@@ -4,6 +4,11 @@ Play Console（<https://play.google.com/console>）の画面は、持ち主が�
 
 画面の言葉や質問は、Google が変えることがある。ちがっていたら、画面のほうに合わせる。
 
+## 住所
+
+- サイトの住所は `https://muslimsupportjapan.com`（2026-12-25 から）。前の住所 `https://car-kanri-sigma.vercel.app` も、残す（いま Google Play に出ているアプリが、開くため。消さない）。
+- 新しいアプリは、はじめて開いたときに、前の住所の、スマホの中だけにあるもの（写真・都市・メモなど）を、新しい住所へ運ぶ（`move.html`）。ログインは、1回、やり直しになる。
+
 ## 順番
 
 1. サイト（main）を新しくする。
@@ -17,7 +22,7 @@ Play Console（<https://play.google.com/console>）の画面は、持ち主が�
 
 | 項目 | 答え |
 | --- | --- |
-| プライバシーポリシー | `https://car-kanri-sigma.vercel.app/privacy.html` |
+| プライバシーポリシー | `https://muslimsupportjapan.com/privacy.html` |
 | 広告 | ない |
 | アプリへのアクセス | 一部は、ログインが要る。審査用のアカウント（メールとパスワード）を、持ち主が作って、Play Console にだけ入れる。英語の説明は、下の「審査の人への説明」 |
 | コンテンツのレーティング | ゲームではない。利用者どうしのやりとり・投稿が **ある**。通報とブロックが **ある**。位置を、ほかの利用者に見せることは **ない**。アプリの中の課金は **ない** |
@@ -29,7 +34,7 @@ Play Console（<https://play.google.com/console>）の画面は、持ち主が�
 | 健康の機能 | ない |
 | 広告ID | 使わない |
 | カテゴリ | ライフスタイル |
-| アカウントの削除のページ | `https://car-kanri-sigma.vercel.app/delete-account.html` |
+| アカウントの削除のページ | `https://muslimsupportjapan.com/delete-account.html` |
 
 ## データセーフティ
 
@@ -65,7 +70,7 @@ An account is needed to save records and to post. Please use the test account en
 Menu > Log in > e-mail and password.
 User posts: Menu > Market / Communication. Each post has "Report" and "Block this user".
 Posting rules are shown and must be accepted before the first post.
-Terms: https://car-kanri-sigma.vercel.app/terms.html
+Terms: https://muslimsupportjapan.com/terms.html
 Delete the account: bottom of the page > Account > Delete my account.
 ```
 
@@ -103,8 +108,8 @@ IMPORTANT: This app is NOT a government app. It does not represent and is not af
 • Light Motor Vehicle Inspection Organization: https://www.keikenkyo.or.jp/
 
 The app does not introduce or arrange jobs. Please contact the company directly.
-Terms: https://car-kanri-sigma.vercel.app/terms.html
-Privacy: https://car-kanri-sigma.vercel.app/privacy.html
+Terms: https://muslimsupportjapan.com/terms.html
+Privacy: https://muslimsupportjapan.com/privacy.html
 ```
 
 長い説明（日本語）
@@ -132,6 +137,6 @@ Muslim Support Japan は、日本でくらすムスリムの方のためのア�
 ・軽自動車検査協会 https://www.keikenkyo.or.jp/
 
 このアプリは、仕事の紹介（あっせん）はしていません。応募は、会社に直接してください。
-利用規約 https://car-kanri-sigma.vercel.app/terms.html
-プライバシーポリシー https://car-kanri-sigma.vercel.app/privacy.html
+利用規約 https://muslimsupportjapan.com/terms.html
+プライバシーポリシー https://muslimsupportjapan.com/privacy.html
 ```

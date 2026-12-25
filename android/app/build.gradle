@@ -2,7 +2,9 @@ plugins { id 'com.android.application' }
 
 // サイト（car-kanri）を、Android のアプリの枠に入れたもの（Trusted Web Activity）。
 // ふつうの枠とのちがい: お祈りの通知が届いたとき、アザーンの音で鳴らす（AdhanDelegationService）
-def siteHost = 'car-kanri-sigma.vercel.app'
+def siteHost = 'muslimsupportjapan.com'
+// 前の住所。はじめて開いたときに、スマホの中だけにあるもの（写真など）を運ぶために、いちど開く（サイトの move.html）。いま出ているアプリも、ここを開くので、サイトのほうも消さない
+def oldHost = 'car-kanri-sigma.vercel.app'
 
 android {
     namespace 'com.sheerjp.carmanager'
@@ -16,7 +18,7 @@ android {
         resValue 'string', 'site_host', siteHost
         // ?app=2 は、サイトに「アザーンの音で鳴らせるアプリから開いた」と伝える印
         resValue 'string', 'site_url', "https://${siteHost}/?app=2"
-        resValue 'string', 'asset_statements', "[{\\\"relation\\\":[\\\"delegate_permission/common.handle_all_urls\\\"],\\\"target\\\":{\\\"namespace\\\":\\\"web\\\",\\\"site\\\":\\\"https://${siteHost}\\\"}}]"
+        resValue 'string', 'asset_statements', '[' + [siteHost, oldHost].collect { "{\\\"relation\\\":[\\\"delegate_permission/common.handle_all_urls\\\"],\\\"target\\\":{\\\"namespace\\\":\\\"web\\\",\\\"site\\\":\\\"https://${it}\\\"}}" }.join(',') + ']'
         manifestPlaceholders = [siteHost: siteHost]
     }
     // 鍵は、リポジトリに入れない（公開のリポジトリのため）。場所と合言葉は、組み立てるときに環境変数で渡す
@@ -29,7 +31,7 @@ android {
     flavorDimensions = ['v']
     productFlavors {
         // ためしのアプリ（持ち主のスマホにだけ入れる。Google Play のアプリとは、別のアプリになる）
-        tameshi { dimension 'v'; applicationId 'com.sheerjp.carmanager.tameshi'; versionCode 3; versionName '0.3'; signingConfig signingConfigs.tameshi }
+        tameshi { dimension 'v'; applicationId 'com.sheerjp.carmanager.tameshi'; versionCode 4; versionName '0.4'; signingConfig signingConfigs.tameshi }
         // Google Play に出すアプリ（いま出ているアプリの、新しい版になる）。署名は、持ち主の鍵で、持ち主のパソコンで付ける（ここでは、付けない）
         // versionCode は、Google Play に出すたびに、かならず上げる
         play { dimension 'v'; applicationId 'com.sheerjp.carmanager'; versionCode 100; versionName '2.0' }

@@ -14,6 +14,12 @@
 
 音とアイコンは、サイトのファイル（`audio/adhan.mp3`・`icon-maskable-512.png`）を、組み立てるときに写す。**音を替えたら、`AdhanSound.CHANNEL` の数字を上げる**（チャンネルの音は、あとから変えられない）。
 
+## 住所
+
+- `app/build.gradle` の `siteHost`（`muslimsupportjapan.com`）を開く。前の住所 `oldHost`（`car-kanri-sigma.vercel.app`）も、同じアプリの中で開けるように、信頼する住所に入れてある（`additional_trusted_origins`）。
+- はじめて開いたとき、`index.html` の先頭が、前の住所につながるかを確かめてから、`move.html` を開く。`move.html` は、2つの住所を行き来して、スマホの中だけにあるもの（写真・都市・タスビーフの数・メモなど）を、鍵をかけて運ぶ。サーバーには送らない。前の住所の中身は消さない。3回だめなら、あきらめて、ふつうに開く。
+- `/.well-known/assetlinks.json` は、2つの住所で同じもの（同じサイトなので）。
+
 ## 種類
 
 - `tameshi`: ためしのアプリ（`com.sheerjp.carmanager.tameshi`）。持ち主のスマホにだけ入れる。Google Play のアプリとは別のアプリになる。

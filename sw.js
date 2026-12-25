@@ -1,9 +1,9 @@
 // ====== 電波がなくても、開けるようにする（2026-12-25） ======
 // いつも、まずインターネットから読む（新しい版が、すぐ出るように）。読めたら、写しを、このスマホの中に取っておく。
 // 読めなかったとき（電波がない・サーバーが答えない）だけ、写しを出す。写しもないときは、「つながりません」の画面。
-// 写しを取るもの: アプリのページ（/）・部品（/lib）・言葉・絵・字の形。取らないもの: /api（天気・通知・応募など）・記録（Firebase）・音。
+// 写しを取るもの: アプリのページ（/）・住所の引っ越しのページ（/move.html。とちゅうで電波が切れても、止まらないように）・部品（/lib）・言葉・絵・字の形。取らないもの: /api（天気・通知・応募など）・記録（Firebase）・音。
 var SHELL = 'msj-shell-1';
-var FIRST = ['/', '/lib/firebase-app-compat-10.12.5.js', '/lib/firebase-auth-compat-10.12.5.js', '/car/app.js', '/quran-surahs.json', '/logo.png', '/icon-192.png', '/manifest.json', '/fonts/cinzel-latin.woff2',
+var FIRST = ['/', '/move.html', '/lib/firebase-app-compat-10.12.5.js', '/lib/firebase-auth-compat-10.12.5.js', '/car/app.js', '/quran-surahs.json', '/logo.png', '/icon-192.png', '/manifest.json', '/fonts/cinzel-latin.woff2',
   '/ico/bismillah.webp', '/ico/salah.webp', '/ico/mosque.webp', '/ico/quran.webp', '/ico/qibla.webp', '/ico/tasbih.webp', '/ico/hcal.webp', '/ico/m-pray.webp', '/ico/m-halal.webp', '/ico/m-market.webp', '/ico/m-schedule.webp', '/ico/m-money.webp', '/ico/m-car.webp',
   '/ico/m-advisors.webp', '/ico/m-japan.webp', '/ico/m-jobs.webp', '/ico/m-rent.webp', '/ico/m-talk.webp'];
 var KEEP = /^\/(lib|lang|car|talk|fonts|ico)\/[\w.\-]+$|^\/(logo|icon-192|icon-512)\.png$|^\/bg\.jpg$|^\/manifest\.json$|^\/quran-surahs\.json$/;
@@ -29,10 +29,10 @@ self.addEventListener('fetch', function(e){
   var r = e.request, u; if (r.method !== 'GET') return;
   try { u = new URL(r.url); } catch (_) { return; }
   if (u.origin !== self.location.origin) return;
-  var page = r.mode === 'navigate', top = u.pathname === '/' || u.pathname === '/index.html';
+  var page = r.mode === 'navigate', top = u.pathname === '/' || u.pathname === '/index.html' || u.pathname === '/move.html';
   if (page && u.pathname.indexOf('/__/') === 0) return;   // Google でログインの、とちゅうのページ
   if (!page && !KEEP.test(u.pathname)) return;
-  var name = top ? '/' : u.pathname;
+  var name = u.pathname === '/index.html' ? '/' : u.pathname;
   e.respondWith(fetch(r).then(function(res){
     if (res.ok && res.type === 'basic' && !res.redirected && (top || !page)) { var copy = res.clone(); e.waitUntil(keepCopy(name, copy)); }
     if (res.status >= 500 && (top || !page)) return copyOf(name).then(function(c){ return c || res; });

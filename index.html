@@ -4,6 +4,28 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MUSLIM SUPPORT JAPAN</title>
+<link rel="canonical" href="https://muslimsupportjapan.com/">
+<script>
+// 住所の引っ越し（2026-12-25）: 新しい住所を、新しい Android アプリで、はじめて開いたときだけ、前の住所（car-kanri-sigma.vercel.app）の、スマホの中だけにあるもの（写真・都市・メモなど）を運ぶ。くわしくは move.html
+// 前の住所につながるかを、先に確かめる（最大4秒）。つながらないときは、そのままアプリを開く。とちゅうで失敗しても、3回まで。
+(function(){
+  try {
+    if(location.hostname!=="muslimsupportjapan.com" || !/[?&]app=2(?:&|$)/.test(location.search)) return;
+    if(/^android-app:\/\//.test(document.referrer || "")) sessionStorage.setItem("car-twa", "1");
+    var m = localStorage.getItem("msj-moved") || "", n = Number(m.slice(1)) || 0, sk = Number(sessionStorage.getItem("msj-mv-skip")) || 0;
+    if(m==="1" || n>=3 || navigator.onLine===false || !window.fetch || !(window.crypto && crypto.subtle) || (sk && Math.abs(Date.now()-sk) < 600000)) return;
+    var c = document.createElement("div"), end = false;
+    c.id = "mvcover"; c.style.cssText = "position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.8;font-size:15px;background:#f4f0e4;color:#0b4d33;font-family:sans-serif;";
+    c.innerHTML = "<div>Getting ready…<br>準備しています…</div>"; document.documentElement.appendChild(c);
+    var stop = function(){ if(!end){ end = true; c.remove(); } };
+    setTimeout(stop, 4000);
+    fetch("https://car-kanri-sigma.vercel.app/move.html", { mode:"no-cors", cache:"no-store", credentials:"omit" }).then(function(){
+      if(end) return; end = true;
+      localStorage.setItem("msj-moved", "t" + (n + 1)); sessionStorage.setItem("msj-mv-go", "1"); location.replace("/move.html");
+    }).catch(function(){ end = false; stop(); });
+  } catch(e){ var x = document.getElementById("mvcover"); if(x) x.remove(); }
+})();
+</script>
 <link rel="preload" href="/fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -675,7 +697,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); 
 <script>
 // ====== 保存先 ======
 const KEY = "car-kanri-data-v1";
-var firebaseConfig = { apiKey:"AIzaSyAzhuyDJq_JvfzjOBvs6JjloLbozJmsMLs", authDomain:"car-kanri-sigma.vercel.app", databaseURL:"https://shift-app-fa13d-default-rtdb.firebaseio.com", projectId:"shift-app-fa13d", storageBucket:"shift-app-fa13d.firebasestorage.app", messagingSenderId:"599604964523", appId:"1:599604964523:web:2e37264761ec38983c1bee" };
+var firebaseConfig = { apiKey:"AIzaSyAzhuyDJq_JvfzjOBvs6JjloLbozJmsMLs", authDomain:(location.hostname==="muslimsupportjapan.com" ? "muslimsupportjapan.com" : "car-kanri-sigma.vercel.app"), databaseURL:"https://shift-app-fa13d-default-rtdb.firebaseio.com", projectId:"shift-app-fa13d", storageBucket:"shift-app-fa13d.firebasestorage.app", messagingSenderId:"599604964523", appId:"1:599604964523:web:2e37264761ec38983c1bee" };
 if(typeof firebase==="undefined"){   // ログインの部品が読めなかった（電波が弱いなど）: まっ白にしないで、知らせる
   document.getElementById("app").innerHTML = '<div style="padding:60px 24px;text-align:center;font-family:sans-serif;color:#0b4d33;line-height:1.8;">Could not load. Please check your connection.<br>読み込めませんでした。電波を確かめてください。<br><button type="button" id="boot_retry" onclick="location.reload()" style="margin-top:18px;padding:14px 26px;font-size:16px;font-weight:700;border:0;border-radius:12px;background:#0b4d33;color:#fff;">↻ Try again / もう一度</button></div>';
   throw new Error("firebase did not load");
@@ -1557,6 +1579,9 @@ var pushFlag = null, pushBusy = false, pushSeq = 0, pushMsgKey = "", pushTryAt =
 function pushCan(){ try{ return ("serviceWorker" in navigator) && ("PushManager" in window) && ("Notification" in window); }catch(_){ return false; } }
 function pushOn(){ if(pushFlag===null){ try{ pushFlag = localStorage.getItem("car-push")==="1"; }catch(_){ pushFlag = false; } } return pushFlag; }
 function pushFlagSet(on){ pushFlag = !!on; try{ if(on) localStorage.setItem("car-push","1"); else { localStorage.removeItem("car-push"); localStorage.removeItem("car-push-reg"); } }catch(_){} }
+// 前の住所で ON だった人（move.html が付けた印）: 新しい住所でも、通知の許可があれば、だまって ON にする。2週間たったら、あきらめる
+function pushWant(){ try{ var w = Number(localStorage.getItem("car-push-want")) || 0; if(w && Math.abs(Date.now() - w) > 14*86400000){ pushWantClear(); w = 0; } return w; }catch(_){ return 0; } }
+function pushWantClear(){ try{ localStorage.removeItem("car-push-want"); }catch(_){} }
 function pushInfoGet(){ try{ return JSON.parse(localStorage.getItem("car-push-reg") || "null"); }catch(_){ return null; } }
 // 予約を作り直すかどうかの目印（場所・言葉・文の版）
 function pushSig(){ return [PUSH_VER, lang, Number(prayerLoc.lat).toFixed(3), Number(prayerLoc.lng).toFixed(3), tzOf(prayerLoc, new Date())].join("|"); }
@@ -1619,6 +1644,7 @@ function pushAsk(){
 }
 function pushDraw(){ var el = document.getElementById("pushbox"); if(el) el.outerHTML = pushHtml(); }
 function pushSet(on){
+  pushWantClear();
   if(!on){
     if(!pushOn() && !pushBusy) return;
     pushSeq++; pushBusy = false; pushFlagSet(false); pushMsgKey = ""; pushClean = false; pushDraw();
@@ -1662,6 +1688,16 @@ function pushTest(){
 function pushSync(){
   if(pushBusy || !pushCan()) return;
   var now = Date.now();
+  if(!pushOn() && pushWant()){
+    if(Notification.permission!=="granted" || !prayerLoc || isAdmin || (pushTryAt && now - pushTryAt < 60000)) return;
+    pushTryAt = now;
+    var ws = ++pushSeq; pushBusy = true;
+    pushRegister().then(function(){
+      if(ws!==pushSeq){ pushGone(); return; }
+      pushBusy = false; pushFailN = 0; pushWantClear(); pushFlagSet(true); pushDraw();
+    }, function(){ if(ws===pushSeq) pushBusy = false; });
+    return;
+  }
   if(!pushOn()){                                   // OFF なのに、宛先が残っていたら、取り消す（OFF にしたとき、電波がなかった、など）
     if(pushClean || now - pushTryAt < 60000) return;
     pushTryAt = now;

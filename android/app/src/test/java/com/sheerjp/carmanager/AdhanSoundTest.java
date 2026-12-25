@@ -6,7 +6,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 public class AdhanSoundTest {
-    private static final String O = "p#https://car-kanri-sigma.vercel.app#";
+    private static final String O = "p#https://muslimsupportjapan.com#";
 
     @Test public void onlyMarkedPrayerNotificationsSound() {
         assertTrue(AdhanSound.isAdhan(O + "1adhan-on"));

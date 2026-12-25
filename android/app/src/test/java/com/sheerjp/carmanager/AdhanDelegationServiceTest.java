@@ -29,7 +29,7 @@ import java.io.InputStream;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = {28, 34, 36})
 public class AdhanDelegationServiceTest {
-    private static final String P = "p#https://car-kanri-sigma.vercel.app#1";
+    private static final String P = "p#https://muslimsupportjapan.com#1";
     private Context c;
     private NotificationManager nm;
     private AdhanDelegationService service;

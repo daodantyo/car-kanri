@@ -2,4 +2,8 @@
 <resources>
     <string name="channel_adhan">Adhan (call to prayer)</string>
     <string name="channel_adhan_desc">Plays the adhan when a prayer time notification arrives.</string>
+    <!-- 前の住所（build.gradle の oldHost と同じもの） -->
+    <string-array name="additional_trusted_origins" translatable="false">
+        <item>https://car-kanri-sigma.vercel.app</item>
+    </string-array>
 </resources>

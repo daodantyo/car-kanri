@@ -11,7 +11,7 @@
 const crypto = require("crypto");
 
 const KEY_PATH = "push/vapid-v1.json";   // サーバーの鍵の、置き場所（非公開）
-const SUBJECT = "https://car-kanri-sigma.vercel.app";   // 通知サービスに伝える、送り主の連絡先（アプリのアドレス）
+const SUBJECT = "https://muslimsupportjapan.com";   // 通知サービスに伝える、送り主の連絡先（アプリのアドレス）
 const ENDPOINT_MAX = 700;
 // 通知を送ってよい相手（通知サービス）。ここにない所へは、送らない（サーバーを、よその所への踏み台にさせない）
 const PUSH_HOSTS = [

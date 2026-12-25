@@ -133,12 +133,31 @@ public class TameshiActivityTest {
     @Test public void opensTheSiteWithTheMark() {
         find("③ ").performClick();
         assertEquals("com.google.androidbrowserhelper.trusted.LauncherActivity", Shadows.shadowOf(a).getNextStartedActivity().getComponent().getClassName());
-        assertEquals("https://car-kanri-sigma.vercel.app/?app=2", a.getString(R.string.site_url));
-        assertTrue(a.getString(R.string.asset_statements).contains("\"site\":\"https://car-kanri-sigma.vercel.app\""));
+        assertEquals("https://muslimsupportjapan.com/?app=2", a.getString(R.string.site_url));
+        assertTrue(a.getString(R.string.asset_statements).contains("\"site\":\"https://muslimsupportjapan.com\""));
     }
 
     @Test public void showsThePhoneState() {
         String s = find("【スマホの様子】").getText().toString();
         for (String k : new String[]{"通知の許可：", "アザーンの通知：ON", "音のモード：", "通知の音量：", "サイトとのつながり：", "さいごに届いた知らせ：まだ、ない", "Android "}) assertTrue(k + " / " + s, s.contains(k));
+    }
+
+    /** 新しい住所を開く。前の住所も、信頼する住所に入っている（写真などを運ぶとき、アプリの中で開くため） */
+    @Test public void opensTheNewAddressAndTrustsTheOldOne() throws Exception {
+        String now = "https://muslimsupportjapan.com", old = "https://car-kanri-sigma.vercel.app";
+        assertEquals(now + "/?app=2", a.getString(R.string.site_url));
+        org.json.JSONArray st = new org.json.JSONArray(a.getString(R.string.asset_statements));
+        assertEquals(2, st.length());
+        for (int i = 0; i < 2; i++) {
+            org.json.JSONObject o = st.getJSONObject(i);
+            assertEquals("delegate_permission/common.handle_all_urls", o.getJSONArray("relation").getString(0));
+            assertEquals("web", o.getJSONObject("target").getString("namespace"));
+            assertEquals(i == 0 ? now : old, o.getJSONObject("target").getString("site"));
+        }
+        android.os.Bundle m = a.getPackageManager().getActivityInfo(new ComponentName(a, LauncherActivity.class), android.content.pm.PackageManager.GET_META_DATA).metaData;
+        assertEquals(now + "/?app=2", m.getString("android.support.customtabs.trusted.DEFAULT_URL"));
+        String[] more = a.getResources().getStringArray(m.getInt("android.support.customtabs.trusted.ADDITIONAL_TRUSTED_ORIGINS"));
+        assertEquals(1, more.length);
+        assertEquals(old, more[0]);
     }
 }
