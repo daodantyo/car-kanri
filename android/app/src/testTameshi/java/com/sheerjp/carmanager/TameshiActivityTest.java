@@ -8,6 +8,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.Notification;
 import android.app.NotificationManager;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.media.AudioManager;
 import android.view.View;
@@ -71,6 +72,18 @@ public class TameshiActivityTest {
     /** 前の版の③（目印なし）では、ひらいた画面が、すぐ閉じてしまう。 */
     @Test public void withoutTheFlagItClosesByItself() {
         assertTrue(closesByItself(new Intent(a, LauncherActivity.class)));
+    }
+
+    /**
+     * サイトを開く部品が使う画面・受け口が、ぜんぶ一覧（マニフェスト）にあるか。
+     * ないと、本物のスマホでは「そんな画面はない」と止まる（にせものの Android は、止まらずに通してしまうので、ここで確かめる）。
+     */
+    @Test public void everyPartTheLibraryNeedsIsDeclared() throws Exception {
+        String p = "com.google.androidbrowserhelper.trusted.";
+        for (String c : new String[]{"LauncherActivity", "ManageDataLauncherActivity", "FocusActivity", "NotificationPermissionRequestActivity"}) {
+            assertNotNull(c, a.getPackageManager().getActivityInfo(new ComponentName(a, p + c), 0));
+        }
+        assertNotNull(a.getPackageManager().getServiceInfo(new ComponentName(a, AdhanDelegationService.class), 0));
     }
 
     private boolean closesByItself(Intent i) {

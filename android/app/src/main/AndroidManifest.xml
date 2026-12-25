@@ -27,6 +27,10 @@
             </intent-filter>
         </activity>
 
+        <!-- かならず要る。ないと、サイトを開くときに部品（addSiteSettingsShortcut）が「そんな画面はない」と止まり、アプリが落ちる（2026-12-25 に、本物のスマホで起きた） -->
+        <activity android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity" android:exported="false">
+            <meta-data android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL" android:value="@string/site_url" />
+        </activity>
         <activity android:name="com.google.androidbrowserhelper.trusted.FocusActivity" android:exported="false" />
         <activity android:name="com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity" android:exported="false" />
 
