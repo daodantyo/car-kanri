@@ -60,7 +60,7 @@ public class TameshiActivity extends Activity {
         say = text("②を押したら、すぐ画面を消して、待ってください。", 17, false, "#0F172A");
         v.addView(say);
         v.addView(button("■ 音を止める", "#64748B", x -> stop()));
-        v.addView(button("③ アプリを開く", "#0F766E", x -> startActivity(new Intent(this, LauncherActivity.class))));
+        v.addView(button("③ アプリを開く", "#0F766E", x -> openApp()));
         info = text("", 15, false, "#334155");
         GradientDrawable box = new GradientDrawable();
         box.setColor(Color.WHITE);
@@ -94,6 +94,14 @@ public class TameshiActivity extends Activity {
     public void onRequestPermissionsResult(int c, String[] p, int[] r) { super.onRequestPermissionsResult(c, p, r); refresh(); }
 
     private boolean notifyOn() { return NotificationManagerCompat.from(this).areNotificationsEnabled(); }
+
+    /**
+     * サイトを開く。FLAG_ACTIVITY_NEW_TASK が要る。ないと、LauncherActivity が「自分をもう1つ開いて、自分は閉じる」をして、
+     * もう1つのほうも「もう開いている」と思って閉じるので、何も出ない（2026-12-25 に、本物のスマホで起きた）。
+     */
+    private void openApp() {
+        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.site_url)), this, LauncherActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    }
 
     private void askPermission() {
         if (notifyOn()) { say.setText("通知は、もう許可されています。②へ進んでください。"); return; }

@@ -1,16 +1,20 @@
 package com.sheerjp.carmanager;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Notification;
 import android.app.NotificationManager;
+import android.content.Intent;
 import android.media.AudioManager;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+
+import com.google.androidbrowserhelper.trusted.LauncherActivity;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -18,6 +22,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLooper;
 
@@ -54,6 +59,31 @@ public class TameshiActivityTest {
     }
 
     private Notification n() { return Shadows.shadowOf(nm).getNotification("p#tameshi#1adhan-test-on", 1); }
+
+    /** ③を押したときの流れを、サイトを開く画面（LauncherActivity）まで、つづけて動かす。閉じずに残れば、サイトが開く。 */
+    @Test public void openAppReallyOpens() {
+        find("③ ").performClick();
+        Intent i = Shadows.shadowOf(a).getNextStartedActivity();
+        assertEquals(LauncherActivity.class.getName(), i.getComponent().getClassName());
+        assertFalse(closesByItself(i));
+    }
+
+    /** 前の版の③（目印なし）では、ひらいた画面が、すぐ閉じてしまう。 */
+    @Test public void withoutTheFlagItClosesByItself() {
+        assertTrue(closesByItself(new Intent(a, LauncherActivity.class)));
+    }
+
+    private boolean closesByItself(Intent i) {
+        ActivityController<LauncherActivity> c = Robolectric.buildActivity(LauncherActivity.class, i).create();
+        LauncherActivity l = c.get();
+        if (!l.isFinishing()) { c.destroy(); return false; }
+        Intent again = Shadows.shadowOf(l).getNextStartedActivity();   // 自分を、もう1つ開く
+        if (again == null) { c.destroy(); return true; }
+        ActivityController<LauncherActivity> c2 = Robolectric.buildActivity(LauncherActivity.class, again).create();
+        boolean closed = c2.get().isFinishing();
+        c2.destroy(); c.destroy();
+        return closed;
+    }
 
     @Test public void soundsAfterTenSecondsThenStops() {
         find("② ").performClick();
