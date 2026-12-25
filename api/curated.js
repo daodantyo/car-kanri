@@ -3,13 +3,15 @@
 //
 // しまう場所（Vercel Blob の「private（鍵つき）」の入れ物）:
 //   curated/pending/<利用者の番号>.json  入れたままの投稿（1人、最大5件）。見られるのは、本人と、管理者だけ
-//   curated/approved.json                出すと決めたもの（だれでも読める）。入れた人の番号は、入れない
+//   curated/approved.json                出すと決めたもの。入れた人の番号（by）も、いっしょにしまう（本人が、あとで消せるように）。
+//                                        入れ物は鍵つき。だれでも読める一覧（GET）には、by を出さない
 //
 // できること:
 //   GET    /api/curated                    だれでも: 出しているもの（1〜2分、おぼえる）
-//   GET    /api/curated?mine=1             ログインした人: 自分の投稿（まだ確かめていないもの）
+//   GET    /api/curated?mine=1             ログインした人: 自分の投稿（確かめ待ちと、出ているもの。出ているものは live: true）
 //   POST   /api/curated                    ログインした人: 投稿する（body: { kind: "jobs" | "rent", … }）
-//   DELETE /api/curated?sid=…              ログインした人: 自分の投稿を、取り消す
+//   DELETE /api/curated?sid=…              ログインした人: 自分の投稿を、取り消す（出ているものも）
+//   DELETE /api/curated?all=1              ログインした人: 自分の投稿を、ぜんぶ消す（アカウントを消すとき）
 //   GET    /api/curated?pending=1&skip=…   管理者だけ: 確かめ待ちの投稿を、見る（10人ずつ）
 //   POST   /api/curated?approve=1          管理者だけ: 1件を「出す」（body: { uid, sid }）
 //   POST   /api/curated?reject=1           管理者だけ: 1件を、出さずに消す（body: { uid, sid }）
@@ -145,13 +147,15 @@ async function writePending(uid, items) {
   if (!items.length) { await blob.del(p); return; }
   await writeJson(p, { v: 1, items: items });
 }
-async function readApproved(now) {
-  if (approvedMemo && now - approvedMemo.at < MEMO_MS) return approvedMemo.items;
+async function readApproved(now, fresh) {   // fresh: 書きかえる前は、おぼえたものを使わず、読み直す（ほかのサーバーの分を、消さないため）
+  if (!fresh && approvedMemo && now - approvedMemo.at < MEMO_MS) return approvedMemo.items;
   const o = await readJson(APPROVED_PATH);
   const items = o && Array.isArray(o.items) ? o.items : [];
   approvedMemo = { at: now, items: items };
   return items;
 }
+async function writeApproved(items) { await writeJson(APPROVED_PATH, { v: 1, items: items }); approvedMemo = null; }
+function publicView(it) { const o = Object.assign({}, it); delete o.by; return o; }   // だれでも読める形（入れた人の番号は、出さない）
 function mineView(rec) {   // 自分の投稿を、見せる形（自分の番号は、見せない）
   return Object.assign(pick(rec), { sid: rec.sid, msg: clean(rec.msg, MAX.msg), ts: Number(rec.ts) || 0 });
 }
@@ -170,7 +174,7 @@ module.exports = async function (req, res) {
     if (method === "GET" && !q.has("mine") && !q.has("pending")) {
       const items = await readApproved(now);
       const out = { jobs: [], rent: [] };
-      items.forEach(function (it) { if (it && out[it.kind]) out[it.kind].push(it); });
+      items.forEach(function (it) { if (it && out[it.kind]) out[it.kind].push(publicView(it)); });
       return send(res, 200, out, PUBLIC_CACHE);
     }
 
@@ -207,11 +211,10 @@ module.exports = async function (req, res) {
         const found = pend.find(function (x) { return x && x.sid === sid; });
         if (!found) return send(res, 404, { error: "gone" });
         if (q.has("approve")) {
-          const approved = await readApproved(now);
+          const approved = await readApproved(now, true);
           if (approved.length >= APPROVED_MAX) return send(res, 409, { error: "full" });
-          const rec = Object.assign(pick(found), { sid: sid, checked: jstMonth(now), ts: now });
-          await writeJson(APPROVED_PATH, { v: 1, items: approved.concat([rec]) });
-          approvedMemo = null;
+          const rec = Object.assign(pick(found), { sid: sid, checked: jstMonth(now), ts: now, by: uid });
+          await writeApproved(approved.concat([rec]));
         }
         await writePending(uid, pend.filter(function (x) { return x.sid !== sid; }));
         return send(res, 200, { ok: true });
@@ -219,11 +222,10 @@ module.exports = async function (req, res) {
       if (method === "DELETE" && q.has("approved")) {
         const sid = String(q.get("approved") || "");
         if (!SID_RE.test(sid)) return send(res, 400, { error: "query" });
-        const approved = await readApproved(now);
+        const approved = await readApproved(now, true);
         const left = approved.filter(function (x) { return x && x.sid !== sid; });
         if (left.length === approved.length) return send(res, 404, { error: "gone" });
-        await writeJson(APPROVED_PATH, { v: 1, items: left });
-        approvedMemo = null;
+        await writeApproved(left);
         return send(res, 200, { ok: true });
       }
       return send(res, 400, { error: "query" });
@@ -233,16 +235,19 @@ module.exports = async function (req, res) {
     if (method === "GET" && q.has("mine")) {
       if (!allow("mine:" + who.uid, LIMITS.mine, now)) return send(res, 429, { error: "wait" });
       const pend = await readPending(who.uid);
-      return send(res, 200, { items: pend.map(mineView) });
+      const live = (await readApproved(now)).filter(function (x) { return x && x.by === who.uid; });
+      return send(res, 200, { items: pend.map(mineView).concat(live.map(function (x) { return Object.assign(mineView(x), { live: true }); })) });
     }
     if (method === "DELETE") {   // 取り消しは、数えない
-      const sid = String(q.get("sid") || "");
-      if (!SID_RE.test(sid)) return send(res, 400, { error: "query" });
-      const pend = await readPending(who.uid);
-      const left = pend.filter(function (x) { return x && x.sid !== sid; });
-      if (left.length === pend.length) return send(res, 404, { error: "gone" });
-      await writePending(who.uid, left);
-      return send(res, 200, { ok: true });
+      const sid = String(q.get("sid") || ""), all = q.has("all");
+      if (!all && !SID_RE.test(sid)) return send(res, 400, { error: "query" });
+      const mineOut = function (x) { return x && (all || x.sid === sid); };
+      const pend = await readPending(who.uid), left = pend.filter(function (x) { return !mineOut(x); });
+      if (left.length !== pend.length) await writePending(who.uid, left);
+      const appr = await readApproved(now, true), keep = appr.filter(function (x) { return !(x && x.by === who.uid && mineOut(x)); });
+      if (keep.length !== appr.length) await writeApproved(keep);
+      const n = pend.length - left.length + appr.length - keep.length;
+      return (n || all) ? send(res, 200, { ok: true, n: n }) : send(res, 404, { error: "gone" });
     }
     // POST: 投稿する
     const input = await readBody(req);

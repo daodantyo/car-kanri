@@ -17,6 +17,7 @@
 ## 種類
 
 - `tameshi`: ためしのアプリ（`com.sheerjp.carmanager.tameshi`）。持ち主のスマホにだけ入れる。Google Play のアプリとは別のアプリになる。
+- `play`: Google Play に出すアプリ（`com.sheerjp.carmanager`。いま出ているアプリの、新しい版）。開くと、すぐサイトが出る。署名は付けずに組み立てて（`gradle :app:bundlePlayRelease`）、持ち主のパソコンで、持ち主の鍵で付ける。出すたびに、`versionCode` を上げる。 出すときの順番と、Play Console の答えは、`PLAY.md`。
 
 ## 組み立て
 

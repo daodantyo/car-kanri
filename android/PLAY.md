@@ -1,0 +1,137 @@
+# Google Play に出すときのメモ
+
+Play Console（<https://play.google.com/console>）の画面は、持ち主が入れる。ここは、その答えの控え。**合言葉・鍵・審査用のパスワードは、ここに書かない**（だれでも見られるため）。
+
+画面の言葉や質問は、Google が変えることがある。ちがっていたら、画面のほうに合わせる。
+
+## 順番
+
+1. サイト（main）を新しくする。
+2. ためしのアプリ（`tameshi`）で、アザーンの音が鳴ることを、本物のスマホで確かめる。
+3. `gradle :app:bundlePlayRelease` で、`app-play-release.aab` を作る（署名なし。`versionCode` は、前に出した数字より大きくする）。
+4. 持ち主のパソコンで、持ち主の鍵（いま出ているアプリと同じ鍵）で署名する。
+5. Play Console の「アプリのコンテンツ」を、下の答えで入れる。
+6. 新しい版を、まず「内部テスト」に出して、スマホで確かめてから、「製品版」に出す。
+
+## アプリのコンテンツ
+
+| 項目 | 答え |
+| --- | --- |
+| プライバシーポリシー | `https://car-kanri-sigma.vercel.app/privacy.html` |
+| 広告 | ない |
+| アプリへのアクセス | 一部は、ログインが要る。審査用のアカウント（メールとパスワード）を、持ち主が作って、Play Console にだけ入れる。英語の説明は、下の「審査の人への説明」 |
+| コンテンツのレーティング | ゲームではない。利用者どうしのやりとり・投稿が **ある**。通報とブロックが **ある**。位置を、ほかの利用者に見せることは **ない**。アプリの中の課金は **ない** |
+| ターゲットユーザー | 18歳以上（利用規約は13歳以上。車・仕事・部屋の内容なので、大人向けにする） |
+| ニュースアプリ | いいえ |
+| データセーフティ | 下の表 |
+| 政府のアプリ | いいえ |
+| 金融の機能 | ない（経費や見積の記録だけ。お金を貸す・送る・ためる機能はない） |
+| 健康の機能 | ない |
+| 広告ID | 使わない |
+| カテゴリ | ライフスタイル |
+| アカウントの削除のページ | `https://car-kanri-sigma.vercel.app/delete-account.html` |
+
+## データセーフティ
+
+- 送るときの暗号化: **はい**。消すことをたのめるか: **はい**（アプリの中と、上のページ）。
+- アカウントの作り方: メールとパスワード／Google でログイン。
+- 集めるもの（どれも「任意」。使いみちは「アプリの機能」。メールとユーザーIDは「アカウント管理」も）:
+
+| Play の言葉 | 中身 | ほかの会社に渡すか |
+| --- | --- | --- |
+| 名前 | 留学の応募・お問い合わせ・専門家の登録 | 渡す（留学の応募を、代理店へ） |
+| メールアドレス | ログイン・連絡先 | 渡す（応募の連絡先に書いたとき） |
+| ユーザーID | アカウントの番号 | 渡さない |
+| 電話番号 | 連絡先に書いたとき | 渡す（応募の連絡先に書いたとき） |
+| その他の個人情報 | 国籍・日本語のレベル・LINE ID・登録番号 | 渡す（留学の応募を、代理店へ） |
+| その他の財務情報 | 経費・見積・仕入れ・売上の記録 | 渡さない |
+| 購入履歴 | 仕入れの記録 | 渡さない |
+| おおよその位置情報 | お祈りの時間の通知のため（丸めた場所） | 渡さない |
+| 写真 | マーケットの写真 | 渡さない |
+| カレンダーの予定 | アプリの中の予定 | 渡さない |
+| その他のアプリ内メッセージ | お問い合わせ | 渡さない |
+| その他のユーザー作成コンテンツ | 掲示板・マーケット・店・求人・賃貸 | 渡す（応募の文を、代理店へ） |
+| デバイスまたはその他のID | 通知の宛先 | 渡さない |
+
+- 集めないもの: 正確な位置情報・健康・連絡先（電話帳）・音声・ファイル・見たサイトの記録・こわれた記録（クラッシュ）・広告のための情報。
+
+中身を変えたら、`privacy.html` と、この表と、Play Console の3つを、同じにする。
+
+## 審査の人への説明（英語。Play Console の「アプリへのアクセス」）
+
+```
+Most pages (prayer times, mosque map, Quran links, halal words, official links) open without an account.
+An account is needed to save records and to post. Please use the test account entered here:
+Menu > Log in > e-mail and password.
+User posts: Menu > Market / Communication. Each post has "Report" and "Block this user".
+Posting rules are shown and must be accepted before the first post.
+Terms: https://car-kanri-sigma.vercel.app/terms.html
+Delete the account: bottom of the page > Account > Delete my account.
+```
+
+## お店のページの文
+
+名前（30文字まで）: `Muslim Support Japan`
+
+短い説明（80文字まで）
+
+- English: `Prayer times, mosques, halal words, study and car-work tools for life in Japan.`
+- 日本語: `お祈りの時間・モスク・ハラール・留学・車の仕事。日本でくらすムスリムのためのアプリ。`
+
+長い説明（English）
+
+```
+Muslim Support Japan helps Muslims who live in Japan.
+
+• Prayer times, adhan notifications, Qibla, tasbih and Hijri calendar
+• Find mosques, halal restaurants and halal food shops on the map
+• Japanese words for pork, alcohol and other ingredients on food labels
+• Market, message board, jobs and rental homes posted by users and companies
+• Links to official pages about visa, tax, company registration and study in Japan
+• Tools for car businesses: expenses, estimates, purchases, stock and inspection dates
+• 10 languages: English, Japanese, Arabic, Urdu, Indonesian, Bengali, Malay, Turkish, Persian, Uzbek
+
+Prayer times and Hijri dates are calculated. Please check with your local mosque.
+
+IMPORTANT: This app is NOT a government app. It does not represent and is not affiliated with any government or public office. It is provided by SHEER LLC, a private company. Official sources of the information linked in the app:
+• Immigration Services Agency of Japan: https://www.moj.go.jp/isa/
+• National Tax Agency: https://www.nta.go.jp/
+• Legal Affairs Bureau: https://houmukyoku.moj.go.jp/
+• JETRO: https://www.jetro.go.jp/en/invest/setting_up/guide.html
+• Study in Japan: https://www.studyinjapan.go.jp/en/
+• Vehicle inspection booking: https://www.reserve.naltec.go.jp/
+• Light Motor Vehicle Inspection Organization: https://www.keikenkyo.or.jp/
+
+The app does not introduce or arrange jobs. Please contact the company directly.
+Terms: https://car-kanri-sigma.vercel.app/terms.html
+Privacy: https://car-kanri-sigma.vercel.app/privacy.html
+```
+
+長い説明（日本語）
+
+```
+Muslim Support Japan は、日本でくらすムスリムの方のためのアプリです。
+
+・お祈りの時間、アザーンのお知らせ、キブラ、タスビーフ、イスラム暦
+・モスク、ハラールのレストラン・食料品店を、地図で探す
+・食品の袋に書いてある、豚・お酒などの原材料の言葉
+・マーケット、掲示板、求人、賃貸（利用者や会社の投稿）
+・ビザ、税金、会社づくり、留学の、公式ページへのリンク
+・車の仕事の道具（経費、見積、仕入れ、在庫、車検の期限）
+・10の言葉（日本語・英語・アラビア語・ウルドゥー語・インドネシア語・ベンガル語・マレー語・トルコ語・ペルシャ語・ウズベク語）
+
+お祈りの時間とイスラム暦は、計算です。近くのモスクで、確かめてください。
+
+【大切】このアプリは、政府・役所のアプリではありません。どの役所とも関係ありません。合同会社SHEER（民間の会社）が出しています。アプリの中のリンク先（公式の情報）:
+・出入国在留管理庁 https://www.moj.go.jp/isa/
+・国税庁 https://www.nta.go.jp/
+・法務局 https://houmukyoku.moj.go.jp/
+・ジェトロ https://www.jetro.go.jp/
+・日本留学（Study in Japan） https://www.studyinjapan.go.jp/ja/
+・自動車検査の予約 https://www.reserve.naltec.go.jp/
+・軽自動車検査協会 https://www.keikenkyo.or.jp/
+
+このアプリは、仕事の紹介（あっせん）はしていません。応募は、会社に直接してください。
+利用規約 https://car-kanri-sigma.vercel.app/terms.html
+プライバシーポリシー https://car-kanri-sigma.vercel.app/privacy.html
+```

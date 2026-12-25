@@ -1,7 +1,50 @@
-// 最小のService Worker(キャッシュしない=常に最新を表示)
-self.addEventListener('install', function(e){ self.skipWaiting(); });
-self.addEventListener('activate', function(e){ self.clients.claim(); });
-self.addEventListener('fetch', function(e){ /* ネットワークにそのまま任せる */ });
+// ====== 電波がなくても、開けるようにする（2026-12-25） ======
+// いつも、まずインターネットから読む（新しい版が、すぐ出るように）。読めたら、写しを、このスマホの中に取っておく。
+// 読めなかったとき（電波がない・サーバーが答えない）だけ、写しを出す。写しもないときは、「つながりません」の画面。
+// 写しを取るもの: アプリのページ（/）・部品（/lib）・言葉・絵・字の形。取らないもの: /api（天気・通知・応募など）・記録（Firebase）・音。
+var SHELL = 'msj-shell-1';
+var FIRST = ['/', '/lib/firebase-app-compat-10.12.5.js', '/lib/firebase-auth-compat-10.12.5.js', '/car/app.js', '/quran-surahs.json', '/logo.png', '/icon-192.png', '/manifest.json', '/fonts/cinzel-latin.woff2',
+  '/ico/bismillah.webp', '/ico/salah.webp', '/ico/mosque.webp', '/ico/quran.webp', '/ico/qibla.webp', '/ico/tasbih.webp', '/ico/hcal.webp', '/ico/m-pray.webp', '/ico/m-halal.webp', '/ico/m-market.webp', '/ico/m-schedule.webp', '/ico/m-money.webp', '/ico/m-car.webp',
+  '/ico/m-advisors.webp', '/ico/m-japan.webp', '/ico/m-jobs.webp', '/ico/m-rent.webp', '/ico/m-talk.webp'];
+var KEEP = /^\/(lib|lang|car|talk|fonts|ico)\/[\w.\-]+$|^\/(logo|icon-192|icon-512)\.png$|^\/bg\.jpg$|^\/manifest\.json$|^\/quran-surahs\.json$/;
+var NOTHING = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MUSLIM SUPPORT JAPAN</title></head><body style="margin:0;background:#f4f0e4;color:#0b4d33;font-family:sans-serif;text-align:center;line-height:1.8;padding:80px 24px;"><h1 style="font-size:20px;">MUSLIM SUPPORT JAPAN</h1><p>No internet connection.<br>インターネットに、つながっていません。</p><p dir="rtl">لا يوجد اتصال بالإنترنت.<br>انٹرنیٹ کنکشن نہیں ہے۔</p><p><button type="button" onclick="location.reload()" style="padding:14px 26px;font-size:16px;font-weight:700;border:0;border-radius:12px;background:#0b4d33;color:#fff;">↻ Try again / もう一度</button></p></body></html>';
+
+// 写しの入れ物が使えないブラウザでも、止まらない（そのときは、写しなしで、ふつうに動く）
+function box(f){ return Promise.resolve().then(function(){ return self.caches.open(SHELL); }).then(f); }
+
+self.addEventListener('install', function(e){
+  self.skipWaiting();
+  // 1つ読めなくても、ほかは取っておく（ここで失敗しても、アプリは、ふつうに動く）
+  e.waitUntil(box(function(c){
+    return Promise.all(FIRST.map(function(u){ return fetch(u, { cache: 'no-cache' }).then(function(r){ return r.ok ? c.put(u, r) : null; }).catch(function(){}); }));
+  }).catch(function(){}));
+});
+self.addEventListener('activate', function(e){
+  e.waitUntil(Promise.resolve().then(function(){ return self.caches.keys(); }).then(function(ks){ return Promise.all(ks.map(function(k){ return (k.indexOf('msj-shell-') === 0 && k !== SHELL) ? self.caches.delete(k) : null; })); }).catch(function(){}).then(function(){ return self.clients.claim(); }));
+});
+// 写しを取っておく（名前は、「?v=…」を取ったもの。だから、いつも1つだけ）
+function keepCopy(name, res){ return box(function(c){ return c.put(name, res); }).catch(function(){}); }
+function copyOf(name){ return box(function(c){ return c.match(name); }).catch(function(){ return undefined; }); }
+self.addEventListener('fetch', function(e){
+  var r = e.request, u; if (r.method !== 'GET') return;
+  try { u = new URL(r.url); } catch (_) { return; }
+  if (u.origin !== self.location.origin) return;
+  var page = r.mode === 'navigate', top = u.pathname === '/' || u.pathname === '/index.html';
+  if (page && u.pathname.indexOf('/__/') === 0) return;   // Google でログインの、とちゅうのページ
+  if (!page && !KEEP.test(u.pathname)) return;
+  var name = top ? '/' : u.pathname;
+  e.respondWith(fetch(r).then(function(res){
+    if (res.ok && res.type === 'basic' && !res.redirected && (top || !page)) { var copy = res.clone(); e.waitUntil(keepCopy(name, copy)); }
+    if (res.status >= 500 && (top || !page)) return copyOf(name).then(function(c){ return c || res; });
+    return res;
+  }, function(err){
+    return (page && !top ? Promise.resolve(undefined) : copyOf(name)).then(function(c){
+      if (c) return c;
+      if (page) return new Response(NOTHING, { status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } });
+      throw err;
+    });
+  }));
+});
 
 // ====== お祈りの時間の通知（2026-12-21） ======
 // サーバー（/api/push-run）から届いた知らせを、スマホの通知にして出す。アプリを閉じていても、動く。

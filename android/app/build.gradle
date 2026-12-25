@@ -19,11 +19,6 @@ android {
         resValue 'string', 'asset_statements', "[{\\\"relation\\\":[\\\"delegate_permission/common.handle_all_urls\\\"],\\\"target\\\":{\\\"namespace\\\":\\\"web\\\",\\\"site\\\":\\\"https://${siteHost}\\\"}}]"
         manifestPlaceholders = [siteHost: siteHost]
     }
-    flavorDimensions = ['v']
-    productFlavors {
-        // ためしのアプリ（持ち主のスマホにだけ入れる。Google Play のアプリとは、別のアプリになる）
-        tameshi { dimension 'v'; applicationId 'com.sheerjp.carmanager.tameshi' }
-    }
     // 鍵は、リポジトリに入れない（公開のリポジトリのため）。場所と合言葉は、組み立てるときに環境変数で渡す
     signingConfigs {
         tameshi {
@@ -31,8 +26,16 @@ android {
             if (ks) { storeFile file(ks); storePassword System.getenv('TAMESHI_PASS'); keyAlias 'tameshi'; keyPassword System.getenv('TAMESHI_PASS') }
         }
     }
+    flavorDimensions = ['v']
+    productFlavors {
+        // ためしのアプリ（持ち主のスマホにだけ入れる。Google Play のアプリとは、別のアプリになる）
+        tameshi { dimension 'v'; applicationId 'com.sheerjp.carmanager.tameshi'; signingConfig signingConfigs.tameshi }
+        // Google Play に出すアプリ（いま出ているアプリの、新しい版になる）。署名は、持ち主の鍵で、持ち主のパソコンで付ける（ここでは、付けない）
+        // versionCode は、Google Play に出すたびに、かならず上げる
+        play { dimension 'v'; applicationId 'com.sheerjp.carmanager'; versionCode 100; versionName '2.0' }
+    }
     buildTypes {
-        release { minifyEnabled false; signingConfig signingConfigs.tameshi }
+        release { minifyEnabled false }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     lint { abortOnError true; checkReleaseBuilds true; warningsAsErrors false }

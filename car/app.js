@@ -201,7 +201,8 @@ function cxCostAdd(){
   var n = document.getElementById("cx_cn").value.trim(), raw = document.getElementById("cx_ca").value, a = Number(raw);
   if(!n){ alert(cx("stAlCostName")); return; }
   if(raw==="" || !isFinite(a) || a<=0){ alert(cx("stAlCostAmt")); return; }
-  v.costs = cxCosts(v).slice(0, 49); v.costs.push({ n:n.slice(0,60), a:Math.round(a) });
+  if(cxCosts(v).length >= 50){ alert(mx("m22")); return; }   // 前の経費を、だまって消さない
+  v.costs = cxCosts(v); v.costs.push({ n:n.slice(0,60), a:Math.round(a) });
   save();
   document.getElementById("cx_costlist").innerHTML = cxCostListHtml(v);
   document.getElementById("cx_cn").value = ""; document.getElementById("cx_ca").value = "";

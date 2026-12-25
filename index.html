@@ -167,7 +167,7 @@
   .caronly summary::after { content:"▾"; margin-inline-start:auto; color:#94a3b8; }
   .caronly[open] summary::after { content:"▴"; }
   .caronly[open] summary { margin-bottom:6px; }
-  .fab { position:fixed; left:0; right:0; bottom:0; padding:16px; background:linear-gradient(to top,#f1f5f9 60%,transparent); z-index:10; }
+  .fab { position:fixed; left:0; right:0; bottom:0; padding:16px; background:linear-gradient(to top,#f4f0e4 60%,rgba(244,240,228,0)); z-index:10; }
   .fabinner { max-width:640px; margin:0 auto; }
   .addbtn { width:100%; display:flex; align-items:center; justify-content:center; gap:8px; border:none; color:#fff; border-radius:16px; padding:16px; font-size:18px; font-weight:600; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.15); font-family:inherit; }
   .addbtn.dark{background:#0b4d33;} .addbtn.indigo{background:#4f46e5;}
@@ -263,6 +263,7 @@
   .loginbrand { text-align:center; margin:4px 0 20px; font-size:18px; font-weight:700; color:#015e30; }
   .loginbrand img { width:min(220px, 76%); height:auto; display:inline-block; vertical-align:top; }
   .loginpriv { text-align:center; margin-top:8px; }
+  .loginagree { font-size:12px; line-height:1.6; color:#64748b; margin:4px 4px 0; }
   .loginpriv a { display:inline-block; padding:14px 10px; font-size:13px; line-height:1.4; color:#64748b; text-decoration:underline; }
   .loginlinks { text-align:center; margin-top:6px; }
   .loginlink { display:inline-block; padding:12px 10px; font-size:14px; font-weight:600; line-height:1.45; color:#4338ca; text-decoration:none; }
@@ -611,7 +612,7 @@
   .tsbdone[hidden] { display:none; }
   .tsbdone .submit { margin:0; max-width:240px; }
   .tsbacts { display:flex; justify-content:center; gap:10px; margin-top:12px; flex-wrap:wrap; }
-  .tsbacts .msqact { min-height:44px; padding:8px 16px; font-size:15px; }
+  .tsbacts .msqact { min-height:44px; padding:8px 16px; font-size:15px; border:1px solid #cbd5e1; background:#fff; color:#334155; border-radius:12px; font-weight:600; font-family:inherit; cursor:pointer; }
   .tsblead { font-size:13px; color:#475569; line-height:1.6; margin-top:14px; text-align:start; }
   .tsbcard .rmdnote { text-align:start; }
   /* イスラム暦 */
@@ -653,10 +654,8 @@
   .ighit[hidden] { display:none; }
   .ignote { margin-top:4px; }
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="/lib/firebase-app-compat-10.12.5.js"></script>
+<script src="/lib/firebase-auth-compat-10.12.5.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Muslim Japan">
@@ -677,6 +676,10 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); 
 // ====== 保存先 ======
 const KEY = "car-kanri-data-v1";
 var firebaseConfig = { apiKey:"AIzaSyAzhuyDJq_JvfzjOBvs6JjloLbozJmsMLs", authDomain:"car-kanri-sigma.vercel.app", databaseURL:"https://shift-app-fa13d-default-rtdb.firebaseio.com", projectId:"shift-app-fa13d", storageBucket:"shift-app-fa13d.firebasestorage.app", messagingSenderId:"599604964523", appId:"1:599604964523:web:2e37264761ec38983c1bee" };
+if(typeof firebase==="undefined"){   // ログインの部品が読めなかった（電波が弱いなど）: まっ白にしないで、知らせる
+  document.getElementById("app").innerHTML = '<div style="padding:60px 24px;text-align:center;font-family:sans-serif;color:#0b4d33;line-height:1.8;">Could not load. Please check your connection.<br>読み込めませんでした。電波を確かめてください。<br><button type="button" id="boot_retry" onclick="location.reload()" style="margin-top:18px;padding:14px 26px;font-size:16px;font-weight:700;border:0;border-radius:12px;background:#0b4d33;color:#fff;">↻ Try again / もう一度</button></div>';
+  throw new Error("firebase did not load");
+}
 try { firebase.initializeApp(firebaseConfig); } catch(e){}
 var fbAuth = firebase.auth();
 // ▼▼▼ ここだけ自分のFirebaseアドレスに変えられます ▼▼▼
@@ -741,14 +744,14 @@ const L = {
     alAmount:"金額を入れてください。", alModel:"品名を入れてください。",
     alPdfNot:"PDFの準備ができませんでした。ネットにつないだ状態で、もう一度お試しください。",
     alPdfErr:"PDF作成でエラーが出ました。もう一度お試しください。",
-    login:"ログイン", logout:"ログアウト", loginId:"ID", loginPass:"合言葉",
-    loginErr:"IDまたは合言葉が違います", adminPage:"管理者ページ", addUser:"お客さんを追加",
-    userName:"名前", userPass:"合言葉", addBtn:"追加", customers:"お客さん一覧",
-    noCustomers:"まだお客さんがいません", changeAdminPass:"管理者の合言葉を変更",
-    newPass:"新しい合言葉", changeBtn:"変更",
-    phCustName:"例：アハメドさん", phCustId:"例：ahmed", phCustPass:"例：1234",
-    alUserReq:"IDと合言葉を入れてください。", alUserDup:"そのIDはすでに使われています。",
-    confDel:"このお客さんを削除しますか？（データも消えます）", doneChange:"変更しました。",
+    login:"ログイン", logout:"ログアウト", 
+    
+    
+    
+    
+    
+    
+    confDel:"このお客さんを削除しますか？（データも消えます）", 
     tabPrayer:"お祈り", prayerTitle:"お祈りの時間", chooseCity:"都市を選ぶ", useLocation:"現在地を使う",
     locating:"現在地を取得中…", locErr:"現在地を取得できませんでした。", locDenied:"位置情報が許可されていません。スマホの設定で、このアプリの位置情報を「許可」にしてから、もう一度押してください。上の「都市を選ぶ」から選ぶこともできます。", locFail:"現在地を取得できませんでした。スマホの位置情報がオンになっているか確かめて、もう一度押してください。上の「都市を選ぶ」から選ぶこともできます。", today:"今日", nextPrayer:"次のお祈り",
     tabSchedule:"予定", addSchedule:"＋ 予定を追加", fSchedTime:"時間", fSchedText:"用件", saveSchedule:"この予定を記録する", titleAddSchedule:"予定を追加", noSchedules:"まだ予定がありません。<br>下の「＋ 予定を追加」から入れてみてください。", phSchedText:"例：車の引き取り、車検 など", alSchedReq:"用件を入れてください。", notifyTitle:"予定のお知らせ", gcal:"📅 Googleカレンダーに追加", backupTitle:"バックアップ", exportData:"💾 データを書き出す（保存）", importData:"📂 ファイルから戻す", importDone:"データを戻しました。", importErr:"このファイルは読み込めませんでした。", confImport:"今のデータを、選んだファイルの内容で置きかえます。よろしいですか？", tabParts:"部品", tabRikuun:"陸運局", addParts:"＋ 部品を追加", titleAddParts:"部品を追加", fPartName:"部品名", fPartPrice:"価格", savePart:"この部品を記録する", noParts:"まだ部品がありません。<br>下の「＋ 部品を追加」から入れてみてください。", phPartName:"例：ヘッドライト、バンパー など", alPartReq:"部品名を入れてください。", partsHead:"中古部品", photo:"写真", addPhoto:"＋ 写真を追加", tabMarket:"マーケット", mktAdd:"＋ 出品する", mktSave:"出品する", mktTitle:"出品する", mktKind:"種類", mktCar:"車", mktPart:"部品", mktName:"名前", mktPrice:"値段", mktArea:"地域", mktContact:"連絡先（LINE・電話）", phMktName:"例：アルファード / ヘッドライト", phMktArea:"例：東京 / Dubai", phMktContact:"例：LINE ID、電話番号", mktNone:"まだ出品がありません。<br>下の「＋ 出品する」から載せてみてください。", mktAll:"出品一覧", areaAll:"すべての地域", kindAll:"すべての種類", mktShareNote:"⚠️ ここに載せた内容と写真は、他の利用者みんなに見えます。", alMktName:"名前を入れてください。", confDel2:"この出品を削除しますか？",
@@ -790,14 +793,14 @@ const L = {
     alAmount:"Please enter an amount.", alModel:"Please enter an item name.",
     alPdfNot:"PDF is not ready. Please connect to the internet and try again.",
     alPdfErr:"PDF creation failed. Please try again.",
-    login:"Log in", logout:"Log out", loginId:"ID", loginPass:"Password",
-    loginErr:"Wrong ID or password", adminPage:"Admin", addUser:"Add customer",
-    userName:"Name", userPass:"Password", addBtn:"Add", customers:"Customers",
-    noCustomers:"No customers yet", changeAdminPass:"Change admin password",
-    newPass:"New password", changeBtn:"Change",
-    phCustName:"e.g. Ahmed", phCustId:"e.g. ahmed", phCustPass:"e.g. 1234",
-    alUserReq:"Please enter ID and password.", alUserDup:"That ID is already used.",
-    confDel:"Delete this customer? (data will also be removed)", doneChange:"Done.",
+    login:"Log in", logout:"Log out", 
+    
+    
+    
+    
+    
+    
+    confDel:"Delete this customer? (data will also be removed)", 
     tabPrayer:"Prayer", prayerTitle:"Prayer times", chooseCity:"Choose city", useLocation:"Use my location",
     locating:"Getting location…", locErr:"Could not get location.", locDenied:"Location permission is off. Please allow location for this app in your phone settings and try again, or choose a city above.", locFail:"Could not get your location. Please check that Location is turned on and try again, or choose a city above.", today:"Today", nextPrayer:"Next prayer",
     tabSchedule:"Schedule", addSchedule:"+ Add plan", fSchedTime:"Time", fSchedText:"Task", saveSchedule:"Save plan", titleAddSchedule:"Add plan", noSchedules:"No plans yet.<br>Use the + button below to add one.", phSchedText:"e.g. pick up car, inspection", alSchedReq:"Please enter a task.", notifyTitle:"Schedule reminder", gcal:"📅 Add to Google Calendar", backupTitle:"Backup", exportData:"💾 Export data", importData:"📂 Restore from file", importDone:"Data restored.", importErr:"Could not read this file.", confImport:"This will replace current data with the selected file. Continue?", tabParts:"Parts", tabRikuun:"Offices", addParts:"+ Add part", titleAddParts:"Add part", fPartName:"Part name", fPartPrice:"Price", savePart:"Save part", noParts:"No parts yet.<br>Use the + button below to add one.", phPartName:"e.g. headlight, bumper", alPartReq:"Please enter a part name.", partsHead:"Used parts", photo:"Photos", addPhoto:"+ Add photo", tabMarket:"Market", mktAdd:"+ Post item", mktSave:"Post", mktTitle:"Post item", mktKind:"Type", mktCar:"Car", mktPart:"Part", mktName:"Name", mktPrice:"Price", mktArea:"Area", mktContact:"Contact (LINE / phone)", phMktName:"e.g. Alphard / headlight", phMktArea:"e.g. Tokyo / Dubai", phMktContact:"e.g. LINE ID, phone number", mktNone:"No items yet.<br>Use + Post item below.", mktAll:"Listings", areaAll:"All areas", kindAll:"All types", mktShareNote:"⚠️ Everything you post here, including photos, is visible to all users.", alMktName:"Please enter a name.", confDel2:"Delete this listing?",
@@ -839,14 +842,14 @@ const L = {
     alAmount:"يرجى إدخال المبلغ.", alModel:"يرجى إدخال اسم الصنف.",
     alPdfNot:"PDF غير جاهز. يرجى الاتصال بالإنترنت والمحاولة مرة أخرى.",
     alPdfErr:"فشل إنشاء PDF. حاول مرة أخرى.",
-    login:"تسجيل الدخول", logout:"خروج", loginId:"المعرف", loginPass:"كلمة السر",
-    loginErr:"المعرف أو كلمة السر غير صحيحة", adminPage:"الإدارة", addUser:"إضافة عميل",
-    userName:"الاسم", userPass:"كلمة السر", addBtn:"إضافة", customers:"العملاء",
-    noCustomers:"لا يوجد عملاء بعد", changeAdminPass:"تغيير كلمة سر المدير",
-    newPass:"كلمة سر جديدة", changeBtn:"تغيير",
-    phCustName:"مثال: أحمد", phCustId:"مثال: ahmed", phCustPass:"مثال: 1234",
-    alUserReq:"يرجى إدخال المعرف وكلمة السر.", alUserDup:"هذا المعرف مستخدم بالفعل.",
-    confDel:"حذف هذا العميل؟ (سيتم حذف البيانات أيضاً)", doneChange:"تم.",
+    login:"تسجيل الدخول", logout:"خروج", 
+    
+    
+    
+    
+    
+    
+    confDel:"حذف هذا العميل؟ (سيتم حذف البيانات أيضاً)", 
     tabPrayer:"الصلاة", prayerTitle:"مواقيت الصلاة", chooseCity:"اختر المدينة", useLocation:"استخدام موقعي",
     locating:"جاري تحديد الموقع…", locErr:"تعذر تحديد الموقع.", locDenied:"إذن الموقع غير مفعّل. يُرجى السماح لهذا التطبيق بالوصول إلى الموقع من إعدادات الهاتف ثم المحاولة مرة أخرى، أو اختر مدينة من الأعلى.", locFail:"تعذّر تحديد موقعك. تأكّد من تشغيل خدمة الموقع ثم حاول مرة أخرى، أو اختر مدينة من الأعلى.", today:"اليوم", nextPrayer:"الصلاة القادمة",
     tabSchedule:"المواعيد", addSchedule:"+ إضافة موعد", fSchedTime:"الوقت", fSchedText:"المهمة", saveSchedule:"حفظ الموعد", titleAddSchedule:"إضافة موعد", noSchedules:"لا مواعيد بعد.<br>استخدم زر + بالأسفل للإضافة.", phSchedText:"مثال: استلام سيارة، فحص", alSchedReq:"يرجى إدخال المهمة.", notifyTitle:"تذكير بالموعد", gcal:"📅 أضف إلى تقويم Google", backupTitle:"نسخة احتياطية", exportData:"💾 تصدير البيانات", importData:"📂 استعادة من ملف", importDone:"تمت استعادة البيانات.", importErr:"تعذّرت قراءة هذا الملف.", confImport:"سيحل هذا محل البيانات الحالية بمحتوى الملف المحدد. متابعة؟", tabParts:"قطع الغيار", tabRikuun:"المكاتب", addParts:"+ إضافة قطعة", titleAddParts:"إضافة قطعة", fPartName:"اسم القطعة", fPartPrice:"السعر", savePart:"حفظ القطعة", noParts:"لا قطع بعد.<br>استخدم زر + بالأسفل.", phPartName:"مثال: مصباح، مصد", alPartReq:"يرجى إدخال اسم القطعة.", partsHead:"قطع مستعملة", photo:"الصور", addPhoto:"+ إضافة صورة", tabMarket:"السوق", mktAdd:"+ إضافة إعلان", mktSave:"نشر", mktTitle:"إضافة إعلان", mktKind:"النوع", mktCar:"سيارة", mktPart:"قطعة", mktName:"الاسم", mktPrice:"السعر", mktArea:"المنطقة", mktContact:"التواصل (لاين / هاتف)", phMktName:"مثال: ألفارد / مصباح", phMktArea:"مثال: طوكيو / دبي", phMktContact:"مثال: معرف لاين، رقم الهاتف", mktNone:"لا إعلانات بعد.<br>استخدم + إضافة إعلان بالأسفل.", mktAll:"الإعلانات", areaAll:"كل المناطق", kindAll:"كل الأنواع", mktShareNote:"⚠️ كل ما تنشره هنا، بما في ذلك الصور، مرئي لجميع المستخدمين.", alMktName:"يرجى إدخال الاسم.", confDel2:"حذف هذا الإعلان؟",
@@ -888,14 +891,14 @@ const L = {
     alAmount:"براہ کرم رقم درج کریں۔", alModel:"براہ کرم چیز کا نام درج کریں۔",
     alPdfNot:"PDF تیار نہیں۔ انٹرنیٹ سے جڑ کر دوبارہ کوشش کریں۔",
     alPdfErr:"PDF بنانے میں ناکامی۔ دوبارہ کوشش کریں۔",
-    login:"لاگ ان", logout:"لاگ آؤٹ", loginId:"آئی ڈی", loginPass:"پاس ورڈ",
-    loginErr:"آئی ڈی یا پاس ورڈ غلط ہے", adminPage:"ایڈمن", addUser:"گاہک شامل کریں",
-    userName:"نام", userPass:"پاس ورڈ", addBtn:"شامل کریں", customers:"گاہک",
-    noCustomers:"ابھی کوئی گاہک نہیں", changeAdminPass:"ایڈمن پاس ورڈ تبدیل کریں",
-    newPass:"نیا پاس ورڈ", changeBtn:"تبدیل کریں",
-    phCustName:"مثلاً: احمد", phCustId:"مثلاً: ahmed", phCustPass:"مثلاً: 1234",
-    alUserReq:"براہ کرم آئی ڈی اور پاس ورڈ درج کریں۔", alUserDup:"یہ آئی ڈی پہلے سے استعمال میں ہے۔",
-    confDel:"اس گاہک کو حذف کریں؟ (ڈیٹا بھی حذف ہو جائے گا)", doneChange:"ہو گیا۔",
+    login:"لاگ ان", logout:"لاگ آؤٹ", 
+    
+    
+    
+    
+    
+    
+    confDel:"اس گاہک کو حذف کریں؟ (ڈیٹا بھی حذف ہو جائے گا)", 
     tabPrayer:"نماز", prayerTitle:"نماز کے اوقات", chooseCity:"شہر منتخب کریں", useLocation:"میرا مقام استعمال کریں",
     locating:"مقام حاصل کیا جا رہا ہے…", locErr:"مقام حاصل نہیں ہو سکا۔", locDenied:"مقام کی اجازت بند ہے۔ براہ کرم فون کی سیٹنگز میں اس ایپ کو مقام کی اجازت دیں اور دوبارہ کوشش کریں، یا اوپر سے شہر منتخب کریں۔", locFail:"آپ کا مقام معلوم نہیں ہو سکا۔ براہ کرم دیکھیں کہ لوکیشن آن ہے اور دوبارہ کوشش کریں، یا اوپر سے شہر منتخب کریں۔", today:"آج", nextPrayer:"اگلی نماز",
     tabSchedule:"شیڈول", addSchedule:"+ منصوبہ شامل کریں", fSchedTime:"وقت", fSchedText:"کام", saveSchedule:"منصوبہ محفوظ کریں", titleAddSchedule:"منصوبہ شامل کریں", noSchedules:"ابھی کوئی منصوبہ نہیں۔<br>نیچے + بٹن سے شامل کریں۔", phSchedText:"مثلاً: گاڑی لینا، معائنہ", alSchedReq:"براہ کرم کام درج کریں۔", notifyTitle:"شیڈول یاد دہانی", gcal:"📅 گوگل کیلنڈر میں شامل کریں", backupTitle:"بیک اپ", exportData:"💾 ڈیٹا برآمد کریں", importData:"📂 فائل سے بحال کریں", importDone:"ڈیٹا بحال ہو گیا۔", importErr:"یہ فائل نہیں پڑھی جا سکی۔", confImport:"یہ موجودہ ڈیٹا کو منتخب فائل سے بدل دے گا۔ جاری رکھیں؟", tabParts:"پرزے", tabRikuun:"دفاتر", addParts:"+ پرزہ شامل کریں", titleAddParts:"پرزہ شامل کریں", fPartName:"پرزے کا نام", fPartPrice:"قیمت", savePart:"پرزہ محفوظ کریں", noParts:"ابھی کوئی پرزہ نہیں۔<br>نیچے + بٹن سے شامل کریں۔", phPartName:"مثلاً: ہیڈلائٹ، بمپر", alPartReq:"براہ کرم پرزے کا نام درج کریں۔", partsHead:"استعمال شدہ پرزے", photo:"تصاویر", addPhoto:"+ تصویر شامل کریں", tabMarket:"مارکیٹ", mktAdd:"+ اشتہار دیں", mktSave:"شائع کریں", mktTitle:"اشتہار دیں", mktKind:"قسم", mktCar:"گاڑی", mktPart:"پرزہ", mktName:"نام", mktPrice:"قیمت", mktArea:"علاقہ", mktContact:"رابطہ (لائن / فون)", phMktName:"مثلاً: الفارڈ / ہیڈلائٹ", phMktArea:"مثلاً: ٹوکیو / دبئی", phMktContact:"مثلاً: لائن آئی ڈی، فون نمبر", mktNone:"ابھی کوئی اشتہار نہیں۔<br>نیچے + اشتہار دیں استعمال کریں۔", mktAll:"اشتہارات", areaAll:"تمام علاقے", kindAll:"تمام اقسام", mktShareNote:"⚠️ یہاں آپ جو کچھ شائع کرتے ہیں، بشمول تصاویر، تمام صارفین کو نظر آتا ہے۔", alMktName:"براہ کرم نام درج کریں۔", confDel2:"یہ اشتہار حذف کریں؟",
@@ -932,10 +935,10 @@ function t(k){ return (L[lang] && L[lang][k]!=null) ? L[lang][k] : (L.en[k]!=nul
 function td(k){ const dl=(lang==="ja")?"ja":"en"; return (L[dl] && L[dl][k]!=null) ? L[dl][k] : (L.en[k]||L.ja[k]||k); }
 // 画面のあちこちで使う、短い文（ログイン・出品など）
 var MISCL = {
-  ja:{ m1:"プライバシーポリシー", m2:"Google でログイン", m3:"パスワードの再設定", m4:"登録したメールアドレスを入れてください。再設定用のメールをお送りします。", m5:"再設定メールを送る", m6:"← ログインに戻る", m7:"メールアドレスと、6文字以上のパスワードを決めてください。", m8:"はじめての方はこちら（新規登録）", m9:"パスワードを忘れた方", m10:"パスワード再設定のメールを送りました。メールを開いて新しいパスワードを決めてください。", m11:"メールアドレスが未確認です。届いたメールのリンクを押してください。", m12:"確認メールを再送", m13:"確認メールを送りました。メールを開いてリンクを押してください。（届かないときは迷惑メールもご確認ください）", m14:"確認メールを送りました。メールを開いてリンクを押すと、メールアドレスの確認が完了します。", m15:"出品を編集", m16:"変更を保存" },
-  en:{ m1:"Privacy policy", m2:"Sign in with Google", m3:"Reset password", m4:"Enter your registered email. We'll send you a reset link.", m5:"Send reset email", m6:"← Back to log in", m7:"Enter your email and a password of 6+ characters.", m8:"New here? Create an account", m9:"Forgot password?", m10:"Password reset email sent. Open it to set a new password.", m11:"Your email is not verified. Please tap the link in the email we sent.", m12:"Resend email", m13:"Verification email sent.", m14:"Verification email sent. Open your email and tap the link.", m15:"Edit listing", m16:"Save changes" },
-  ar:{ m1:"سياسة الخصوصية", m2:"تسجيل الدخول عبر Google", m3:"إعادة تعيين كلمة المرور", m4:"أدخل بريدك الإلكتروني المسجل. سنرسل لك رسالة لإعادة التعيين.", m5:"إرسال رسالة إعادة التعيين", m6:"← العودة لتسجيل الدخول", m7:"أدخل بريدك الإلكتروني وكلمة مرور من 6 أحرف على الأقل.", m8:"مستخدم جديد؟ أنشئ حسابًا", m9:"نسيت كلمة المرور؟", m10:"تم إرسال رسالة إعادة تعيين كلمة المرور.", m11:"لم يتم تأكيد بريدك الإلكتروني. اضغط على الرابط في رسالتنا.", m12:"إعادة الإرسال", m13:"تم إرسال رسالة التحقق.", m14:"تم إرسال رسالة التحقق. افتح بريدك واضغط على الرابط.", m15:"تعديل الإعلان", m16:"حفظ التغييرات" },
-  ur:{ m1:"پرائیویسی پالیسی", m2:"Google سے سائن ان کریں", m3:"پاس ورڈ ری سیٹ", m4:"اپنی رجسٹرڈ ای میل درج کریں۔ ہم ری سیٹ ای میل بھیجیں گے۔", m5:"ری سیٹ ای میل بھیجیں", m6:"← لاگ ان پر واپس", m7:"اپنی ای میل اور کم از کم 6 حروف کا پاس ورڈ درج کریں۔", m8:"نیا اکاؤنٹ بنائیں", m9:"پاس ورڈ بھول گئے؟", m10:"پاس ورڈ ری سیٹ ای میل بھیج دی گئی۔", m11:"آپ کی ای میل تصدیق شدہ نہیں۔ ای میل میں لنک دبائیں۔", m12:"دوبارہ بھیجیں", m13:"تصدیقی ای میل بھیج دی گئی۔", m14:"تصدیقی ای میل بھیج دی گئی۔ اپنی ای میل کھول کر لنک دبائیں۔", m15:"اشتہار میں ترمیم", m16:"تبدیلیاں محفوظ کریں" }
+  ja:{ m1:"プライバシーポリシー", m2:"Google でログイン", m3:"パスワードの再設定", m4:"登録したメールアドレスを入れてください。再設定用のメールをお送りします。", m5:"再設定メールを送る", m6:"← ログインに戻る", m7:"メールアドレスと、6文字以上のパスワードを決めてください。", m8:"はじめての方はこちら（新規登録）", m9:"パスワードを忘れた方", m10:"パスワード再設定のメールを送りました。メールを開いて新しいパスワードを決めてください。", m11:"メールアドレスが未確認です。届いたメールのリンクを押してください。", m12:"確認メールを再送", m13:"確認メールを送りました。メールを開いてリンクを押してください。（届かないときは迷惑メールもご確認ください）", m14:"確認メールを送りました。メールを開いてリンクを押すと、メールアドレスの確認が完了します。", m15:"出品を編集", m16:"変更を保存", m17:"利用規約", m18:"ログイン・新規登録をすると、利用規約とプライバシーポリシーに同意したことになります。", m19:"送れませんでした。電波のよい所で、もう一度ためしてください。", m20:"日付を入れてください。", m21:"この写真は、読めませんでした。ほかの写真（JPEG・PNG）をえらんでください。", m22:"1台に付けられる経費は、50件までです。" },
+  en:{ m1:"Privacy policy", m2:"Sign in with Google", m3:"Reset password", m4:"Enter your registered email. We'll send you a reset link.", m5:"Send reset email", m6:"← Back to log in", m7:"Enter your email and a password of 6+ characters.", m8:"New here? Create an account", m9:"Forgot password?", m10:"Password reset email sent. Open it to set a new password.", m11:"Your email is not verified. Please tap the link in the email we sent.", m12:"Resend email", m13:"Verification email sent.", m14:"Verification email sent. Open your email and tap the link.", m15:"Edit listing", m16:"Save changes", m17:"Terms of use", m18:"By logging in or signing up, you agree to the terms of use and the privacy policy.", m19:"Could not send. Please try again where the signal is good.", m20:"Please enter a date.", m21:"This photo could not be read. Please choose another one (JPEG or PNG).", m22:"You can add up to 50 costs for one item." },
+  ar:{ m1:"سياسة الخصوصية", m2:"تسجيل الدخول عبر Google", m3:"إعادة تعيين كلمة المرور", m4:"أدخل بريدك الإلكتروني المسجل. سنرسل لك رسالة لإعادة التعيين.", m5:"إرسال رسالة إعادة التعيين", m6:"← العودة لتسجيل الدخول", m7:"أدخل بريدك الإلكتروني وكلمة مرور من 6 أحرف على الأقل.", m8:"مستخدم جديد؟ أنشئ حسابًا", m9:"نسيت كلمة المرور؟", m10:"تم إرسال رسالة إعادة تعيين كلمة المرور.", m11:"لم يتم تأكيد بريدك الإلكتروني. اضغط على الرابط في رسالتنا.", m12:"إعادة الإرسال", m13:"تم إرسال رسالة التحقق.", m14:"تم إرسال رسالة التحقق. افتح بريدك واضغط على الرابط.", m15:"تعديل الإعلان", m16:"حفظ التغييرات", m17:"شروط الاستخدام", m18:"بتسجيل الدخول أو إنشاء حساب فإنك توافق على شروط الاستخدام وسياسة الخصوصية.", m19:"تعذّر الإرسال. حاول مرة أخرى في مكان إشارته جيدة.", m20:"يرجى إدخال التاريخ.", m21:"تعذّرت قراءة هذه الصورة. اختر صورة أخرى (JPEG أو PNG).", m22:"يمكنك إضافة 50 تكلفة كحد أقصى للعنصر الواحد." },
+  ur:{ m1:"پرائیویسی پالیسی", m2:"Google سے سائن ان کریں", m3:"پاس ورڈ ری سیٹ", m4:"اپنی رجسٹرڈ ای میل درج کریں۔ ہم ری سیٹ ای میل بھیجیں گے۔", m5:"ری سیٹ ای میل بھیجیں", m6:"← لاگ ان پر واپس", m7:"اپنی ای میل اور کم از کم 6 حروف کا پاس ورڈ درج کریں۔", m8:"نیا اکاؤنٹ بنائیں", m9:"پاس ورڈ بھول گئے؟", m10:"پاس ورڈ ری سیٹ ای میل بھیج دی گئی۔", m11:"آپ کی ای میل تصدیق شدہ نہیں۔ ای میل میں لنک دبائیں۔", m12:"دوبارہ بھیجیں", m13:"تصدیقی ای میل بھیج دی گئی۔", m14:"تصدیقی ای میل بھیج دی گئی۔ اپنی ای میل کھول کر لنک دبائیں۔", m15:"اشتہار میں ترمیم", m16:"تبدیلیاں محفوظ کریں", m17:"استعمال کی شرائط", m18:"لاگ ان یا نیا اکاؤنٹ بنانے سے آپ استعمال کی شرائط اور پرائیویسی پالیسی سے متفق ہوتے ہیں۔", m19:"نہیں بھیجا جا سکا۔ اچھے سگنل والی جگہ پر دوبارہ کوشش کریں۔", m20:"براہِ کرم تاریخ درج کریں۔", m21:"یہ تصویر نہیں پڑھی جا سکی۔ کوئی اور تصویر (JPEG یا PNG) منتخب کریں۔", m22:"ایک چیز پر زیادہ سے زیادہ 50 اخراجات شامل کیے جا سکتے ہیں۔" }
 };
 function mx(k){ return (MISCL[lang] && MISCL[lang][k]!=null) ? MISCL[lang][k] : MISCL.en[k]; }
 function appNameHtml(){ return '<span class="appname" dir="ltr">'+esc(t("appTitle"))+'</span>'; }
@@ -984,7 +987,7 @@ function loadLangPack(l, cb){
   document.head.appendChild(s);
 }
 // ログインしていないとき: ログインの画面を見ている → ログインの画面。ゲスト → TOP など。ログインの確認が、まだ終わっていない → 何もしない（終わったら、描く）
-function redrawAll(){ applyDir(); if(currentUser===null){ if(loginOpen) showLogin(); else if(isGuest) render(); } else if(isAdmin){ showAdmin(); } else { render(); } adhanBarDraw(); pushSyncSoon(); }
+function redrawAll(){ applyDir(); if(currentUser===null){ if(loginOpen) showLogin(); else if(isGuest) render(); } else { render(); } adhanBarDraw(); pushSyncSoon(); }
 function setLang(l){
   if(!isLang(l)) return;
   var seq = ++langSeq;
@@ -1003,7 +1006,7 @@ function monthLabel(y,m){ return lang==="ja" ? (y+"年"+m+"月") : (MONTHS_EN[m-
 
 // ====== データ ======
 let db = { expenses:[], estimates:[], vehicles:[], schedules:[], parts:[], cardue:[] };   // 形は normDb() でそろえる
-let currentUser = null, isAdmin = false, accounts = {};
+let currentUser = null, isAdmin = false;
 // ログインしないで使う人（ゲスト。2026-12-17 から）。ゲストの記録（メモ・予定・経費など）は、作らない・読まない・インターネットに送らない。
 // loginOpen: ゲストが「ログイン・新規登録」を押して、ログインの画面を見ているとき
 let isGuest = false, loginOpen = false;
@@ -1013,17 +1016,6 @@ function dataPath(uid){ return FIREBASE_URL + "/car-kanri/data/" + encodeURIComp
 
 // データベースへ送るとき、ログインの証明（ID トークン）を付ける。ログインしていないときは、付けない（だれでも読める所だけ、読める）
 async function dbAuth(url){ let tok = ""; try { const u = fbAuth.currentUser; if(u) tok = await u.getIdToken(); } catch(e){} return tok ? url + "?auth=" + encodeURIComponent(tok) : url; }
-async function fetchAccounts(){
-  try { const r = await fetch(FIREBASE_URL+"/car-kanri/accounts.json"); if(r.ok){ const d=await r.json(); accounts = d||{}; } } catch(e){ accounts = accounts||{}; }
-  if(!accounts || Object.keys(accounts).length===0){
-    accounts = { admin: { pass:"admin0000", name:"管理者", admin:true } };
-    await saveAccounts();
-  }
-  return accounts;
-}
-async function saveAccounts(){
-  try { await fetch(FIREBASE_URL+"/car-kanri/accounts.json", { method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify(accounts) }); } catch(e){}
-}
 // ====== 記録の読み込みと保存（インターネットの記録を、まちがって消さないための決まり） ======
 // ・インターネットの記録を「読めた」あとでなければ、インターネットへは、上書きしない。
 // ・読めなかったときは、このスマホに残っている記録を出す（空の記録で、上書きしない）。
@@ -1033,8 +1025,10 @@ const DB_LISTS = ["expenses","estimates","vehicles","schedules","parts","cardue"
 function emptyDb(){ return { expenses:[], estimates:[], vehicles:[], schedules:[], parts:[], cardue:[], blocked:{} }; }
 function normList(v){
   const a = Array.isArray(v) ? v : ((v && typeof v==="object") ? Object.keys(v).map(function(k){ return v[k]; }) : []);
-  return a.filter(function(x){ return x && typeof x==="object"; }).map(normId);
+  return a.filter(function(x){ return x && typeof x==="object"; }).map(normId).map(normDate);
 }
+// 日付は「2026-12-25」の形だけ。ちがう形・ない記録は、空にする（読みこんだ控えの、おかしな日付で、画面が止まらないように）
+function normDate(x){ return (typeof x.date==="string" && (x.date==="" || /^\d{4}-\d{2}-\d{2}$/.test(x.date))) ? x : Object.assign({}, x, { date:"" }); }
 // 記録の番号（id）は、数だけ。数でない番号は、いつも同じ数に直す（番号は、ボタンの中に、そのまま入るため。2026-12-22）
 function normId(x){
   const id = x.id; if(typeof id==="number" || id===undefined || id===null) return x;
@@ -1080,14 +1074,84 @@ function mergeDb(cloud, local){
   o.blocked = Object.assign({}, normBlocked(cloud.blocked), normBlocked(local.blocked));   // ブロックした人は、合わせる（2026-12-17）
   return o;
 }
-async function fetchCloudDb(uid){ const r = await fetch(await dbAuth(dataPath(uid))); if(!r.ok) throw new Error("http "+r.status); return await r.json(); }
-async function putCloudDb(uid){
-  try { const r = await fetch(await dbAuth(dataPath(uid)), { method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify(db) }); return !!(r && r.ok); }
-  catch(e){ return false; }
+// 2台で使っても、片方の記録が消えないように（2026-12-25）:
+//   インターネットの記録には、版の番号（ETag）が付いている。「前に見た版のまま」のときだけ、書きかえる（if-match）。
+//   ほかの端末が、先に書いていたら（412）、「前に見た記録」「いまの自分の記録」「インターネットの記録」の3つを比べて、合わせてから、もう一度書く。
+let cloudTag = "", cloudBase = null, cloudTags = false, putQ = Promise.resolve();
+function etagOf(r){ try { return (r.headers && r.headers.get("ETag")) || ""; } catch(e){ return ""; } }
+function cloudMark(d, tag){ cloudBase = normDb(JSON.parse(JSON.stringify(d || null))); cloudTag = tag || ""; if(tag) cloudTags = true; }
+async function fetchCloudDb(uid){
+  const r = await fetch(await dbAuth(dataPath(uid)), { headers:{ "X-Firebase-ETag":"true" } });
+  if(!r.ok) throw new Error("http "+r.status);
+  const d = await r.json();
+  if(currentUser===uid) cloudMark(d, etagOf(r));
+  return d;
+}
+// 中身が同じかを比べるための形（項目の順番のちがいと、空の項目は、ちがいに数えない）
+function canon(x){
+  if(Array.isArray(x)) return "["+x.map(canon).join(",")+"]";
+  if(x && typeof x==="object") return "{"+Object.keys(x).filter(function(k){ const v = x[k]; return v!==null && v!==undefined && !(typeof v==="object" && !Object.keys(v).length); }).sort().map(function(k){ return JSON.stringify(k)+":"+canon(x[k]); }).join(",")+"}";
+  return JSON.stringify(x)+"";
+}
+// base: 前に見た記録 / mine: いまの自分 / theirs: インターネット（ほかの端末が書いたあと）
+function merge3(base, mine, theirs){
+  const o = emptyDb(), key = function(x){ return (x.id!==undefined && x.id!==null) ? "i"+x.id : "s"+canon(x); };
+  const map = function(a){ const m = {}; a.forEach(function(x){ m[key(x)] = x; }); return m; };
+  DB_LISTS.forEach(function(k){
+    const B = map(base[k]), M = map(mine[k]), T = map(theirs[k]);
+    mine[k].forEach(function(x){
+      const i = key(x), b = B[i], th = T[i];
+      if(th) o[k].push(b && canon(b)===canon(x) ? th : x);      // 自分が直していなければ、相手の分。直していれば、自分の分
+      else if(!b || canon(b)!==canon(x)) o[k].push(x);          // 自分が足した・直した（相手が消していても、残す）
+    });
+    theirs[k].forEach(function(x){ const i = key(x); if(!M[i] && !B[i]) o[k].push(x); });   // 相手が足した。自分が消したもの（B にあって M にない）は、もどさない
+  });
+  const same = canon(mine.memo || null)===canon(base.memo || null), a = theirs.memo, b = mine.memo;
+  const memo = same ? a : (canon(a || null)===canon(base.memo || null) ? b : ((a && b) ? (b.at >= a.at ? b : a) : (a || b)));
+  if(memo) o.memo = memo;
+  o.blocked = {};
+  const bb = normBlocked(base.blocked), mb = normBlocked(mine.blocked), tb = normBlocked(theirs.blocked);
+  Object.keys(mb).forEach(function(u){ if(tb[u] || !bb[u]) o.blocked[u] = mb[u]; });
+  Object.keys(tb).forEach(function(u){ if(!mb[u] && !bb[u]) o.blocked[u] = tb[u]; });
+  return o;
+}
+// インターネットへ書く。1つずつ順番に（続けて押しても、前後しないように）
+function putCloudDb(uid){ const run = function(){ return putCloudNow(uid); }, p = putQ.then(run, run); putQ = p; return p; }
+async function putCloudNow(uid){
+  if(currentUser!==uid) return false;
+  let body = JSON.stringify(db), merged = false;   // 送る中身は、待つ前に決める（待っている間にログアウトしても、空の記録を送らない）
+  const mix = function(d, tag){
+    const th = normDb(d);
+    db = cloudBase ? merge3(cloudBase, db, th) : mergeDb(th, db);
+    cloudMark(d, tag); writeLocalDb(uid); body = JSON.stringify(db); merged = true;
+  };
+  try {
+    if(!cloudTag && cloudTags){   // 版の番号が分からなくなっている: 先に、読んで確かめる
+      const old = cloudBase, r0 = await fetch(await dbAuth(dataPath(uid)), { headers:{ "X-Firebase-ETag":"true" } });
+      if(!r0.ok || currentUser!==uid) return false;
+      const d0 = await r0.json(); if(currentUser!==uid) return false;
+      if(old && canon(normDb(d0))===canon(old)) cloudTag = etagOf(r0); else mix(d0, etagOf(r0));
+    }
+    for(let i=0;i<4;i++){
+      const hd = { "Content-Type":"application/json", "X-Firebase-ETag":"true" }; if(cloudTag) hd["if-match"] = cloudTag;
+      const url = await dbAuth(dataPath(uid)); if(currentUser!==uid) return false;
+      const r = await fetch(url, { method:"PUT", headers:hd, body:body });
+      if(currentUser!==uid) return !!(r && r.ok);
+      if(r && r.status===412){
+        const d = await r.json(), tag = etagOf(r); if(currentUser!==uid) return false;
+        mix(d, tag); continue;
+      }
+      if(!r || !r.ok) return false;
+      cloudMark(JSON.parse(body), etagOf(r));
+      if(merged && !document.getElementById("modal") && !document.getElementById("docmodal") && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "")) render();   // ほかの端末の分も、画面に出す
+      return true;
+    }
+  } catch(e){}
+  return false;
 }
 async function loadUserData(){
   const uid = currentUser;
-  db = emptyDb(); cloudLoaded = false; cloudBusy = false; cloudTried = false;
+  db = emptyDb(); cloudLoaded = false; cloudBusy = false; cloudTried = false; cloudTag = ""; cloudBase = null;
   memoDirty = false; memoState = "";
   const local = readLocalDb(uid);
   let d = null, got = false;
@@ -1188,7 +1252,11 @@ window.addEventListener("online", function(){
 });
 // 記録を消す前に、たずねる（ごみ箱のボタンを、まちがって押しても、消えないように）
 function askDel(){ return confirm(cloudT().del); }
-function logout(){ flushMemo(); try{ fbAuth.signOut(); }catch(e){} }   // 書きかけのメモを、先に保存する
+// 書きかけのメモを、先に保存する。保存が終わってから、ログアウトする（電波がないときは、4秒で、あきらめる。スマホの中には、残っている）
+async function logout(){
+  try { await Promise.race([ Promise.resolve(flushMemo()).then(function(){ return putQ; }), new Promise(function(done){ setTimeout(done, 4000); }) ]); } catch(e){}
+  try { await fbAuth.signOut(); } catch(e){}
+}
 
 // ====== お祈り（礼拝時刻） ======
 const CITIES = [
@@ -1196,21 +1264,40 @@ const CITIES = [
   {ja:"大阪", en:"Osaka", lat:34.69, lng:135.50, tz:9},
   {ja:"名古屋", en:"Nagoya", lat:35.18, lng:136.90, tz:9},
   {ja:"福岡", en:"Fukuoka", lat:33.59, lng:130.40, tz:9},
-  {ja:"ジャカルタ", en:"Jakarta", lat:-6.21, lng:106.85, tz:7},
-  {ja:"クアラルンプール", en:"Kuala Lumpur", lat:3.14, lng:101.69, tz:8},
-  {ja:"シンガポール", en:"Singapore", lat:1.35, lng:103.82, tz:8},
-  {ja:"ドバイ", en:"Dubai", lat:25.20, lng:55.27, tz:4},
-  {ja:"リヤド", en:"Riyadh", lat:24.71, lng:46.68, tz:3},
-  {ja:"メッカ", en:"Mecca", lat:21.42, lng:39.83, tz:3},
-  {ja:"イスタンブール", en:"Istanbul", lat:41.01, lng:28.98, tz:3},
-  {ja:"カイロ", en:"Cairo", lat:30.04, lng:31.24, tz:2},
-  {ja:"カラチ", en:"Karachi", lat:24.86, lng:67.00, tz:5},
-  {ja:"ダッカ", en:"Dhaka", lat:23.81, lng:90.41, tz:6},
-  {ja:"デリー", en:"Delhi", lat:28.61, lng:77.21, tz:5.5},
-  {ja:"ロンドン", en:"London", lat:51.51, lng:-0.13, tz:0},
-  {ja:"パリ", en:"Paris", lat:48.86, lng:2.35, tz:1},
-  {ja:"ニューヨーク", en:"New York", lat:40.71, lng:-74.01, tz:-5},
+  {ja:"ジャカルタ", en:"Jakarta", lat:-6.21, lng:106.85, tz:7, z:"Asia/Jakarta"},
+  {ja:"クアラルンプール", en:"Kuala Lumpur", lat:3.14, lng:101.69, tz:8, z:"Asia/Kuala_Lumpur"},
+  {ja:"シンガポール", en:"Singapore", lat:1.35, lng:103.82, tz:8, z:"Asia/Singapore"},
+  {ja:"ドバイ", en:"Dubai", lat:25.20, lng:55.27, tz:4, z:"Asia/Dubai"},
+  {ja:"リヤド", en:"Riyadh", lat:24.71, lng:46.68, tz:3, z:"Asia/Riyadh"},
+  {ja:"メッカ", en:"Mecca", lat:21.42, lng:39.83, tz:3, z:"Asia/Riyadh"},
+  {ja:"イスタンブール", en:"Istanbul", lat:41.01, lng:28.98, tz:3, z:"Europe/Istanbul"},
+  {ja:"カイロ", en:"Cairo", lat:30.04, lng:31.24, tz:2, z:"Africa/Cairo"},
+  {ja:"カラチ", en:"Karachi", lat:24.86, lng:67.00, tz:5, z:"Asia/Karachi"},
+  {ja:"ダッカ", en:"Dhaka", lat:23.81, lng:90.41, tz:6, z:"Asia/Dhaka"},
+  {ja:"デリー", en:"Delhi", lat:28.61, lng:77.21, tz:5.5, z:"Asia/Kolkata"},
+  {ja:"ロンドン", en:"London", lat:51.51, lng:-0.13, tz:0, z:"Europe/London"},
+  {ja:"パリ", en:"Paris", lat:48.86, lng:2.35, tz:1, z:"Europe/Paris"},
+  {ja:"ニューヨーク", en:"New York", lat:40.71, lng:-74.01, tz:-5, z:"America/New_York"},
 ];
+// その場所の、その日の時差（時間）。夏時間のある所（ロンドン・パリ・ニューヨーク・カイロなど）は、日によって変わる
+//   z: 時間帯の名前（都市の一覧の z、または、現在地を取ったときの、スマホの時間帯）。分からないときは、保存した時差（tz）
+const zoneMemo = {};
+function zoneOff(z, d){
+  const id = z+"|"+Math.floor(d.getTime()/3600000); if(zoneMemo[id]!==undefined) return zoneMemo[id];
+  let v = null;
+  try {
+    const q = {}; new Intl.DateTimeFormat("en-US", { timeZone:z, hourCycle:"h23", year:"numeric", month:"numeric", day:"numeric", hour:"numeric", minute:"numeric" }).formatToParts(d).forEach(function(x){ q[x.type] = Number(x.value); });
+    v = Math.round((Date.UTC(q.year, q.month-1, q.day, q.hour%24, q.minute) - d.getTime())/900000)/4;
+    if(!isFinite(v)) v = null;
+  } catch(e){}
+  return (zoneMemo[id] = v);
+}
+function tzOf(loc, d){
+  let z = loc.z;
+  if(!z && !loc.here){ const c = CITIES.find(function(x){ return x.lat===loc.lat && x.lng===loc.lng; }); z = c && c.z; }
+  const v = z ? zoneOff(z, d) : null;
+  return v===null ? (Number(loc.tz) || 0) : v;
+}
 function cityLabel(c){ return lang==="ja"?c.ja:c.en; }
 let prayerLoc = null, prayerTimer = null;
 function savePrayerLoc(){ try{ localStorage.setItem("car-pray-"+localUid(), JSON.stringify(prayerLoc)); }catch(_){} pushSyncSoon(); }
@@ -1261,6 +1348,7 @@ function useLocation(){
     if(seq===locSeq) locBusy = false;
     const tz = -new Date().getTimezoneOffset()/60;
     prayerLoc = { name:"", here:true, near:nearestCity(pos.coords.latitude,pos.coords.longitude), lat:pos.coords.latitude, lng:pos.coords.longitude, tz:tz };
+    try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone; if(z) prayerLoc.z = z; } catch(e){}
     savePrayerLoc(); renderKeepMemo();
   }, function(err){
     clearTimeout(guard);
@@ -1405,8 +1493,8 @@ function adhanMin(h){ h = fixH(h); var hh = Math.floor(h), mm = Math.round((h - 
 // いまが、お祈りの時間（その分から、2分あとまで）なら、その名前（pFajr など）。ちがえば null
 function adhanDue(now){
   if(!prayerLoc) return null;
-  var T = computePrayer(prayerLoc.lat, prayerLoc.lng, prayerLoc.tz, now);
-  var cur = ((now.getUTCHours() * 60 + now.getUTCMinutes() + Math.round(prayerLoc.tz * 60)) % 1440 + 1440) % 1440;
+  var tz = tzOf(prayerLoc, now), T = computePrayer(prayerLoc.lat, prayerLoc.lng, tz, now);
+  var cur = ((now.getUTCHours() * 60 + now.getUTCMinutes() + Math.round(tz * 60)) % 1440 + 1440) % 1440;
   for(var i = 0; i < ADHAN_PRAYERS.length; i++){
     var h = T[ADHAN_PRAYERS[i][1]]; if(h === null || h === undefined || isNaN(h)) continue;
     var d = ((cur - adhanMin(h)) % 1440 + 1440) % 1440;
@@ -1471,7 +1559,7 @@ function pushOn(){ if(pushFlag===null){ try{ pushFlag = localStorage.getItem("ca
 function pushFlagSet(on){ pushFlag = !!on; try{ if(on) localStorage.setItem("car-push","1"); else { localStorage.removeItem("car-push"); localStorage.removeItem("car-push-reg"); } }catch(_){} }
 function pushInfoGet(){ try{ return JSON.parse(localStorage.getItem("car-push-reg") || "null"); }catch(_){ return null; } }
 // 予約を作り直すかどうかの目印（場所・言葉・文の版）
-function pushSig(){ return [PUSH_VER, lang, Number(prayerLoc.lat).toFixed(3), Number(prayerLoc.lng).toFixed(3), prayerLoc.tz].join("|"); }
+function pushSig(){ return [PUSH_VER, lang, Number(prayerLoc.lat).toFixed(3), Number(prayerLoc.lng).toFixed(3), tzOf(prayerLoc, new Date())].join("|"); }
 function pushReg(){
   return new Promise(function(ok, ng){
     var tm = setTimeout(function(){ ng(new Error("sw")); }, 8000);
@@ -1484,10 +1572,12 @@ function pushKeyBytes(k){
 }
 // これから30日ぶんの、お祈りの時刻。[1970年からの分, お祈りの番号（0=ファジュル … 4=イシャー）] を、早い順に。画面に出す時刻と、同じ計算・同じ丸め（日の出は、入れない）
 function pushTimes(now){
-  var tz = Number(prayerLoc.tz) || 0, off = Math.round(tz * 60), nowMin = Math.floor(now.getTime() / 60000), out = [];
+  var tz = tzOf(prayerLoc, now), off = Math.round(tz * 60), nowMin = Math.floor(now.getTime() / 60000), out = [];
   var b = new Date(now.getTime() + off * 60000), y = b.getUTCFullYear(), m = b.getUTCMonth(), d = b.getUTCDate();   // その場所の、きょうの日付
   for(var i = 0; i <= PUSH_DAYS; i++){
-    var u = new Date(Date.UTC(y, m, d + i)), T = computePrayer(prayerLoc.lat, prayerLoc.lng, tz, new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate(), 12));
+    var u = new Date(Date.UTC(y, m, d + i));
+    tz = tzOf(prayerLoc, new Date(u.getTime() - off * 60000 + 720 * 60000)); off = Math.round(tz * 60);   // その日の昼の時差（夏時間の切りかわりに合わせる）
+    var T = computePrayer(prayerLoc.lat, prayerLoc.lng, tz, new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate(), 12));
     var day0 = Math.round(u.getTime() / 60000) - off;
     for(var k = 0; k < ADHAN_PRAYERS.length; k++){
       var h = T[ADHAN_PRAYERS[k][1]]; if(h === null || h === undefined || isNaN(h)) continue;
@@ -1955,7 +2045,7 @@ function hcalHtml(){
 function jumuaHtml(){
   const now = new Date(); if(now.getDay()!==5) return "";
   let h = '<div class="card jmcard" id="jmcard"><div class="jmtitle">'+pageIco("mosque")+'<span>'+esc(jml("title"))+'</span></div>';
-  if(prayerLoc){ const T = computePrayer(prayerLoc.lat, prayerLoc.lng, prayerLoc.tz, now);
+  if(prayerLoc){ const T = computePrayer(prayerLoc.lat, prayerLoc.lng, tzOf(prayerLoc, now), now);
     h += '<div class="jmrow"><span>'+esc(t("pDhuhr"))+'</span><b dir="ltr">'+hm(T.dhuhr)+'</b><small>'+esc(prayerLocName())+'</small></div>'; }
   else h += '<div class="jmsub">'+esc(jml("pick"))+'</div>';
   h += '<div class="jmnote">'+esc(jml("note"))+'</div>';
@@ -2008,10 +2098,10 @@ function prayerHtml(opts){
   // 天気は、いちばん上の帯（日付のとなり）に出す。ここには、出さない
   if(!prayerLoc) return h + (rmd ? ramadanHtml(null) : "");
   const now=new Date();
-  const T=computePrayer(prayerLoc.lat,prayerLoc.lng,prayerLoc.tz,now);
+  const ptz=tzOf(prayerLoc,now), T=computePrayer(prayerLoc.lat,prayerLoc.lng,ptz,now);
   if(rmd) h += ramadanHtml(T);   // ラマダン（あと何日／何日目・サフール・イフタール）
   const utcH=now.getUTCHours()+now.getUTCMinutes()/60;
-  const localH=fixH(utcH+prayerLoc.tz);
+  const localH=fixH(utcH+ptz);
   const only=[["pFajr",T.fajr],["pDhuhr",T.dhuhr],["pAsr",T.asr],["pMaghrib",T.maghrib],["pIsha",T.isha]];
   let nextName=null,nextT=null;
   for(let i=0;i<only.length;i++){ if(only[i][1]!==null && only[i][1]>localH){ nextName=only[i][0]; nextT=only[i][1]; break; } }
@@ -2028,12 +2118,13 @@ function prayerHtml(opts){
     h+='<div class="praytime'+(isNext?" next":"")+'"><div class="prayname">'+t(row[0])+'</div><div class="praytm">'+hm(row[1])+'</div></div>'; });
   return h;
 }
-// ログインの画面の下に出す、プライバシーポリシーへのリンク（アドレスが空なら、出さない）
-function loginPrivacyHtml(){
+// ログインの画面の下などに出す、利用規約とプライバシーポリシーへのリンク（agree: ログイン・新規登録の画面では、同意の一文も）
+function loginPrivacyHtml(agree){
   var p = ""; try { p = privacyUrl(); } catch(e){}
   if(!p) return "";
   var lb = mx("m1");
-  return '<div class="loginpriv"><a href="'+esc(p)+'" target="_blank" rel="noopener">🔒 '+lb+'</a></div>';
+  var a = '<a href="'+esc(p)+'#'+legalHash()+'" target="_blank" rel="noopener">🔒 '+lb+'</a>';
+  return '<div class="loginpriv">'+(agree ? '<div class="loginagree">'+esc(mx("m18"))+'</div>' : '')+a+' <a href="'+TERMS_URL+'#'+legalHash()+'" target="_blank" rel="noopener">📜 '+esc(mx("m17"))+'</a></div>';
 }
 var LOGINL = {
   ja:{ email:"メールアドレス", pass:"パスワード", login:"ログイン", signup:"新規登録", or:"または", toSignup:"アカウントがない方はこちら（新規登録）", toLogin:"アカウントをお持ちの方はこちら（ログイン）", hintLogin:"登録済みの方はこちら", hintSignup:"はじめての方はこちら（パスワードは6文字以上）" },
@@ -2082,7 +2173,7 @@ function showLogin(msg){
       + '<div class="loginlinks"><a class="loginlink" href="javascript:void(0)" onclick="setAuthMode(\'login\')">'+sBack+'</a></div>'
       + guestLinkHtml()
       + '<div style="text-align:center;margin-top:8px;"><span class="langsw" style="display:inline-flex;">'+langSwHtml()+'</span></div>'
-      + loginPrivacyHtml()
+      + loginPrivacyHtml(true)
       + '</div></div>';
     return;
   }
@@ -2099,7 +2190,7 @@ function showLogin(msg){
     + ('<div class="loginlinks" style="margin-top:-4px;"><a class="loginlink sub" href="javascript:void(0)" onclick="setAuthMode(\'reset\')">'+(mx("m9"))+'</a></div>')
     + guestLinkHtml()
     + '<div style="text-align:center;margin-top:8px;"><span class="langsw" style="display:inline-flex;">'+langSwHtml()+'</span></div>'
-    + loginPrivacyHtml()
+    + loginPrivacyHtml(true)
     + '</div></div>';
 }
 // 「または」の線と、「Google でログイン」のボタン（ログインと、新規登録の画面）。はじめて Google で入った人は、そのまま登録になる
@@ -2127,7 +2218,7 @@ function resetPass(){
 //   ページは「🔒 ○○は、ログインすると使えます」の枠（GUEST_LOCKED）。書きこみのボタンは、押すと同じ案内（needLogin）。
 // - ゲストの記録は、作らない。インターネット（/car-kanri/data/）を、読まない・書かない。お祈りの場所・タスビーフの数は、このスマホだけ（"guest" の名前で、アカウントとは別）。
 // - ログインしている人の画面と動きは、前と同じ。
-var GSTL = {"ja": {"b1": "ログインしなくても使えます。", "b2": "予定・経費を保存するときだけ、ログインが要ります。", "loginSignup": "ログイン・新規登録", "lockT": "{x}は、ログインすると使えます", "lockB": "ログインすると、あなたの記録は、インターネットに保存されます。スマホを替えても、なくなりません。", "login": "ログイン", "signup": "新しく登録（無料）", "view": "見るだけ", "lock": "🔒 ログイン", "actT": "追加や報告は、ログインすると使えます", "actB": "自分が書いたものを、あとで自分で消せるように、ログインした人だけが書きこめます。見るだけなら、ログインはいりません。", "noLogin": "ログインせずに使う", "memoLocal": "ログインしていないあいだ、メモは、この端末の中だけに残ります。"}, "en": {"b1": "You can use this app without logging in.", "b2": "You only need to log in to save schedules and expenses.", "loginSignup": "Log in / Sign up", "lockT": "{x} is available after you log in", "lockB": "When you log in, your records are saved on the internet. They are not lost even if you change your phone.", "login": "Log in", "signup": "Create an account (free)", "view": "View only", "lock": "🔒 Log in", "actT": "Adding and reporting are available after you log in", "actB": "Only logged-in users can post, so that you can delete your own posts later. You can view everything without logging in.", "noLogin": "Use without logging in", "memoLocal": "Without logging in, your notes are kept only on this device."}, "ar": {"b1": "يمكنك استخدام التطبيق دون تسجيل الدخول.", "b2": "تحتاج إلى تسجيل الدخول فقط لحفظ المواعيد والمصروفات.", "loginSignup": "تسجيل الدخول / إنشاء حساب", "lockT": "«{x}» متاح بعد تسجيل الدخول", "lockB": "عند تسجيل الدخول تُحفظ سجلاتك على الإنترنت، ولا تضيع حتى إذا غيّرت هاتفك.", "login": "تسجيل الدخول", "signup": "إنشاء حساب (مجانًا)", "view": "للعرض فقط", "lock": "🔒 تسجيل الدخول", "actT": "الإضافة والإبلاغ متاحان بعد تسجيل الدخول", "actB": "لا يمكن النشر إلا للمستخدمين المسجلين، حتى تتمكن من حذف ما نشرته لاحقًا. يمكنك مشاهدة كل شيء دون تسجيل الدخول.", "noLogin": "الاستخدام دون تسجيل الدخول", "memoLocal": "بدون تسجيل الدخول، تُحفظ الملاحظات على هذا الجهاز فقط."}, "ur": {"b1": "آپ لاگ ان کیے بغیر بھی ایپ استعمال کر سکتے ہیں۔", "b2": "صرف شیڈول اور اخراجات محفوظ کرنے کے لیے لاگ ان ضروری ہے۔", "loginSignup": "لاگ ان / نیا اکاؤنٹ", "lockT": "«{x}» لاگ ان کرنے کے بعد استعمال ہو سکتا ہے", "lockB": "لاگ ان کرنے پر آپ کا ریکارڈ انٹرنیٹ پر محفوظ ہوتا ہے۔ فون بدلنے پر بھی ضائع نہیں ہوتا۔", "login": "لاگ ان", "signup": "نیا اکاؤنٹ بنائیں (مفت)", "view": "صرف دیکھنے کے لیے", "lock": "🔒 لاگ ان", "actT": "شامل کرنا اور رپورٹ کرنا لاگ ان کے بعد ممکن ہے", "actB": "صرف لاگ ان صارفین پوسٹ کر سکتے ہیں، تاکہ آپ بعد میں اپنی پوسٹ خود حذف کر سکیں۔ دیکھنے کے لیے لاگ ان کی ضرورت نہیں۔", "noLogin": "لاگ ان کیے بغیر استعمال کریں", "memoLocal": "لاگ ان کیے بغیر، نوٹس صرف اس ڈیوائس پر محفوظ رہتے ہیں۔"}, "id": {"b1": "Aplikasi ini bisa dipakai tanpa login.", "b2": "Login hanya diperlukan untuk menyimpan jadwal dan pengeluaran.", "loginSignup": "Login / Daftar", "lockT": "{x} bisa dipakai setelah login", "lockB": "Setelah login, catatan Anda disimpan di internet. Tidak hilang walaupun Anda ganti ponsel.", "login": "Login", "signup": "Daftar akun baru (gratis)", "view": "Hanya lihat", "lock": "🔒 Login", "actT": "Menambah dan melapor bisa dilakukan setelah login", "actB": "Hanya pengguna yang login yang bisa memposting, agar Anda bisa menghapus postingan sendiri nanti. Melihat semua isi tidak perlu login.", "noLogin": "Pakai tanpa login", "memoLocal": "Tanpa login, catatan hanya disimpan di perangkat ini."}, "bn": {"b1": "লগইন না করেও এই অ্যাপ ব্যবহার করতে পারবেন।", "b2": "শুধু সময়সূচি ও খরচ সংরক্ষণ করতে লগইন লাগবে।", "loginSignup": "লগইন / নিবন্ধন", "lockT": "লগইন করলে {x} ব্যবহার করা যাবে", "lockB": "লগইন করলে আপনার রেকর্ড ইন্টারনেটে সংরক্ষিত থাকে। ফোন বদলালেও হারাবে না।", "login": "লগইন", "signup": "নতুন অ্যাকাউন্ট খুলুন (বিনামূল্যে)", "view": "শুধু দেখা", "lock": "🔒 লগইন", "actT": "যোগ করা ও রিপোর্ট করা লগইন করার পর করা যাবে", "actB": "শুধু লগইন করা ব্যবহারকারীরাই পোস্ট করতে পারেন, যাতে পরে নিজের পোস্ট নিজে মুছতে পারেন। দেখার জন্য লগইন লাগে না।", "noLogin": "লগইন ছাড়া ব্যবহার করুন", "memoLocal": "লগইন না করলে নোট শুধু এই ডিভাইসে থাকবে।"}, "ms": {"b1": "Aplikasi ini boleh digunakan tanpa log masuk.", "b2": "Log masuk hanya diperlukan untuk menyimpan jadual dan perbelanjaan.", "loginSignup": "Log masuk / Daftar", "lockT": "{x} boleh digunakan selepas log masuk", "lockB": "Selepas log masuk, rekod anda disimpan di internet. Ia tidak hilang walaupun anda menukar telefon.", "login": "Log masuk", "signup": "Daftar akaun baharu (percuma)", "view": "Lihat sahaja", "lock": "🔒 Log masuk", "actT": "Menambah dan melapor boleh dilakukan selepas log masuk", "actB": "Hanya pengguna yang log masuk boleh menyiarkan, supaya anda boleh memadam siaran sendiri kemudian. Melihat tidak memerlukan log masuk.", "noLogin": "Guna tanpa log masuk", "memoLocal": "Tanpa log masuk, nota hanya disimpan pada peranti ini."}, "tr": {"b1": "Bu uygulamayı giriş yapmadan kullanabilirsiniz.", "b2": "Yalnızca program ve gider kaydetmek için giriş gerekir.", "loginSignup": "Giriş yap / Kayıt ol", "lockT": "{x}, giriş yaptıktan sonra kullanılabilir", "lockB": "Giriş yaptığınızda kayıtlarınız internette saklanır. Telefonunuzu değiştirseniz de kaybolmaz.", "login": "Giriş yap", "signup": "Yeni hesap oluştur (ücretsiz)", "view": "Yalnızca görüntüleme", "lock": "🔒 Giriş", "actT": "Ekleme ve bildirme, giriş yaptıktan sonra yapılabilir", "actB": "Paylaştıklarınızı daha sonra kendiniz silebilmeniz için yalnızca giriş yapan kullanıcılar paylaşım yapabilir. Görüntülemek için giriş gerekmez.", "noLogin": "Giriş yapmadan kullan", "memoLocal": "Giriş yapmadan yazılan notlar yalnızca bu cihazda saklanır."}, "fa": {"b1": "می‌توانید بدون ورود به حساب از برنامه استفاده کنید.", "b2": "فقط برای ذخیرهٔ برنامه و هزینه‌ها باید وارد شوید.", "loginSignup": "ورود / ثبت‌نام", "lockT": "«{x}» پس از ورود به حساب در دسترس است", "lockB": "وقتی وارد شوید، سوابق شما در اینترنت ذخیره می‌شود و با عوض کردن گوشی هم از بین نمی‌رود.", "login": "ورود", "signup": "ساخت حساب جدید (رایگان)", "view": "فقط مشاهده", "lock": "🔒 ورود", "actT": "افزودن و گزارش دادن پس از ورود به حساب ممکن است", "actB": "فقط کاربرانی که وارد شده‌اند می‌توانند مطلب بگذارند، تا بعداً بتوانید مطلب خودتان را پاک کنید. برای دیدن، ورود لازم نیست.", "noLogin": "استفاده بدون ورود", "memoLocal": "بدون ورود به حساب، یادداشت‌ها فقط روی همین دستگاه ذخیره می‌شوند."}, "uz": {"b1": "Bu ilovadan tizimga kirmasdan ham foydalanishingiz mumkin.", "b2": "Faqat reja va xarajatlarni saqlash uchun tizimga kirish kerak.", "loginSignup": "Kirish / Ro'yxatdan o'tish", "lockT": "{x} tizimga kirgandan keyin ishlaydi", "lockB": "Tizimga kirsangiz, yozuvlaringiz internetda saqlanadi. Telefonni almashtirsangiz ham yo'qolmaydi.", "login": "Kirish", "signup": "Yangi hisob ochish (bepul)", "view": "Faqat ko'rish", "lock": "🔒 Kirish", "actT": "Qo'shish va shikoyat qilish tizimga kirgandan keyin mumkin", "actB": "Keyinchalik o'z e'loningizni o'zingiz o'chira olishingiz uchun faqat tizimga kirganlar e'lon joylay oladi. Ko'rish uchun kirish shart emas.", "noLogin": "Kirmasdan foydalanish", "memoLocal": "Tizimga kirmasdan yozilgan eslatmalar faqat shu qurilmada saqlanadi."}};
+var GSTL = {"ja": {"b1": "ログインしなくても使えます。", "b2": "予定・経費を保存するときだけ、ログインが要ります。", "loginSignup": "ログイン・新規登録", "lockT": "{x}は、ログインすると使えます", "lockB": "ログインすると、あなたの記録は、インターネットに保存されます。スマホを替えても、なくなりません。", "login": "ログイン", "signup": "新しく登録（無料）", "view": "見るだけ", "lock": "🔒 ログイン", "actT": "追加や報告は、ログインすると使えます", "actB": "自分が書いたものを、あとで自分で消せるように、ログインした人だけが書きこめます。見るだけなら、ログインはいりません。", "noLogin": "ログインせずに使う", "memoLocal": "ログインしていないあいだ、メモは、この端末の中だけに残ります。"}, "en": {"b1": "You can use this app without logging in.", "b2": "You only need to log in to save schedules and expenses.", "loginSignup": "Log in / Sign up", "lockT": "Log in to use {x}", "lockB": "When you log in, your records are saved on the internet. They are not lost even if you change your phone.", "login": "Log in", "signup": "Create an account (free)", "view": "View only", "lock": "🔒 Log in", "actT": "Adding and reporting are available after you log in", "actB": "Only logged-in users can post, so that you can delete your own posts later. You can view everything without logging in.", "noLogin": "Use without logging in", "memoLocal": "Without logging in, your notes are kept only on this device."}, "ar": {"b1": "يمكنك استخدام التطبيق دون تسجيل الدخول.", "b2": "تحتاج إلى تسجيل الدخول فقط لحفظ المواعيد والمصروفات.", "loginSignup": "تسجيل الدخول / إنشاء حساب", "lockT": "«{x}» متاح بعد تسجيل الدخول", "lockB": "عند تسجيل الدخول تُحفظ سجلاتك على الإنترنت، ولا تضيع حتى إذا غيّرت هاتفك.", "login": "تسجيل الدخول", "signup": "إنشاء حساب (مجانًا)", "view": "للعرض فقط", "lock": "🔒 تسجيل الدخول", "actT": "الإضافة والإبلاغ متاحان بعد تسجيل الدخول", "actB": "لا يمكن النشر إلا للمستخدمين المسجلين، حتى تتمكن من حذف ما نشرته لاحقًا. يمكنك مشاهدة كل شيء دون تسجيل الدخول.", "noLogin": "الاستخدام دون تسجيل الدخول", "memoLocal": "بدون تسجيل الدخول، تُحفظ الملاحظات على هذا الجهاز فقط."}, "ur": {"b1": "آپ لاگ ان کیے بغیر بھی ایپ استعمال کر سکتے ہیں۔", "b2": "صرف شیڈول اور اخراجات محفوظ کرنے کے لیے لاگ ان ضروری ہے۔", "loginSignup": "لاگ ان / نیا اکاؤنٹ", "lockT": "«{x}» لاگ ان کرنے کے بعد استعمال ہو سکتا ہے", "lockB": "لاگ ان کرنے پر آپ کا ریکارڈ انٹرنیٹ پر محفوظ ہوتا ہے۔ فون بدلنے پر بھی ضائع نہیں ہوتا۔", "login": "لاگ ان", "signup": "نیا اکاؤنٹ بنائیں (مفت)", "view": "صرف دیکھنے کے لیے", "lock": "🔒 لاگ ان", "actT": "شامل کرنا اور رپورٹ کرنا لاگ ان کے بعد ممکن ہے", "actB": "صرف لاگ ان صارفین پوسٹ کر سکتے ہیں، تاکہ آپ بعد میں اپنی پوسٹ خود حذف کر سکیں۔ دیکھنے کے لیے لاگ ان کی ضرورت نہیں۔", "noLogin": "لاگ ان کیے بغیر استعمال کریں", "memoLocal": "لاگ ان کیے بغیر، نوٹس صرف اس ڈیوائس پر محفوظ رہتے ہیں۔"}, "id": {"b1": "Aplikasi ini bisa dipakai tanpa login.", "b2": "Login hanya diperlukan untuk menyimpan jadwal dan pengeluaran.", "loginSignup": "Login / Daftar", "lockT": "{x} bisa dipakai setelah login", "lockB": "Setelah login, catatan Anda disimpan di internet. Tidak hilang walaupun Anda ganti ponsel.", "login": "Login", "signup": "Daftar akun baru (gratis)", "view": "Hanya lihat", "lock": "🔒 Login", "actT": "Menambah dan melapor bisa dilakukan setelah login", "actB": "Hanya pengguna yang login yang bisa memposting, agar Anda bisa menghapus postingan sendiri nanti. Melihat semua isi tidak perlu login.", "noLogin": "Pakai tanpa login", "memoLocal": "Tanpa login, catatan hanya disimpan di perangkat ini."}, "bn": {"b1": "লগইন না করেও এই অ্যাপ ব্যবহার করতে পারবেন।", "b2": "শুধু সময়সূচি ও খরচ সংরক্ষণ করতে লগইন লাগবে।", "loginSignup": "লগইন / নিবন্ধন", "lockT": "লগইন করলে {x} ব্যবহার করা যাবে", "lockB": "লগইন করলে আপনার রেকর্ড ইন্টারনেটে সংরক্ষিত থাকে। ফোন বদলালেও হারাবে না।", "login": "লগইন", "signup": "নতুন অ্যাকাউন্ট খুলুন (বিনামূল্যে)", "view": "শুধু দেখা", "lock": "🔒 লগইন", "actT": "যোগ করা ও রিপোর্ট করা লগইন করার পর করা যাবে", "actB": "শুধু লগইন করা ব্যবহারকারীরাই পোস্ট করতে পারেন, যাতে পরে নিজের পোস্ট নিজে মুছতে পারেন। দেখার জন্য লগইন লাগে না।", "noLogin": "লগইন ছাড়া ব্যবহার করুন", "memoLocal": "লগইন না করলে নোট শুধু এই ডিভাইসে থাকবে।"}, "ms": {"b1": "Aplikasi ini boleh digunakan tanpa log masuk.", "b2": "Log masuk hanya diperlukan untuk menyimpan jadual dan perbelanjaan.", "loginSignup": "Log masuk / Daftar", "lockT": "{x} boleh digunakan selepas log masuk", "lockB": "Selepas log masuk, rekod anda disimpan di internet. Ia tidak hilang walaupun anda menukar telefon.", "login": "Log masuk", "signup": "Daftar akaun baharu (percuma)", "view": "Lihat sahaja", "lock": "🔒 Log masuk", "actT": "Menambah dan melapor boleh dilakukan selepas log masuk", "actB": "Hanya pengguna yang log masuk boleh menyiarkan, supaya anda boleh memadam siaran sendiri kemudian. Melihat tidak memerlukan log masuk.", "noLogin": "Guna tanpa log masuk", "memoLocal": "Tanpa log masuk, nota hanya disimpan pada peranti ini."}, "tr": {"b1": "Bu uygulamayı giriş yapmadan kullanabilirsiniz.", "b2": "Yalnızca program ve gider kaydetmek için giriş gerekir.", "loginSignup": "Giriş yap / Kayıt ol", "lockT": "{x}, giriş yaptıktan sonra kullanılabilir", "lockB": "Giriş yaptığınızda kayıtlarınız internette saklanır. Telefonunuzu değiştirseniz de kaybolmaz.", "login": "Giriş yap", "signup": "Yeni hesap oluştur (ücretsiz)", "view": "Yalnızca görüntüleme", "lock": "🔒 Giriş", "actT": "Ekleme ve bildirme, giriş yaptıktan sonra yapılabilir", "actB": "Paylaştıklarınızı daha sonra kendiniz silebilmeniz için yalnızca giriş yapan kullanıcılar paylaşım yapabilir. Görüntülemek için giriş gerekmez.", "noLogin": "Giriş yapmadan kullan", "memoLocal": "Giriş yapmadan yazılan notlar yalnızca bu cihazda saklanır."}, "fa": {"b1": "می‌توانید بدون ورود به حساب از برنامه استفاده کنید.", "b2": "فقط برای ذخیرهٔ برنامه و هزینه‌ها باید وارد شوید.", "loginSignup": "ورود / ثبت‌نام", "lockT": "«{x}» پس از ورود به حساب در دسترس است", "lockB": "وقتی وارد شوید، سوابق شما در اینترنت ذخیره می‌شود و با عوض کردن گوشی هم از بین نمی‌رود.", "login": "ورود", "signup": "ساخت حساب جدید (رایگان)", "view": "فقط مشاهده", "lock": "🔒 ورود", "actT": "افزودن و گزارش دادن پس از ورود به حساب ممکن است", "actB": "فقط کاربرانی که وارد شده‌اند می‌توانند مطلب بگذارند، تا بعداً بتوانید مطلب خودتان را پاک کنید. برای دیدن، ورود لازم نیست.", "noLogin": "استفاده بدون ورود", "memoLocal": "بدون ورود به حساب، یادداشت‌ها فقط روی همین دستگاه ذخیره می‌شوند."}, "uz": {"b1": "Bu ilovadan tizimga kirmasdan ham foydalanishingiz mumkin.", "b2": "Faqat reja va xarajatlarni saqlash uchun tizimga kirish kerak.", "loginSignup": "Kirish / Ro'yxatdan o'tish", "lockT": "{x} tizimga kirgandan keyin ishlaydi", "lockB": "Tizimga kirsangiz, yozuvlaringiz internetda saqlanadi. Telefonni almashtirsangiz ham yo'qolmaydi.", "login": "Kirish", "signup": "Yangi hisob ochish (bepul)", "view": "Faqat ko'rish", "lock": "🔒 Kirish", "actT": "Qo'shish va shikoyat qilish tizimga kirgandan keyin mumkin", "actB": "Keyinchalik o'z e'loningizni o'zingiz o'chira olishingiz uchun faqat tizimga kirganlar e'lon joylay oladi. Ko'rish uchun kirish shart emas.", "noLogin": "Kirmasdan foydalanish", "memoLocal": "Tizimga kirmasdan yozilgan eslatmalar faqat shu qurilmada saqlanadi."}};
 function gsl(k){ var d = GSTL[lang] || GSTL.en; return d[k] != null ? d[k] : GSTL.en[k]; }
 var GUEST_LOCKED = { schedule:"tabSchedule", expense:"tabExpense", purchase:"tabPurchase", estimate:"tabEstimate", parts:"tabParts", stock:"tabStock", cardue:"tabDue" };
 function guestLocked(k){ return isGuest && !!GUEST_LOCKED[k]; }
@@ -2267,79 +2358,6 @@ function googleLogin(){
     showLogin(googleErrText(e));
   });
 }
-async function doLogin(){
-  const id = (document.getElementById("login_id").value||"").trim();
-  const pw = document.getElementById("login_pass").value||"";
-  document.getElementById("app").innerHTML = '<div style="padding:60px 20px;text-align:center;color:#94a3b8;">'+t("loading")+'</div>';
-  await fetchAccounts();
-  const acc = accounts[id];
-  if(!acc || acc.pass !== pw){ showLogin(t("loginErr")); return; }
-  currentUser = id; isAdmin = !!acc.admin;
-  try{ localStorage.setItem("car-session", JSON.stringify({id:id, admin:isAdmin})); }catch(_){}
-  if(isAdmin){ showAdmin(); return; }
-  await loadUserData();
-  loadPrayerLoc();
-  render();
-}
-
-function showAdmin(){
-  const users = Object.keys(accounts).filter(k=>!accounts[k].admin);
-  const list = users.length ? users.map(uid=>{
-    const a = accounts[uid];
-    return '<div class="usercard"><div style="flex:1;min-width:0;">'
-      + '<div style="font-weight:600;">'+esc(a.name||uid)+'</div>'
-      + '<div style="font-size:13px;color:#64748b;">ID: '+esc(uid)+' / '+t("loginPass")+': '+esc(a.pass)+'</div>'
-      + '</div><button class="del" onclick="delUser(\''+esc(uid)+'\')">🗑</button></div>';
-  }).join("") : '<div class="empty">'+t("noCustomers")+'</div>';
-  document.getElementById("app").innerHTML =
-    '<div class="adminwrap">'
-    + '<div class="head"><div class="logo">'+APP_ICON_HTML+'</div><h1>'+t("adminPage")+'</h1>'
-    + '<div style="margin-left:auto;display:flex;gap:6px;align-items:center;">'
-    + '<button class="logoutbtn" onclick="logout()">'+t("logout")+'</button>'
-    + '<span class="langsw">'+langSwHtml()+'</span>'
-    + '</div></div>'
-    + '<div class="card" style="padding:16px;margin-bottom:16px;">'
-    + '<div style="font-weight:700;margin-bottom:12px;">'+t("addUser")+'</div>'
-    + '<label>'+t("userName")+'</label><input type="text" id="nu_name" placeholder="'+esc(t("phCustName"))+'">'
-    + '<label>ID</label><input type="text" id="nu_id" placeholder="'+esc(t("phCustId"))+'">'
-    + '<label>'+t("userPass")+'</label><input type="text" id="nu_pass" placeholder="'+esc(t("phCustPass"))+'">'
-    + '<button class="submit dark" onclick="addUser()">'+t("addBtn")+'</button>'
-    + '</div>'
-    + '<div class="listhead">'+t("customers")+'（'+users.length+'）</div>'
-    + list
-    + '<div class="card" style="padding:16px;margin-top:20px;">'
-    + '<div style="font-weight:700;margin-bottom:12px;">'+t("changeAdminPass")+'</div>'
-    + '<input type="text" id="ap_new" placeholder="'+esc(t("newPass"))+'">'
-    + '<button class="submit dark" onclick="changeAdminPass()">'+t("changeBtn")+'</button>'
-    + '</div>'
-    + '</div>';
-}
-async function addUser(){
-  const name=(document.getElementById("nu_name").value||"").trim();
-  const id=(document.getElementById("nu_id").value||"").trim();
-  const pass=(document.getElementById("nu_pass").value||"").trim();
-  if(!id||!pass){ alert(t("alUserReq")); return; }
-  if(accounts[id]){ alert(t("alUserDup")); return; }
-  accounts[id] = { pass:pass, name:name||id };
-  await saveAccounts();
-  showAdmin();
-}
-async function delUser(uid){
-  if(!confirm(t("confDel"))) return;
-  delete accounts[uid];
-  await saveAccounts();
-  try { await fetch(await dbAuth(dataPath(uid)), { method:"DELETE" }); } catch(e){}
-  showAdmin();
-}
-async function changeAdminPass(){
-  const np=(document.getElementById("ap_new").value||"").trim();
-  if(!np) return;
-  accounts["admin"].pass = np;
-  await saveAccounts();
-  alert(t("doneChange"));
-  showAdmin();
-}
-
 // ====== 画面状態 ======
 const now = new Date();
 let ui = { tab:"prayer", y:now.getFullYear(), m:now.getMonth()+1 };
@@ -2427,7 +2445,7 @@ function wxWeek(){
   const cr = wxCityRow();
   // 2日より古い天気は、出さない
   if(!cr || !Array.isArray(cr.row.d) || !(typeof wx.at==="number" && Date.now()/1000 - wx.at < 2*24*3600)) return out;
-  const tz = cr.c.tz, by = {};
+  const tz = tzOf(cr.c, now), by = {};
   cr.row.d.forEach(function(e){
     if(!Array.isArray(e) || typeof e[0]!=="number" || typeof e[1]!=="number" || !isFinite(e[1])) return;
     const loc = new Date((e[0] + tz*3600)*1000);
@@ -2610,7 +2628,7 @@ function render(){
   html += bottomBarHtml();   // 枠の中に入れる（下に余白ができて、固定の「追加」ボタンに隠れない）
   html += '</div>';
 
-  html += '<div class="fab"><div class="fabinner">';
+  var pageEnd = html; html = "";   // 下に固定のボタン。ボタンがないページでは、帯も出さない（文字に、かぶるため）
   if(ui.tab==="schedule"){
     html += '<button class="addbtn dark" onclick="openSForm()">'+t("addSchedule")+'</button>';
   } else if(ui.tab==="parts"){
@@ -2628,7 +2646,7 @@ function render(){
   } else {
     html += '<button class="addbtn '+(isEst?"indigo":"dark")+'" onclick="openForm()">'+(isEst?t("addEstimate"):t("addExpense"))+'</button>';
   }
-  html += '</div></div>';
+  html = pageEnd + (html ? '<div class="fab"><div class="fabinner">'+html+'</div></div>' : '');
 
   document.getElementById("app").innerHTML = html;
   barFit();
@@ -2643,7 +2661,7 @@ function render(){
 // 「日本留学」（japan。前の名前は「留学・学校」）の中は、2つのページ: 学校の案内（study）と、留学紹介（apply。前の名前は「留学生の応募」。前は、メニューの8つ目だった）。
 // ====== 自動車の3つのページ（在庫と利益 stock・車検と保険の期限 cardue・車のことば carwords。2026-12-20） ======
 // 中身は、別のファイル（/car/app.js と、言葉ごとの /car/l-xx.js）。そのページを開いたときに、読み込む。直したら、CARX_VER を1つ上げる
-var CARX_TABS = { stock:1, cardue:1, carwords:1 }, CARX_VER = 2, carxSt = 0;   // carxSt: 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
+var CARX_TABS = { stock:1, cardue:1, carwords:1 }, CARX_VER = 3, carxSt = 0;   // carxSt: 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
 var CARXL = {
   ja:{"tabStock":"在庫と利益","tabDue":"車検・保険の期限","tabWords":"車のことば","dueK_shaken":"車検","dueK_jibai":"自賠責保険","dueK_nini":"任意保険","dueTopLeft":"{k}まで あと{n}日：{x}","dueTopToday":"{k}の期限は 今日です：{x}","dueTopOver":"{k}の期限が {n}日 すぎています：{x}","dueTopMore":"（ほか{n}件）","dueTopSee":"見る","carxErr":"読み込めませんでした。電波のよい所で、もう一度ためしてください。","carxRetry":"もう一度"},
   en:{"tabStock":"Stock & profit","tabDue":"Inspection & insurance dates","tabWords":"Car words","dueK_shaken":"Vehicle inspection (shaken)","dueK_jibai":"Compulsory insurance (jibaiseki)","dueK_nini":"Voluntary insurance","dueTopLeft":"{k}: {n} days left — {x}","dueTopToday":"{k} expires today — {x}","dueTopOver":"{k} expired {n} days ago — {x}","dueTopMore":"(+{n} more)","dueTopSee":"View","carxErr":"Could not load this page. Please check your connection and try again.","carxRetry":"Try again"},
@@ -2667,7 +2685,7 @@ function carxHtml(){
 // ====== コミュニケーション（掲示板 board・お問い合わせ contact。2026-12-24） ======
 // 中身は、別のファイル（/talk/app.js）。そのページを開いたときに、読み込む。直したら、TALK_VER を1つ上げる
 // しまう場所（Firebase）: /car-kanri/board（みんなが読める）・/car-kanri/inbox/<利用者の番号>（本人と運営だけ）・/car-kanri/talkLast（続けて書けないようにする、時刻の印）
-var TALK_TABS = { board:1, contact:1 }, TALK_VER = 1, talkSt = 0;   // talkSt: 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
+var TALK_TABS = { board:1, contact:1 }, TALK_VER = 2, talkSt = 0;   // talkSt: 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
 // メニューに出す名前（10の言葉）。ページの中の言葉は、/talk/app.js
 var TALKL = {
   ja:{ tab:"コミュニケーション", board:"掲示板", contact:"お問い合わせ" },
@@ -2927,6 +2945,7 @@ function setMenuOpen(open){
   if(btn) btn.setAttribute("aria-expanded", ui.menuOpen ? "true" : "false");
   var ti = document.getElementById("topislbox");   // TOP のイスラム生活: メニューを開いている間は、出さない
   if(ti){ ti.classList.toggle("off", ui.menuOpen); if(!ui.menuOpen) barFit(); }
+  navSync();   // 「戻る」で、メニューを閉じられるように
   if(ui.menuOpen) memoFit();   // メモ帳は、サポートメニューの中（閉じている間は、高さが測れない）
 }
 function toggleMenu(){ setMenuOpen(!ui.menuOpen); }
@@ -3208,14 +3227,14 @@ var CUR_L2 = {
     curFPlace:"場所（市・区まで）", curFWork:"仕事の内容", curFRent:"家賃（例: 月6万円から）", curFNote:"ひとこと",
     curFPerks:"配慮（あてはまるものに、チェック）", curFTel:"電話番号（数字だけでも、ハイフンつきでも）", curFUrl:"ホームページ（https:// で始まるアドレス）",
     curFHint:"電話かホームページの、どちらか一つは必ず入れてください。", curFMsg:"運営へのひとこと（出しません。確かめるときに、使います）",
-    curFAgree:"書いた内容は、本当です。出す前に、運営が確かめます。", curFSend:"送る",
+    curFAgree:"書いた内容は、本当です。運営が確かめたあと、この投稿（電話番号・ホームページも）が、みんなに見えることに、同意します。", curFSend:"送る",
     curAlFields:"書いていないところがあります。（＊の欄は、必ず入れてください。文字の数も、見てください）",
     curAlUrl:"ホームページは、https:// で始まるアドレスで入れてください。", curAlTel:"電話番号は、数字で、8けたから15けたで入れてください。",
     curAlContact:"電話かホームページを、入れてください。", curAlAgree:"「書いた内容は、本当です」に、チェックを入れてください。",
     curAlLogin:"ログインしてから、もう一度送ってください。", curSent:"送りました。運営が確かめてから、出ます。",
     curSendFail:"うまく送れませんでした。少し待ってから、もう一度ためしてください。",
     curFull:"確かめ待ちの投稿が、いっぱいです。確かめが終わってから、送ってください。", curWait:"少し待ってから、もう一度送ってください。",
-    curMineTitle:"あなたの投稿（運営が確かめ中）", curMineNote:"まだ出ていません。運営が確かめたら、出ます。", curWithdraw:"取り消す",
+    curMineTitle:"あなたの投稿", curMineLive:"いま、出ています。電話番号とホームページも、みんなに見えます。", curReportAsk:"この投稿を、よくない内容として通報しますか？", curMineNote:"まだ出ていません。運営が確かめたら、出ます。", curWithdraw:"取り消す",
     curWithdrawAsk:"この投稿を取り消しますか？", curAdmTitle:"確かめ待ち（管理者だけに見えます）", curAdmNone:"確かめ待ちは、ありません。",
     curApprove:"出す", curReject:"消す", curAdmMsg:"運営へのひとこと（出ません）", curRemoveApproved:"取り下げる",
     curRemoveAsk:"この求人（物件）を、出すのをやめますか？", curLoadFail:"読めませんでした。少し待ってから、開き直してください。", curMoreList:"もっと見る" },
@@ -3224,13 +3243,13 @@ var CUR_L2 = {
     curFPlace:"Place (city / ward)", curFWork:"Work details", curFRent:"Rent (e.g. from ¥60,000 a month)", curFNote:"Note",
     curFPerks:"Considerations (tick what applies)", curFTel:"Phone (digits; hyphens are fine)", curFUrl:"Website (starts with https://)",
     curFHint:"Please enter either a phone number or a website.", curFMsg:"Note to the operator (not shown; used when checking)",
-    curFAgree:"What I wrote is true. The operator will check it before it is shown.", curFSend:"Send",
+    curFAgree:"What I wrote is true. I agree that, after the operator checks it, this post (including the phone number and website) is shown to everyone.", curFSend:"Send",
     curAlFields:"Some fields are missing or too long. (* fields are required.)", curAlUrl:"The website must start with https://.",
     curAlTel:"The phone number must be 8 to 15 digits.", curAlContact:"Please enter a phone number or a website.",
     curAlAgree:"Please tick \"What I wrote is true.\"", curAlLogin:"Please log in and send again.",
     curSent:"Sent. It will appear after the operator checks it.", curSendFail:"Could not send. Please try again a little later.",
     curFull:"There are too many posts waiting to be checked. Please send after they are checked.", curWait:"Please wait a little and try again.",
-    curMineTitle:"Your posts (being checked by the operator)", curMineNote:"Not shown yet. It will appear once the operator checks it.", curWithdraw:"Withdraw",
+    curMineTitle:"Your posts", curMineLive:"Shown now. Your phone number and website can be seen by everyone.", curReportAsk:"Report this post as bad content?", curMineNote:"Not shown yet. It will appear once the operator checks it.", curWithdraw:"Withdraw",
     curWithdrawAsk:"Withdraw this post?", curAdmTitle:"Waiting to be checked (only admins can see)", curAdmNone:"Nothing is waiting.",
     curApprove:"Publish", curReject:"Delete", curAdmMsg:"Note to operator (not shown)", curRemoveApproved:"Take down",
     curRemoveAsk:"Take this job (property) down?", curLoadFail:"Could not load. Please reopen in a moment.", curMoreList:"More" },
@@ -3239,13 +3258,13 @@ var CUR_L2 = {
     curFPlace:"المكان (المدينة / الحي)", curFWork:"تفاصيل العمل", curFRent:"الإيجار (مثلاً: من ¥60,000 شهرياً)", curFNote:"ملاحظة",
     curFPerks:"مراعاة (ضع علامة على ما ينطبق)", curFTel:"رقم الهاتف (أرقام فقط، والشرطة مقبولة)", curFUrl:"الموقع الإلكتروني (يبدأ بـ https://)",
     curFHint:"يرجى إدخال رقم هاتف أو موقع إلكتروني على الأقل.", curFMsg:"ملاحظة للمشرف (لا تُعرض؛ تُستخدم عند المراجعة)",
-    curFAgree:"ما كتبته صحيح. سيتحقق المشرف منه قبل نشره.", curFSend:"إرسال",
+    curFAgree:"ما كتبته صحيح. وأوافق على أن يظهر هذا المنشور للجميع (بما فيه رقم الهاتف والموقع) بعد أن تتحقق منه الإدارة.", curFSend:"إرسال",
     curAlFields:"بعض الحقول ناقصة أو طويلة جداً. (الحقول التي عليها * مطلوبة.)", curAlUrl:"يجب أن يبدأ الموقع الإلكتروني بـ https://.",
     curAlTel:"يجب أن يتكون رقم الهاتف من 8 إلى 15 رقماً.", curAlContact:"يرجى إدخال رقم هاتف أو موقع إلكتروني.",
     curAlAgree:"يرجى وضع علامة على \"ما كتبته صحيح.\"", curAlLogin:"يرجى تسجيل الدخول ثم الإرسال مرة أخرى.",
     curSent:"تم الإرسال. سيظهر بعد أن يتحقق منه المشرف.", curSendFail:"تعذّر الإرسال. يرجى المحاولة مرة أخرى بعد قليل.",
     curFull:"هناك عدد كبير من الطلبات بانتظار المراجعة. يرجى الإرسال بعد مراجعتها.", curWait:"يرجى الانتظار قليلاً ثم المحاولة مرة أخرى.",
-    curMineTitle:"طلباتك (قيد مراجعة المشرف)", curMineNote:"لم تظهر بعد. ستظهر بعد أن يتحقق منها المشرف.", curWithdraw:"سحب",
+    curMineTitle:"منشوراتك", curMineLive:"معروض الآن. يمكن للجميع رؤية رقم الهاتف والموقع الإلكتروني.", curReportAsk:"هل تريد الإبلاغ عن هذا المنشور كمحتوى سيئ؟", curMineNote:"لم تظهر بعد. ستظهر بعد أن يتحقق منها المشرف.", curWithdraw:"سحب",
     curWithdrawAsk:"هل تريد سحب هذا الطلب؟", curAdmTitle:"بانتظار المراجعة (يراها المشرفون فقط)", curAdmNone:"لا يوجد شيء بانتظار المراجعة.",
     curApprove:"نشر", curReject:"حذف", curAdmMsg:"ملاحظة للمشرف (لا تظهر)", curRemoveApproved:"إزالته من النشر",
     curRemoveAsk:"هل تريد إزالة هذه الوظيفة (العقار) من النشر؟", curLoadFail:"تعذّر التحميل. يرجى إعادة فتح الصفحة بعد قليل.", curMoreList:"المزيد" },
@@ -3254,13 +3273,13 @@ var CUR_L2 = {
     curFPlace:"جگہ (شہر / علاقہ)", curFWork:"کام کی تفصیل", curFRent:"کرایہ (مثلاً: ماہانہ ¥60,000 سے)", curFNote:"نوٹ",
     curFPerks:"رعایات (جو لاگو ہوں ان پر نشان لگائیں)", curFTel:"فون نمبر (صرف ہندسے، ہائفن ٹھیک ہے)", curFUrl:"ویب سائٹ (https:// سے شروع ہو)",
     curFHint:"براہ کرم فون نمبر یا ویب سائٹ میں سے کوئی ایک ضرور درج کریں۔", curFMsg:"منتظم کے لیے نوٹ (ظاہر نہیں ہوگا؛ جانچ کے وقت استعمال ہوگا)",
-    curFAgree:"میں نے جو لکھا ہے وہ درست ہے۔ دکھانے سے پہلے منتظم اس کی تصدیق کرے گا۔", curFSend:"بھیجیں",
+    curFAgree:"میں نے جو لکھا ہے وہ درست ہے۔ میں متفق ہوں کہ منتظم کی تصدیق کے بعد یہ پوسٹ (فون نمبر اور ویب سائٹ سمیت) سب کو دکھائی جائے۔", curFSend:"بھیجیں",
     curAlFields:"کچھ خانے خالی ہیں یا بہت لمبے ہیں۔ (* والے خانے ضروری ہیں۔)", curAlUrl:"ویب سائٹ https:// سے شروع ہونی چاہیے۔",
     curAlTel:"فون نمبر 8 سے 15 ہندسوں کا ہونا چاہیے۔", curAlContact:"براہ کرم فون نمبر یا ویب سائٹ درج کریں۔",
     curAlAgree:"براہ کرم \"میں نے جو لکھا ہے وہ درست ہے\" پر نشان لگائیں۔", curAlLogin:"براہ کرم لاگ اِن کریں اور دوبارہ بھیجیں۔",
     curSent:"بھیج دیا گیا۔ منتظم کی تصدیق کے بعد یہ دکھایا جائے گا۔", curSendFail:"بھیجا نہیں جا سکا۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔",
     curFull:"تصدیق کے انتظار میں بہت سی پوسٹیں ہیں۔ ان کی تصدیق کے بعد بھیجیں۔", curWait:"تھوڑا انتظار کریں اور دوبارہ کوشش کریں۔",
-    curMineTitle:"آپ کی پوسٹس (منتظم کی جانچ جاری ہے)", curMineNote:"ابھی ظاہر نہیں ہوئی۔ منتظم کی تصدیق کے بعد ظاہر ہوگی۔", curWithdraw:"واپس لیں",
+    curMineTitle:"آپ کی پوسٹس", curMineLive:"ابھی دکھائی جا رہی ہے۔ فون نمبر اور ویب سائٹ سب کو نظر آتے ہیں۔", curReportAsk:"کیا اس پوسٹ کو برے مواد کے طور پر رپورٹ کرنا ہے؟", curMineNote:"ابھی ظاہر نہیں ہوئی۔ منتظم کی تصدیق کے بعد ظاہر ہوگی۔", curWithdraw:"واپس لیں",
     curWithdrawAsk:"کیا یہ پوسٹ واپس لینی ہے؟", curAdmTitle:"تصدیق کے انتظار میں (صرف منتظمین دیکھ سکتے ہیں)", curAdmNone:"کوئی چیز تصدیق کے انتظار میں نہیں ہے۔",
     curApprove:"شائع کریں", curReject:"حذف کریں", curAdmMsg:"منتظم کے لیے نوٹ (ظاہر نہیں ہوتا)", curRemoveApproved:"شائع ہونا بند کریں",
     curRemoveAsk:"کیا یہ ملازمت (جائیداد) شائع ہونا بند کریں؟", curLoadFail:"لوڈ نہیں ہو سکا۔ تھوڑی دیر بعد دوبارہ کھولیں۔", curMoreList:"مزید دیکھیں" }
@@ -3330,7 +3349,7 @@ const CUR_MIN = { title:2, place:2, work:2, rent:2 };                           
 const CUR_TEL_RE = /^\+?\d{8,15}$/;                                                                // api/curated.js の TEL_RE と、同じにする
 const CUR_URL_RE = /^https:\/\/[^\s<>"'`\\]+\.[^\s<>"'`\\]+$/;                                   // api/curated.js の URL_RE と、同じにする
 var CUR_REMOTE = { jobs:null, rent:null, err:false };     // 出しているもの（null＝まだ読んでいない）
-var CUR_MINE = { items:null, err:false };                 // 自分の投稿（まだ確かめていないもの）
+var CUR_MINE = { items:null, err:false };                 // 自分の投稿（確かめ待ちと、出ているもの）
 var CUR_PEND = { st:"", items:[], more:false, skip:0 };   // 管理者だけ: 確かめ待ち
 var CUR_DRAFT = { jobs:null, rent:null }, CUR_BUSY = false;
 
@@ -3395,10 +3414,11 @@ function curListHtml(kind){
   list.forEach(function(it){
     h += curCardHtml(kind, it);
     if(admin && it.sid) h += '<div class="currow"><button type="button" class="advbtn curdel" onclick="curRemoveApproved(\''+esc(it.sid)+'\')">'+esc(t("curRemoveApproved"))+'</button></div>';
+    else if(it.sid) h += '<div class="currow"><button type="button" class="advbtn currep" onclick="curReport(\''+kind+'\',\''+esc(it.sid)+'\')">🚩 '+esc((MSQL[lang]||MSQL.en).report)+'</button></div>';
   });
   return h;
 }
-// 自分の投稿（まだ出ていないもの）
+// 自分の投稿（確かめ待ちと、出ているもの。どちらも「取り消す」で消せる）
 function curMineHtml(kind){
   if(!curLoggedIn()) return "";
   if(CUR_MINE.items===null){ return CUR_MINE.err ? '<div class="govnote">'+esc(t("curLoadFail"))+'</div>' : ""; }
@@ -3409,7 +3429,7 @@ function curMineHtml(kind){
     h += '<div class="card advcard curmine"><div class="advname">'+esc(String(x.title||""))+'</div>'
       + curLine(t("curPlace"), x.place)
       + (kind==="jobs" ? curLine(t("curWork"), x.work) : curLine(t("curRent"), x.rent))
-      + '<div class="advsub">'+esc(t("curMineNote"))+'</div>'
+      + '<div class="advsub">'+esc(t(x.live ? "curMineLive" : "curMineNote"))+'</div>'
       + '<div class="currow"><button type="button" class="advbtn curdel" onclick="curWithdraw(\''+esc(x.sid)+'\')">'+esc(t("curWithdraw"))+'</button></div></div>';
   });
   return h;
@@ -3496,7 +3516,23 @@ async function curSubmit(kind){
 async function curWithdraw(sid){
   if(!confirm(t("curWithdrawAsk"))) return;
   const x = await curApi("DELETE", "?sid=" + encodeURIComponent(sid), null, true);
-  if(x.status===200 || x.status===404) await curLoadMine(); else alert(t("curSendFail"));
+  if(x.status===200 || x.status===404){ await curLoadMine(); await curLoadPublic(); } else alert(t("curSendFail"));
+}
+// 出ている求人・賃貸の通報（運営の「コミュニケーション」のページに出る）
+async function curReport(kind, sid){
+  if(needLogin()) return;   // ゲストは、ログインの案内
+  const it = (CUR_REMOTE[kind] || []).filter(function(x){ return x && x.sid===sid; })[0];
+  if(!it || !confirm(t("curReportAsk"))) return;
+  const M = MSQL[lang] || MSQL.en;
+  alert(await sendReport({ kind:kind, itemKey:sid, itemName:repStr(it.title), itemPlace:repStr(it.place), owner:"" }) ? M.doneReport : M.reportFailed);
+}
+// 通報を送る。送れたら true
+async function sendReport(o){
+  try {
+    const r = await fetch(await dbAuth(FIREBASE_URL + "/car-kanri/reports.json"), { method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify(Object.assign(o, { reporter:currentUser||"", ts:Date.now() })) });
+    return r.ok;
+  } catch(e){ return false; }
 }
 // 管理者: 出す（approve）・消す（reject）
 async function curDecide(what, uid, sid){
@@ -4732,28 +4768,28 @@ function halalHtml(){
 }
 
 // ====== 投稿のきまり（みんなに見える内容を書く前に、読んで同意する） ======
-// - マーケット・モスク・ハラールの店に、はじめて書く前に出す。同意は、この端末に覚える（アカウントごと）。
+// - マーケット・モスク・ハラールの店・専門家・掲示板に、はじめて書く前に出す。くわしい約束は、利用規約（/terms.html）。同意は、この端末に覚える（アカウントごと）。
 // - きまりの文を変えたら、RULES_VER を上げる（もう一度、同意してもらう）。
-const RULES_VER = "1";
+const RULES_VER = "2";   // 2: 2026-12-25 利用規約を作った（掲示板・専門家も、きまりの前書きに入れた）
 const RULL = {
   ja:{ title:"投稿のきまり", link:"📄 投稿のきまり",
-       lead:"マーケット・モスク・ハラールの店に書いた内容は、このアプリを使う人みんなに見えます。書く前に、次のきまりを読んでください。",
-       items:["うその内容・まちがった内容を、書かない。","人をきずつける内容（差別・いやがらせ・おどし）を、書かない。","性的な内容・暴力的な内容を、書かない。","法律で禁止されている物やサービス（盗んだ物・違法な薬など）を、のせない。","人の個人情報（名前・家の住所・電話番号・写真）を、勝手に書かない。","関係のない広告・くり返しの投稿（スパム）を、しない。"],
+       lead:"このアプリに書いた内容（マーケット・モスク・ハラールの店・専門家・掲示板など）は、使う人みんなに見えます。書く前に、次のきまりを読んでください。",
+       items:["うその内容・まちがった内容を、書かない。","人をきずつける内容（差別・いやがらせ・おどし）を、書かない。","性的な内容・暴力的な内容・子どもを危険にさらす内容を、書かない。","法律で禁止されている物やサービス（盗んだ物・違法な薬など）を、のせない。","人の個人情報（名前・家の住所・電話番号・写真）を、勝手に書かない。","関係のない広告・くり返しの投稿（スパム）を、しない。"],
        foot:"きまりに合わない内容は、運営が消します。くり返す人のアカウントは、止めることがあります。よくない内容を見つけたら、その行の「通報」を押してください。",
        agree:"同意して進む", cancel:"やめる", close:"閉じる" },
   en:{ title:"Posting rules", link:"📄 Posting rules",
-       lead:"What you post in Market, Mosques and Halal food is shown to everyone who uses this app. Please read these rules before you post.",
-       items:["Do not post false or wrong information.","Do not post content that hurts people (discrimination, harassment, threats).","Do not post sexual or violent content.","Do not list goods or services that are illegal (stolen goods, illegal drugs, etc.).","Do not post other people's personal information (name, home address, phone number, photo) without permission.","No unrelated advertising or repeated posts (spam)."],
+       lead:"What you post in this app (Market, Mosques, Halal food, Professionals, Message board and so on) is shown to everyone who uses it. Please read these rules before you post.",
+       items:["Do not post false or wrong information.","Do not post content that hurts people (discrimination, harassment, threats).","Do not post sexual or violent content, or anything that endangers children.","Do not list goods or services that are illegal (stolen goods, illegal drugs, etc.).","Do not post other people's personal information (name, home address, phone number, photo) without permission.","No unrelated advertising or repeated posts (spam)."],
        foot:"The operator removes content that breaks these rules, and may suspend accounts that keep breaking them. If you see bad content, press \"Report\" on that item.",
        agree:"I agree — continue", cancel:"Cancel", close:"Close" },
   ar:{ title:"قواعد النشر", link:"📄 قواعد النشر",
-       lead:"ما تنشره في السوق والمساجد والطعام الحلال يظهر لكل من يستخدم هذا التطبيق. يرجى قراءة هذه القواعد قبل النشر.",
-       items:["لا تنشر معلومات كاذبة أو خاطئة.","لا تنشر محتوى يؤذي الناس (تمييز، مضايقة، تهديد).","لا تنشر محتوى جنسياً أو عنيفاً.","لا تعرض سلعاً أو خدمات غير قانونية (مسروقات، مخدرات، إلخ).","لا تنشر معلومات شخصية لآخرين (الاسم، عنوان المنزل، رقم الهاتف، الصورة) دون إذن.","لا إعلانات غير متعلقة ولا منشورات مكررة (سبام)."],
+       lead:"ما تنشره في هذا التطبيق (السوق والمساجد والطعام الحلال والمختصون ولوحة الرسائل وغيرها) يظهر لكل من يستخدمه. يرجى قراءة هذه القواعد قبل النشر.",
+       items:["لا تنشر معلومات كاذبة أو خاطئة.","لا تنشر محتوى يؤذي الناس (تمييز، مضايقة، تهديد).","لا تنشر محتوى جنسياً أو عنيفاً أو يعرّض الأطفال للخطر.","لا تعرض سلعاً أو خدمات غير قانونية (مسروقات، مخدرات، إلخ).","لا تنشر معلومات شخصية لآخرين (الاسم، عنوان المنزل، رقم الهاتف، الصورة) دون إذن.","لا إعلانات غير متعلقة ولا منشورات مكررة (سبام)."],
        foot:"تحذف الإدارة المحتوى المخالف لهذه القواعد، وقد توقف حسابات من يكرر المخالفة. إذا رأيت محتوى سيئاً فاضغط «إبلاغ» على ذلك العنصر.",
        agree:"أوافق — متابعة", cancel:"إلغاء", close:"إغلاق" },
   ur:{ title:"پوسٹ کرنے کے اصول", link:"📄 پوسٹ کرنے کے اصول",
-       lead:"مارکیٹ، مساجد اور حلال کھانے میں آپ جو لکھتے ہیں وہ اس ایپ کے تمام صارفین کو نظر آتا ہے۔ لکھنے سے پہلے یہ اصول پڑھ لیں۔",
-       items:["جھوٹی یا غلط معلومات نہ لکھیں۔","ایسا مواد نہ لکھیں جو لوگوں کو تکلیف دے (امتیاز، ہراسانی، دھمکی)۔","جنسی یا پُرتشدد مواد نہ لکھیں۔","غیر قانونی اشیا یا خدمات (چوری کا مال، غیر قانونی منشیات وغیرہ) پیش نہ کریں۔","دوسروں کی ذاتی معلومات (نام، گھر کا پتہ، فون نمبر، تصویر) اجازت کے بغیر نہ لکھیں۔","غیر متعلقہ اشتہار یا بار بار پوسٹ (اسپام) نہ کریں۔"],
+       lead:"اس ایپ میں آپ جو لکھتے ہیں (مارکیٹ، مساجد، حلال کھانا، ماہرین، پیغام بورڈ وغیرہ) وہ تمام صارفین کو نظر آتا ہے۔ لکھنے سے پہلے یہ اصول پڑھ لیں۔",
+       items:["جھوٹی یا غلط معلومات نہ لکھیں۔","ایسا مواد نہ لکھیں جو لوگوں کو تکلیف دے (امتیاز، ہراسانی، دھمکی)۔","جنسی یا پُرتشدد مواد، یا بچوں کو خطرے میں ڈالنے والا مواد نہ لکھیں۔","غیر قانونی اشیا یا خدمات (چوری کا مال، غیر قانونی منشیات وغیرہ) پیش نہ کریں۔","دوسروں کی ذاتی معلومات (نام، گھر کا پتہ، فون نمبر، تصویر) اجازت کے بغیر نہ لکھیں۔","غیر متعلقہ اشتہار یا بار بار پوسٹ (اسپام) نہ کریں۔"],
        foot:"انتظامیہ ان اصولوں کے خلاف مواد ہٹا دیتی ہے اور بار بار خلاف ورزی کرنے والوں کے اکاؤنٹ بند کر سکتی ہے۔ اگر کوئی برا مواد نظر آئے تو اس پر «رپورٹ» دبائیں۔",
        agree:"میں متفق ہوں — آگے بڑھیں", cancel:"منسوخ", close:"بند کریں" }
 };
@@ -4772,7 +4808,7 @@ function openRules(ask){
     + '<div class="sheethead"><h2>'+esc(R.title)+'</h2><button class="xbtn" onclick="closeRules()">✕</button></div>'
     + '<div class="rulelead">'+esc(R.lead)+'</div>'
     + '<ol class="rulelist">'+R.items.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join("")+'</ol>'
-    + '<div class="govnote">'+esc(R.foot)+'</div>'
+    + '<div class="govnote">'+esc(R.foot)+'</div>' + termsLinkHtml()
     + (ask ? '<button class="submit dark" id="rules_ok" onclick="agreeRules()">'+esc(R.agree)+'</button><button class="addrow rulecancel" onclick="closeRules()">'+esc(R.cancel)+'</button>'
            : '<button class="submit dark" onclick="closeRules()">'+esc(R.close)+'</button>')
     + '</div></div>');
@@ -4784,37 +4820,41 @@ function agreeRules(){
   closeModal();
   if(typeof n==="function") n();
 }
+// 利用規約（/terms.html）へのリンク。きまり・アカウント・ログインの画面から
+function termsLinkHtml(){ return '<div class="rulelink"><a href="'+TERMS_URL+'#'+legalHash()+'" target="_blank" rel="noopener">📜 '+esc(mx("m17"))+'</a></div>'; }
 function rulesLinkHtml(){ const R = RULL[lang] || RULL.en; return '<div class="rulelink"><a href="#" onclick="openRules(false);return false;">'+esc(R.link)+'</a></div>'; }
 
 // ====== アカウント（きまり・プライバシーポリシー・アカウントの削除） ======
 // プライバシーポリシーのアドレス（https://…）。入るまでは、リンクを出さない。
 const PRIVACY_URL = "/privacy.html";   // このサイトの中のページ。空にすると、リンクを出さない
+const TERMS_URL = "/terms.html";
+function legalHash(){ return ({ja:1,ar:1,ur:1})[lang] ? lang : "en"; }   // 利用規約とプライバシーポリシーは、4つの言葉（ほかの言葉の人には、英語）
 function privacyUrl(){ return /^(https:\/\/|\/)[^\s<>"']+$/.test(PRIVACY_URL) ? PRIVACY_URL : ""; }
 const ACCL = {
   ja:{ btn:"アカウント", title:"アカウントと、きまり", signedIn:"ログイン中:", privacy:"🔒 プライバシーポリシー", del:"アカウントを削除",
-       delNote:"アカウントを削除すると、あなたの記録（経費・見積・仕入れ・部品・予定・メモ帳）、マーケットの出品、あなたが追加したモスクとハラールの店、専門家としての登録、ログイン用のアカウントが、すべて消えます。元に戻せません。",
-       conf1:"アカウントを削除しますか？\n\nあなたの記録（経費・見積・仕入れ・部品・予定・メモ帳）、マーケットの出品、あなたが追加したモスクとハラールの店、専門家としての登録が、すべて消えます。\n元に戻せません。",
+       delNote:"アカウントを削除すると、あなたの記録（経費・見積・仕入れ・車・部品・予定・メモ帳）、投稿したもの（マーケット・モスク・ハラールの店・専門家の登録・求人・賃貸・掲示板）、お問い合わせ、留学の申し込み、ログイン用のアカウントが、すべて消えます。元に戻せません。通報の記録は、安全のために残ります。お祈りの通知は、お祈りのページで OFF にしてください。",
+       conf1:"アカウントを削除しますか？\n\nあなたの記録と、投稿したもの（マーケット・モスク・ハラールの店・専門家の登録・求人・賃貸・掲示板）、お問い合わせ、留学の申し込みが、すべて消えます。\n元に戻せません。",
        conf2:"本当に削除しますか？\n「OK」を押すと、すぐに消えます。", busy:"削除しています…",
        relogin:"安全のため、アカウントを消す前に、もう一度ログインが必要です。\n\n「OK」を押すと、ログアウトします。ログインし直したら、5分以内に、もう一度「アカウントを削除」を押してください。",
        failed:"削除できませんでした。電波のよい所で、もう一度ためしてください。（アカウントは、まだ残っています）",
        done:"アカウントを削除しました。ご利用ありがとうございました。", needLogin:"ログインし直してから、もう一度ためしてください。" },
   en:{ btn:"Account", title:"Account & rules", signedIn:"Signed in as", privacy:"🔒 Privacy policy", del:"Delete my account",
-       delNote:"Deleting your account removes all your records (expenses, estimates, purchases, parts, schedule, notes), your Market listings, the mosques and halal places you added, your registration as a professional, and your login account. This cannot be undone.",
-       conf1:"Delete your account?\n\nAll your records (expenses, estimates, purchases, parts, schedule, notes), your Market listings, the mosques and halal places you added, and your registration as a professional will be deleted.\nThis cannot be undone.",
+       delNote:"Deleting your account removes all your records (expenses, estimates, purchases, cars, parts, schedule, notes), everything you posted (Market, mosques, halal places, professional registration, jobs, rentals, message board), your messages to us, your study application, and your login account. This cannot be undone. Reports are kept for safety. To stop prayer notifications, turn them off on the prayer page.",
+       conf1:"Delete your account?\n\nAll your records, everything you posted (Market, mosques, halal places, professional registration, jobs, rentals, message board), your messages to us and your study application will be deleted.\nThis cannot be undone.",
        conf2:"Are you sure?\nIf you press OK, everything is deleted right away.", busy:"Deleting…",
        relogin:"For your safety, you need to log in again before deleting your account.\n\nPress OK to log out. After you log in again, press \"Delete my account\" again within 5 minutes.",
        failed:"Could not delete. Please try again where the signal is good. (Your account still exists.)",
        done:"Your account has been deleted. Thank you for using this app.", needLogin:"Please log in again and try once more." },
   ar:{ btn:"الحساب", title:"الحساب والقواعد", signedIn:"تم تسجيل الدخول باسم", privacy:"🔒 سياسة الخصوصية", del:"حذف حسابي",
-       delNote:"حذف الحساب يزيل كل سجلاتك (المصروفات، عروض الأسعار، المشتريات، القطع، المواعيد، الملاحظات)، وإعلاناتك في السوق، والمساجد والأماكن الحلال التي أضفتها، وتسجيلك كمختص، وحساب الدخول. لا يمكن التراجع.",
-       conf1:"هل تريد حذف حسابك؟\n\nسيتم حذف كل سجلاتك (المصروفات، عروض الأسعار، المشتريات، القطع، المواعيد، الملاحظات)، وإعلاناتك في السوق، والمساجد والأماكن الحلال التي أضفتها، وتسجيلك كمختص.\nلا يمكن التراجع.",
+       delNote:"حذف الحساب يزيل كل سجلاتك (المصروفات، عروض الأسعار، المشتريات، السيارات، القطع، المواعيد، الملاحظات)، وكل ما نشرته (السوق، المساجد، الأماكن الحلال، التسجيل كمختص، الوظائف، الإيجارات، لوحة الرسائل)، ورسائلك إلينا، وطلب الدراسة، وحساب الدخول. لا يمكن التراجع. تبقى سجلات البلاغات لأغراض السلامة. ولإيقاف إشعارات الصلاة أوقفها من صفحة الصلاة.",
+       conf1:"هل تريد حذف حسابك؟\n\nسيتم حذف كل سجلاتك وكل ما نشرته (السوق، المساجد، الأماكن الحلال، التسجيل كمختص، الوظائف، الإيجارات، لوحة الرسائل) ورسائلك إلينا وطلب الدراسة.\nلا يمكن التراجع.",
        conf2:"هل أنت متأكد؟\nإذا ضغطت «موافق» فسيُحذف كل شيء فوراً.", busy:"جارٍ الحذف…",
        relogin:"لأمانك، يجب تسجيل الدخول مرة أخرى قبل حذف الحساب.\n\nاضغط «موافق» لتسجيل الخروج. بعد تسجيل الدخول من جديد، اضغط «حذف حسابي» مرة أخرى خلال 5 دقائق.",
        failed:"تعذّر الحذف. يرجى المحاولة مرة أخرى في مكان إشارته جيدة. (حسابك ما زال موجوداً.)",
        done:"تم حذف حسابك. شكراً لاستخدامك التطبيق.", needLogin:"يرجى تسجيل الدخول من جديد ثم المحاولة مرة أخرى." },
   ur:{ btn:"اکاؤنٹ", title:"اکاؤنٹ اور اصول", signedIn:"لاگ اِن:", privacy:"🔒 پرائیویسی پالیسی", del:"میرا اکاؤنٹ حذف کریں",
-       delNote:"اکاؤنٹ حذف کرنے سے آپ کا تمام ریکارڈ (اخراجات، تخمینے، خریداری، پرزے، شیڈول، نوٹس)، مارکیٹ کے اشتہارات، آپ کی شامل کردہ مساجد اور حلال جگہیں، بطور ماہر آپ کی رجسٹریشن، اور لاگ اِن اکاؤنٹ ختم ہو جائیں گے۔ یہ واپس نہیں ہو سکتا۔",
-       conf1:"کیا آپ اپنا اکاؤنٹ حذف کرنا چاہتے ہیں؟\n\nآپ کا تمام ریکارڈ (اخراجات، تخمینے، خریداری، پرزے، شیڈول، نوٹس)، مارکیٹ کے اشتہارات، آپ کی شامل کردہ مساجد اور حلال جگہیں، اور بطور ماہر آپ کی رجسٹریشن حذف ہو جائیں گی۔\nیہ واپس نہیں ہو سکتا۔",
+       delNote:"اکاؤنٹ حذف کرنے سے آپ کا تمام ریکارڈ (اخراجات، تخمینے، خریداری، گاڑیاں، پرزے، شیڈول، نوٹس)، آپ کی تمام پوسٹس (مارکیٹ، مساجد، حلال جگہیں، ماہر کی رجسٹریشن، ملازمتیں، کرایہ، پیغام بورڈ)، ہمیں بھیجے گئے پیغامات، تعلیم کی درخواست اور لاگ اِن اکاؤنٹ ختم ہو جائیں گے۔ یہ واپس نہیں ہو سکتا۔ رپورٹس کا ریکارڈ حفاظت کے لیے رہتا ہے۔ نماز کی اطلاعات نماز کے صفحے پر بند کریں۔",
+       conf1:"کیا آپ اپنا اکاؤنٹ حذف کرنا چاہتے ہیں؟\n\nآپ کا تمام ریکارڈ، آپ کی تمام پوسٹس (مارکیٹ، مساجد، حلال جگہیں، ماہر کی رجسٹریشن، ملازمتیں، کرایہ، پیغام بورڈ)، ہمیں بھیجے گئے پیغامات اور تعلیم کی درخواست حذف ہو جائیں گی۔\nیہ واپس نہیں ہو سکتا۔",
        conf2:"کیا آپ کو یقین ہے؟\n«OK» دبانے پر سب کچھ فوراً حذف ہو جائے گا۔", busy:"حذف ہو رہا ہے…",
        relogin:"آپ کی حفاظت کے لیے، اکاؤنٹ حذف کرنے سے پہلے دوبارہ لاگ اِن ضروری ہے۔\n\n«OK» دبائیں تو لاگ آؤٹ ہو جائے گا۔ دوبارہ لاگ اِن کے بعد 5 منٹ کے اندر پھر «میرا اکاؤنٹ حذف کریں» دبائیں۔",
        failed:"حذف نہیں ہو سکا۔ اچھے سگنل والی جگہ پر دوبارہ کوشش کریں۔ (آپ کا اکاؤنٹ ابھی موجود ہے۔)",
@@ -4831,7 +4871,8 @@ function openAccountSheet(){
     + (mail ? '<div class="accmail">'+esc(A.signedIn)+' <span dir="ltr">'+esc(mail)+'</span></div>' : '')
     + '<button class="accrow" onclick="closeModal();openRules(false)">'+esc(R.link)+'</button>'
     + '<button class="accrow" onclick="closeModal();openBlockSheet()">'+esc(blk("accRow").replace("{n}", String(blockedCount())))+'</button>'
-    + (pv ? '<a class="accrow" href="'+esc(pv)+'" target="_blank" rel="noopener">'+esc(A.privacy)+'</a>' : '')
+    + (pv ? '<a class="accrow" href="'+esc(pv)+'#'+legalHash()+'" target="_blank" rel="noopener">'+esc(A.privacy)+'</a>' : '')
+    + '<a class="accrow" href="'+TERMS_URL+'#'+legalHash()+'" target="_blank" rel="noopener">📜 '+esc(mx("m17"))+'</a>'
     + '<div class="accdel"><div class="govnote">'+esc(A.delNote)+'</div>'
     + '<button class="accdelbtn" onclick="closeModal();deleteMyAccount()">'+esc(A.del)+'</button></div>'
     + '</div></div>');
@@ -4884,11 +4925,14 @@ async function deleteMyAccount(){
     await deleteTalkOf(uid);   // 掲示板の書きこみ・返事と、お問い合わせ
     // 2b. 留学生の応募（鍵つきの場所。あれば、消える）
     { const x = await applyCall("DELETE", ""); if(x.status!==200) throw new Error("delete apply"); }
+    // 2c. 求人・賃貸の投稿（確かめ待ちも、出ているものも）
+    { const x = await curApi("DELETE", "?all=1", null, true); if(x.status!==200) throw new Error("delete curated"); }
     // 3. 自分の記録
     const r = await fetch(await dbAuth(dataPath(uid)), { method:"DELETE" });
     if(!r.ok) throw new Error("delete data");
+    db = emptyDb(); cloudTag = ""; cloudBase = null;   // このあとで失敗しても、消した記録を、書きもどさない
     // 4. この端末に残っている写し
-    ["car-photos-", "car-pray-", "car-rules-ok-", "car-unsynced-", "car-apply-"].forEach(function(k){ try { localStorage.removeItem(k + uid); } catch(_){} });
+    ["car-photos-", "car-pray-", "car-rules-ok-", "car-unsynced-", "car-apply-", "car-tsb-", "car-backup-at-"].forEach(function(k){ try { localStorage.removeItem(k + uid); } catch(_){} });
     try { localStorage.removeItem(KEY + "_" + uid); } catch(_){}
     delete rulesMem[uid];
     // 5. ログイン用のアカウント
@@ -4935,6 +4979,7 @@ function openSForm(){
 function submitSchedule(){
   const text=(document.getElementById("s_text").value||"").trim();
   if(!text){ alert(t("alSchedReq")); return; }
+  if(noDate("s_date")) return;
   const item = { id:Date.now(), date:document.getElementById("s_date").value, time:document.getElementById("s_time").value||"", text:text };
   const box = document.getElementById("s_gcal"), auto = !!(box && box.checked);
   try{ localStorage.setItem(GCAL_AUTO_KEY, auto?"1":"0"); }catch(_){}
@@ -5400,8 +5445,10 @@ function readImage(file, cb, max, q){
       cv.getContext("2d").drawImage(img,0,0,w,h);
       cb(cv.toDataURL("image/jpeg",q));
     };
+    img.onerror=function(){ alert(mx("m21")); };
     img.src=e.target.result;
   };
+  reader.onerror=function(){ alert(mx("m21")); };
   reader.readAsDataURL(file);
 }
 function onPickPhoto(input, which){
@@ -5447,6 +5494,7 @@ function openPForm(){
 function submitPart(){
   const name=(document.getElementById("p_name").value||"").trim();
   if(!name){ alert(t("alPartReq")); return; }
+  if(noDate("p_date")) return;
   db.parts.push({ id:Date.now(), date:document.getElementById("p_date").value, name:name, price:Number(document.getElementById("p_price").value)||0, memo:(document.getElementById("p_memo").value||"").trim(), photos:pformPhotos });
   save(); closeModal(); render();
 }
@@ -5460,7 +5508,7 @@ function partsListHtml(list){
       + '<div><div class="vmodel">'+esc(p.name)+'</div>'
       + (p.price? '<div class="vgrade">'+yen(p.price)+'</div>':'')+'</div>'
       + '<button class="del" onclick="removePart('+p.id+')">🗑</button></div>'
-      + '<div class="vmeta"><span>'+mmdd(p.date)+'</span></div>'
+      + '<div class="vmeta"><span>'+esc(mmdd(p.date))+'</span></div>'
       + (p.memo? '<div class="memo" style="white-space:normal;margin-top:4px;">'+esc(p.memo)+'</div>':'')
       + photoThumbsHtml(p.photos)
       + '</div>';
@@ -5494,17 +5542,23 @@ function mktParse(d){
   });
   return out;
 }
+let mktErr = false, mktBusy = false;
 async function loadMarket(){
-  market = [];
+  market = []; mktErr = false;
   try {
     const r = await fetch(MARKET);
-    if(r.ok){ market = mktParse(await r.json()); }
-  } catch(e){}
+    if(r.ok) market = mktParse(await r.json()); else mktErr = true;
+  } catch(e){ mktErr = true; }
   market.sort((a,b)=>(b.ts||0)-(a.ts||0));
 }
-async function postMarket(item){ try{ await fetch(await dbAuth(MARKET),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(item)});}catch(e){} }
-async function delMarketItem(key){ try{ await fetch(await dbAuth(marketRef(key)),{method:"DELETE"});}catch(e){} }
-async function patchMarketItem(key, obj){ try{ await fetch(await dbAuth(marketRef(key)),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)});}catch(e){} }
+// 書く・直す・消す。できたら true
+async function mktSend(url, method, obj){
+  try { const o = { method:method }; if(obj){ o.headers = {"Content-Type":"application/json"}; o.body = JSON.stringify(obj); } const r = await fetch(await dbAuth(url), o); return !!(r && r.ok); }
+  catch(e){ return false; }
+}
+function postMarket(item){ return mktSend(MARKET, "POST", item); }
+function delMarketItem(key){ return mktSend(marketRef(key), "DELETE"); }
+function patchMarketItem(key, obj){ return mktSend(marketRef(key), "PATCH", obj); }
 
 function areaOptionsHtml(sel){
   let o = '<option value=""'+(sel===""?" selected":"")+'>'+t("areaAll")+'</option>';
@@ -5690,7 +5744,7 @@ function marketListHtml(){
   });
   if(getBlockedOwners().length){ h += blockNote(getBlockedOwners().length); }
   h += '<div class="listhead">'+t("mktAll")+'（'+shown.length+'）</div>';
-  if(!shown.length) return h + '<div class="empty">'+t("mktNone")+'</div>';
+  if(!shown.length) return h + '<div class="empty">'+(mktErr ? esc(t("curLoadFail")) : t("mktNone"))+'</div>';
   shown.forEach(function(m){
     const mine = (m.owner===currentUser) || isAdminUser();
     h += '<div class="mcard">'
@@ -5701,7 +5755,7 @@ function marketListHtml(){
       + (m.price? '<div class="mprice">'+yen(m.price)+'</div>':'')
       + (m.area? '<div class="mmeta">📍 '+esc(m.area)+'</div>':'')
       + mktContactHtml(m)
-      + '<div class="mowner">'+esc(m.ownerName||"")+'</div>'
+      + (m.ownerName && m.ownerName!==m.owner ? '<div class="mowner">'+esc(m.ownerName)+'</div>' : '')   // アカウントの番号は、画面に出さない
       + (mine? '<button class="del medit" onclick="openMForm(\''+m.key+'\')" title="edit">✏️</button><button class="del" onclick="removeMarket(\''+m.key+'\')">🗑</button>' : '<div class="mact"><button type="button" onclick="reportMarket(\''+m.key+'\')">🚩 '+esc(mktL("report"))+'</button><button type="button" class="btnblock" onclick="hideMarketOwner(\''+m.key+'\')">🚫 '+esc(blk("btn"))+'</button></div>')
       + '</div></div>';
   });
@@ -5738,23 +5792,23 @@ function openMForm(key){
     + mktContactFormHtml(it)
     + '<label>'+t("photo")+'</label><div id="mphotoprev">'+(mformPhoto? '<div class="photoedit"><img src="'+esc(mformPhoto)+'"><button type="button" onclick="clearMPhoto()">✕</button></div>' : '')+'</div>'
     + '<label class="addrow" style="cursor:pointer;display:block;text-align:center;">'+t("addPhoto")+'<input type="file" accept="image/*" style="display:none;" onchange="onPickMPhoto(this)"></label>'
-    + '<button class="submit dark" onclick="submitMarket()">'+btn+'</button>'
+    + '<button class="submit dark" id="m_send" onclick="submitMarket()">'+btn+'</button>'
     + '</div></div>';
   openModal(html);
 }
 async function submitMarket(){
+  if(mktBusy) return;   // 送っている間は、もう一度押しても、送らない
   const name=(document.getElementById("m_name").value||"").trim();
   if(!name){ alert(t("alMktName")); return; }
   const mc = readMktContact(); if(!mc) return;   // 連絡先（WhatsApp・LINE・その他のどれか1つ）がないと、出品しない
   const ksel = document.getElementById("m_kind"); if(ksel) setMKind(ksel.value);
   const base = { kind:mformKind, name:name, price:Number(document.getElementById("m_price").value)||0, area:(document.getElementById("m_area").value||"").trim(), wa:mc.wa, line:mc.line, contact:mc.contact, photo:mformPhoto };
-  if(mEditKey){
-    await patchMarketItem(mEditKey, base);
-    mEditKey = null;
-  } else {
-    const item = Object.assign({ owner:currentUser, ownerName:(accounts[currentUser]&&accounts[currentUser].name)||currentUser, ts:Date.now() }, base);
-    await postMarket(item);
-  }
+  const btn = document.getElementById("m_send");
+  mktBusy = true; if(btn) btn.disabled = true;
+  const ok = mEditKey ? await patchMarketItem(mEditKey, base) : await postMarket(Object.assign({ owner:currentUser, ts:Date.now() }, base));
+  mktBusy = false; if(btn) btn.disabled = false;
+  if(!ok){ alert(mx("m19")); return; }   // 送れなかった: 書いた内容は、そのまま残す
+  mEditKey = null;
   closeModal();
   ui.tab="market"; await loadMarket(); render();
 }
@@ -5766,7 +5820,8 @@ async function removeMarket(key){
     ? (lang==="ja" ? "【管理者】他の人の出品を削除します。よろしいですか？" : "[Admin] Delete another user's listing. Are you sure?")
     : t("confDel2");
   if(!confirm(msg)) return;
-  await delMarketItem(key); await loadMarket(); render();
+  if(!(await delMarketItem(key))) alert(mx("m19"));
+  await loadMarket(); render();
 }
 
 // ====== 通報・非表示（コンテンツモデレーション） ======
@@ -5869,11 +5924,7 @@ async function reportMarket(key){
   for(var i=0;i<market.length;i++){ if(market[i].key===key){ item = market[i]; break; } }
   if(!item) return;
   if(!confirm(mktL("confReport"))) return;
-  try{
-    await fetch(await dbAuth(FIREBASE_URL + "/car-kanri/reports.json"), {method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({ itemKey:key, itemName:repStr(item.name), owner:item.owner||"", reporter:currentUser||"", ts:Date.now() })});
-  }catch(e){}
-  alert(mktL("doneReport"));
+  alert(await sendReport({ itemKey:key, itemName:repStr(item.name), owner:item.owner||"" }) ? mktL("doneReport") : (MSQL[lang]||MSQL.en).reportFailed);
 }
 function hideMarketOwner(key){
   var item = null;
@@ -5886,6 +5937,11 @@ function hideMarketOwner(key){
 let notifiedIds = {};
 try { notifiedIds = JSON.parse(localStorage.getItem("car-notified")||"{}"); } catch(_){}
 function requestNotify(){ try{ if("Notification" in window && Notification.permission==="default"){ Notification.requestPermission(); } }catch(_){} }
+function schedNote(s){
+  const o = { body:s.text, icon:"/icon-192.png", tag:"sched-"+s.id }, plain = function(){ try { new Notification(t("notifyTitle"), o); } catch(e){} };
+  if(!navigator.serviceWorker || !navigator.serviceWorker.getRegistration){ plain(); return; }
+  navigator.serviceWorker.getRegistration().then(function(r){ return (r && r.active && r.showNotification) ? r.showNotification(t("notifyTitle"), o) : plain(); }).catch(plain);
+}
 function checkSchedules(){
   try {
     if(!("Notification" in window) || Notification.permission!=="granted" || !currentUser) return;
@@ -5894,7 +5950,7 @@ function checkSchedules(){
     const hm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
     (db.schedules||[]).forEach(function(s){
       if(s.date===ymd && s.time===hm && !notifiedIds[s.id]){
-        try{ new Notification(t("notifyTitle"),{ body:s.text }); }catch(e){}
+        schedNote(s);
         notifiedIds[s.id]=1;
         try{ localStorage.setItem("car-notified",JSON.stringify(notifiedIds)); }catch(_){}
       }
@@ -5911,7 +5967,7 @@ function itemListHtml(list, isEst){
     h += '<div class="row"><div class="rowtop">'
       + '<div class="dot '+_cl+'">🏷️</div>'
       + '<div class="rowmid"><div><span class="chip '+_cl+'">'+esc(e.category)+'</span>'
-      + '<span class="date">'+mmdd(e.date)+'</span></div>'
+      + '<span class="date">'+esc(mmdd(e.date))+'</span></div>'
       + (e.memo? '<div class="memo">'+esc(e.memo)+'</div>' : '')
       + '</div>'
       + '<div class="amt">'+yen(e.amount)+'</div>'
@@ -5933,7 +5989,7 @@ function vehicleListHtml(vs){
       + '<div><div class="vmodel">'+esc(v.model)+'</div>'
       + (v.grade? '<div class="vgrade">'+esc(v.grade)+'</div>':'')+'</div>'
       + '<button class="del" onclick="removeVehicle('+v.id+')">🗑</button></div>'
-      + '<div class="vmeta">'+(v.from ? '<span class="vfrom">🏪 '+esc(v.from)+'</span>' : '')+(Number(v.mileage)>0 ? '<span>📏 '+kmf(v.mileage)+'</span>' : '')+'<span>'+mmdd(v.date)+'</span></div>'
+      + '<div class="vmeta">'+(v.from ? '<span class="vfrom">🏪 '+esc(v.from)+'</span>' : '')+(Number(v.mileage)>0 ? '<span>📏 '+kmf(v.mileage)+'</span>' : '')+'<span>'+esc(mmdd(v.date))+'</span></div>'
       + '<div class="vcost"><span style="font-size:18px;font-weight:700;">'+yen(v.cost)+'</span></div>'
       + (v.memo? '<div class="memo" style="white-space:normal;margin-top:4px;">'+esc(v.memo)+'</div>':'')
       + photoThumbsHtml(v.photos)
@@ -5976,11 +6032,13 @@ function catPickHtml(){
   return CATS.map(c=>'<button class="catpick '+c.cls+(formCat===c.key?" on":"")+'" onclick="pickCat(\''+c.key+'\')">'+c.emoji+' '+catLabel(c)+'</button>').join("");
 }
 function pickCat(k){ formCat=k; document.getElementById("f_cats").innerHTML = catPickHtml(); }
+function noDate(id){ if((document.getElementById(id)||{}).value) return false; alert(mx("m20")); return true; }   // 日付が空なら、知らせて true
 function submitItem(){
   const amount = Number(document.getElementById("f_amount").value);
   if(!amount || amount<=0){ alert(t("alAmount")); return; }
   const cat = (document.getElementById("f_cat").value||"").trim();
   if(!cat){ alert(t("alCat")); return; }
+  if(noDate("f_date")) return;
   const item = { id:Date.now(), date:document.getElementById("f_date").value, category:cat, amount:amount, memo:document.getElementById("f_memo").value.trim() };
   if(ui.tab==="estimate") db.estimates.push(item); else db.expenses.push(item);
   save(); closeModal(); render();
@@ -6012,6 +6070,7 @@ function openVForm(){
 function submitVehicle(){
   const model = document.getElementById("v_model").value.trim();
   if(!model){ alert(t("alModel")); return; }
+  if(noDate("v_date")) return;
   const from = document.getElementById("v_from").value.trim();
   const rec = {
     id:Date.now(), date:document.getElementById("v_date").value, model:model,
@@ -6131,10 +6190,17 @@ function paperHtml(){
     + '</div>';
 }
 
-function makePdf(){
+// PDF を作る部品。押したときに、はじめて読む（開くのを速くするため。2026-12-25）
+function pdfLibs(next){
+  if(window.html2canvas && window.jspdf){ next(); return; }
+  carxLoad("/lib/html2canvas-1.4.1.min.js", function(){ carxLoad("/lib/jspdf-2.5.1.umd.min.js", function(){
+    if(window.html2canvas && window.jspdf) next(); else alert(t("alPdfNot"));
+  }); });
+}
+function makePdf(){ pdfLibs(makePdfNow); }
+function makePdfNow(){
   const el = document.querySelector("#docpaper .sheetpaper");
   if(!el) return;
-  if(!window.html2canvas || !window.jspdf){ alert(t("alPdfNot")); return; }
   const isQ = doc.type==="quote";
   const fname = (isQ?"mitsumori_":"seikyu_") + todayStr().split("-").join("") + ".pdf";
   html2canvas(el, { scale:2, backgroundColor:"#ffffff" }).then(function(canvas){
@@ -6340,7 +6406,9 @@ function makeListXlsx(kind){
 }
 function makeListPdf(kind){
   if(!listTable(kind, false).rows.length){ alert(listEmptyMsg(kind)); return; }
-  if(!window.html2canvas || !window.jspdf){ alert(t("alPdfNot")); return; }
+  pdfLibs(function(){ makeListPdfNow(kind); });
+}
+function makeListPdfNow(kind){
   var holder = document.createElement("div");
   holder.style.position = "fixed"; holder.style.left = "-9999px"; holder.style.top = "0";
   holder.style.width = "794px"; holder.style.background = "#fff";
@@ -6363,6 +6431,37 @@ function makeListPdf(kind){
 }
 function syncPrev(){ renderDocPreviewOnly(); }
 
+// ====== スマホの「戻る」（2026-12-25） ======
+// 画面を1枚開くたびに、ブラウザの履歴を1つ足す。「戻る」を押すと、いちばん上の1枚だけ閉じる（TOP で押したときだけ、アプリが閉じる）。
+// 1枚 = 書く画面・知らせの画面（modal）/ 見積書（docmodal）/ ログインの画面 / メニュー / TOP でないページ
+var navN = 0, navBusy = false, navTimer = null;
+try { navN = (history.state && history.state.msj) || 0; } catch(e){}   // 読み込み直したとき
+function navDepth(){ return (ui.tab!==HOME_TAB ? 1 : 0) + (ui.menuOpen ? 1 : 0) + (loginOpen ? 1 : 0) + (document.getElementById("docmodal") ? 1 : 0) + (document.getElementById("modal") ? 1 : 0); }
+function navClose(){
+  if(accDeleting) return;   // アカウントを消している最中
+  if(document.getElementById("modal")){ rulesNext = null; closeModal(); }
+  else if(document.getElementById("docmodal")) closeDoc();
+  else if(loginOpen) guestBack();
+  else if(ui.menuOpen) setMenuOpen(false);
+  else if(ui.tab!==HOME_TAB) goHome();
+}
+function navFree(){ if(navTimer){ clearTimeout(navTimer); navTimer = null; } navBusy = false; navSync(); }
+function navSync(){   // 開いている枚数と、履歴の数を、そろえる
+  if(navBusy) return;
+  var d = navDepth();
+  try {
+    while(navN < d){ navN++; history.pushState({ msj:navN }, ""); }
+    if(navN > d){ var n = navN - d; navN = d; navBusy = true; navTimer = setTimeout(navFree, 600); history.go(-n); }
+  } catch(e){ navBusy = false; }
+}
+window.addEventListener("popstate", function(e){
+  if(navBusy){ navFree(); return; }   // 自分で戻した分
+  navN = (e.state && e.state.msj) || 0;
+  for(var i=0; i<6 && navDepth()>navN; i++) navClose();
+  navSync();
+});
+try { var navMo = new MutationObserver(navSync); navMo.observe(document.body, { childList:true }); navMo.observe(document.getElementById("app"), { childList:true }); } catch(e){}
+
 applyDir();
 
 // 言葉の表の一覧（/lang/xx.js の中身を入れる先）
@@ -6375,6 +6474,7 @@ fbAuth.getRedirectResult().catch(function(e){   // Google のページから戻�
   if(e && (e.code || e.message)){ setTimeout(function(){ if(!fbAuth.currentUser) showLogin(googleErrText(e)); }, 800); }
 });
 fbAuth.onAuthStateChanged(function(user){
+  if((user ? user.uid : null)!==currentUser){ CUR_DRAFT = { jobs:null, rent:null }; CUR_MINE = { items:null, err:false }; CUR_PEND = { st:"", items:[], more:false, skip:0 }; }   // 前の人の、書きかけの求人・賃貸を、残さない
   if(user){
     currentUser = user.uid; isAdmin = false; isGuest = false; loginOpen = false;
     document.getElementById("app").innerHTML = '<div style="padding:60px 20px;text-align:center;color:#94a3b8;">'+t("loading")+'</div>';
@@ -6386,7 +6486,7 @@ fbAuth.onAuthStateChanged(function(user){
     const was = currentUser;
     currentUser = null; isAdmin = false; isGuest = true;
     talkSeq++; talkSet(0); if(window.talkReset) window.talkReset();   // お問い合わせの印と中身を、消す
-    db = emptyDb(); cloudLoaded = false; cloudBusy = false; cloudTried = false;   // 前の人の記録を、画面にも、メモリにも、残さない
+    db = emptyDb(); cloudLoaded = false; cloudBusy = false; cloudTried = false; cloudTag = ""; cloudBase = null;   // 前の人の記録を、画面にも、メモリにも、残さない
     { const gm = readGuestMemo(); if(gm) db.memo = gm; }   // ログインしていない人のメモ（この端末の中だけ）
     memoDirty = false; memoState = ""; photos = {};
     if(was!==null) ui.tab = HOME_TAB;
