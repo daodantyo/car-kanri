@@ -1,0 +1,65 @@
+plugins { id 'com.android.application' }
+
+// サイト（car-kanri）を、Android のアプリの枠に入れたもの（Trusted Web Activity）。
+// ふつうの枠とのちがい: お祈りの通知が届いたとき、アザーンの音で鳴らす（AdhanDelegationService）
+def siteHost = 'car-kanri-sigma.vercel.app'
+
+android {
+    namespace 'com.sheerjp.carmanager'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    defaultConfig {
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '0.1'
+        resValue 'string', 'site_host', siteHost
+        // ?app=2 は、サイトに「アザーンの音で鳴らせるアプリから開いた」と伝える印
+        resValue 'string', 'site_url', "https://${siteHost}/?app=2"
+        resValue 'string', 'asset_statements', "[{\\\"relation\\\":[\\\"delegate_permission/common.handle_all_urls\\\"],\\\"target\\\":{\\\"namespace\\\":\\\"web\\\",\\\"site\\\":\\\"https://${siteHost}\\\"}}]"
+        manifestPlaceholders = [siteHost: siteHost]
+    }
+    flavorDimensions = ['v']
+    productFlavors {
+        // ためしのアプリ（持ち主のスマホにだけ入れる。Google Play のアプリとは、別のアプリになる）
+        tameshi { dimension 'v'; applicationId 'com.sheerjp.carmanager.tameshi' }
+    }
+    // 鍵は、リポジトリに入れない（公開のリポジトリのため）。場所と合言葉は、組み立てるときに環境変数で渡す
+    signingConfigs {
+        tameshi {
+            def ks = System.getenv('TAMESHI_KEYSTORE')
+            if (ks) { storeFile file(ks); storePassword System.getenv('TAMESHI_PASS'); keyAlias 'tameshi'; keyPassword System.getenv('TAMESHI_PASS') }
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.tameshi }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError true; checkReleaseBuilds true; warningsAsErrors false }
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            all {
+                // 試験の道具（Robolectric）の取り寄せ先を、環境変数で変えられるようにする
+                def repo = System.getenv('ROBOLECTRIC_REPO')
+                if (repo) { it.systemProperty 'robolectric.dependency.repo.url', repo; it.systemProperty 'robolectric.dependency.repo.id', 'mirror' }
+                it.maxHeapSize = '1500m'
+            }
+        }
+    }
+}
+
+// 音とアイコンは、サイトと同じファイルを使う（2つ持たない）
+def fromSite = tasks.register('fromSite', Copy) {
+    into layout.projectDirectory.dir('build/fromSite/res')
+    from(rootProject.file('../audio/adhan.mp3')) { into 'raw' }
+    from(rootProject.file('../icon-maskable-512.png')) { into 'drawable-nodpi'; rename { 'icon_full.png' } }
+}
+android.sourceSets.main.res.srcDir 'build/fromSite/res'
+tasks.named('preBuild') { dependsOn fromSite }
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.16'
+}

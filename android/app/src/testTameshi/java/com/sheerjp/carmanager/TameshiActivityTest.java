@@ -1,0 +1,101 @@
+package com.sheerjp.carmanager;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Notification;
+import android.app.NotificationManager;
+import android.media.AudioManager;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.Shadows;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLooper;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = {28, 34, 36})
+public class TameshiActivityTest {
+    private TameshiActivity a;
+    private NotificationManager nm;
+    private AudioManager am;
+
+    @Before public void open() {
+        a = Robolectric.setupActivity(TameshiActivity.class);
+        nm = a.getSystemService(NotificationManager.class);
+        Shadows.shadowOf(nm).setNotificationsEnabled(true);
+        am = a.getSystemService(AudioManager.class);
+        am.setRingerMode(AudioManager.RINGER_MODE_NORMAL);
+        am.setStreamVolume(AudioManager.STREAM_NOTIFICATION, 5, 0);
+    }
+
+    private static void all(View v, List<TextView> out) {
+        if (v instanceof TextView) out.add((TextView) v);
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) all(((ViewGroup) v).getChildAt(i), out);
+    }
+
+    private TextView find(String part) {
+        List<TextView> l = new ArrayList<>();
+        all(a.getWindow().getDecorView(), l);
+        for (TextView t : l) if (t.getText().toString().contains(part)) return t;
+        return null;
+    }
+
+    private Notification n() { return Shadows.shadowOf(nm).getNotification("p#tameshi#1adhan-test-on", 1); }
+
+    @Test public void soundsAfterTenSecondsThenStops() {
+        find("② ").performClick();
+        ShadowLooper.idleMainLooper(8, TimeUnit.SECONDS);
+        assertNull(n());
+        assertNotNull(find("画面を消して"));
+        ShadowLooper.idleMainLooper(3, TimeUnit.SECONDS);
+        assertNotNull(n());
+        assertEquals(AdhanSound.CHANNEL, n().getChannelId());
+        find("■ ").performClick();
+        assertNull(n());
+    }
+
+    @Test public void withoutPermissionItSaysSo() {
+        Shadows.shadowOf(nm).setNotificationsEnabled(false);
+        find("② ").performClick();
+        ShadowLooper.idleMainLooper(12, TimeUnit.SECONDS);
+        assertNull(n());
+        assertNotNull(find("先に、①を押して"));
+    }
+
+    @Test public void silentPhoneOrZeroVolumeSaysWhy() {
+        am.setRingerMode(AudioManager.RINGER_MODE_VIBRATE);
+        find("② ").performClick();
+        assertNotNull(find("いま、マナーモードです"));
+        am.setRingerMode(AudioManager.RINGER_MODE_NORMAL);
+        am.setStreamVolume(AudioManager.STREAM_NOTIFICATION, 0, 0);
+        find("② ").performClick();
+        assertNotNull(find("通知の音量が0です"));
+        ShadowLooper.idleMainLooper(12, TimeUnit.SECONDS);
+        assertNull(n());
+    }
+
+    @Test public void opensTheSiteWithTheMark() {
+        find("③ ").performClick();
+        assertEquals("com.google.androidbrowserhelper.trusted.LauncherActivity", Shadows.shadowOf(a).getNextStartedActivity().getComponent().getClassName());
+        assertEquals("https://car-kanri-sigma.vercel.app/?app=2", a.getString(R.string.site_url));
+        assertTrue(a.getString(R.string.asset_statements).contains("\"site\":\"https://car-kanri-sigma.vercel.app\""));
+    }
+
+    @Test public void showsThePhoneState() {
+        String s = find("【スマホの様子】").getText().toString();
+        for (String k : new String[]{"通知の許可：", "アザーンの通知：ON", "音のモード：", "通知の音量：", "サイトとのつながり：", "さいごに届いた知らせ：まだ、ない", "Android "}) assertTrue(k + " / " + s, s.contains(k));
+    }
+}

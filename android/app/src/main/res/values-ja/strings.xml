@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_adhan">アザーン</string>
+    <string name="channel_adhan_desc">お祈りの時間の通知が届いたとき、アザーンを流します。</string>
+</resources>

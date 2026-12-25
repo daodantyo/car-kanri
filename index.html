@@ -1355,6 +1355,22 @@ function adhanSet(on){
   if(!on && m) m.remove();
   if(on){ adhanUnlock(); adhanTimerStart(); }
   else { adhanBarKey = null; adhanStop(); }
+  adhanNote(false);
+}
+// アザーンの音で鳴らせるアプリ（Android の新しい枠）は、アドレスに ?app=2 を付けて開く。それを、このスマホの中の覚え書きに残して、sw.js に伝える。
+// 新しい枠から開いたことのないスマホ（ブラウザ・前のアプリ・iPhone）では、何も書かない
+var ADHAN_NOTE_URL = "/__adhan", adhanNoteP = Promise.resolve();
+function adhanNoteRead(){
+  try{ return caches.match(ADHAN_NOTE_URL, { cacheName:"msj-cfg" }).then(function(r){ return r ? r.json() : null; }).then(function(o){ return (o && typeof o==="object") ? o : null; }).catch(function(){ return null; }); }
+  catch(_){ return Promise.resolve(null); }
+}
+function adhanNote(app){
+  adhanNoteP = adhanNoteP.then(adhanNoteRead).then(function(o){
+    var at = app ? Date.now() : (o && o.app > 0 ? o.app : 0), on = adhanOn() ? 1 : 0; if(!at) return;
+    if(o && o.app===at && o.on===on) return;
+    return caches.open("msj-cfg").then(function(c){ return c.put(ADHAN_NOTE_URL, new Response(JSON.stringify({ on:on, app:at, last:(o && o.last) || null }), { headers:{ "content-type":"application/json" } })); });
+  }).catch(function(){});
+  return adhanNoteP;
 }
 function adhanTry(){
   if(adhanPlaying){ adhanBarKey = null; adhanStop(); return; }
@@ -1609,9 +1625,29 @@ function pushArrive(d, tapped){
   else adhanBarDraw();
   setTimeout(function(){ if(adhanBarKey===key && adhanBarAt===now && !adhanPlaying){ adhanBarKey = null; adhanBarDraw(); } }, 600000);   // 10分たったら、帯を消す（アザーンのスイッチが OFF のときは、見はるタイマーが動いていないため）
 }
-try{ if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", function(e){ var d = e.data; if(d && (d.type==="adhan-push" || d.type==="adhan-open")) pushArrive(d, d.type==="adhan-open"); }); }catch(_){}
+// 通知のほうで、アザーンが鳴った（アプリは、裏にあるか、閉じている）。同じお祈りを、ページからは鳴らさない。もう鳴らしていたら、止める
+function adhanByNotice(k, at){
+  k = Number(k); at = Number(at); if(!(k >= 0 && k < ADHAN_PRAYERS.length) || k !== Math.floor(k) || !isFinite(at)) return;
+  if(Math.abs(Date.now() - at * 60000) > PUSH_LATE_MS) return;
+  var key = ADHAN_PRAYERS[k][0];
+  adhanLastSet({ k:key, ts:Date.now() });
+  if(adhanPlaying && adhanBarKey===key){ adhanBarKey = null; adhanStop(); }
+}
+try{ if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", function(e){ var d = e.data; if(d && d.type==="adhan-bg") adhanByNotice(d.k, d.at); else if(d && (d.type==="adhan-push" || d.type==="adhan-open")) pushArrive(d, d.type==="adhan-open"); }); }catch(_){}
 document.addEventListener("visibilitychange", function(){ if(document.visibilityState==="visible") pushSyncSoon(); });
 setTimeout(pushSync, 4000);
+// 新しい枠から開いたとき（?app=2）: 覚え書きに残して、アドレスから消す。そのあとも、アプリとして開いていれば、1日に1回、新しくする
+(function(){
+  if(/[?&]app=2(?:&|$)/.test(location.search)){
+    try{ history.replaceState(null, "", location.pathname + location.search.replace(/([?&])app=2(&|$)/, function(_, x, y){ return y ? x : ""; }) + location.hash); }catch(_){}
+    adhanNote(true);
+  }
+  adhanNoteP.then(adhanNoteRead).then(function(o){
+    if(!o) return;
+    if(o.last && adhanOn() && !adhanPlaying) adhanByNotice(o.last.k, o.last.at);   // 通知を押して開いたときは、もう流し始めているので、止めない
+    if(Date.now() - o.app > 86400000 && matchMedia("(display-mode: standalone)").matches) return adhanNote(true);
+  }).catch(function(){});
+})();
 // 通知を押して開いたとき（アドレスに ?adhan=番号&at=時刻 が付く）。読み込み直しても、もう一度は出さないように、アドレスから消す
 (function(){
   var m = /[?&]adhan=(\d)&at=(\d{6,10})(?:&|$)/.exec(location.search), tst = /[?&]pushtest=1(?:&|$)/.test(location.search);

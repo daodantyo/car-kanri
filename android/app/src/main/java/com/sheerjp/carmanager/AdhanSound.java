@@ -1,0 +1,69 @@
+package com.sheerjp.carmanager;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.content.Context;
+import android.media.AudioAttributes;
+import android.net.Uri;
+import android.os.Build;
+
+/** アザーンの音の通知。Android 8 から、音は「通知の種類（チャンネル）」ごとに決まるので、アザーン用のチャンネルを1つ作る。 */
+final class AdhanSound {
+    /** 音を替えたら、数字を上げる（チャンネルの音は、作ったあとは、アプリから変えられないため）。 */
+    static final String CHANNEL = "adhan_v1";
+
+    private AdhanSound() {}
+
+    /**
+     * サイト（sw.js）が付けた印を見る。アザーンが ON の人の通知は、名前（tag）の終わりが「-on」。
+     * Chrome は、名前を「p#https://…#1adhan-on」の形にして渡す。
+     */
+    static boolean isAdhan(String platformTag) {
+        return platformTag != null && (platformTag.endsWith("#1adhan-on") || platformTag.endsWith("#1adhan-test-on"));
+    }
+
+    static Uri uri(Context c) {
+        return Uri.parse("android.resource://" + c.getPackageName() + "/" + R.raw.adhan);
+    }
+
+    static AudioAttributes audio() {
+        // 「通知」の音として鳴らす: 音量は通知の音量。マナーモード・おやすみモードでは、鳴らない
+        return new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build();
+    }
+
+    /** チャンネルを作る（もうあれば、何も変わらない）。 */
+    static void ensureChannel(Context c) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        NotificationChannel ch = new NotificationChannel(CHANNEL, c.getString(R.string.channel_adhan), NotificationManager.IMPORTANCE_HIGH);
+        ch.setDescription(c.getString(R.string.channel_adhan_desc));
+        ch.setSound(uri(c), audio());
+        ch.enableVibration(true);
+        c.getSystemService(NotificationManager.class).createNotificationChannel(ch);
+    }
+
+    /** 使う人が、スマホの設定で、アザーンの通知を止めていないか。 */
+    static boolean channelOn(Context c) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true;
+        NotificationChannel ch = c.getSystemService(NotificationManager.class).getNotificationChannel(CHANNEL);
+        return ch == null || ch.getImportance() != NotificationManager.IMPORTANCE_NONE;
+    }
+
+    /** 届いた通知を、アザーンの音の通知に変える。 */
+    @SuppressWarnings("deprecation")
+    static Notification withAdhan(Context c, Notification n) {
+        Notification.Builder b = Notification.Builder.recoverBuilder(c, n);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            ensureChannel(c);
+            b.setChannelId(CHANNEL);
+            b.setGroupAlertBehavior(Notification.GROUP_ALERT_ALL); // 「まとまりの代表だけ鳴る」になっていても、鳴るようにする
+        } else {
+            b.setDefaults(n.defaults & ~Notification.DEFAULT_SOUND);
+            b.setSound(uri(c), audio());
+        }
+        return b.build();
+    }
+}
