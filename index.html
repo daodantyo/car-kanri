@@ -1406,17 +1406,20 @@ function refreshPrayBox(){
 }
 // ====== お祈りの時間に、アザーンを流す（2026-12-20） ======
 // 「ON」「OFF」の2つのボタンで切りかえる。どちらかは、この端末の中に覚える（はじめは OFF）。アプリを開いている間だけ、鳴る（閉じている間・画面が消えている間は、鳴らない）。
+// ただし、Android の新しい枠（?app=2）では、通知のほうが、アザーンの音で鳴る（sw.js）。画面に出していても、消していても、閉じていても、同じ。
+// そのときは、ページからは鳴らさず、お知らせの帯だけ出す。時刻から90秒待っても通知が来ないとき（電波がない、など）だけ、ページから鳴らす（2026-12-26）
 // 録音は /audio/adhan.mp3（Wikimedia Commons の録音。CC0）。日の出は、お祈りではないので、鳴らさない。録音を替えたら、ADHAN_VER を1つ上げる
 var ADHANL = {
-  ja:{"adhanSw":"時間になったら、アザーンの音声を流す","adhanNote":"アプリを開いている間だけ、鳴ります。スマホの音量を上げてください。","adhanTry":"ためしに聞く","adhanStop":"止める","adhanNow":"{p}の時間です","adhanPlay":"アザーンを聞く","adhanClose":"閉じる","adhanCredit":"録音：Aaqib Azeez（Wikimedia Commons・CC0）","adhanErr":"音を出せませんでした。電波のよい所で、もう一度ためしてください。"},
-  en:{"adhanSw":"Play the adhan at prayer times","adhanNote":"It sounds only while this app is open. Please turn up your phone's volume.","adhanTry":"Try it","adhanStop":"Stop","adhanNow":"It is time for {p}","adhanPlay":"Play the adhan","adhanClose":"Close","adhanCredit":"Recording: Aaqib Azeez (Wikimedia Commons, CC0)","adhanErr":"Could not play the sound. Please check your connection and try again."},
-  ar:{"adhanSw":"تشغيل الأذان عند دخول وقت الصلاة","adhanNote":"يعمل الصوت فقط عندما يكون التطبيق مفتوحًا. يُرجى رفع صوت الهاتف.","adhanTry":"استماع تجريبي","adhanStop":"إيقاف","adhanNow":"حان وقت صلاة {p}","adhanPlay":"تشغيل الأذان","adhanClose":"إغلاق","adhanCredit":"التسجيل: Aaqib Azeez (Wikimedia Commons, CC0)","adhanErr":"تعذّر تشغيل الصوت. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى."},
-  ur:{"adhanSw":"نماز کے وقت اذان چلائیں","adhanNote":"آواز صرف اس وقت آتی ہے جب یہ ایپ کھلی ہو۔ براہِ کرم فون کی آواز اونچی رکھیں۔","adhanTry":"سن کر دیکھیں","adhanStop":"روکیں","adhanNow":"{p} کا وقت ہو گیا ہے","adhanPlay":"اذان چلائیں","adhanClose":"بند کریں","adhanCredit":"ریکارڈنگ: Aaqib Azeez (Wikimedia Commons, CC0)","adhanErr":"آواز نہیں چل سکی۔ اپنا انٹرنیٹ کنکشن چیک کریں اور دوبارہ کوشش کریں۔"}
+  ja:{"adhanSw":"時間になったら、アザーンの音声を流す","adhanNote":"アプリを開いている間だけ、鳴ります。スマホの音量を上げてください。","adhanNoteApp":"画面を消していても、アプリを閉じていても、鳴ります（下の「通知で知らせる」も ON にしてください）。スマホの「通知の音量」で鳴ります。マナーモードでは、鳴りません。","adhanTry":"ためしに聞く","adhanStop":"止める","adhanNow":"{p}の時間です","adhanPlay":"アザーンを聞く","adhanClose":"閉じる","adhanCredit":"録音：Aaqib Azeez（Wikimedia Commons・CC0）","adhanErr":"音を出せませんでした。電波のよい所で、もう一度ためしてください。"},
+  en:{"adhanSw":"Play the adhan at prayer times","adhanNote":"It sounds only while this app is open. Please turn up your phone's volume.","adhanNoteApp":"It sounds even when the screen is off or the app is closed (please also turn ON the notification switch below). It uses your phone's notification volume. It does not sound in silent mode.","adhanTry":"Try it","adhanStop":"Stop","adhanNow":"It is time for {p}","adhanPlay":"Play the adhan","adhanClose":"Close","adhanCredit":"Recording: Aaqib Azeez (Wikimedia Commons, CC0)","adhanErr":"Could not play the sound. Please check your connection and try again."},
+  ar:{"adhanSw":"تشغيل الأذان عند دخول وقت الصلاة","adhanNote":"يعمل الصوت فقط عندما يكون التطبيق مفتوحًا. يُرجى رفع صوت الهاتف.","adhanNoteApp":"يعمل الصوت حتى عندما تكون الشاشة مطفأة أو التطبيق مغلقًا (يُرجى أيضًا تشغيل مفتاح الإشعارات أدناه). يُستخدم مستوى صوت الإشعارات في الهاتف، ولا يعمل الصوت في الوضع الصامت.","adhanTry":"استماع تجريبي","adhanStop":"إيقاف","adhanNow":"حان وقت صلاة {p}","adhanPlay":"تشغيل الأذان","adhanClose":"إغلاق","adhanCredit":"التسجيل: Aaqib Azeez (Wikimedia Commons, CC0)","adhanErr":"تعذّر تشغيل الصوت. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى."},
+  ur:{"adhanSw":"نماز کے وقت اذان چلائیں","adhanNote":"آواز صرف اس وقت آتی ہے جب یہ ایپ کھلی ہو۔ براہِ کرم فون کی آواز اونچی رکھیں۔","adhanNoteApp":"اسکرین بند ہو یا ایپ بند ہو، تب بھی آواز آئے گی (براہِ کرم نیچے اطلاع کا سوئچ بھی ON کریں)۔ آواز فون کی اطلاعات کی آواز کے مطابق ہوتی ہے۔ سائلنٹ موڈ میں آواز نہیں آتی۔","adhanTry":"سن کر دیکھیں","adhanStop":"روکیں","adhanNow":"{p} کا وقت ہو گیا ہے","adhanPlay":"اذان چلائیں","adhanClose":"بند کریں","adhanCredit":"ریکارڈنگ: Aaqib Azeez (Wikimedia Commons, CC0)","adhanErr":"آواز نہیں چل سکی۔ اپنا انٹرنیٹ کنکشن چیک کریں اور دوبارہ کوشش کریں۔"}
 };
 Object.keys(ADHANL).forEach(function(k){ if(L[k]) Object.assign(L[k], ADHANL[k]); });
 var ADHAN_SRC = "/audio/adhan.mp3", ADHAN_VER = 1;
 var ADHAN_PRAYERS = [["pFajr","fajr"],["pDhuhr","dhuhr"],["pAsr","asr"],["pMaghrib","maghrib"],["pIsha","isha"]];
 var adhanFlag = null, adhanAudio = null, adhanPlaying = false, adhanUnlocked = false, adhanUnlockAt = 0, adhanSeq = 0, adhanTimer = null;
+var adhanAppAt = 0, adhanRingTo = 0, ADHAN_APP_MS = 31 * 86400000, ADHAN_WAIT_SEC = 90, ADHAN_RING_MS = 90000;   // 新しい枠から開いた時刻／通知のほうで鳴り終わる、だいたいの時刻
 var adhanBarKey = null, adhanBarTap = false, adhanBarAt = 0, adhanBarWas = "", adhanLastMem = null;
 function adhanOn(){ if(adhanFlag===null){ try{ adhanFlag = localStorage.getItem("car-adhan")==="1"; }catch(_){ adhanFlag = false; } } return adhanFlag; }
 function adhanEl(){
@@ -1477,10 +1480,23 @@ function adhanNoteRead(){
 function adhanNote(app){
   adhanNoteP = adhanNoteP.then(adhanNoteRead).then(function(o){
     var at = app ? Date.now() : (o && o.app > 0 ? o.app : 0), on = adhanOn() ? 1 : 0; if(!at) return;
+    adhanAppSet(at);
     if(o && o.app===at && o.on===on) return;
     return caches.open("msj-cfg").then(function(c){ return c.put(ADHAN_NOTE_URL, new Response(JSON.stringify({ on:on, app:at, last:(o && o.last) || null }), { headers:{ "content-type":"application/json" } })); });
   }).catch(function(){});
   return adhanNoteP;
+}
+// このスマホは、通知のほうで、アザーンを鳴らせるか（新しい枠から開いたことがあり、31日たっていない）
+function adhanApp(){ return adhanAppAt > 0 && Date.now() - adhanAppAt < ADHAN_APP_MS; }
+function adhanAppSet(at){
+  var was = adhanApp(); adhanAppAt = at;
+  if(was !== adhanApp()){ var n = document.getElementById("adhan_note"); if(n) n.textContent = t(adhanApp() ? "adhanNoteApp" : "adhanNote"); }
+}
+// 通知のほうが、いま鳴っているか／それを止める（通知を消すと、音も止まる）
+function adhanRinging(){ return adhanRingTo > Date.now(); }
+function adhanRingStop(){
+  adhanRingTo = 0;
+  try{ navigator.serviceWorker.getRegistration().then(function(r){ return r ? r.getNotifications({ tag:"adhan-on" }) : []; }).then(function(l){ l.forEach(function(n){ n.close(); }); }).catch(function(){}); }catch(_){}
 }
 function adhanTry(){
   if(adhanPlaying){ adhanBarKey = null; adhanStop(); return; }
@@ -1494,7 +1510,7 @@ function adhanSync(){
 }
 function adhanMoreHtml(){
   return '<div class="adhanmore" id="adhan_more">'
-    + '<div class="adhannote">'+esc(t("adhanNote"))+'</div>'
+    + '<div class="adhannote" id="adhan_note">'+esc(t(adhanApp() ? "adhanNoteApp" : "adhanNote"))+'</div>'
     + '<button type="button" class="adhantry" id="adhan_try" onclick="adhanTry()">'+esc(adhanPlaying ? "■ " + t("adhanStop") : "▶ " + t("adhanTry"))+'</button>'
     + '<div class="adhancredit">'+esc(t("adhanCredit"))+'</div>'
     + '</div>';
@@ -1512,7 +1528,8 @@ function adhanHtml(){
 }
 // 画面に出している時刻（hm と同じ丸め方）を、1日の「分」にする
 function adhanMin(h){ h = fixH(h); var hh = Math.floor(h), mm = Math.round((h - hh) * 60); return (hh * 60 + mm) % 1440; }
-// いまが、お祈りの時間（その分から、2分あとまで）なら、その名前（pFajr など）。ちがえば null
+// いまが、お祈りの時間（その分から、2分あとまで）なら、その名前（pFajr など）。ちがえば null。時刻から何秒たったかは、adhanDueSec に入れる
+var adhanDueSec = 0;
 function adhanDue(now){
   if(!prayerLoc) return null;
   var tz = tzOf(prayerLoc, now), T = computePrayer(prayerLoc.lat, prayerLoc.lng, tz, now);
@@ -1520,7 +1537,7 @@ function adhanDue(now){
   for(var i = 0; i < ADHAN_PRAYERS.length; i++){
     var h = T[ADHAN_PRAYERS[i][1]]; if(h === null || h === undefined || isNaN(h)) continue;
     var d = ((cur - adhanMin(h)) % 1440 + 1440) % 1440;
-    if(d <= 2) return ADHAN_PRAYERS[i][0];
+    if(d <= 2){ adhanDueSec = d * 60 + now.getUTCSeconds(); return ADHAN_PRAYERS[i][0]; }
   }
   return null;
 }
@@ -1531,8 +1548,9 @@ function adhanCheck(){
   var now = new Date(), k = adhanDue(now); if(!k) return;
   var last = adhanLastGet();
   if(last && last.k === k && Math.abs(now.getTime() - last.ts) < 30 * 60000) return;   // 同じお祈りで、2回は鳴らさない
+  if(adhanApp() && pushOn() && navigator.onLine !== false && window.Notification && Notification.permission==="granted" && adhanDueSec < ADHAN_WAIT_SEC) return;   // 通知のほうが鳴るのを、待つ
   adhanLastSet({ k:k, ts:now.getTime() });
-  adhanBarKey = k; adhanBarTap = false; adhanBarAt = now.getTime();
+  adhanBarKey = k; adhanBarTap = false; adhanBarAt = now.getTime(); adhanRingTo = 0;
   adhanStart().then(function(ok){ if(ok === false && adhanBarKey === k){ adhanBarTap = true; adhanBarDraw(); } });   // 音を出せなかったら、「アザーンを聞く」のボタンを出す
 }
 // 時間のお知らせの帯（画面のいちばん上）。#app の外に置く（描き直しても、消えない）
@@ -1540,7 +1558,7 @@ function adhanBarDraw(){
   var el = document.getElementById("adhanbar");
   if(!adhanBarKey){ if(el) el.remove(); adhanBarWas = ""; return; }
   var h = '<div class="t">🕌 '+esc(t("adhanNow").replace("{p}", t(adhanBarKey)))+'</div>';
-  if(adhanPlaying) h += '<button type="button" id="adhanbar_stop" onclick="adhanBarEnd()">■ '+esc(t("adhanStop"))+'</button>';
+  if(adhanPlaying || adhanRinging()) h += '<button type="button" id="adhanbar_stop" onclick="adhanBarEnd()">■ '+esc(t("adhanStop"))+'</button>';
   else {
     if(adhanBarTap) h += '<button type="button" id="adhanbar_play" onclick="adhanBarPlay()">▶ '+esc(t("adhanPlay"))+'</button>';
     h += '<button type="button" class="x" id="adhanbar_close" onclick="adhanBarEnd()">'+esc(t("adhanClose"))+'</button>';
@@ -1548,7 +1566,7 @@ function adhanBarDraw(){
   if(!el){ el = document.createElement("div"); el.id = "adhanbar"; el.setAttribute("role","alert"); document.body.appendChild(el); adhanBarWas = ""; }
   if(h !== adhanBarWas){ el.innerHTML = h; adhanBarWas = h; }
 }
-function adhanBarEnd(){ adhanBarKey = null; if(adhanPlaying) adhanStop(); else adhanBarDraw(); }
+function adhanBarEnd(){ adhanBarKey = null; if(adhanRinging()) adhanRingStop(); if(adhanPlaying) adhanStop(); else adhanBarDraw(); }
 function adhanBarPlay(){
   adhanBarTap = false;
   adhanStart().then(function(ok){ if(ok === false){ adhanBarTap = true; adhanBarDraw(); alert(t("adhanErr")); } });
@@ -1743,10 +1761,17 @@ function pushArrive(d, tapped){
   var k = Number(d.k), at = Number(d.at); if(!(k >= 0 && k < ADHAN_PRAYERS.length) || k !== Math.floor(k) || !isFinite(at) || isAdmin) return;
   var now = Date.now(), late = now - at * 60000; if(late < -120000 || late > PUSH_LATE_MS) return;
   var key = ADHAN_PRAYERS[k][0], last = adhanLastGet();
+  if(d.ring && !tapped){                                                               // 通知のほうで、アザーンが鳴っている: ページからは鳴らさず、帯と「止める」だけ出す
+    adhanLastSet({ k:key, ts:now });
+    adhanBarKey = null; if(adhanPlaying) adhanStop();
+    adhanBarKey = key; adhanBarAt = now; adhanBarTap = false; adhanRingTo = now + ADHAN_RING_MS; adhanBarDraw();
+    setTimeout(function(){ if(adhanBarKey===key && adhanBarAt===now && !adhanPlaying){ adhanBarKey = null; adhanBarDraw(); } }, ADHAN_RING_MS);
+    return;
+  }
   if(!tapped && last && last.k===key && Math.abs(now - last.ts) < 30 * 60000) return;   // もう、アプリの中で知らせた
   if(adhanPlaying && adhanBarKey===key) return;
   adhanLastSet({ k:key, ts:now });
-  adhanBarKey = key; adhanBarAt = now; adhanBarTap = !adhanOn();                         // アザーンのスイッチが OFF なら、「アザーンを聞く」のボタンだけ出す
+  adhanBarKey = key; adhanBarAt = now; adhanRingTo = 0; adhanBarTap = !adhanOn();        // アザーンのスイッチが OFF なら、「アザーンを聞く」のボタンだけ出す
   if(adhanOn()) adhanStart().then(function(ok){ if(ok===false && adhanBarKey===key){ adhanBarTap = true; adhanBarDraw(); } });
   else adhanBarDraw();
   setTimeout(function(){ if(adhanBarKey===key && adhanBarAt===now && !adhanPlaying){ adhanBarKey = null; adhanBarDraw(); } }, 600000);   // 10分たったら、帯を消す（アザーンのスイッチが OFF のときは、見はるタイマーが動いていないため）
@@ -1770,6 +1795,7 @@ setTimeout(pushSync, 4000);
   }
   adhanNoteP.then(adhanNoteRead).then(function(o){
     if(!o) return;
+    if(o.app > adhanAppAt) adhanAppSet(o.app);
     if(o.last && adhanOn() && !adhanPlaying) adhanByNotice(o.last.k, o.last.at);   // 通知を押して開いたときは、もう流し始めているので、止めない
     if(Date.now() - o.app > 86400000 && matchMedia("(display-mode: standalone)").matches) return adhanNote(true);
   }).catch(function(){});
