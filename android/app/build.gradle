@@ -31,7 +31,7 @@ android {
     flavorDimensions = ['v']
     productFlavors {
         // ためしのアプリ（持ち主のスマホにだけ入れる。Google Play のアプリとは、別のアプリになる）
-        tameshi { dimension 'v'; applicationId 'com.sheerjp.carmanager.tameshi'; versionCode 4; versionName '0.4'; signingConfig signingConfigs.tameshi }
+        tameshi { dimension 'v'; applicationId 'com.sheerjp.carmanager.tameshi'; versionCode 5; versionName '0.5'; signingConfig signingConfigs.tameshi }
         // Google Play に出すアプリ（いま出ているアプリの、新しい版になる）。署名は、持ち主の鍵で、持ち主のパソコンで付ける（ここでは、付けない）
         // versionCode は、Google Play に出すたびに、かならず上げる
         play { dimension 'v'; applicationId 'com.sheerjp.carmanager'; versionCode 100; versionName '2.0' }

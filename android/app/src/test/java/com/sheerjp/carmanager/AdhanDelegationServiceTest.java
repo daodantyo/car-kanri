@@ -62,7 +62,7 @@ public class AdhanDelegationServiceTest {
         assertEquals(gone, n.deleteIntent);
         NotificationChannel ch = nm.getNotificationChannel(AdhanSound.CHANNEL);
         assertEquals(NotificationManager.IMPORTANCE_HIGH, ch.getImportance());
-        assertEquals("android.resource://" + c.getPackageName() + "/" + R.raw.adhan, ch.getSound().toString());
+        assertEquals("android.resource://" + c.getPackageName() + "/raw/adhan", ch.getSound().toString());
         assertEquals(AudioAttributes.USAGE_NOTIFICATION, ch.getAudioAttributes().getUsage());
         try (InputStream in = c.getContentResolver().openInputStream(ch.getSound())) {
             assertNotNull(in);
@@ -71,6 +71,22 @@ public class AdhanDelegationServiceTest {
             assertEquals(692697, size);
         }
         assertTrue(LastArrived.adhan(c));
+    }
+
+    /** チャンネルは、作ったときの音の場所をずっとおぼえている。番号で書くと、アプリを新しくしたとき、別のものを指して、音が出なくなる（0.4 で起きた）。 */
+    @Test public void theSoundIsRememberedByNameSoAnUpdateDoesNotSilenceIt() {
+        AdhanSound.ensureChannel(c);
+        String sound = nm.getNotificationChannel(AdhanSound.CHANNEL).getSound().toString();
+        assertFalse(sound, sound.contains(String.valueOf(R.raw.adhan)));
+        assertFalse(sound, sound.matches(".*/\\d+$"));
+    }
+
+    /** 前の版（0.1〜0.4）を入れていたスマホ: 番号で書いたチャンネルは消えて、新しいチャンネルで鳴る。 */
+    @Test public void theOldSilentChannelIsReplaced() {
+        nm.createNotificationChannel(new NotificationChannel("adhan_v1", "x", NotificationManager.IMPORTANCE_HIGH));
+        assertTrue(service.onNotifyNotificationWithChannel(P + "adhan-on", -1, fromChrome(), "General"));
+        assertNull(nm.getNotificationChannel("adhan_v1"));
+        assertEquals("adhan_v2", shown(P + "adhan-on").getChannelId());
     }
 
     @Test public void adhanOffKeepsTheOrdinaryNotification() {

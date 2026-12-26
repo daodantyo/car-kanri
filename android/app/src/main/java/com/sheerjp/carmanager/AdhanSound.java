@@ -11,7 +11,9 @@ import android.os.Build;
 /** アザーンの音の通知。Android 8 から、音は「通知の種類（チャンネル）」ごとに決まるので、アザーン用のチャンネルを1つ作る。 */
 final class AdhanSound {
     /** 音を替えたら、数字を上げる（チャンネルの音は、作ったあとは、アプリから変えられないため）。 */
-    static final String CHANNEL = "adhan_v1";
+    static final String CHANNEL = "adhan_v2";
+    /** 前のチャンネル（ためしのアプリ 0.1〜0.4）。音を「番号」でおぼえていて、アプリを新しくすると鳴らなくなるので、消す。 */
+    private static final String OLD_CHANNEL = "adhan_v1";
 
     private AdhanSound() {}
 
@@ -23,8 +25,13 @@ final class AdhanSound {
         return platformTag != null && (platformTag.endsWith("#1adhan-on") || platformTag.endsWith("#1adhan-test-on"));
     }
 
+    /**
+     * 音の場所。かならず「名前」で書く（R.raw.adhan の番号で書かない）。
+     * チャンネルは、作ったときの場所を、ずっとおぼえている。番号は、アプリを作り直すとずれるので、番号で書くと、
+     * 新しい版では別のもの（アイコンの絵など）を指して、音が出なくなる（2026-12-26 に、本物のスマホで起きた）。
+     */
     static Uri uri(Context c) {
-        return Uri.parse("android.resource://" + c.getPackageName() + "/" + R.raw.adhan);
+        return Uri.parse("android.resource://" + c.getPackageName() + "/raw/adhan");
     }
 
     static AudioAttributes audio() {
@@ -42,7 +49,9 @@ final class AdhanSound {
         ch.setDescription(c.getString(R.string.channel_adhan_desc));
         ch.setSound(uri(c), audio());
         ch.enableVibration(true);
-        c.getSystemService(NotificationManager.class).createNotificationChannel(ch);
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        nm.createNotificationChannel(ch);
+        nm.deleteNotificationChannel(OLD_CHANNEL);
     }
 
     /** 使う人が、スマホの設定で、アザーンの通知を止めていないか。 */
