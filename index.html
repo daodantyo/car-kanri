@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MUSLIM SUPPORT JAPAN</title>
 <link rel="canonical" href="https://muslimsupportjapan.com/">
+<meta name="description" content="A free app for Muslims living in Japan: prayer times, qibla, mosques, halal shops, Quran, and guides to daily life, in 10 languages. 日本でくらすムスリムのための無料アプリ。お祈りの時間、メッカの方角、モスク、ハラールの店、くらしの読みもの。">
+<meta name="google-adsense-account" content="ca-pub-7019509436350085">
 <script>
 // 住所の引っ越し（2026-12-25）: 新しい住所を、新しい Android アプリで、はじめて開いたときだけ、前の住所（car-kanri-sigma.vercel.app）の、スマホの中だけにあるもの（写真・都市・メモなど）を運ぶ。くわしくは move.html
 // 前の住所につながるかを、先に確かめる（最大4秒）。つながらないときは、そのままアプリを開く。とちゅうで失敗しても、3回まで。
@@ -568,6 +570,11 @@
   .bottombar .logoutbtn.guestlogin { grid-column:1 / -1; min-height:52px; border:2px solid #0b4d33; color:#0b4d33; font-size:16px; font-weight:700; white-space:normal; }
   .guestbar { background:#fff7dd; border:2px solid #d4af37; border-radius:14px; padding:12px 14px; margin-bottom:16px; color:#5a4410; font-size:14px; line-height:1.6; }
   .guestbar b { display:block; color:#0b4d33; font-size:15px; }
+  .guidelink { display:flex; align-items:center; gap:12px; min-height:52px; background:#fff; border:1px solid #d8cfae; border-radius:14px; padding:10px 14px; margin-bottom:16px; color:#0b4d33; text-decoration:none; font-size:15px; font-weight:700; line-height:1.45; }
+  .guidelink .gi { font-size:24px; line-height:1; flex:none; }
+  .guidelink small { display:block; color:#57534e; font-size:12.5px; font-weight:400; }
+  .guidelink .ga { margin-inline-start:auto; font-size:20px; line-height:1; flex:none; }
+  [dir="rtl"] .guidelink .ga { transform:scaleX(-1); }
   .guestbar button { margin-top:8px; min-height:44px; padding:0 18px; border:none; border-radius:999px; background:#0b4d33; color:#fff; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; }
   .lockcard { background:#fff; border-radius:16px; padding:22px 16px; text-align:center; box-shadow:0 2px 8px rgba(15,23,42,.08); margin-bottom:12px; }
   .lockcard .lk-ico { font-size:42px; line-height:1; }
@@ -693,6 +700,15 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js'); 
 </head>
 <body>
 <div id="app"></div>
+<noscript>
+<div style="max-width:640px;margin:0 auto;padding:24px 16px;line-height:1.8;">
+<h1 style="white-space:normal;">MUSLIM SUPPORT JAPAN</h1>
+<p>A free app for Muslims living in Japan. Prayer times and the adhan, qibla, mosques and halal shops, the Quran, the Hijri calendar, and tools for daily life, in 10 languages. Please turn on JavaScript to use the app. The guides below can be read without it.</p>
+<p><a href="/guide/en/">Guides to daily life in Japan (English)</a> · <a href="/guide/en/about.html">About this site</a></p>
+<p lang="ja">日本でくらすムスリムのための、無料のアプリです。お祈りの時間とアザーン、メッカの方角、モスクとハラールの店、コーラン、イスラム暦と、くらしの道具を、10の言葉で使えます。アプリを使うには、JavaScript をオンにしてください。下の読みものは、そのままで読めます。</p>
+<p lang="ja"><a href="/guide/">くらしの読みもの（日本語）</a> · <a href="/guide/about.html">このサイトについて</a> · <a href="/privacy.html">プライバシー</a> · <a href="/terms.html">利用規約</a></p>
+</div>
+</noscript>
 
 <script>
 // ====== 保存先 ======
@@ -2296,6 +2312,13 @@ function guestTopHtml(){
   // ログインのボタンは、いちばん下のボタン（bottomBarHtml の #guest_login）だけ。ここは案内の文だけ（2026-12-18: ボタンが2つ並んでいたため）
   return '<div class="guestbar" id="guestbar"><b>'+esc(gsl("b1"))+'</b>'+esc(gsl("b2"))+'</div>';
 }
+// TOP のいちばん下: くらしの読みもの（/guide/。だれでも読める文のページ。2026-12-27）へのボタン。読みものは日本語と英語だけなので、日本語のほかは英語のページへ
+// 本文と、ページの作り方は tools/guide/（build.js）
+var GUIDEL = { ja:"くらしの読みもの", en:"Guides to life in Japan", ar:"أدلة الحياة في اليابان", ur:"جاپان میں زندگی کی رہنمائی" };
+Object.keys(GUIDEL).forEach(function(k){ if(L[k]) L[k].guideBtn = GUIDEL[k]; });
+function guideLinkHtml(){
+  return '<a class="guidelink" id="guidelink" href="/guide/'+(lang==="ja" ? "" : "en/")+'"><span class="gi" aria-hidden="true">📖</span><span>'+esc(t("guideBtn"))+'<small lang="en" dir="ltr">日本語 / English</small></span><span class="ga" aria-hidden="true">›</span></a>';
+}
 // 書きこみのボタン: ゲストなら、ログインの案内を出して true（呼んだ側は、そこで止める）
 function needLogin(){
   if(!isGuest) return false;
@@ -2605,6 +2628,7 @@ function render(){
   if(ui.tab===HOME_TAB){
     html += carDueTopHtml() + topIslHtml();   // 車検・保険の期限が近いときだけ、お知らせ
     if(isGuest) html += guestTopHtml();
+    html += guideLinkHtml();   // くらしの読みもの（/guide/）
     html += bottomBarHtml(); html += '</div>'; document.getElementById("app").innerHTML = html; wkFit(); barFit(); memoFit(); setupPrayerTimer(); return;
   }
   // ゲスト: ログインが要るページは、鍵の枠だけ（記録の一覧・月の切りかえ・追加のボタンは、出さない）

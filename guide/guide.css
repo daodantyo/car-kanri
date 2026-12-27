@@ -1,0 +1,42 @@
+/* くらしの読みもの（/guide/）の見た目。もとは tools/guide/guide.css。直したら node tools/guide/build.js */
+*{box-sizing:border-box}
+body{margin:0;background:#f4f0e4;color:#1e293b;font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;line-height:1.85;font-size:16px;overflow-wrap:anywhere}
+a{color:#0b4d33}
+header{background:#0b4d33}
+header .in{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+header img{width:40px;height:40px;border-radius:10px;flex:none;display:block}
+header .nm{color:#fff;text-decoration:none;font-weight:700;font-size:15px;line-height:1.35}
+header .app{margin-inline-start:auto;background:#e2bf68;color:#0b3d28;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:700;line-height:1.4;white-space:nowrap;text-decoration:none}
+main{max-width:760px;margin:0 auto;padding:16px 16px 36px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:#475569}
+.top .lg{background:#fff;border:1px solid #cfc8b2;border-radius:999px;padding:7px 14px;font-weight:700;text-decoration:none;white-space:nowrap;line-height:1.5}
+h1{font-size:23px;line-height:1.5;margin:10px 0 4px;color:#0b4d33;text-wrap:balance;word-break:auto-phrase}
+.d{font-size:13px;color:#57534e;margin-bottom:12px}
+h2{font-size:18px;line-height:1.5;margin:28px 0 10px;padding:6px 12px;background:#e3eddf;border-inline-start:5px solid #0b4d33;border-radius:0 10px 10px 0;color:#0b4d33}
+p{margin:10px 0}
+ul,ol{margin:8px 0;padding-inline-start:24px}
+li{margin:6px 0}
+.box{background:#fff;border-radius:16px;padding:6px 16px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.lab{border:2px solid #334155;border-radius:8px;background:#fff;padding:10px 12px;font-size:15.5px;margin:12px 0}
+mark{background:#fde68a;color:inherit;padding:0 3px;font-weight:700}
+.note{font-size:14.5px;background:#fff7e0;border:1px solid #ecd48b;border-radius:12px;padding:12px 14px;margin-top:24px}
+.tw{overflow-x:auto;border-radius:12px;margin:10px 0}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:15px;line-height:1.6}
+th{background:#0b4d33;color:#fff;text-align:start;padding:8px 10px;font-size:13.5px}
+td{padding:9px 10px;border-top:1px solid #e2e8f0;vertical-align:top}
+td:first-child{font-weight:700;width:42%}
+td small{display:block;color:#57534e;font-weight:400;font-size:13px}
+table.t3 td:first-child{width:36%}
+table.fast td{white-space:nowrap}
+table.fast td:first-child{width:auto;white-space:normal}
+table.num th,table.num td{text-align:center;padding:7px 2px;font-variant-numeric:tabular-nums;width:auto;font-size:14px}
+table.num th{font-size:12px}
+.list a{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:14px;margin:10px 0;text-decoration:none;color:#1e293b;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.list img{width:52px;height:52px;flex:none;object-fit:contain}
+.list b{color:#0b4d33;display:block;line-height:1.45;font-size:16.5px}
+.list small{color:#475569;line-height:1.5;display:block;font-size:14px}
+.ref{font-size:14px}
+.ref li{margin:4px 0}
+footer{border-top:1px solid #d6cfb8;font-size:14px;color:#475569;text-align:center;padding:14px 16px 24px;line-height:1.6}
+footer a{display:inline-block;padding:8px}
+@media (max-width:360px){h1{font-size:21px}table.num th{font-size:10.5px}table.num td{font-size:12.5px}header .app{padding:10px 12px}}
