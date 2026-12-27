@@ -46,7 +46,7 @@ module.exports = [
 <h2>If you are refused because you are a foreigner</h2><p>Call the Ministry of Justice’s <b>Foreign-language Human Rights Hotline, 0570-090911</b> (weekdays 9:00–17:00). The Ministry of Land, Infrastructure, Transport and Tourism also publishes a free “Apartment Search Guidebook” in many languages; see the links below.</p>
 <div class="note">This page explains words only. Every contract is different. Confirm the details with the agent before you sign.</div>`] },
 
-{ slug:"car-papers", ico:"m-car", src:["mlitTransfer","mlitShaken","mlitJibai"],
+{ slug:"car-papers", ico:"m-car", src:["mlitTransfer","mlitShaken","mlitJibai","taxChiba","police"],
   t:["車の書類の日本語：車検証・名義変更・保険の言葉","Car papers in Japan: words for registration, inspection and insurance"],
   s:["車の書類の日本語","Car papers in Japan"], k:["車検証・名義変更・保険・税金","Registration, inspection, insurance, tax"], c:["車","Cars"],
   d:["日本で車を買う・売る・乗るときに出てくる書類と手続きの言葉。名義変更は15日以内、車検は新車3年・そのあと2年ごと。","The papers and procedures you meet when buying, selling or driving a car in Japan: ownership transfer within 15 days, inspection, insurance and tax."],
@@ -68,7 +68,7 @@ module.exports = [
 <h2>6. When you leave Japan</h2><p>Decide early what to do with the car. Giving it to someone also requires a transfer of ownership. To ship it abroad you need an export deregistration (<span lang="ja">輸出抹消仮登録</span>). Leaving a car behind in a car park can cost you a lot of money later.</p>
 <div class="note">“Cars” in the app has a page of ${D.carN} car words in 10 languages and reminders for inspection and insurance dates. The papers you need depend on the case. Check with the Transport Branch Office or, for light (kei) cars, the Light Motor Vehicle Inspection Organization.</div>`] },
 
-{ slug:"work-words", ico:"m-jobs", src:["mhlwOver","mhlwLeave","mhlwTel","isaPermit","mhlwGuide"],
+{ slug:"work-words", ico:"m-jobs", src:["mhlwTel","mhlwOver","mhlwBreak","mhlwLeave","mhlwMin","isaPermit","mhlwGuide"],
   t:["日本で働くときの日本語 18：時給・残業・有給・社会保険","Working in Japan: 18 words for pay, overtime, paid leave and insurance"],
   s:["仕事の日本語","Working in Japan"], k:["時給・残業・有給など 18の言葉","18 words, your rights, where to ask"], c:["仕事","Work"],
   d:["求人や給料の紙に出てくる言葉18の意味と、残業代・有給休暇の決まり、外国語で相談できる電話番号。お祈りの時間を相談する言い方も。","18 words found in job ads and pay slips, the rules for overtime pay and paid leave, a hotline in foreign languages, and how to ask for prayer time."],
@@ -97,13 +97,13 @@ module.exports = [
 <div class="box"><p><b>MUSLIM SUPPORT JAPAN</b> は、日本でくらすムスリムのための、無料のアプリとサイトです。お祈りの時間・メッカの方角・モスクとハラールの店・コーラン・イスラム暦と、日本のくらしで役に立つ道具を、1つにまとめています。10の言葉で使えます。</p></div>
 <h2>運営している会社</h2><p>合同会社SHEER（SHEER LLC）。日本の会社です。前は「Car Manager」という名前のアプリでした。いまも、車の仕事をする人のための道具が入っています。</p>
 <h2>アプリで、できること</h2><ul><li>お祈りの時間と、お知らせ、アザーンの音声</li><li>キブラ・コーランの章の一覧・タスビーフ・イスラム暦</li><li>モスクとハラールの店をさがす。食品の「原材料の言葉」をしらべる</li><li>経費・予定・仕入れの記録（ログインした人）</li><li>掲示板と、お問い合わせ</li></ul><p>お祈りなどのページは、登録しなくても使えます。<a href="/">アプリを開く</a></p>
-<h2>「くらしの読みもの」の作り方</h2><ul><li>法律や手続きのことは、国の役所のページで確かめて書いています。使ったページは、それぞれの読みものの下に「参考」としてのせています。</li><li>お祈りの時間・メッカの方角・イスラム暦は、このアプリと同じ計算で出しています。</li><li>英語の文は、AI の助けを使って訳しています。おかしい所があれば、教えてください。</li><li>宗教の判断（ハラールかどうかなど）は、このサイトではしません。くわしい学者か、モスクに聞いてください。</li></ul>
+<h2>「くらしの読みもの」の作り方</h2><ul><li>残業代・有給休暇・住所の届け・名義変更・車検など、おもな決まりは、国や県の役所のページで確かめています。使ったページは、それぞれの読みものの下に「参考」としてのせています。決まりは変わることがあるので、大事なことは、役所で確かめてください。</li><li>お祈りの時間・メッカの方角・イスラム暦は、このアプリと同じ計算で出しています。</li><li>英語の文は、AI の助けを使って訳しています。おかしい所があれば、教えてください。</li><li>宗教の判断（ハラールかどうかなど）は、このサイトではしません。くわしい学者か、モスクに聞いてください。</li></ul>
 <h2>まちがいを見つけたら</h2><p>アプリの「コミュニケーション」→「お問い合わせ」から、知らせてください（ログインが必要です）。ログインしない人は、<a href="https://play.google.com/store/apps/details?id=com.sheerjp.carmanager" target="_blank" rel="noopener">Google Play のアプリのページ</a>にある、開発者のメールアドレスに送ってください。確かめて、直します。</p>
 <p><a href="/privacy.html">プライバシーポリシー</a> ／ <a href="/terms.html">利用規約</a></p>`,`
 <div class="box"><p><b>MUSLIM SUPPORT JAPAN</b> is a free app and website for Muslims living in Japan. It brings together prayer times, qibla, mosques and halal shops, the Quran, the Hijri calendar and practical tools for daily life in Japan, in 10 languages.</p></div>
 <h2>Who runs it</h2><p>SHEER LLC (<span lang="ja">合同会社SHEER</span>), a company in Japan. The app used to be called “Car Manager”, and it still includes tools for people who work with cars.</p>
 <h2>What the app does</h2><ul><li>Prayer times, reminders and the adhan</li><li>Qibla, a list of the chapters of the Quran, tasbih counter and Hijri calendar</li><li>Finding mosques and halal shops, and checking ingredient words on food labels</li><li>Records of expenses, schedules and purchases (after logging in)</li><li>A message board and a contact form</li></ul><p>Prayer and similar pages work without an account. <a href="/">Open the app</a></p>
-<h2>How the guides are made</h2><ul><li>Laws and procedures are checked against the websites of Japanese government offices. The pages used are listed under “References” in each guide.</li><li>Prayer times, qibla and Hijri dates come from the same calculations as the app.</li><li>The English text was translated with the help of AI. Please tell us if something reads wrong.</li><li>This site does not make religious rulings, such as whether a food is halal. Please ask a qualified scholar or your mosque.</li></ul>
+<h2>How the guides are made</h2><ul><li>The main rules, such as overtime pay, paid leave, address reports, ownership transfer and vehicle inspection, are checked against the websites of Japanese government offices. The pages used are listed under “References” in each guide. Rules can change, so please confirm important matters with the office in charge.</li><li>Prayer times, qibla and Hijri dates come from the same calculations as the app.</li><li>The English text was translated with the help of AI. Please tell us if something reads wrong.</li><li>This site does not make religious rulings, such as whether a food is halal. Please ask a qualified scholar or your mosque.</li></ul>
 <h2>If you find a mistake</h2><p>Tell us in the app under “Community” → “Contact us” (login required). Without an account, write to the developer e-mail address shown on <a href="https://play.google.com/store/apps/details?id=com.sheerjp.carmanager" target="_blank" rel="noopener">the app’s Google Play page</a>. We will check and correct it.</p>
 <p><a href="/privacy.html">Privacy policy</a> / <a href="/terms.html">Terms of use</a></p>`] },
 ];
