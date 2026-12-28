@@ -89,7 +89,8 @@ final class AdhanPlan {
     }
 
     private static PendingIntent intent(Context c, int code, long atMin, int k, String title, int flags) {
-        Intent i = new Intent(c, AdhanAlarmReceiver.class).setAction(RING).putExtra("at", atMin).putExtra("k", k).putExtra("title", title);
+        // 優先の列で届けてもらう。付けないと、スマホが忙しいとき（電源を入れた直後など）に、ほかの用事のあとに回されて、何分もおくれる（Android 9 で確かめた）
+        Intent i = new Intent(c, AdhanAlarmReceiver.class).setAction(RING).addFlags(Intent.FLAG_RECEIVER_FOREGROUND).putExtra("at", atMin).putExtra("k", k).putExtra("title", title);
         return PendingIntent.getBroadcast(c, code, i, flags | PendingIntent.FLAG_IMMUTABLE);
     }
 

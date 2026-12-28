@@ -106,6 +106,7 @@ public class AdhanAlarmTest {
         assertEquals(n[0] * 60000L, alarms().get(0).getTriggerAtMs());
         assertEquals(AlarmManager.RTC_WAKEUP, alarms().get(0).getType());
         assertTrue(alarms().get(0).isAllowWhileIdle());
+        assertTrue("delivered first, even when the phone is busy", (Shadows.shadowOf(alarms().get(0).operation).getSavedIntent().getFlags() & Intent.FLAG_RECEIVER_FOREGROUND) != 0);
         assertTrue(n[0] * 60000L > System.currentTimeMillis() && n[0] - nowMin() < 1440);
         assertEquals("nothing is shown for a message", 0, Shadows.shadowOf(nm).getAllNotifications().size());
         on();
