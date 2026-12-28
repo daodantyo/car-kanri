@@ -12,7 +12,7 @@ Play Console（<https://play.google.com/console>）の画面は、持ち主が�
 ## 順番
 
 1. サイト（main）を新しくする。
-2. ためしのアプリ（`tameshi`）で、アザーンの音が鳴ることを、本物のスマホで確かめる。
+2. ためしのアプリ（`tameshi`）で、アザーンの音が、時刻に、最後まで鳴ることを、本物のスマホで確かめる（ほかの通知が来ても、消えないことも）。
 3. `gradle :app:bundlePlayRelease` で、`app-play-release.aab` を作る（署名なし。`versionCode` は、前に出した数字より大きくする）。
 4. 持ち主のパソコンで、持ち主の鍵（いま出ているアプリと同じ鍵）で署名する。
 5. Play Console の「アプリのコンテンツ」を、下の答えで入れる。
@@ -35,6 +35,20 @@ Play Console（<https://play.google.com/console>）の画面は、持ち主が�
 | 広告ID | 使わない |
 | カテゴリ | ライフスタイル |
 | アカウントの削除のページ | `https://muslimsupportjapan.com/delete-account.html` |
+
+## 許可の説明（目ざまし）
+
+Play Console が「使う理由」を聞いてきたら、これを入れる。聞かれないこともある。**通るかどうかは、Google が決める**（約束はできない）。
+
+- 正確な目ざまし（`SCHEDULE_EXACT_ALARM`）: 使う人が、スマホの設定で許可したときだけ使う。`USE_EXACT_ALARM`（許可を聞かない形）は、目ざまし時計とカレンダーのアプリだけのものなので、使わない。
+- フォアグラウンドサービス（`systemExempted`）: 目ざましの時刻に、アザーンを最後まで流すためだけに使う（約1分半）。動画を求められたら、「アザーンを ON → 時刻に鳴る → 止めるを押す」を、スマホで写す。
+
+```
+The user turns on "Adhan" and "Notify me even when the app is closed", and allows "Alarms & reminders" in the phone settings.
+At each prayer time the app plays the adhan (about 90 seconds) as an alarm, with a notification that has a Stop button.
+The exact alarm is needed because a prayer time is an exact time chosen by the user's location.
+The foreground service runs only while the adhan is playing. It stays silent in silent mode, Do Not Disturb and during calls.
+```
 
 ## データセーフティ
 

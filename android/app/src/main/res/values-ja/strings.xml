@@ -2,4 +2,6 @@
 <resources>
     <string name="channel_adhan">アザーン</string>
     <string name="channel_adhan_desc">お祈りの時間の通知が届いたとき、アザーンを流します。</string>
+    <string name="channel_alarm">お祈りの時間</string>
+    <string name="channel_alarm_desc">お祈りの時間に、アザーンを流している間、出るお知らせです。</string>
 </resources>

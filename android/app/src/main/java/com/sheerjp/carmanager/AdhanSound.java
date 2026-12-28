@@ -3,7 +3,9 @@ package com.sheerjp.carmanager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.Context;
+import android.content.Intent;
 import android.media.AudioAttributes;
 import android.net.Uri;
 import android.os.Build;
@@ -14,6 +16,9 @@ final class AdhanSound {
     static final String CHANNEL = "adhan_v2";
     /** 前のチャンネル（ためしのアプリ 0.1〜0.4）。音を「番号」でおぼえていて、アプリを新しくすると鳴らなくなるので、消す。 */
     private static final String OLD_CHANNEL = "adhan_v1";
+
+    /** 目ざましで鳴らすときの、お知らせのチャンネル。音は、アプリが自分で流すので、チャンネルには付けない（付けると、二重に鳴る）。 */
+    static final String ALARM_CHANNEL = "adhan_alarm_v1";
 
     private AdhanSound() {}
 
@@ -55,9 +60,11 @@ final class AdhanSound {
     }
 
     /** 使う人が、スマホの設定で、アザーンの通知を止めていないか。 */
-    static boolean channelOn(Context c) {
+    static boolean channelOn(Context c) { return on(c, CHANNEL); }
+
+    static boolean on(Context c, String channel) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true;
-        NotificationChannel ch = c.getSystemService(NotificationManager.class).getNotificationChannel(CHANNEL);
+        NotificationChannel ch = c.getSystemService(NotificationManager.class).getNotificationChannel(channel);
         return ch == null || ch.getImportance() != NotificationManager.IMPORTANCE_NONE;
     }
 
@@ -74,5 +81,25 @@ final class AdhanSound {
             b.setSound(uri(c), audio());
         }
         return b.build();
+    }
+
+    static void ensureAlarmChannel(Context c) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        NotificationChannel ch = new NotificationChannel(ALARM_CHANNEL, c.getString(R.string.channel_alarm), NotificationManager.IMPORTANCE_HIGH);
+        ch.setDescription(c.getString(R.string.channel_alarm_desc));
+        ch.setSound(null, null);
+        ch.enableVibration(true);
+        ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        c.getSystemService(NotificationManager.class).createNotificationChannel(ch);
+    }
+
+    /** アプリが自分で出す、お祈りの時間のお知らせ。押すと、アプリが前に出る。 */
+    @SuppressWarnings("deprecation")
+    static Notification.Builder base(Context c, String channel, String title) {
+        Notification.Builder b = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? new Notification.Builder(c, channel) : new Notification.Builder(c).setPriority(Notification.PRIORITY_HIGH);
+        Intent open = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+        if (open != null) b.setContentIntent(PendingIntent.getActivity(c, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        return b.setSmallIcon(R.drawable.ic_notify).setColor(c.getColor(R.color.brand)).setContentTitle(title)
+                .setCategory(Notification.CATEGORY_ALARM).setVisibility(Notification.VISIBILITY_PUBLIC).setShowWhen(true).setAutoCancel(true);
     }
 }

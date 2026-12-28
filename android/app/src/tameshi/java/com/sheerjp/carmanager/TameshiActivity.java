@@ -2,9 +2,8 @@ package com.sheerjp.carmanager;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.Notification;
+import android.app.ActivityManager;
 import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -29,47 +28,43 @@ import android.widget.TextView;
 
 import androidx.core.app.NotificationManagerCompat;
 
-import com.google.androidbrowserhelper.trusted.LauncherActivity;
-
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-/** ためしの画面（持ち主だけが使う。日本語だけ）。上から順に押すと、アザーンが自動で鳴るかを、確かめられる。 */
+/** ためしの画面（持ち主だけが使う。日本語だけ）。上から順に押すと、お祈りの時間に、アザーンが自動で鳴るかを、確かめられる。 */
 public class TameshiActivity extends Activity {
-    private static final String TAG = "p#tameshi#1adhan-test-on";
     private static final int WAIT = 10;
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private TextView say, info;
-    private Button allow;
-    private int left = 0;
+    private TextView say, next, log, info;
+    private Button allow, alarm;
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         AdhanSound.ensureChannel(this);
+        AdhanSound.ensureAlarmChannel(this);
         LinearLayout v = new LinearLayout(this);
         v.setOrientation(LinearLayout.VERTICAL);
         v.setPadding(dp(20), dp(20), dp(20), dp(28));
 
         v.addView(text("アザーンのためし", 26, true, "#0B4D33"));
         v.addView(text("上から順に、押してください。", 17, false, "#475569"));
-        allow = button("① 通知を許可する", "#0B4D33", x -> askPermission());
+        allow = button("", "#0B4D33", x -> askPermission());
         v.addView(allow);
-        v.addView(button("② 10秒後に、アザーンを鳴らす", "#0B4D33", x -> startCount()));
-        say = text("②を押したら、すぐ画面を消して、待ってください。", 17, false, "#0F172A");
+        alarm = button("", "#0B4D33", x -> askAlarm());
+        v.addView(alarm);
+        v.addView(button("③ アプリを開く", "#0F766E", x -> openApp()));
+        next = box("#ECFDF5", "#0B4D33");
+        next.setTextSize(18);
+        v.addView(next);
+        v.addView(button("④ 10秒後に、アザーンを鳴らす", "#0B4D33", x -> test()));
+        say = text("④を押したら、すぐ画面を消して、待ってください。", 17, false, "#0F172A");
         v.addView(say);
         v.addView(button("■ 音を止める", "#64748B", x -> stop()));
-        v.addView(button("③ アプリを開く", "#0F766E", x -> openApp()));
-        info = text("", 15, false, "#334155");
-        GradientDrawable box = new GradientDrawable();
-        box.setColor(Color.WHITE);
-        box.setCornerRadius(dp(14));
-        box.setStroke(dp(1), Color.parseColor("#CBD5E1"));
-        info.setBackground(box);
-        info.setPadding(dp(14), dp(12), dp(14), dp(12));
-        info.setLineSpacing(0, 1.35f);
-        info.setLayoutParams(lp(20));
+        log = box("#FFFFFF", "#CBD5E1");
+        v.addView(log);
+        info = box("#FFFFFF", "#CBD5E1");
         v.addView(info);
 
         ScrollView s = new ScrollView(this);
@@ -85,13 +80,16 @@ public class TameshiActivity extends Activity {
     }
 
     @Override
-    protected void onResume() { super.onResume(); refresh(); }
+    protected void onResume() { super.onResume(); AdhanPlan.schedule(this); handler.removeCallbacksAndMessages(null); look(); }
 
     @Override
-    protected void onDestroy() { handler.removeCallbacksAndMessages(null); super.onDestroy(); }
+    protected void onPause() { handler.removeCallbacksAndMessages(null); super.onPause(); }
+
+    /** 見ている間、2秒ごとに、書き直す。 */
+    private void look() { refresh(); handler.postDelayed(this::look, 2000); }
 
     @Override
-    public void onRequestPermissionsResult(int c, String[] p, int[] r) { super.onRequestPermissionsResult(c, p, r); refresh(); }
+    public void onRequestPermissionsResult(int c, String[] p, int[] r) { super.onRequestPermissionsResult(c, p, r); AdhanPlan.schedule(this); refresh(); }
 
     private boolean notifyOn() { return NotificationManagerCompat.from(this).areNotificationsEnabled(); }
 
@@ -118,56 +116,69 @@ public class TameshiActivity extends Activity {
         startActivity(i);
     }
 
-    private void startCount() {
-        if (!notifyOn()) { say.setText("先に、①を押して、通知を許可してください。"); return; }
+    private void askAlarm() {
+        if (AdhanPlan.allowed(this)) { say.setText("目ざましは、もう許可されています。③へ進んでください。"); return; }
+        startActivity(AlarmPermissionActivity.ask(getPackageName()));
+    }
+
+    /** いま、鳴らせない理由。なければ null */
+    private String why() {
         AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-        if (am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) { say.setText("いま、マナーモードです。マナーモードをやめてから、もう一度②を押してください。"); return; }
-        if (am.getStreamVolume(AudioManager.STREAM_NOTIFICATION) == 0) { say.setText("通知の音量が0です。スマホの設定で「通知の音量」を上げてから、もう一度②を押してください。"); return; }
-        handler.removeCallbacksAndMessages(null);
-        left = WAIT;
-        tick();
+        if (!notifyOn()) return "先に、①を押して、通知を許可してください。";
+        if (!AdhanPlan.allowed(this)) return "先に、②を押して、目ざましを許可してください。";
+        if (am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) return "いま、マナーモードです。マナーモードをやめてから、もう一度④を押してください。";
+        if (rest()) return "いま、おやすみモード（サイレント）です。やめてから、もう一度④を押してください。";
+        if (am.getStreamVolume(AudioManager.STREAM_ALARM) == 0) return "アラームの音量が0です。スマホの設定で「アラームの音量」を上げてから、もう一度④を押してください。";
+        return null;
     }
 
-    private void tick() {
-        if (left > 0) {
-            say.setText("あと " + left + " 秒で鳴ります。画面を消して、待ってください。");
-            left--;
-            handler.postDelayed(this::tick, 1000);
-        } else {
-            play();
-            say.setText("アザーンを鳴らしました。最後まで（約1分26秒）鳴ったか、聞いてください。");
-        }
+    private boolean rest() {
+        int f = getSystemService(NotificationManager.class).getCurrentInterruptionFilter();
+        return f != NotificationManager.INTERRUPTION_FILTER_ALL && f != NotificationManager.INTERRUPTION_FILTER_UNKNOWN;
     }
 
-    private void play() {
-        PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, TameshiActivity.class), PendingIntent.FLAG_IMMUTABLE);
-        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, AdhanSound.CHANNEL) : new Notification.Builder(this);
-        Notification n = b.setSmallIcon(R.drawable.ic_notify).setColor(Color.parseColor("#0B4D33"))
-                .setContentTitle("アザーンのためし").setContentText("アザーンが流れています。")
-                .setContentIntent(open).setAutoCancel(true).build();
-        ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).notify(TAG, 1, AdhanSound.withAdhan(this, n));
+    private void test() {
+        String w = why();
+        if (w == null && !AdhanPlan.ringSoon(this, WAIT * 1000L, "アザーンのためし")) w = "目ざましを入れられませんでした。";
+        say.setText(w != null ? w : "10秒後に鳴ります。すぐ画面を消して、最後まで（約1分26秒）鳴るか、聞いてください。");
+        refresh();
     }
 
     private void stop() {
-        handler.removeCallbacksAndMessages(null);
-        ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).cancel(TAG, 1);
+        AdhanPlan.cancelSoon(this);
+        AdhanService.stopNow();
         say.setText("止めました。");
     }
 
-    /** 写真を送ってもらえば、うまくいかない理由が分かるように、スマホの様子を出す。 */
+    private static String when(long ms, String f) { return new SimpleDateFormat(f, Locale.JAPAN).format(new Date(ms)); }
+
+    /** 写真を送ってもらえば、うまくいかない理由が分かるように、つぎの時刻・記録・スマホの様子を出す。 */
     private void refresh() {
         allow.setText(notifyOn() ? "① 通知は、許可ずみ ✓" : "① 通知を許可する");
+        alarm.setText(AdhanPlan.allowed(this) ? "② 目ざましは、許可ずみ ✓" : "② 目ざましを許可する");
+        AdhanPlan.Cfg g = AdhanPlan.read(this);
+        long[] n = AdhanPlan.next(this, System.currentTimeMillis());
+        next.setText("【つぎのアザーン】\n" + (g == null ? "まだ、設定が届いていません。③を押して、お祈りの画面で、スイッチを2つとも ON にしてください。"
+                : !g.on ? "OFF になっています。③を押して、お祈りの画面で、スイッチを2つとも ON にしてください。"
+                : !AdhanPlan.active(this) ? "①と②の許可が、まだです。"
+                : n == null ? "時刻を計算できませんでした。" : when(n[0] * 60000L, "M/d H:mm") + "  " + g.titles[(int) n[1]]));
+        String l = AdhanLog.all(this);
+        log.setText("【きろく】（新しい順）\n" + (l.isEmpty() ? "まだ、ない" : l));
+
         AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         int mode = am.getRingerMode();
         String m = mode == AudioManager.RINGER_MODE_NORMAL ? "ふつう（鳴る）" : mode == AudioManager.RINGER_MODE_VIBRATE ? "バイブ（鳴らない）" : "サイレント（鳴らない）";
         long at = LastArrived.at(this);
-        String last = at == 0 ? "まだ、ない" : new SimpleDateFormat("M/d H:mm:ss", Locale.JAPAN).format(new Date(at)) + (LastArrived.adhan(this) ? "（アザーンつき）" : "（ふつうの音）");
+        boolean limited = Build.VERSION.SDK_INT >= 28 && getSystemService(ActivityManager.class).isBackgroundRestricted();
         info.setText("【スマホの様子】\n通知の許可：" + (notifyOn() ? "ある" : "ない")
-                + "\nアザーンの通知：" + (AdhanSound.channelOn(this) ? "ON" : "OFF（スマホの設定で止まっています）")
+                + "\n目ざましの許可：" + (AdhanPlan.allowed(this) ? "ある" : "ない")
+                + "\nお祈りのお知らせ：" + (AdhanSound.on(this, AdhanSound.ALARM_CHANNEL) ? "ON" : "OFF（スマホの設定で止まっています）")
                 + "\n音のモード：" + m
-                + "\n通知の音量：" + am.getStreamVolume(AudioManager.STREAM_NOTIFICATION) + " / " + am.getStreamMaxVolume(AudioManager.STREAM_NOTIFICATION)
+                + "\nおやすみモード：" + (rest() ? "ON（鳴らない）" : "OFF")
+                + "\nアラームの音量：" + am.getStreamVolume(AudioManager.STREAM_ALARM) + " / " + am.getStreamMaxVolume(AudioManager.STREAM_ALARM)
+                + "\n電池の制限：" + (limited ? "ある（鳴らないことがあります）" : "ない")
                 + "\nサイトとのつながり：" + link()
-                + "\nさいごに届いた知らせ：" + last
+                + "\nさいごに届いた通知：" + (at == 0 ? "まだ、ない" : when(at, "M/d H:mm:ss"))
                 + "\nAndroid " + Build.VERSION.RELEASE + " ・ " + Build.MODEL + " ・ 版 " + version());
     }
 
@@ -186,6 +197,17 @@ public class TameshiActivity extends Activity {
     }
 
     private int dp(int x) { return Math.round(x * getResources().getDisplayMetrics().density); }
+
+    private TextView box(String fill, String line) {
+        TextView t = text("", 15, false, "#334155");
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(Color.parseColor(fill)); g.setCornerRadius(dp(14)); g.setStroke(dp(1), Color.parseColor(line));
+        t.setBackground(g);
+        t.setPadding(dp(14), dp(12), dp(14), dp(12));
+        t.setLineSpacing(0, 1.35f);
+        t.setLayoutParams(lp(16));
+        return t;
+    }
 
     private TextView text(String s, int sp, boolean bold, String color) {
         TextView t = new TextView(this);

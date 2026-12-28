@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <!-- アイコンを押したら、すぐサイトを開く -->
-        <activity android:name="com.google.androidbrowserhelper.trusted.LauncherActivity" android:exported="true">
+        <activity android:name=".LauncherActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
