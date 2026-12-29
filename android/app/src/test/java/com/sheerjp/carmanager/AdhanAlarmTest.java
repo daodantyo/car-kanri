@@ -43,7 +43,7 @@ import java.util.concurrent.TimeUnit;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = {28, 33, 34, 36})
 public class AdhanAlarmTest {
-    private static final String O = "p#https://muslimsupportjapan.com#1";
+    private static final String O = "p#https://muslimsupportjapan.com/#1";   // 本物の Chrome の形（手元の Chrome の記録で確かめた）
     private Context c;
     private AlarmManager am;
     private NotificationManager nm;
@@ -143,10 +143,16 @@ public class AdhanAlarmTest {
 
     @Test public void onlyOurAddressMayTalkToTheApp() {
         String m = msg("{\"v\":1,\"on\":1,\"lat\":5,\"lng\":0,\"tz\":0,\"z\":\"\",\"t\":[\"a\",\"b\",\"c\",\"d\",\"e\"],\"s\":\"x\"}");
-        for (String h : new String[]{"p#https://car-kanri-sigma.vercel.app#1", "p#https://evil.example#1", "p#https://muslimsupportjapan.com.evil.example#1", "p#https://muslimsupportjapan.com#0"}) {
+        for (String h : new String[]{"p#https://car-kanri-sigma.vercel.app/#1", "p#https://car-kanri-sigma.vercel.app#1", "p#https://evil.example/#1", "p#https://muslimsupportjapan.com.evil.example/#1", "p#https://muslimsupportjapan.com/#0", "p#https://evil.example/#1p#https://muslimsupportjapan.com/#1", "n#https://muslimsupportjapan.com/#1", "p#http://muslimsupportjapan.com/#1"}) {
             assertNull(AdhanDelegationService.own(c, h + m));
         }
         assertNull(AdhanPlan.read(c));
+    }
+
+    @Test public void everyShapeOfTheNameIsUnderstood() {
+        for (String h : new String[]{"p#https://muslimsupportjapan.com/#1", "p#https://muslimsupportjapan.com#1", "pb#https://muslimsupportjapan.com/#1"}) assertEquals("msj-stop", AdhanDelegationService.own(c, h + "msj-stop"));
+        assertNull(AdhanDelegationService.own(c, null));
+        assertEquals("the place is never written in the log", "p#https://muslimsupportjapan.com/#1msj-cfg:…", AdhanDelegationService.shape(O + "msj-cfg:eyJsYXQiOjM1"));
     }
 
     // ---- 許可 ----

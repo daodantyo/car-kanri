@@ -30,10 +30,24 @@ public class AdhanDelegationService extends DelegationService {
     /** 出さなかった通知の控え。Chrome が「いま出ている通知」を聞いてきたら、出ていることにして答える（出していないと分かると、Chrome が、別のお知らせを出すことがあるため）。 */
     private static final List<StatusBarNotification> held = new ArrayList<>();
 
-    /** Chrome が渡す名前「p#https://住所#1名前」から、サイトが付けた名前だけを取り出す。新しい住所のものでなければ null */
+    /**
+     * Chrome が渡す名前から、サイトが付けた名前だけを取り出す。新しい住所のものでなければ null
+     * 本当の形は「p#https://住所/#1名前」（住所のあとに「/」が付く。2026-12-29 に、パソコンの Chrome の記録で確かめた）。「/」がない形・「pb#」の形も、受け取れるようにしておく。
+     */
     static String own(Context c, String platformTag) {
-        String head = "p#https://" + c.getString(R.string.site_host) + "#1";
-        return platformTag != null && platformTag.startsWith(head) ? platformTag.substring(head.length()) : null;
+        if (platformTag == null) return null;
+        String host = "https://" + c.getString(R.string.site_host);
+        for (String head : new String[]{"p#" + host + "/#1", "p#" + host + "#1", "pb#" + host + "/#1", "pb#" + host + "#1"}) {
+            if (platformTag.startsWith(head)) return platformTag.substring(head.length());
+        }
+        return null;
+    }
+
+    /** きろくに残す、名前のはじめのほう。場所の入った「設定」の中身は、残さない。 */
+    static String shape(String platformTag) {
+        if (platformTag == null) return "名前なし";
+        String t = platformTag.replaceAll("(msj-cfg:).*", "$1…");
+        return t.length() > 60 ? t.substring(0, 60) + "…" : t;
     }
 
     @Override
@@ -41,7 +55,10 @@ public class AdhanDelegationService extends DelegationService {
     public boolean onNotifyNotificationWithChannel(@NonNull String platformTag, int platformId,
             @NonNull Notification notification, @NonNull String channelName) {
         String own = own(this, platformTag);
-        if (own != null && own.startsWith("msj-cfg:")) { AdhanPlan.receive(this, own.substring(8)); return true; }
+        if (own != null && own.startsWith("msj-cfg:")) {
+            if (!AdhanPlan.receive(this, own.substring(8))) AdhanLog.add(this, "設定の形がちがったので、受け取らなかった");
+            return true;
+        }
         if ("msj-stop".equals(own)) { AdhanService.stopNow(); return true; }
 
         boolean adhan = AdhanSound.isAdhan(platformTag);
@@ -68,6 +85,7 @@ public class AdhanDelegationService extends DelegationService {
                 return true;
             }
         }
+        AdhanLog.add(this, "ふつうの通知が届いた（" + shape(platformTag) + "）");
         return super.onNotifyNotificationWithChannel(platformTag, platformId, notification, channelName);
     }
 
