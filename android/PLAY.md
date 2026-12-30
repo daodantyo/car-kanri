@@ -14,7 +14,7 @@ Play Console（<https://play.google.com/console>）の画面は、持ち主が�
 1. サイト（main）を新しくする。
 2. ためしのアプリ（`tameshi`）で、アザーンの音が、時刻に、最後まで鳴ることを、本物のスマホで確かめる（ほかの通知が来ても、消えないことも）。
 3. `gradle :app:bundlePlayRelease` で、`app-play-release.aab` を作る（署名なし。`versionCode` は、前に出した数字より大きくする）。
-4. 持ち主のパソコンで、持ち主の鍵（いま出ているアプリと同じ鍵）で署名する。
+4. 持ち主のパソコンで、持ち主の鍵（いま出ているアプリと同じ鍵）で署名する。`bash android/kagi/make.sh 出す場所` で「鍵をかける道具」（`MuslimJapan-kagi.jar`）を作って渡し、持ち主がダブルクリックする。道具が、パソコンの中で鍵をさがして、署名したファイルを作る（鍵とパスワードは、どこにも出さない。ちがう鍵では、署名しない）。
 5. Play Console の「アプリのコンテンツ」を、下の答えで入れる。
 6. 新しい版を、まず「内部テスト」に出して、スマホで確かめてから、「製品版」に出す。
 
@@ -90,7 +90,7 @@ Delete the account: bottom of the page > Account > Delete my account.
 
 ## お店のページの文
 
-名前（30文字まで）: `Muslim Support Japan`
+名前（30文字まで）: `Muslim Support Japan`（お店のページ）。スマホのアイコンの下に出る名前は `Muslim Japan`（2026-12-30 に、持ち主が決めた。`play/res/values/strings.xml`）
 
 短い説明（80文字まで）
 
