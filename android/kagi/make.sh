@@ -16,3 +16,7 @@ for x in json.load(open(sys.argv[1])):
 printf 'This file contains apksig (The Android Open Source Project), licensed under the Apache License, Version 2.0.\nhttps://www.apache.org/licenses/LICENSE-2.0\n' > "$W/c/NOTICE.txt"
 jar cfe "$O/MuslimJapan-kagi.jar" Kagi -C "$W/c" .
 rm -rf "$W"; ls -la "$O/MuslimJapan-kagi.jar"
+# Windows で押すだけの形（MuslimJapan-kagi.zip）にするときは、つぎの3つを zip に入れる（2026-12-30 に、Java がないと開かなかったため）:
+#   START.bat … START.bat.txt を、cp932・改行 CRLF で保存したもの
+#   MuslimJapan-kagi.jar … この道具
+#   java/ … conda-forge の openjdk 8（win-64）の Library/jre（src.zip は、いらない）

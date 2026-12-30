@@ -1,0 +1,29 @@
+@echo off
+chcp 932 >nul
+title Muslim Japan
+if not exist "%~dp0java\bin\java.exe" goto NOZIP
+if not exist "%~dp0MuslimJapan-kagi.jar" goto NOZIP
+echo.
+echo  鍵をかける画面を出します。この黒い画面は、閉じないでください。
+echo.
+"%~dp0java\bin\java.exe" -jar "%~dp0MuslimJapan-kagi.jar"
+if errorlevel 1 goto BAD
+exit /b 0
+
+:NOZIP
+echo.
+echo  zip のままでは、動きません。
+echo  zip を右クリックして、「すべて展開」を押してください。
+echo  出てきたフォルダーの中で、もう一度 START を押してください。
+goto TORU
+
+:BAD
+echo.
+echo  うまく動きませんでした。
+
+:TORU
+echo.
+echo  この画面をスマホで撮って、チャットに送ってください。
+echo.
+pause
+exit /b 1
