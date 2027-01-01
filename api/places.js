@@ -35,7 +35,8 @@ const OVERPASS = ["https://overpass.kumi.systems/api/interpreter", "https://over
 // 言葉は「ぴったり同じ」で聞く（あいまいな聞き方は、とても遅い）。四角に入ってしまう、となりの国の場所は、inJapan() で落とす
 const PARTS = [
   { k: "food", min: 20, q: 'nwr["diet:halal"="yes"];nwr["diet:halal"="only"];nwr["halal"="yes"];nwr["halal"="only"];nwr["cuisine"="halal"];' },
-  { k: "mosque", min: 20, q: 'nwr["religion"="muslim"]["amenity"="place_of_worship"];' },
+  // 「礼拝の場所」で聞くと、日本じゅうの神社・寺を見に行くので、時間切れになる。「イスラム教」だけで聞いて、normOsm() で、礼拝の場所だけを残す
+  { k: "mosque", min: 20, q: 'nwr["religion"="muslim"];' },
   { k: "prayer", min: 0, q: 'nwr["amenity"="prayer_room"];' }
 ];
 function queryOf(p) { return '[out:json][timeout:25][bbox:24,122,46,146];(' + p.q + ');out center meta qt;'; }
