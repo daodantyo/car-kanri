@@ -78,6 +78,16 @@
   .infobar .wkd .wkex { margin-top:5px; border-top:1px solid rgba(255,255,255,.18); padding-top:4px; font-size:10px; color:#e2e8f0; line-height:1.35; }
   .infobar .wkd .wkex div { white-space:nowrap; overflow:hidden; }
   @media (max-width:340px){ .infobar .wkd .wkex { font-size:9px; } }
+  /* ふだんは小さく（曜日・絵・最高と最低を1行に）。「くわしく」を押すと（.open）、日付・風・雨の量・湿度も出る。2027-01-02 */
+  .infobar .wkrow[onclick] { cursor:pointer; }
+  @media (max-width:359px){ .infobar { padding:8px 11px; gap:4px 6px; font-size:13px; } .infobar .iwx { gap:4px; } .infobar .iwx b { font-size:14px; } .infobar .iplc { font-size:11px; } }
+  .infobar .wkrow:not(.open) .wkd { display:flex; flex-wrap:wrap; justify-content:center; align-content:flex-start; column-gap:3px; padding:4px 0 3px; }
+  .infobar .wkrow:not(.open) .wd, .infobar .wkrow:not(.open) .we { flex:0 0 100%; }
+  .infobar .wkrow:not(.open) .we { font-size:17px; margin:1px 0; }
+  .infobar .wkrow:not(.open) .hi { font-size:12px; } .infobar .wkrow:not(.open) .lo { font-size:11px; line-height:1.36; }
+  .infobar .wkrow:not(.open) .wkex, .infobar .wkrow:not(.open) .wkd:not(.nowx) .dt { display:none; }
+  .infobar .wkbtn { flex:0 0 100%; min-height:32px; margin:0 0 -5px; padding:2px 8px; border:none; border-radius:8px; background:none; color:#f6e3a6; font-size:12.5px; font-weight:700; line-height:1.35; cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:5px; }
+  .infobar .wkbtn:focus-visible, .livcard:focus-visible { outline:3px solid #d4af37; outline-offset:2px; }
   .wxcredit { flex-basis:100%; text-align:center; font-size:12px; margin-top:2px; }
   .wxcredit span { display:inline-block; background:rgba(255,255,255,.78); color:#475569; border-radius:999px; padding:2px 10px; }
   .card { background:#fff; border-radius:16px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
@@ -104,7 +114,7 @@
   .tabmenu .tname { max-width:100%; font-size:14.5px; text-align:center; overflow-wrap:anywhere; }
   /* サポートメニュー（TOPページ。言語ボタンの左のボタンを押すと、下に一覧が開く） */
   .headrow { flex:1 1 100%; min-width:0; position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
-  .supbtn { flex:1 1 auto; max-width:340px; min-height:48px; margin:0; padding:8px 12px; border:none; border-radius:999px; background:#015e30; color:#fff; display:flex; align-items:center; gap:6px; font-size:15px; font-weight:700; text-align:start; cursor:pointer; font-family:inherit; box-shadow:0 1px 3px rgba(15,23,42,.22); }
+  .supbtn { flex:1 1 auto; min-width:0; max-width:340px; min-height:48px; margin:0; padding:8px 12px; border:none; border-radius:999px; background:#015e30; color:#fff; display:flex; align-items:center; gap:6px; font-size:15px; font-weight:700; text-align:start; cursor:pointer; font-family:inherit; box-shadow:0 1px 3px rgba(15,23,42,.22); }
   .supbtn .sb-ico { flex:none; font-size:16px; line-height:1; }
   .supbtn .sb-name { flex:1 1 auto; white-space:nowrap; line-height:1.3; }
   .supbtn .sb-caret { flex:none; font-size:13px; line-height:1; opacity:.85; transition:transform .15s; }
@@ -117,6 +127,18 @@
   .suprow:first-child { border-top:none; border-radius:12px 12px 0 0; }
   .suprow:last-child { border-radius:0 0 12px 12px; }
   .suprow:active { background:#f1f5f9; }
+  .supsec { padding:14px 10px 6px; border-top:1px solid #eef2f6; font-size:13px; font-weight:800; color:#0b4d33; }   /* メニューのまとまりの名前 */
+  .supsec + .suprow { border-top:none; }
+  /* TOP の「生活支援」の4つのカード（ハラール食品・求人・賃貸・留学）。2つずつ2段。2027-01-02 */
+  .livbox { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; padding:8px 6px; margin-bottom:16px; }
+  .livcard { min-width:0; min-height:76px; display:flex; align-items:center; gap:8px; padding:8px 8px; border:1px solid #e2cd8f; border-radius:14px; background:linear-gradient(180deg,#fffdf6,#f5edd6); color:#0b4d33; text-align:start; cursor:pointer; font-family:inherit; box-shadow:inset 0 1px 0 #fff, 0 1px 2px rgba(60,40,0,.06); }
+  .livcard:active { background:#efe3c0; }
+  .livcard .supico { width:48px; height:48px; }
+  .livtxt { flex:1; min-width:0; }
+  .livtxt b { display:block; font-size:15px; font-weight:700; line-height:1.3; overflow-wrap:break-word; }
+  .livtxt small { display:block; margin-top:2px; font-size:12px; line-height:1.35; color:#57534e; overflow-wrap:break-word; }
+  .livstar { display:flex; color:#b8901a; } .livstar svg { width:18px; height:18px; }
+  @media (max-width:359px){ .livcard { gap:6px; padding:8px 6px; } .livcard .supico { width:40px; height:40px; } .livtxt b { font-size:14px; } .livtxt small { font-size:11.5px; } }
   /* 8つのメニューの絵（2026-12-17 に、絵文字から、持ち主が用意したアーチ形の絵に変えた。まわりは透明） */
   .supico { flex:none; width:54px; height:54px; display:flex; align-items:center; justify-content:center; }
   .supimg { display:block; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 1px 2px rgba(6,53,33,.22)); -webkit-user-drag:none; user-select:none; -webkit-touch-callout:none; }
@@ -285,6 +307,20 @@
   .lgfit-t { display:block; visibility:hidden; height:42px; padding:0 34px 0 14px; font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; }
   .lgfit .langsel { position:absolute; top:0; left:0; width:100%; height:100%; max-width:none; }
   .head .langsw { margin-inline-start:auto; }
+  @media (max-width:374px){   /* 幅の狭いスマホ: メニューと言語のボタンを、1行に入れる（2027-01-02） */
+    .headrow { gap:5px; } .headrow .supbtn { padding:8px 10px; gap:5px; font-size:14px; }
+    .headrow .langsw, [dir="rtl"] .headrow .langsw { padding:3px; gap:0; } .headrow .langsw .lgico { display:none; }
+    .headrow .lgfit-t { padding:0 28px 0 11px; font-size:14px; } .headrow .langsel { padding:0 8px; font-size:14px; }
+  }
+  @media (max-width:430px){   /* 名前の長い言葉（Bahasa Indonesia・Bahasa Melayu）も、1行に */
+    html:is([lang="id"],[lang="ms"]) .headrow { gap:4px; }
+    html:is([lang="id"],[lang="ms"]) .headrow .langsw { padding:3px; gap:0; }
+    html:is([lang="id"],[lang="ms"]) .headrow .langsw .lgico { display:none; }
+  }
+  @media (max-width:359px){
+    html:is([lang="id"],[lang="ms"]) .headrow .supbtn { padding:8px 7px; gap:3px; font-size:13px; } html:is([lang="id"],[lang="ms"]) .headrow .supbtn .sb-caret { font-size:10px; }
+    html:is([lang="id"],[lang="ms"]) .headrow .lgfit-t { padding:0 22px 0 7px; font-size:13px; } html:is([lang="id"],[lang="ms"]) .headrow .langsel { padding:0 4px; font-size:13px; }
+  }
   .logoutbtn { border:1px solid #cbd5e1; background:#fff; border-radius:999px; min-width:44px; min-height:44px; padding:0 14px; font-size:13px; font-weight:600; color:#475569; cursor:pointer; font-family:inherit; white-space:nowrap; }
   .loginwrap { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 20px; }
   .loginwrap > .logincard { max-width:400px; width:100%; margin:0; }
@@ -578,6 +614,8 @@
   .bottombar .logoutbtn.guestlogin { grid-column:1 / -1; min-height:52px; border:2px solid #0b4d33; color:#0b4d33; font-size:16px; font-weight:700; white-space:normal; }
   .guestbar { background:#fff7dd; border:2px solid #d4af37; border-radius:14px; padding:12px 14px; margin-bottom:16px; color:#5a4410; font-size:14px; line-height:1.6; }
   .guestbar b { display:block; color:#0b4d33; font-size:15px; }
+  .guestbar .gneed { margin-top:8px; font-size:14px; }
+  .guestbar ul { margin:2px 0 0; padding-inline-start:20px; }
   .guidelink { display:flex; align-items:center; gap:12px; min-height:52px; background:#fff; border:1px solid #d8cfae; border-radius:14px; padding:10px 14px; margin-bottom:16px; color:#0b4d33; text-decoration:none; font-size:15px; font-weight:700; line-height:1.45; }
   .guidelink .gi { font-size:24px; line-height:1; flex:none; }
   .guidelink small { display:block; color:#57534e; font-size:12.5px; font-weight:400; }
@@ -591,6 +629,9 @@
   .lockcard button { display:block; width:100%; min-height:50px; margin-top:10px; border:2px solid #0b4d33; border-radius:12px; background:#0b4d33; color:#fff; font-size:16px; font-weight:700; cursor:pointer; font-family:inherit; }
   .lockcard button.lk-new { background:#fff; color:#0b4d33; }
   .sheet .lockcard { box-shadow:none; padding-top:6px; }
+  .lk-free { margin:-4px 4px 4px; font-size:13px; line-height:1.6; color:#475569; text-align:center; }
+  .stnote { margin-top:8px; font-size:13px; line-height:1.5; color:#57534e; }
+  .loginnext { margin:0 0 12px; padding:10px 12px; border:1px solid #d4af37; border-radius:12px; background:#fff7dd; color:#0b4d33; font-size:14px; font-weight:700; line-height:1.55; }
   .bottombar .loginpriv { grid-column:1 / -1; margin-top:0; }
   /* サポートメニューのいちばん上の、メモ帳（2026-12-17。TOP から移した） */
   .supmemo { padding:8px 8px 10px; border-bottom:1px solid #eef2f6; }
@@ -674,7 +715,7 @@
   .jmsub { margin-top:8px; font-size:14px; }
   .jmnote { margin-top:6px; font-size:12.5px; opacity:.9; line-height:1.5; }
   .jmbtns { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
-  .jmbtns .submit { flex:1 1 140px; margin:0; padding-left:10px; padding-right:10px; }   /* 横の余白を少し狭くして、ボタンの文字が1行に入るように（2026-12-17） */
+  .jmbtns .submit { flex:1 1 110px; margin:0; padding:10px; min-height:46px; font-size:16px; }   /* 横の余白を少し狭くして、ボタンの文字が1行に入るように（2026-12-17） */
   .jmbtn { background:#f6e3a6; color:#063521; font-weight:800; }
   .jmbtn2 { background:transparent; color:#fff; border:1px solid #f6e3a6; }
   /* 原材料の言葉 */
@@ -2279,7 +2320,7 @@ function showLogin(msg){
       '<div class="loginwrap">'+SALAM_HTML+'<div class="logincard creset">'
       + '<div class="lbadge breset">'+rTitle+'</div>'
       + '<div class="loginlogo">🔑</div>'
-      + (msg? '<div class="loginerr">'+esc(msg)+'</div>':'')
+      + afterNoteHtml() + (msg? '<div class="loginerr">'+esc(msg)+'</div>':'')
       + '<div class="loginhint">'+rHint+'</div>'
       + '<input type="email" id="em_email" placeholder="'+x.email+'" autocomplete="username" style="margin-bottom:12px;">'
       + '<button class="submit orange" onclick="resetPass()">'+rBtn+'</button>'
@@ -2297,7 +2338,7 @@ function showLogin(msg){
       '<div class="loginwrap">'+SALAM_HTML+'<div class="logincard csignup">'
       + '<div class="lbadge bsignup">'+x.signup+'</div>'
       + '<div class="loginlogo">✍️</div>'
-      + (msg? '<div class="loginerr">'+esc(msg)+'</div>':'')
+      + afterNoteHtml() + (msg? '<div class="loginerr">'+esc(msg)+'</div>':'')
       + '<div class="loginhint">'+sHint+'</div>'
       + '<input type="email" id="em_email" placeholder="'+x.email+'" autocomplete="username" style="margin-bottom:8px;">'
       + '<input type="password" id="em_pass" placeholder="'+x.pass+'" autocomplete="new-password" style="margin-bottom:12px;">'
@@ -2314,7 +2355,7 @@ function showLogin(msg){
     '<div class="loginwrap">'+SALAM_HTML+'<div class="logincard">'
     + '<div class="lbadge blogin">'+x.login+'</div>'
     + '<div class="loginbrand"><img src="/logo.png" alt="'+esc(t("appTitle"))+'" width="720" height="609" decoding="sync"></div>'
-    + (msg? '<div class="loginerr">'+esc(msg)+'</div>':'')
+    + afterNoteHtml() + (msg? '<div class="loginerr">'+esc(msg)+'</div>':'')
     + '<input type="email" id="em_email" placeholder="'+x.email+'" autocomplete="username" style="margin-bottom:8px;">'
     + '<input type="password" id="em_pass" placeholder="'+x.pass+'" autocomplete="current-password" style="margin-bottom:12px;">'
     + '<button class="submit dark" onclick="emailAuth()">'+x.login+'</button>'
@@ -2351,21 +2392,24 @@ function resetPass(){
 //   ページは「🔒 ○○は、ログインすると使えます」の枠（GUEST_LOCKED）。書きこみのボタンは、押すと同じ案内（needLogin）。
 // - ゲストの記録は、作らない。インターネット（/car-kanri/data/）を、読まない・書かない。お祈りの場所・タスビーフの数は、このスマホだけ（"guest" の名前で、アカウントとは別）。
 // - ログインしている人の画面と動きは、前と同じ。
-var GSTL = {"ja": {"b1": "ログインしなくても使えます。", "b2": "予定・経費を保存するときだけ、ログインが要ります。", "loginSignup": "ログイン・新規登録", "lockT": "{x}は、ログインすると使えます", "lockB": "ログインすると、あなたの記録は、インターネットに保存されます。スマホを替えても、なくなりません。", "login": "ログイン", "signup": "新しく登録（無料）", "view": "見るだけ", "lock": "🔒 ログイン", "actT": "追加や報告は、ログインすると使えます", "actB": "自分が書いたものを、あとで自分で消せるように、ログインした人だけが書きこめます。見るだけなら、ログインはいりません。", "noLogin": "ログインせずに使う", "memoLocal": "ログインしていないあいだ、メモは、この端末の中だけに残ります。"}, "en": {"b1": "You can use this app without logging in.", "b2": "You only need to log in to save schedules and expenses.", "loginSignup": "Log in / Sign up", "lockT": "Log in to use {x}", "lockB": "When you log in, your records are saved on the internet. They are not lost even if you change your phone.", "login": "Log in", "signup": "Create an account (free)", "view": "View only", "lock": "🔒 Log in", "actT": "Adding and reporting are available after you log in", "actB": "Only logged-in users can post, so that you can delete your own posts later. You can view everything without logging in.", "noLogin": "Use without logging in", "memoLocal": "Without logging in, your notes are kept only on this device."}, "ar": {"b1": "يمكنك استخدام التطبيق دون تسجيل الدخول.", "b2": "تحتاج إلى تسجيل الدخول فقط لحفظ المواعيد والمصروفات.", "loginSignup": "تسجيل الدخول / إنشاء حساب", "lockT": "«{x}» متاح بعد تسجيل الدخول", "lockB": "عند تسجيل الدخول تُحفظ سجلاتك على الإنترنت، ولا تضيع حتى إذا غيّرت هاتفك.", "login": "تسجيل الدخول", "signup": "إنشاء حساب (مجانًا)", "view": "للعرض فقط", "lock": "🔒 تسجيل الدخول", "actT": "الإضافة والإبلاغ متاحان بعد تسجيل الدخول", "actB": "لا يمكن النشر إلا للمستخدمين المسجلين، حتى تتمكن من حذف ما نشرته لاحقًا. يمكنك مشاهدة كل شيء دون تسجيل الدخول.", "noLogin": "الاستخدام دون تسجيل الدخول", "memoLocal": "بدون تسجيل الدخول، تُحفظ الملاحظات على هذا الجهاز فقط."}, "ur": {"b1": "آپ لاگ ان کیے بغیر بھی ایپ استعمال کر سکتے ہیں۔", "b2": "صرف شیڈول اور اخراجات محفوظ کرنے کے لیے لاگ ان ضروری ہے۔", "loginSignup": "لاگ ان / نیا اکاؤنٹ", "lockT": "«{x}» لاگ ان کرنے کے بعد استعمال ہو سکتا ہے", "lockB": "لاگ ان کرنے پر آپ کا ریکارڈ انٹرنیٹ پر محفوظ ہوتا ہے۔ فون بدلنے پر بھی ضائع نہیں ہوتا۔", "login": "لاگ ان", "signup": "نیا اکاؤنٹ بنائیں (مفت)", "view": "صرف دیکھنے کے لیے", "lock": "🔒 لاگ ان", "actT": "شامل کرنا اور رپورٹ کرنا لاگ ان کے بعد ممکن ہے", "actB": "صرف لاگ ان صارفین پوسٹ کر سکتے ہیں، تاکہ آپ بعد میں اپنی پوسٹ خود حذف کر سکیں۔ دیکھنے کے لیے لاگ ان کی ضرورت نہیں۔", "noLogin": "لاگ ان کیے بغیر استعمال کریں", "memoLocal": "لاگ ان کیے بغیر، نوٹس صرف اس ڈیوائس پر محفوظ رہتے ہیں۔"}, "id": {"b1": "Aplikasi ini bisa dipakai tanpa login.", "b2": "Login hanya diperlukan untuk menyimpan jadwal dan pengeluaran.", "loginSignup": "Login / Daftar", "lockT": "{x} bisa dipakai setelah login", "lockB": "Setelah login, catatan Anda disimpan di internet. Tidak hilang walaupun Anda ganti ponsel.", "login": "Login", "signup": "Daftar akun baru (gratis)", "view": "Hanya lihat", "lock": "🔒 Login", "actT": "Menambah dan melapor bisa dilakukan setelah login", "actB": "Hanya pengguna yang login yang bisa memposting, agar Anda bisa menghapus postingan sendiri nanti. Melihat semua isi tidak perlu login.", "noLogin": "Pakai tanpa login", "memoLocal": "Tanpa login, catatan hanya disimpan di perangkat ini."}, "bn": {"b1": "লগইন না করেও এই অ্যাপ ব্যবহার করতে পারবেন।", "b2": "শুধু সময়সূচি ও খরচ সংরক্ষণ করতে লগইন লাগবে।", "loginSignup": "লগইন / নিবন্ধন", "lockT": "লগইন করলে {x} ব্যবহার করা যাবে", "lockB": "লগইন করলে আপনার রেকর্ড ইন্টারনেটে সংরক্ষিত থাকে। ফোন বদলালেও হারাবে না।", "login": "লগইন", "signup": "নতুন অ্যাকাউন্ট খুলুন (বিনামূল্যে)", "view": "শুধু দেখা", "lock": "🔒 লগইন", "actT": "যোগ করা ও রিপোর্ট করা লগইন করার পর করা যাবে", "actB": "শুধু লগইন করা ব্যবহারকারীরাই পোস্ট করতে পারেন, যাতে পরে নিজের পোস্ট নিজে মুছতে পারেন। দেখার জন্য লগইন লাগে না।", "noLogin": "লগইন ছাড়া ব্যবহার করুন", "memoLocal": "লগইন না করলে নোট শুধু এই ডিভাইসে থাকবে।"}, "ms": {"b1": "Aplikasi ini boleh digunakan tanpa log masuk.", "b2": "Log masuk hanya diperlukan untuk menyimpan jadual dan perbelanjaan.", "loginSignup": "Log masuk / Daftar", "lockT": "{x} boleh digunakan selepas log masuk", "lockB": "Selepas log masuk, rekod anda disimpan di internet. Ia tidak hilang walaupun anda menukar telefon.", "login": "Log masuk", "signup": "Daftar akaun baharu (percuma)", "view": "Lihat sahaja", "lock": "🔒 Log masuk", "actT": "Menambah dan melapor boleh dilakukan selepas log masuk", "actB": "Hanya pengguna yang log masuk boleh menyiarkan, supaya anda boleh memadam siaran sendiri kemudian. Melihat tidak memerlukan log masuk.", "noLogin": "Guna tanpa log masuk", "memoLocal": "Tanpa log masuk, nota hanya disimpan pada peranti ini."}, "tr": {"b1": "Bu uygulamayı giriş yapmadan kullanabilirsiniz.", "b2": "Yalnızca program ve gider kaydetmek için giriş gerekir.", "loginSignup": "Giriş yap / Kayıt ol", "lockT": "{x}, giriş yaptıktan sonra kullanılabilir", "lockB": "Giriş yaptığınızda kayıtlarınız internette saklanır. Telefonunuzu değiştirseniz de kaybolmaz.", "login": "Giriş yap", "signup": "Yeni hesap oluştur (ücretsiz)", "view": "Yalnızca görüntüleme", "lock": "🔒 Giriş", "actT": "Ekleme ve bildirme, giriş yaptıktan sonra yapılabilir", "actB": "Paylaştıklarınızı daha sonra kendiniz silebilmeniz için yalnızca giriş yapan kullanıcılar paylaşım yapabilir. Görüntülemek için giriş gerekmez.", "noLogin": "Giriş yapmadan kullan", "memoLocal": "Giriş yapmadan yazılan notlar yalnızca bu cihazda saklanır."}, "fa": {"b1": "می‌توانید بدون ورود به حساب از برنامه استفاده کنید.", "b2": "فقط برای ذخیرهٔ برنامه و هزینه‌ها باید وارد شوید.", "loginSignup": "ورود / ثبت‌نام", "lockT": "«{x}» پس از ورود به حساب در دسترس است", "lockB": "وقتی وارد شوید، سوابق شما در اینترنت ذخیره می‌شود و با عوض کردن گوشی هم از بین نمی‌رود.", "login": "ورود", "signup": "ساخت حساب جدید (رایگان)", "view": "فقط مشاهده", "lock": "🔒 ورود", "actT": "افزودن و گزارش دادن پس از ورود به حساب ممکن است", "actB": "فقط کاربرانی که وارد شده‌اند می‌توانند مطلب بگذارند، تا بعداً بتوانید مطلب خودتان را پاک کنید. برای دیدن، ورود لازم نیست.", "noLogin": "استفاده بدون ورود", "memoLocal": "بدون ورود به حساب، یادداشت‌ها فقط روی همین دستگاه ذخیره می‌شوند."}, "uz": {"b1": "Bu ilovadan tizimga kirmasdan ham foydalanishingiz mumkin.", "b2": "Faqat reja va xarajatlarni saqlash uchun tizimga kirish kerak.", "loginSignup": "Kirish / Ro'yxatdan o'tish", "lockT": "{x} tizimga kirgandan keyin ishlaydi", "lockB": "Tizimga kirsangiz, yozuvlaringiz internetda saqlanadi. Telefonni almashtirsangiz ham yo'qolmaydi.", "login": "Kirish", "signup": "Yangi hisob ochish (bepul)", "view": "Faqat ko'rish", "lock": "🔒 Kirish", "actT": "Qo'shish va shikoyat qilish tizimga kirgandan keyin mumkin", "actB": "Keyinchalik o'z e'loningizni o'zingiz o'chira olishingiz uchun faqat tizimga kirganlar e'lon joylay oladi. Ko'rish uchun kirish shart emas.", "noLogin": "Kirmasdan foydalanish", "memoLocal": "Tizimga kirmasdan yozilgan eslatmalar faqat shu qurilmada saqlanadi."}};
+var GSTL = {"ja": {"b1": "ログインしなくても使えます。", "b2": "お祈り・モスク・コーラン・ハラールの店・求人・賃貸・学校の案内などは、だれでも見られます。", "loginSignup": "ログイン・新規登録", "lockT": "{x}は、ログインすると使えます", "lockB": "ログインすると、あなたの記録は、インターネットに保存されます。スマホを替えても、なくなりません。", "login": "ログイン", "signup": "新しく登録（無料）", "view": "見るだけ", "lock": "🔒 ログイン", "actT": "追加や報告は、ログインすると使えます", "actB": "自分が書いたものを、あとで自分で消せるように、ログインした人だけが書きこめます。見るだけなら、ログインはいりません。", "noLogin": "ログインせずに使う", "memoLocal": "ログインしていないあいだ、メモは、この端末の中だけに残ります。", "need": "ログインが要るもの", "n1": "予定・経費・車の記録を保存する", "n2": "投稿・追加・通報（マーケット・求人・賃貸・掲示板・お店など）", "n3": "留学の相談の申し込み・お問い合わせ", "stBtn": "留学の相談を申し込む", "stT": "留学の相談を申し込むには、ログインしてください", "stB": "お名前と連絡先をお預かりするためです。ログインすると、すぐに申し込みフォームが開きます。送った内容は、あとで自分で見る・直す・取り消すことができます。", "stV": "学校の案内を見るだけなら、ログインはいりません。", "stN": "申し込みには、ログイン（無料）が要ります。", "stGo": "ログインすると、留学の相談の申し込みフォームが開きます。"}, "en": {"b1": "You can use this app without logging in.", "b2": "Prayer times, mosques, the Quran, halal shops, jobs, rentals, the school guide and more are open to everyone.", "loginSignup": "Log in / Sign up", "lockT": "Log in to use {x}", "lockB": "When you log in, your records are saved on the internet. They are not lost even if you change your phone.", "login": "Log in", "signup": "Create an account (free)", "view": "View only", "lock": "🔒 Log in", "actT": "Adding and reporting are available after you log in", "actB": "Only logged-in users can post, so that you can delete your own posts later. You can view everything without logging in.", "noLogin": "Use without logging in", "memoLocal": "Without logging in, your notes are kept only on this device.", "need": "You need to log in to:", "n1": "Save schedules, expenses and car records", "n2": "Post, add or report (market, jobs, rentals, message board, shops, etc.)", "n3": "Request a study consultation, or contact us", "stBtn": "Request a study consultation", "stT": "Please log in to request a study consultation", "stB": "This is because we receive your name and contact details. The application form opens right after you log in. You can view, edit or withdraw what you sent at any time.", "stV": "You do not need to log in to read the school guide.", "stN": "You need to log in (free) to apply.", "stGo": "The study consultation form will open after you log in."}, "ar": {"b1": "يمكنك استخدام التطبيق دون تسجيل الدخول.", "b2": "أوقات الصلاة والمساجد والقرآن ومتاجر الحلال والوظائف والإيجارات ودليل المدارس وغيرها متاحة للجميع.", "loginSignup": "تسجيل الدخول / إنشاء حساب", "lockT": "«{x}» متاح بعد تسجيل الدخول", "lockB": "عند تسجيل الدخول تُحفظ سجلاتك على الإنترنت، ولا تضيع حتى إذا غيّرت هاتفك.", "login": "تسجيل الدخول", "signup": "إنشاء حساب (مجانًا)", "view": "للعرض فقط", "lock": "🔒 تسجيل الدخول", "actT": "الإضافة والإبلاغ متاحان بعد تسجيل الدخول", "actB": "لا يمكن النشر إلا للمستخدمين المسجلين، حتى تتمكن من حذف ما نشرته لاحقًا. يمكنك مشاهدة كل شيء دون تسجيل الدخول.", "noLogin": "الاستخدام دون تسجيل الدخول", "memoLocal": "بدون تسجيل الدخول، تُحفظ الملاحظات على هذا الجهاز فقط.", "need": "تحتاج إلى تسجيل الدخول من أجل:", "n1": "حفظ المواعيد والمصروفات وسجلات السيارات", "n2": "النشر أو الإضافة أو الإبلاغ (السوق، الوظائف، الإيجارات، لوحة الرسائل، المتاجر وغيرها)", "n3": "طلب استشارة للدراسة أو الاتصال بنا", "stBtn": "طلب استشارة للدراسة", "stT": "يرجى تسجيل الدخول لطلب استشارة للدراسة", "stB": "لأننا نستلم اسمك ووسيلة الاتصال بك. يفتح نموذج الطلب مباشرة بعد تسجيل الدخول. ويمكنك لاحقًا عرض ما أرسلته أو تعديله أو سحبه.", "stV": "لا تحتاج إلى تسجيل الدخول لقراءة دليل المدارس.", "stN": "يلزم تسجيل الدخول (مجانًا) لتقديم الطلب.", "stGo": "سيفتح نموذج طلب استشارة الدراسة بعد تسجيل الدخول."}, "ur": {"b1": "آپ لاگ ان کیے بغیر بھی ایپ استعمال کر سکتے ہیں۔", "b2": "نماز کے اوقات، مساجد، قرآن، حلال دکانیں، ملازمتیں، کرایہ کے گھر، اسکول کی رہنمائی وغیرہ سب کے لیے کھلے ہیں۔", "loginSignup": "لاگ ان / نیا اکاؤنٹ", "lockT": "«{x}» لاگ ان کرنے کے بعد استعمال ہو سکتا ہے", "lockB": "لاگ ان کرنے پر آپ کا ریکارڈ انٹرنیٹ پر محفوظ ہوتا ہے۔ فون بدلنے پر بھی ضائع نہیں ہوتا۔", "login": "لاگ ان", "signup": "نیا اکاؤنٹ بنائیں (مفت)", "view": "صرف دیکھنے کے لیے", "lock": "🔒 لاگ ان", "actT": "شامل کرنا اور رپورٹ کرنا لاگ ان کے بعد ممکن ہے", "actB": "صرف لاگ ان صارفین پوسٹ کر سکتے ہیں، تاکہ آپ بعد میں اپنی پوسٹ خود حذف کر سکیں۔ دیکھنے کے لیے لاگ ان کی ضرورت نہیں۔", "noLogin": "لاگ ان کیے بغیر استعمال کریں", "memoLocal": "لاگ ان کیے بغیر، نوٹس صرف اس ڈیوائس پر محفوظ رہتے ہیں۔", "need": "ان کاموں کے لیے لاگ ان ضروری ہے:", "n1": "شیڈول، اخراجات اور گاڑیوں کا ریکارڈ محفوظ کرنا", "n2": "پوسٹ کرنا، شامل کرنا یا رپورٹ کرنا (مارکیٹ، ملازمتیں، کرایہ، پیغام بورڈ، دکانیں وغیرہ)", "n3": "تعلیمی مشورے کی درخواست دینا یا ہم سے رابطہ کرنا", "stBtn": "تعلیمی مشورے کی درخواست دیں", "stT": "تعلیمی مشورے کی درخواست کے لیے لاگ ان کریں", "stB": "کیونکہ ہم آپ کا نام اور رابطہ وصول کرتے ہیں۔ لاگ ان کرتے ہی درخواست فارم کھل جائے گا۔ آپ بعد میں اپنی بھیجی ہوئی معلومات دیکھ، درست یا واپس لے سکتے ہیں۔", "stV": "اسکول کی رہنمائی پڑھنے کے لیے لاگ ان کی ضرورت نہیں۔", "stN": "درخواست دینے کے لیے لاگ ان (مفت) ضروری ہے۔", "stGo": "لاگ ان کے بعد تعلیمی مشورے کا درخواست فارم کھل جائے گا۔"}, "id": {"b1": "Aplikasi ini bisa dipakai tanpa login.", "b2": "Waktu salat, masjid, Al-Qur'an, toko halal, lowongan kerja, sewa rumah, panduan sekolah, dan lainnya bisa dilihat semua orang.", "loginSignup": "Login / Daftar", "lockT": "{x} bisa dipakai setelah login", "lockB": "Setelah login, catatan Anda disimpan di internet. Tidak hilang walaupun Anda ganti ponsel.", "login": "Login", "signup": "Daftar akun baru (gratis)", "view": "Hanya lihat", "lock": "🔒 Login", "actT": "Menambah dan melapor bisa dilakukan setelah login", "actB": "Hanya pengguna yang login yang bisa memposting, agar Anda bisa menghapus postingan sendiri nanti. Melihat semua isi tidak perlu login.", "noLogin": "Pakai tanpa login", "memoLocal": "Tanpa login, catatan hanya disimpan di perangkat ini.", "need": "Login diperlukan untuk:", "n1": "Menyimpan jadwal, pengeluaran, dan catatan mobil", "n2": "Memposting, menambah, atau melapor (pasar, lowongan, sewa, papan pesan, toko, dll.)", "n3": "Mengajukan konsultasi studi atau menghubungi kami", "stBtn": "Ajukan konsultasi studi", "stT": "Silakan login untuk mengajukan konsultasi studi", "stB": "Karena kami menerima nama dan kontak Anda. Formulir langsung terbuka setelah Anda login. Anda bisa melihat, mengubah, atau membatalkan yang sudah dikirim kapan saja.", "stV": "Untuk membaca panduan sekolah, Anda tidak perlu login.", "stN": "Perlu login (gratis) untuk mendaftar.", "stGo": "Formulir konsultasi studi akan terbuka setelah Anda login."}, "bn": {"b1": "লগইন না করেও এই অ্যাপ ব্যবহার করতে পারবেন।", "b2": "নামাজের সময়, মসজিদ, কুরআন, হালাল দোকান, চাকরি, বাসা ভাড়া, স্কুল নির্দেশিকা ইত্যাদি সবাই দেখতে পারেন।", "loginSignup": "লগইন / নিবন্ধন", "lockT": "লগইন করলে {x} ব্যবহার করা যাবে", "lockB": "লগইন করলে আপনার রেকর্ড ইন্টারনেটে সংরক্ষিত থাকে। ফোন বদলালেও হারাবে না।", "login": "লগইন", "signup": "নতুন অ্যাকাউন্ট খুলুন (বিনামূল্যে)", "view": "শুধু দেখা", "lock": "🔒 লগইন", "actT": "যোগ করা ও রিপোর্ট করা লগইন করার পর করা যাবে", "actB": "শুধু লগইন করা ব্যবহারকারীরাই পোস্ট করতে পারেন, যাতে পরে নিজের পোস্ট নিজে মুছতে পারেন। দেখার জন্য লগইন লাগে না।", "noLogin": "লগইন ছাড়া ব্যবহার করুন", "memoLocal": "লগইন না করলে নোট শুধু এই ডিভাইসে থাকবে।", "need": "যেসব কাজে লগইন লাগবে:", "n1": "সময়সূচি, খরচ ও গাড়ির রেকর্ড সংরক্ষণ করা", "n2": "পোস্ট করা, যোগ করা বা রিপোর্ট করা (মার্কেট, চাকরি, ভাড়া, বার্তা বোর্ড, দোকান ইত্যাদি)", "n3": "পড়াশোনার পরামর্শের আবেদন করা বা আমাদের লেখা", "stBtn": "পড়াশোনার পরামর্শের আবেদন করুন", "stT": "পড়াশোনার পরামর্শের আবেদন করতে লগইন করুন", "stB": "কারণ আমরা আপনার নাম ও যোগাযোগের তথ্য গ্রহণ করি। লগইন করার সঙ্গে সঙ্গে আবেদন ফর্ম খুলবে। পাঠানো তথ্য পরে নিজে দেখতে, ঠিক করতে বা প্রত্যাহার করতে পারবেন।", "stV": "স্কুল নির্দেশিকা পড়তে লগইন লাগে না।", "stN": "আবেদন করতে লগইন (বিনামূল্যে) লাগবে।", "stGo": "লগইন করার পর পড়াশোনার পরামর্শের ফর্ম খুলবে।"}, "ms": {"b1": "Aplikasi ini boleh digunakan tanpa log masuk.", "b2": "Waktu solat, masjid, Al-Quran, kedai halal, jawatan kosong, sewa rumah, panduan sekolah dan lain-lain boleh dilihat oleh semua orang.", "loginSignup": "Log masuk / Daftar", "lockT": "{x} boleh digunakan selepas log masuk", "lockB": "Selepas log masuk, rekod anda disimpan di internet. Ia tidak hilang walaupun anda menukar telefon.", "login": "Log masuk", "signup": "Daftar akaun baharu (percuma)", "view": "Lihat sahaja", "lock": "🔒 Log masuk", "actT": "Menambah dan melapor boleh dilakukan selepas log masuk", "actB": "Hanya pengguna yang log masuk boleh menyiarkan, supaya anda boleh memadam siaran sendiri kemudian. Melihat tidak memerlukan log masuk.", "noLogin": "Guna tanpa log masuk", "memoLocal": "Tanpa log masuk, nota hanya disimpan pada peranti ini.", "need": "Log masuk diperlukan untuk:", "n1": "Menyimpan jadual, perbelanjaan dan rekod kereta", "n2": "Menyiarkan, menambah atau melapor (pasar, jawatan, sewa, papan mesej, kedai dan lain-lain)", "n3": "Memohon konsultasi pengajian atau menghubungi kami", "stBtn": "Mohon konsultasi pengajian", "stT": "Sila log masuk untuk memohon konsultasi pengajian", "stB": "Kerana kami menerima nama dan maklumat hubungan anda. Borang akan terus dibuka selepas anda log masuk. Anda boleh melihat, mengubah atau menarik balik apa yang dihantar pada bila-bila masa.", "stV": "Anda tidak perlu log masuk untuk membaca panduan sekolah.", "stN": "Perlu log masuk (percuma) untuk memohon.", "stGo": "Borang konsultasi pengajian akan dibuka selepas anda log masuk."}, "tr": {"b1": "Bu uygulamayı giriş yapmadan kullanabilirsiniz.", "b2": "Namaz vakitleri, camiler, Kur'an, helal mağazalar, iş ilanları, kiralık evler, okul rehberi ve diğerleri herkese açıktır.", "loginSignup": "Giriş yap / Kayıt ol", "lockT": "{x}, giriş yaptıktan sonra kullanılabilir", "lockB": "Giriş yaptığınızda kayıtlarınız internette saklanır. Telefonunuzu değiştirseniz de kaybolmaz.", "login": "Giriş yap", "signup": "Yeni hesap oluştur (ücretsiz)", "view": "Yalnızca görüntüleme", "lock": "🔒 Giriş", "actT": "Ekleme ve bildirme, giriş yaptıktan sonra yapılabilir", "actB": "Paylaştıklarınızı daha sonra kendiniz silebilmeniz için yalnızca giriş yapan kullanıcılar paylaşım yapabilir. Görüntülemek için giriş gerekmez.", "noLogin": "Giriş yapmadan kullan", "memoLocal": "Giriş yapmadan yazılan notlar yalnızca bu cihazda saklanır.", "need": "Şunlar için giriş gerekir:", "n1": "Program, gider ve araba kayıtlarını saklamak", "n2": "Paylaşmak, eklemek veya bildirmek (pazar, iş, kiralık, mesaj panosu, mağazalar vb.)", "n3": "Eğitim danışmanlığına başvurmak veya bize ulaşmak", "stBtn": "Eğitim danışmanlığına başvur", "stT": "Eğitim danışmanlığına başvurmak için giriş yapın", "stB": "Çünkü adınızı ve iletişim bilginizi alıyoruz. Giriş yaptıktan hemen sonra başvuru formu açılır. Gönderdiklerinizi daha sonra görebilir, düzeltebilir veya geri çekebilirsiniz.", "stV": "Okul rehberini okumak için giriş gerekmez.", "stN": "Başvurmak için giriş (ücretsiz) gerekir.", "stGo": "Giriş yaptıktan sonra eğitim danışmanlığı formu açılır."}, "fa": {"b1": "می‌توانید بدون ورود به حساب از برنامه استفاده کنید.", "b2": "اوقات نماز، مساجد، قرآن، فروشگاه‌های حلال، آگهی‌های کار، اجارهٔ خانه، راهنمای مدرسه و موارد دیگر برای همه باز است.", "loginSignup": "ورود / ثبت‌نام", "lockT": "«{x}» پس از ورود به حساب در دسترس است", "lockB": "وقتی وارد شوید، سوابق شما در اینترنت ذخیره می‌شود و با عوض کردن گوشی هم از بین نمی‌رود.", "login": "ورود", "signup": "ساخت حساب جدید (رایگان)", "view": "فقط مشاهده", "lock": "🔒 ورود", "actT": "افزودن و گزارش دادن پس از ورود به حساب ممکن است", "actB": "فقط کاربرانی که وارد شده‌اند می‌توانند مطلب بگذارند، تا بعداً بتوانید مطلب خودتان را پاک کنید. برای دیدن، ورود لازم نیست.", "noLogin": "استفاده بدون ورود", "memoLocal": "بدون ورود به حساب، یادداشت‌ها فقط روی همین دستگاه ذخیره می‌شوند.", "need": "برای این کارها باید وارد شوید:", "n1": "ذخیرهٔ برنامه‌ها، هزینه‌ها و سوابق خودرو", "n2": "گذاشتن مطلب، افزودن یا گزارش دادن (بازار، کار، اجاره، تابلوی پیام، فروشگاه‌ها و غیره)", "n3": "درخواست مشاورهٔ تحصیلی یا تماس با ما", "stBtn": "درخواست مشاورهٔ تحصیلی", "stT": "برای درخواست مشاورهٔ تحصیلی وارد شوید", "stB": "چون نام و راه تماس شما را دریافت می‌کنیم. بلافاصله پس از ورود، فرم درخواست باز می‌شود. بعداً می‌توانید آنچه فرستاده‌اید را ببینید، اصلاح کنید یا پس بگیرید.", "stV": "برای خواندن راهنمای مدرسه، ورود لازم نیست.", "stN": "برای درخواست، ورود (رایگان) لازم است.", "stGo": "پس از ورود، فرم مشاورهٔ تحصیلی باز می‌شود."}, "uz": {"b1": "Bu ilovadan tizimga kirmasdan ham foydalanishingiz mumkin.", "b2": "Namoz vaqtlari, masjidlar, Qur'on, halol do'konlar, ish e'lonlari, ijara uylar, maktab qo'llanmasi va boshqalar hamma uchun ochiq.", "loginSignup": "Kirish / Ro'yxatdan o'tish", "lockT": "{x} tizimga kirgandan keyin ishlaydi", "lockB": "Tizimga kirsangiz, yozuvlaringiz internetda saqlanadi. Telefonni almashtirsangiz ham yo'qolmaydi.", "login": "Kirish", "signup": "Yangi hisob ochish (bepul)", "view": "Faqat ko'rish", "lock": "🔒 Kirish", "actT": "Qo'shish va shikoyat qilish tizimga kirgandan keyin mumkin", "actB": "Keyinchalik o'z e'loningizni o'zingiz o'chira olishingiz uchun faqat tizimga kirganlar e'lon joylay oladi. Ko'rish uchun kirish shart emas.", "noLogin": "Kirmasdan foydalanish", "memoLocal": "Tizimga kirmasdan yozilgan eslatmalar faqat shu qurilmada saqlanadi.", "need": "Quyidagilar uchun tizimga kirish kerak:", "n1": "Reja, xarajat va mashina yozuvlarini saqlash", "n2": "E'lon joylash, qo'shish yoki shikoyat qilish (bozor, ish, ijara, xabarlar taxtasi, do'konlar va h.k.)", "n3": "O'qish bo'yicha maslahat so'rash yoki biz bilan bog'lanish", "stBtn": "O'qish bo'yicha maslahat so'rash", "stT": "O'qish bo'yicha maslahat so'rash uchun tizimga kiring", "stB": "Chunki biz ismingiz va aloqa ma'lumotingizni qabul qilamiz. Tizimga kirganingizdan so'ng ariza shakli darhol ochiladi. Yuborganingizni keyin ko'rishingiz, tuzatishingiz yoki qaytarib olishingiz mumkin.", "stV": "Maktab qo'llanmasini o'qish uchun kirish shart emas.", "stN": "Ariza berish uchun tizimga kirish (bepul) kerak.", "stGo": "Tizimga kirganingizdan so'ng maslahat arizasi ochiladi."}};
 function gsl(k){ var d = GSTL[lang] || GSTL.en; return d[k] != null ? d[k] : GSTL.en[k]; }
 var GUEST_LOCKED = { schedule:"tabSchedule", expense:"tabExpense", purchase:"tabPurchase", estimate:"tabEstimate", parts:"tabParts", stock:"tabStock", cardue:"tabDue" };
 function guestLocked(k){ return isGuest && !!GUEST_LOCKED[k]; }
 // 鍵の枠（ログイン・新しく登録のボタンつき）
-function lockCardHtml(title, body){
+//   why: ログインのあとに、続きをするもの（"apply"＝留学の相談の申し込み。openLogin が、おぼえる）
+function lockCardHtml(title, body, why){
+  var w = why ? ",\'"+why+"\'" : "";
   return '<div class="lockcard" id="lockcard"><div class="lk-ico" aria-hidden="true">🔒</div><h2>'+esc(title)+'</h2><p>'+esc(body || gsl("lockB"))+'</p>'
-    + '<button type="button" id="lk_login" onclick="openLogin(\'login\')">'+esc(gsl("login"))+'</button>'
-    + '<button type="button" class="lk-new" id="lk_signup" onclick="openLogin(\'signup\')">'+esc(gsl("signup"))+'</button></div>';
+    + '<button type="button" id="lk_login" onclick="openLogin(\'login\''+w+')">'+esc(gsl("login"))+'</button>'
+    + '<button type="button" class="lk-new" id="lk_signup" onclick="openLogin(\'signup\''+w+')">'+esc(gsl("signup"))+'</button></div>';
 }
 function guestPageLockHtml(k){ return lockCardHtml(gsl("lockT").replace("{x}", t(GUEST_LOCKED[k]))); }
 // TOP の案内（ゲストには、メモ帳の代わりに出す）
 function guestTopHtml(){
   // ログインのボタンは、いちばん下のボタン（bottomBarHtml の #guest_login）だけ。ここは案内の文だけ（2026-12-18: ボタンが2つ並んでいたため）
-  return '<div class="guestbar" id="guestbar"><b>'+esc(gsl("b1"))+'</b>'+esc(gsl("b2"))+'</div>';
+  return '<div class="guestbar" id="guestbar"><b>'+esc(gsl("b1"))+'</b>'+esc(gsl("b2"))
+    + '<b class="gneed">🔒 '+esc(gsl("need"))+'</b><ul>' + ["n1","n2","n3"].map(function(k){ return '<li>'+esc(gsl(k))+'</li>'; }).join("") + '</ul></div>';
 }
 // TOP のいちばん下: くらしの読みもの（/guide/。だれでも読める文のページ。2026-12-27）へのボタン。読みものは日本語と英語だけなので、日本語のほかは英語のページへ
 // 本文と、ページの作り方は tools/guide/（build.js）
@@ -2375,22 +2419,37 @@ function guideLinkHtml(){
   return '<a class="guidelink" id="guidelink" href="/guide/'+(lang==="ja" ? "" : "en/")+'"><span class="gi" aria-hidden="true">📖</span><span>'+esc(t("guideBtn"))+'<small lang="en" dir="ltr">日本語 / English</small></span><span class="ga" aria-hidden="true">›</span></a>';
 }
 // 書きこみのボタン: ゲストなら、ログインの案内を出して true（呼んだ側は、そこで止める）
-function needLogin(){
+// why が "apply" のとき（留学の相談の申し込み）は、投稿・通報の案内ではなく、申し込みの案内を出す（2027-01-02）
+function needLogin(why){
   if(!isGuest) return false;
   var old = document.getElementById("modal"); if(old) old.remove();
+  var st = why==="apply";
   openModal('<div class="overlay" onclick="closeModal(event)"><div class="sheet" id="guestsheet" onclick="event.stopPropagation()">'
-    + '<div class="sheethead"><h2>'+esc(gsl("loginSignup"))+'</h2><button class="xbtn" onclick="closeModal()" aria-label="close">✕</button></div>'
-    + lockCardHtml(gsl("actT"), gsl("actB")) + '</div></div>');
+    + '<div class="sheethead"><h2>'+esc(gsl(st ? "stBtn" : "loginSignup"))+'</h2><button class="xbtn" onclick="closeModal()" aria-label="close">✕</button></div>'
+    + (st ? lockCardHtml(gsl("stT"), gsl("stB"), "apply") + '<div class="lk-free">'+esc(gsl("stV"))+'</div>' : lockCardHtml(gsl("actT"), gsl("actB"))) + '</div></div>');
   return true;
 }
-function openLogin(m){
+// ログインのあとに、続きをする印（いまは "apply"＝留学の相談の申し込みだけ）。Google のページに移る方式では、ページが読み込み直しになるので、sessionStorage に置く。
+// 30分で切れる。ほかのボタンからログインしたとき・「ログインせずに使う」で戻ったときは、消す。ログインのしかた・権限は、変えない（ログインできたあとに、画面をひらくだけ）
+var AFTER_KEY = "car-after-login", afterMem = "";
+function afterSet(k){ afterMem = k ? k + "|" + Date.now() : ""; try { if(k) sessionStorage.setItem(AFTER_KEY, afterMem); else sessionStorage.removeItem(AFTER_KEY); } catch(_){} }
+function afterGet(){
+  var v = afterMem; try { v = sessionStorage.getItem(AFTER_KEY) || afterMem; } catch(_){}
+  var a = String(v || "").split("|"), d = Date.now() - Number(a[1]);
+  return (a[0]==="apply" && d >= 0 && d < 1800000) ? a[0] : "";
+}
+function afterLogin(){ var k = afterGet(); afterSet(""); if(k==="apply") startApply(); }
+// ログインの画面に出す、ひとこと（続きがあるときだけ）
+function afterNoteHtml(){ return afterGet()==="apply" ? '<div class="loginnext" id="login_next">🎓 '+esc(gsl("stGo"))+'</div>' : ''; }
+function openLogin(m, why){
+  afterSet(why || "");
   var md = document.getElementById("modal"); if(md) md.remove();
   ui.menuOpen = false; window._authMode = (m==="signup") ? "signup" : "login";
   showLogin(); try { window.scrollTo(0, 0); } catch(e){}
 }
 // ログインの画面から、ログインせずに戻る
 function guestBack(){
-  loginOpen = false; window._authMode = "login";
+  loginOpen = false; window._authMode = "login"; afterSet("");
   if(currentUser===null) isGuest = true;
   render(); try { window.scrollTo(0, 0); } catch(e){}
 }
@@ -2565,9 +2624,11 @@ function infoBarInner(){
   let h = '<span class="idate">'+esc(todayText())+'</span>';
   const w = wxNow();
   if(w) h += '<span class="iwx"><span class="iwe">'+w.e+'</span><span>'+esc(w.label)+'</span><b dir="ltr">'+w.temp+(lang==="ja"?"℃":"°C")+'</b><span class="iplc">'+esc(w.place)+'</span></span>';
-  if(ui.tab===HOME_TAB) h += weekRowHtml();   // TOP だけ、1週間
+  if(ui.tab===HOME_TAB) h += weekRowHtml();   // TOP だけ、1週間（ふだんは小さく。押すと、日付・風・雨の量・湿度も出る。2027-01-02）
   return h;
 }
+let wkOpen = false;   // 1週間の天気を、くわしく出しているか（アプリを開いている間だけ、おぼえる）
+function wkToggle(){ wkOpen = !wkOpen; infoBarLast = ""; refreshInfoBar(); const b = document.getElementById("wkbtn"); if(b) b.focus({ preventScroll:true }); }
 // ====== TOP の1週間（日付と天気） ======
 // 日付は、この端末の今日から7日。天気は、いまの天気と同じ都市の点（d）を、その都市の時差で日に分けて、
 // 最高・最低と、昼の天気（現地の9時に いちばん近い点の「次の12時間」）。天気がない日は、曜日と日付だけ。
@@ -2615,18 +2676,19 @@ function wxExtraHtml(x){
 }
 function weekRowHtml(){
   const wl = WXL[lang] || WXL.en, u = (lang==="ja") ? "℃" : "°C";
-  let h = '<div class="wkrow" id="wkrow" role="list">';
-  wxWeek().forEach(function(x, i){
+  const wk = wxWeek(), more = wk.some(function(x){ return typeof x.wind==="number" || typeof x.rain==="number" || typeof x.hum==="number"; }), open = more && wkOpen;
+  let h = '<div class="wkrow'+(open ? " open" : "")+'" id="wkrow" role="list"'+(more ? ' onclick="wkToggle()"' : '')+'>';
+  wk.forEach(function(x, i){
     const md = (x.dt.getMonth()+1)+"/"+x.dt.getDate(), wd = wkName(x.dt);
     const day = (lang==="ja") ? (x.dt.getMonth()+1)+"月"+x.dt.getDate()+"日（"+wd+"）" : (fmtDay(x.dt, false, false) || md);
     const has = (typeof x.hi==="number");
     const aria = day + (has && x.k ? " "+wl[x.k.k] : "") + (has ? " "+x.hi+u+" / "+x.lo+u : "");
-    h += '<div class="wkd'+(i===0?" today":"")+(x.dt.getDay()===5?" fri":"")+'" role="listitem" aria-label="'+esc(aria)+'" data-d="'+x.key+'">'
+    h += '<div class="wkd'+(i===0?" today":"")+(x.dt.getDay()===5?" fri":"")+(has?"":" nowx")+'" role="listitem" aria-label="'+esc(aria)+'" data-d="'+x.key+'">'
       + '<div class="wd" aria-hidden="true">'+esc(wd)+'</div><div class="dt" dir="ltr" aria-hidden="true">'+md+'</div>'
       + (has ? '<div class="we" aria-hidden="true">'+(x.k ? x.k.e : "")+'</div><div class="hi" dir="ltr" aria-hidden="true">'+x.hi+'°</div><div class="lo" dir="ltr" aria-hidden="true">'+x.lo+'°</div>'+wxExtraHtml(x) : '')
       + '</div>';
   });
-  return h + '</div>';
+  return h + '</div>' + (more ? '<button type="button" class="wkbtn" id="wkbtn" aria-expanded="'+open+'" aria-controls="wkrow" onclick="wkToggle()">'+esc(hmx(open ? "wkX" : "wk"))+'<span aria-hidden="true">'+(open ? "▴" : "▾")+'</span></button>' : '');
 }
 // 曜日の名前が、日の幅に入らないときは、その名前だけ字を小さくする（12px → 9px まで）
 function wkFit(){
@@ -2665,13 +2727,15 @@ function render(){
   let html = '<div class="wrap">';
 
   startInfoBar();
-  html += infoBarHtml();
-  if(ui.tab===HOME_TAB){ jmLast = jumuaHtml(); html += '<div id="jmbox">'+jmLast+'</div>'; }   // 金曜日だけ、ジュムアの枠
-  if(ui.tab===HOME_TAB) html += bsmHtml();   // TOP だけ: 名前の上に、「ビスミッラー」の書
+  // いちばん上は、ロゴ・名前・言語（2027-01-02 に、天気の帯の下から移した）。TOP も、ほかのページも、同じ場所
   // TOP は、言語ボタンの左に「サポートメニュー」のボタン（押すと、下に一覧が開く）
   html += '<div class="head"><div class="logo">'+APP_ICON_HTML+'</div><h1>'+appNameHtml()+'</h1>'
     + (ui.tab===HOME_TAB ? '<div class="headrow">'+supportMenuHtml()+'<span class="langsw">'+langSwHtml()+'</span></div>' : '<span class="langsw">'+langSwHtml()+'</span>')
     + '</div>';
+  if(ui.tab===HOME_TAB){   // TOP だけ: 「ビスミッラー」の書 → 天気の帯 → 金曜日だけ、ジュムアの枠。メニューを開いている間は、出さない
+    jmLast = jumuaHtml();
+    html += '<div class="topislbox'+(ui.menuOpen ? " off" : "")+'">' + bsmHtml() + infoBarHtml() + '<div id="jmbox">'+jmLast+'</div></div>';
+  } else html += infoBarHtml();
 
   html += verifyBarHtml();
   html += cloudBarHtml();
@@ -2966,7 +3030,7 @@ Object.keys(MENUL).forEach(function(k){ if(L[k]){ L[k].menuLabel = MENUL[k].menu
 // 「TOPページへ戻る」。TOP は、アプリを開いたときの最初のページ（イスラム生活: 見出し・6つのボタン・お祈りの時間。メモ帳は、サポートメニューの中）。
 // 「お祈り」のページ（PRAY_TAB = "salah"）には、お祈りの時間・場所に加えて、ラマダンの枠も出る。モスクは、別の「モスク」のページ（"mosque"）。
 var HOME_TAB = "prayer", PRAY_TAB = "salah";
-// TOP に出す、「サポートメニュー」の一覧（メニューの9つを、絵と、ひとことの説明つきで、ならべる）。「イスラム生活」の絵（m-pray）は、TOP の見出しに使う。
+// TOP に出す、「サポートメニュー」の一覧（TOP のカードにないものを、絵と、ひとことの説明つきで、まとまりに分けて、ならべる。supGroups）。「イスラム生活」の絵（m-pray）は、TOP の見出しに使う。
 // 説明は、もう ある言葉を つないで作る（新しい翻訳を、ふやさないため）。
 // 8つの絵は /ico/m-<名前>.webp（168×168、まわりは透明）。2026-12-17 に、絵文字から変えた。絵を差しかえたら、SUP_ICO_VER を1つ上げる
 // イスラム生活＝金の丸屋根のモスク、ハラールの店＝料理の皿、マーケット＝スマホどうしの売り買いと握手、予定＝三日月の暦、経費＝電卓と円の伝票と金貨、自動車＝白い車、法人・税務・ビザ＝書類とかばん、日本留学＝角帽と本（マーケットと経費は 2026-12-17 に差しかえ。SUP_ICO_VER = 2）
@@ -3001,12 +3065,40 @@ function guestHintHtml(k){
   if(k==="schedule" || k==="money") return '<span class="suplk lk">'+esc(gsl("lock"))+'</span>';
   return "";
 }
+// TOP の言葉（生活支援の4つのカード・サポートメニューのまとまりの名前・天気の「くわしく」。10の言葉。2027-01-02）
+var HOMX = {"ja": {"liv": "生活支援", "halal": "ハラール食品", "halalS": "お店・原材料", "jobs": "求人", "jobsS": "礼拝・ヒジャブに配慮", "rent": "賃貸", "rentS": "外国人歓迎", "study": "留学", "studyS": "学校案内・相談", "g1": "記録", "g2": "車・売り買い", "g3": "相談・連絡", "wk": "くわしく（風・雨・湿度）", "wkX": "とじる"}, "en": {"liv": "Living support", "halal": "Halal food", "halalS": "Shops and ingredients", "jobs": "Jobs", "jobsS": "Prayer and hijab friendly", "rent": "Rentals", "rentS": "Foreigners welcome", "study": "Study in Japan", "studyS": "School guide and advice", "g1": "Records", "g2": "Cars and market", "g3": "Advice and contact", "wk": "Details (wind, rain, humidity)", "wkX": "Close details"}, "ar": {"liv": "دعم الحياة اليومية", "halal": "طعام حلال", "halalS": "المتاجر والمكونات", "jobs": "وظائف", "jobsS": "مراعاة الصلاة والحجاب", "rent": "الإيجارات", "rentS": "ترحيب بالأجانب", "study": "الدراسة في اليابان", "studyS": "دليل المدارس والاستشارة", "g1": "السجلات", "g2": "السيارات والسوق", "g3": "الاستشارة والتواصل", "wk": "التفاصيل (الرياح، المطر، الرطوبة)", "wkX": "إغلاق التفاصيل"}, "ur": {"liv": "روزمرہ زندگی کی مدد", "halal": "حلال کھانا", "halalS": "دکانیں اور اجزاء", "jobs": "ملازمتیں", "jobsS": "نماز اور حجاب کا خیال", "rent": "کرایہ کے گھر", "rentS": "غیر ملکیوں کا خیرمقدم", "study": "جاپان میں تعلیم", "studyS": "اسکول کی رہنمائی اور مشورہ", "g1": "ریکارڈ", "g2": "گاڑیاں اور مارکیٹ", "g3": "مشورہ اور رابطہ", "wk": "تفصیل (ہوا، بارش، نمی)", "wkX": "تفصیل بند کریں"}, "id": {"liv": "Dukungan hidup", "halal": "Makanan halal", "halalS": "Toko dan bahan", "jobs": "Lowongan kerja", "jobsS": "Ramah salat dan hijab", "rent": "Sewa rumah", "rentS": "Menerima orang asing", "study": "Studi di Jepang", "studyS": "Panduan dan konsultasi", "g1": "Catatan", "g2": "Mobil dan pasar", "g3": "Konsultasi dan kontak", "wk": "Detail (angin, hujan, kelembapan)", "wkX": "Tutup detail"}, "bn": {"liv": "জীবনযাপনে সহায়তা", "halal": "হালাল খাবার", "halalS": "দোকান ও উপাদান", "jobs": "চাকরি", "jobsS": "নামাজ ও হিজাবের সুবিধা", "rent": "বাসা ভাড়া", "rentS": "বিদেশিদের স্বাগত", "study": "জাপানে পড়াশোনা", "studyS": "স্কুল নির্দেশিকা ও পরামর্শ", "g1": "রেকর্ড", "g2": "গাড়ি ও মার্কেট", "g3": "পরামর্শ ও যোগাযোগ", "wk": "বিস্তারিত (বাতাস, বৃষ্টি, আর্দ্রতা)", "wkX": "বিস্তারিত বন্ধ করুন"}, "ms": {"liv": "Sokongan kehidupan", "halal": "Makanan halal", "halalS": "Kedai dan ramuan", "jobs": "Jawatan kosong", "jobsS": "Mesra solat dan hijab", "rent": "Sewa rumah", "rentS": "Warga asing dialu-alukan", "study": "Belajar di Jepun", "studyS": "Panduan dan konsultasi", "g1": "Rekod", "g2": "Kereta dan pasar", "g3": "Nasihat dan hubungi", "wk": "Butiran (angin, hujan, kelembapan)", "wkX": "Tutup butiran"}, "tr": {"liv": "Yaşam desteği", "halal": "Helal gıda", "halalS": "Mağazalar ve içerikler", "jobs": "İş ilanları", "jobsS": "Namaz ve başörtüsüne uygun", "rent": "Kiralık evler", "rentS": "Yabancılara açık", "study": "Japonya'da eğitim", "studyS": "Okul rehberi ve danışma", "g1": "Kayıtlar", "g2": "Araba ve pazar", "g3": "Danışma ve iletişim", "wk": "Ayrıntılar (rüzgâr, yağmur, nem)", "wkX": "Ayrıntıları kapat"}, "fa": {"liv": "پشتیبانی زندگی", "halal": "غذای حلال", "halalS": "فروشگاه‌ها و مواد", "jobs": "آگهی‌های کار", "jobsS": "سازگار با نماز و حجاب", "rent": "اجارهٔ خانه", "rentS": "پذیرای خارجی‌ها", "study": "تحصیل در ژاپن", "studyS": "راهنمای مدرسه و مشاوره", "g1": "سوابق", "g2": "خودرو و بازار", "g3": "مشاوره و تماس", "wk": "جزئیات (باد، باران، رطوبت)", "wkX": "بستن جزئیات"}, "uz": {"liv": "Hayotiy yordam", "halal": "Halol taomlar", "halalS": "Do'konlar va tarkib", "jobs": "Ish e'lonlari", "jobsS": "Namozga sharoit bor", "rent": "Ijara uylar", "rentS": "Chet elliklarga ochiq", "study": "Yaponiyada o'qish", "studyS": "Maktab va maslahat", "g1": "Yozuvlar", "g2": "Mashina va bozor", "g3": "Maslahat va aloqa", "wk": "Batafsil (shamol, yomg'ir, namlik)", "wkX": "Batafsilni yopish"}};
+function hmx(k){ var d = HOMX[lang] || HOMX.en; return d[k] != null ? d[k] : HOMX.en[k]; }
+// TOP の「生活支援」: ハラール食品・求人・賃貸・留学を、TOP から、直接ひらく（2027-01-02）。絵は、メニューと同じもの
+//   [名前, メニューの名前（TAB_DEFS）＝絵, ひらくページ]
+var LIV_CARDS = [["halal","halal","halal"],["jobs","jobs","jobs"],["rent","rent","rent"],["study","japan","study"]];
+function livHtml(){
+  var h = '<div class="listhead ph" id="livhead"><span class="livstar" aria-hidden="true">'+BSM_STAR+'</span><span>'+esc(hmx("liv"))+'</span></div><div class="card livbox" id="livbox" role="group" aria-label="'+esc(hmx("liv"))+'">';
+  LIV_CARDS.forEach(function(c){
+    h += '<button type="button" class="livcard" id="liv_'+c[0]+'" onclick="livGo(\''+c[2]+'\')"><span class="supico" aria-hidden="true">'+supIco(c[1])+'</span>'
+      + '<span class="livtxt"><b>'+esc(hmx(c[0]))+'</b><small>'+esc(hmx(c[0] + "S"))+'</small></span></button>';
+  });
+  return h + '</div>';
+}
+function livGo(k){ setTab(k, 1); try { window.scrollTo(0, 0); } catch(e){} }
+// サポートメニューのならび: TOP のカードにある4つは、出さない。のこりを、3つのまとまりに分ける。
+//   （ほかのページの「☰ メニュー」には、これまでどおり、ぜんぶ出る）。TAB_DEFS に足したものが、ここになければ、最後に、そのまま出す
+var SUP_GROUPS = [["g1",["schedule","money"]],["g2",["market","car"]],["g3",["advisors","talk"]]];
+function supGroups(){
+  var on = {}, by = {}, out = [];
+  tabDefs().forEach(function(d){ by[d[0]] = d; });
+  LIV_CARDS.forEach(function(c){ on[c[1]] = 1; });
+  SUP_GROUPS.forEach(function(g){ var a = g[1].filter(function(k){ return by[k]; }); a.forEach(function(k){ on[k] = 1; }); if(a.length) out.push([hmx(g[0]), a.map(function(k){ return by[k]; })]); });
+  var rest = tabDefs().filter(function(d){ return !on[d[0]]; });
+  if(rest.length) out.push(["", rest]);
+  return out;
+}
 // TOP のイスラム生活（2026-12-19）: 見出し（メニューの行にあった絵と名前）・6つのボタン・お祈りの時間。
 // メニューを開いている間は、出さない（.off。開け閉めは setMenuOpen が、描き直さずに切りかえる）。
 function topIslHtml(){
   return '<div id="topislbox" class="topislbox'+(ui.menuOpen ? " off" : "")+'">'
     + '<div class="listhead ph" id="topislhead">'+supIco("pray").replace('class="supimg"', 'class="pgico"')+'<span>'+esc(menuText("pray"))+'</span></div>'
     + '<div class="topisl">' + groupBarHtml("pray") + '</div>'
+    + livHtml()
     + '<div id="praybox">' + prayerHtml({ ramadan:false }) + '</div></div>';
 }
 function supportMenuHtml(){
@@ -3015,15 +3107,14 @@ function supportMenuHtml(){
     + '<span class="sb-ico" aria-hidden="true">☰</span><span class="sb-name">'+name+'</span>'+talkBadgeHtml()+'<span class="sb-caret" aria-hidden="true">▾</span></button>'
     + '<div id="supmenu" class="card supmenu'+(open ? " open" : "")+'" role="group" aria-label="'+name+'">'
     + supMemoHtml();
-  var defs = tabDefs();
-  for(var j=0;j<defs.length;j++){
-    var k = defs[j][0], sub = supSub(k);
+  supGroups().forEach(function(g){ if(g[0]) h += '<div class="supsec">'+esc(g[0])+'</div>'; g[1].forEach(function(d){
+    var k = d[0], sub = supSub(k);
     h += '<button type="button" class="suprow" id="sup_'+k+'" data-k="'+k+'" onclick="setTab(\''+k+'\')">'
       + '<span class="supico s-'+k+'" aria-hidden="true">'+supIco(k)+'</span>'
-      + '<span class="suptxt"><b>'+esc(menuText(k, defs[j][1]))+'</b>'+(sub ? '<small>'+supSubHtml(sub)+'</small>' : '')+'</span>'
+      + '<span class="suptxt"><b>'+esc(menuText(k, d[1]))+'</b>'+(sub ? '<small>'+supSubHtml(sub)+'</small>' : '')+'</span>'
       + guestHintHtml(k) + (k==="talk" ? talkBadgeHtml() : "")
       + '<span class="supgo" aria-hidden="true">›</span></button>';
-  }
+  }); });
   return h + '</div>';
 }
 var HOMEL = { ja:{ s:"🏠 TOP", l:"🏠 TOPページへ戻る" }, en:{ s:"🏠 Home", l:"🏠 Back to Home" }, ar:{ s:"🏠 الرئيسية", l:"🏠 العودة إلى الرئيسية" }, ur:{ s:"🏠 ہوم", l:"🏠 ہوم پر واپس جائیں" } };
@@ -3084,8 +3175,8 @@ function setMenuOpen(open){
   var box = document.getElementById("tabmenu") || document.getElementById("supmenu"), btn = document.getElementById("tabmenubtn") || document.getElementById("supbtn");
   if(box) box.classList.toggle("open", ui.menuOpen);
   if(btn) btn.setAttribute("aria-expanded", ui.menuOpen ? "true" : "false");
-  var ti = document.getElementById("topislbox");   // TOP のイスラム生活: メニューを開いている間は、出さない
-  if(ti){ ti.classList.toggle("off", ui.menuOpen); if(!ui.menuOpen) barFit(); }
+  var ti = document.querySelectorAll(".topislbox");   // TOP の天気・イスラム生活・生活支援: メニューを開いている間は、出さない
+  if(ti.length){ for(var i=0;i<ti.length;i++) ti[i].classList.toggle("off", ui.menuOpen); if(!ui.menuOpen){ barFit(); wkFit(); } }
   navSync();   // 「戻る」で、メニューを閉じられるように
   if(ui.menuOpen) memoFit();   // メモ帳は、サポートメニューの中（閉じている間は、高さが測れない）
 }
@@ -3698,7 +3789,8 @@ function studyHtml(){
     + '<div><span class="chip sky">'+esc(T.deskChip)+'</span></div>'
     + '<div class="advname">'+esc(A.tab)+'</div>'
     + '<div class="advsub">'+esc(A.lead)+'</div>'
-    + '<button type="button" class="advbtn apply" id="desk_apply" onclick="setTab(\'apply\')">📝 '+esc(A.open)+'</button>'
+    + '<button type="button" class="advbtn apply" id="desk_apply" onclick="startApply()">📝 '+esc(gsl("stBtn"))+'</button>'
+    + (isGuest ? '<div class="stnote">🔒 '+esc(gsl("stN"))+'</div>' : '')
     + '</div>';
   h += schoolDeskHtml(T);   // 問い合わせ先（連絡先が入っているときだけ、出る）
   h += '<div class="card advoff"><div class="offttl">'+esc(T.off)+'</div>';
@@ -3846,7 +3938,9 @@ function openApplyTab(){
   if(applyMine.st==="" && applyFlag()) loadApplyMine();
   if(isAdminUser() && applyAdmin.st==="") loadApplyAdmin(0);
 }
-async function loadApplyMine(){
+let applyMineP = null;   // 自分の応募を読んでいる途中（startApply が、終わるのを待つ）
+function loadApplyMine(){ return (applyMineP = loadApplyMine1()); }
+async function loadApplyMine1(){
   applySync();
   const who = currentUser;
   applyMine = { st:"loading", item:null };
@@ -3878,7 +3972,7 @@ function applyHtml(){
     + '<div><span class="chip sky">'+esc(T.deskChip)+'</span></div>'
     + '<div class="advname">'+esc(A.tab)+'</div>'
     + '<ol class="applysteps"><li>'+esc(A.step1)+'</li><li>'+esc(A.step2)+'</li><li>'+esc(A.step3)+'</li></ol>'
-    + (it ? '' : '<button type="button" class="advbtn apply" id="apply_open" onclick="openApplyForm()">📝 '+esc(A.open)+'</button>')
+    + (it ? '' : '<button type="button" class="advbtn apply" id="apply_open" onclick="startApply()">📝 '+esc(gsl("stBtn"))+'</button>' + (isGuest ? '<div class="stnote">🔒 '+esc(gsl("stN"))+'</div>' : ''))
     + '<div class="free">'+esc(T.deskNote)+'</div>'
     + '</div>';
   if(isGuest) return h;   // ゲスト: 案内だけ（「応募する」を押すと、ログインの案内）
@@ -3905,8 +3999,28 @@ function applyHtml(){
   if(isAdminUser()) h += applyAdminHtml();
   return h;
 }
+// 「留学の相談を申し込む」（2027-01-02。「学校の案内」と「留学紹介」の、どちらのボタンも、ここ。前は、同じ名前のボタンを、2回押していた）
+//   ゲスト: 申し込みの案内つきで、ログインへ。ログインできたら、ここに戻ってくる（afterLogin）
+//   ログイン中: 「留学紹介」のページに移って、フォームを開く。前に送った応募があるときは、フォームではなく、それを見せる（まちがって上書きしないように）
+let applyStarting = false;
+async function startApply(){
+  if(applyStarting || needLogin("apply")) return;
+  applySync();
+  const who = currentUser;
+  if(ui.tab!=="apply") setTab("apply", 1);
+  try { window.scrollTo(0, 0); } catch(e){}
+  if(applyMine.st!=="ok"){
+    applyStarting = true;
+    try { await Promise.race([applyMine.st==="loading" && applyMineP ? applyMineP : loadApplyMine(), new Promise(function(ok){ setTimeout(ok, 8000); })]); } catch(e){}
+    applyStarting = false;
+    if(who!==currentUser || ui.tab!=="apply" || ui.menuOpen || document.getElementById("modal")) return;   // 待っている間に、ほかの所へ移った
+  }
+  const mine = document.getElementById("apply_mine");
+  if(applyMine.item || (applyMine.st!=="ok" && applyFlag())){ if(mine) mine.scrollIntoView({ block:"start" }); return; }   // 前の応募がある（または、あるはずなのに読めない）
+  openApplyForm();
+}
 function openApplyForm(){
-  if(needLogin()) return;   // ゲストは、ログインの案内
+  if(needLogin("apply")) return;   // ゲストは、ログインの案内
   applySync();
   const A = APPL[lang] || APPL.en, M = MSQL[lang] || MSQL.en;
   let u = null; try { u = fbAuth.currentUser; } catch(e){}
@@ -6620,7 +6734,7 @@ fbAuth.onAuthStateChanged(function(user){
     currentUser = user.uid; isAdmin = false; isGuest = false; loginOpen = false;
     document.getElementById("app").innerHTML = '<div style="padding:60px 20px;text-align:center;color:#94a3b8;">'+t("loading")+'</div>';
     if(window.talkReset) window.talkReset();   // 前の人の、お問い合わせを、残さない
-    loadUserData().then(function(){ if(typeof loadPrayerLoc==="function") loadPrayerLoc(); mergeGuestMemo(); render(); talkCheck();
+    loadUserData().then(function(){ if(typeof loadPrayerLoc==="function") loadPrayerLoc(); mergeGuestMemo(); render(); talkCheck(); afterLogin();
       if(!accountLinkDone && /[?&]account=1(&|$)/.test(location.search)){ accountLinkDone = true; openAccountSheet(); } });
   } else {
     // ログインしていない（はじめて開いた・ログアウトした）: ゲストとして、TOP を出す（ログインの画面は、ボタンを押したときだけ）
