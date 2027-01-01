@@ -38,9 +38,10 @@ async function run(raw, meta, deps) {
     return "early";
   }
   let st = -1;
-  if (keys && late <= P.LATE_MAX_MS) {
-    st = await W.sendPush(m.s, { t: m.x.t[cur[1]], b: m.x.b, k: cur[1], at: cur[0], tag: "adhan-" + cur[0] },
-      { keys: keys, ttl: Math.max(60, Math.floor((P.LATE_MAX_MS - late) / 1000)), fetch: deps.fetch, now: now });
+  const tx = P.textOf(m.x, cur[1]), max = cur[1] > 4 ? 5 * 60000 : P.LATE_MAX_MS;   // 前ぶれ・金曜日の知らせは、5分おくれたら、送らない（「あと10分」が、うそになるため）
+  if (keys && tx && late <= max) {
+    st = await W.sendPush(m.s, { t: tx.t, b: tx.b, k: cur[1], at: cur[0], tag: "adhan-" + cur[0] },
+      { keys: keys, ttl: Math.max(60, Math.floor((max - late) / 1000)), fetch: deps.fetch, now: now });
     if (st === 404 || st === 410) return "gone";                                              // 宛先が、もう無い: ここで終わり
     if (st === 400 || st === 401 || st === 403 || st === 413) return "refused:" + st;           // 受け取ってもらえない宛先: ここで終わり
     if (!(st >= 200 && st < 300) && count < TRIES) throw new Error("push " + st);              // 一時的な失敗: 少し待って、もう一度

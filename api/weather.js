@@ -6,7 +6,9 @@
 //   （どの都市を出すかは、アプリの中で決める。だから、場所は、どこにも送られない）。
 // - MET Norway の決まり: (1) 名乗り（User-Agent）が要る。(2) 北欧のほかは、3時間は取り直さない。
 //   → 答えを、Vercel の CDN と、この関数の中で、3時間おぼえる。
-// - 「?…」の付いたアドレスは、断る（おぼえた答えを避けて、何度も取りに行かせないため）。
+// - 「?jp」は、日本の47の都道府県庁のある都市の分（2027-01-02）。これも、いつも47の都市ぜんぶを返すので、利用者の場所は分からない。
+//   1日ずつの天気（w）は、日本の日付で、ここでまとめる（送る量を、小さくするため）。
+// - ほかの「?…」の付いたアドレスは、断る（おぼえた答えを避けて、何度も取りに行かせないため）。
 
 // index.html の CITIES と同じ場所（緯度・経度）。都市を足したら、ここにも足す。
 const CITIES = [
@@ -17,11 +19,21 @@ const CITIES = [
   [48.86, 2.35], [40.71, -74.01],
 ];
 
+// 都道府県の番号（01 北海道 〜 47 沖縄県）の順。index.html の JP_CAPS と、同じ場所・同じ順番
+const JP = [
+  [43.06, 141.35], [40.82, 140.74], [39.70, 141.15], [38.27, 140.87], [39.72, 140.10], [38.24, 140.36], [37.75, 140.47], [36.34, 140.45],
+  [36.57, 139.88], [36.39, 139.06], [35.86, 139.65], [35.61, 140.12], [35.68, 139.65], [35.45, 139.64], [37.90, 139.02], [36.70, 137.21],
+  [36.59, 136.63], [36.07, 136.22], [35.66, 138.57], [36.65, 138.18], [35.39, 136.72], [34.98, 138.38], [35.18, 136.90], [34.73, 136.51],
+  [35.00, 135.87], [35.02, 135.76], [34.69, 135.50], [34.69, 135.18], [34.69, 135.83], [34.23, 135.17], [35.50, 134.24], [35.47, 133.05],
+  [34.66, 133.93], [34.40, 132.46], [34.19, 131.47], [34.07, 134.56], [34.34, 134.04], [33.84, 132.77], [33.56, 133.53], [33.59, 130.40],
+  [33.25, 130.30], [32.74, 129.87], [32.79, 130.74], [33.24, 131.61], [31.91, 131.42], [31.56, 130.56], [26.21, 127.68],
+];
+
 const UA = "CarManager/1.0 https://play.google.com/store/apps/details?id=com.sheerjp.carmanager";
 const KEEP_SEC = 3 * 60 * 60;   // 3時間
 const HOURS = 30;               // 1都市につき、先の30時間ぶん（1時間ごと）。いまの天気に使う（h）
 const POINTS = 100;             // 1週間の天気に使う点（d）。先の約9日ぶん（はじめは1時間ごと、あとは6時間ごと）
-let memo = null;                // { at, body }
+const memo = { world: null, jp: null };   // それぞれ { at, body }
 
 async function one(lat, lon) {
   const ctl = new AbortController();
@@ -73,27 +85,47 @@ function send(res, status, body, cache) {
   res.end(body);
 }
 
+// 日本の都市の、1日ずつの天気: [日付, 最高, 最低, 昼の天気, 風の平均, 湿度の平均, 雨の合計]。index.html の wxWeek と、同じまとめ方
+function days(pts) {
+  const by = {}, order = [];
+  pts.forEach(function (e) {
+    const loc = new Date((e[0] + 9 * 3600) * 1000), key = loc.toISOString().slice(0, 10), hr = loc.getUTCHours();
+    let g = by[key];
+    if (!g) { g = by[key] = { hi: -Infinity, lo: Infinity, c: "", sd: 99, w: [0, 0], m: [0, 0], r: [0, 0] }; order.push(key); }
+    if (e[1] > g.hi) g.hi = e[1];
+    if (e[1] < g.lo) g.lo = e[1];
+    if (e[2] && Math.abs(hr - 9) < g.sd) { g.sd = Math.abs(hr - 9); g.c = e[2]; }
+    [["w", 3], ["m", 4], ["r", 5]].forEach(function (x) { if (typeof e[x[1]] === "number") { g[x[0]][0] += e[x[1]]; g[x[0]][1]++; } });
+  });
+  const avg = function (a, d) { return a[1] ? Math.round(a[0] / a[1] * d) / d : null; };
+  return order.slice(0, 8).map(function (k) { const g = by[k]; return [k, g.hi, g.lo, g.c, avg(g.w, 10), avg(g.m, 1), g.r[1] ? Math.round(g.r[0] * 10) / 10 : null]; });
+}
+
 module.exports = async function (req, res) {
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.setHeader("Allow", "GET, HEAD");
     return send(res, 405, '{"error":"method"}', "no-store");
   }
-  if (String(req.url || "").indexOf("?") >= 0) {
+  const q = String(req.url || "").split("?");
+  const jp = q.length === 2 && (q[1] === "jp" || q[1] === "jp=");   // CDN が「jp=」と書きかえることがある
+  if (q.length > 1 && !jp) {
     return send(res, 400, '{"error":"no_query"}', "no-store");
   }
   const now = Date.now();
-  if (!memo || now - memo.at > KEEP_SEC * 1000) {
-    const cities = [];
-    // 5つずつ、少し間をあけて取る（相手に、いちどに多く送らない）
-    for (let i = 0; i < CITIES.length; i += 5) {
-      const part = await Promise.all(CITIES.slice(i, i + 5).map(function (c) { return one(c[0], c[1]); }));
-      part.forEach(function (x) { if (x) cities.push(x); });
-      if (i + 5 < CITIES.length) await new Promise(function (ok) { setTimeout(ok, 300); });
+  const name = jp ? "jp" : "world";
+  let m = memo[name];
+  if (!m || now - m.at > KEEP_SEC * 1000) {
+    const cities = [], list = jp ? JP : CITIES, n = jp ? 8 : 5;
+    // 5つ（日本は8つ）ずつ、少し間をあけて取る（相手に、いちどに多く送らない。決まりは、1秒に20回まで）
+    for (let i = 0; i < list.length; i += n) {
+      const part = await Promise.all(list.slice(i, i + n).map(function (c) { return one(c[0], c[1]); }));
+      part.forEach(function (x, j) { if (x) cities.push(jp ? { i: i + j, h: x.h, w: days(x.d) } : x); });
+      if (i + n < list.length) await new Promise(function (ok) { setTimeout(ok, jp ? 450 : 300); });
     }
     if (!cities.length) {
       return send(res, 502, '{"error":"upstream"}', "no-store");
     }
-    memo = { at: now, body: JSON.stringify({ v: 1, at: Math.round(now / 1000), source: "MET Norway", cities: cities }) };
+    m = memo[name] = { at: now, body: JSON.stringify({ v: 1, at: Math.round(now / 1000), source: "MET Norway", cities: cities }) };
   }
-  return send(res, 200, memo.body, "public, max-age=0, s-maxage=" + KEEP_SEC + ", stale-while-revalidate=43200");
+  return send(res, 200, m.body, "public, max-age=0, s-maxage=" + KEEP_SEC + ", stale-while-revalidate=43200");
 };

@@ -38,6 +38,10 @@
       Object.keys(o).forEach(function(k){ if(/^[A-Za-z0-9_-]{1,40}$/.test(k) && typeof o[k] === "string" && PHOTO.test(o[k])) out[k] = o[k]; else bad++; });
       return Object.keys(out).length ? (bad ? JSON.stringify(out) : true) : false; }],
     ["^car-pray-" + ID + "$", function(s){ var o = obj(s); return !!o && s.length < 2000 && num(o.lat) && num(o.lng) && Math.abs(o.lat) <= 90 && Math.abs(o.lng) <= 180; }],
+    ["^car-pset-" + ID + "$", function(s){ return s.length < 2000 && !!obj(s); }],   // お祈りの設定・礼拝の記録・日本語カードのお気に入り・明るさ（2027-01-02）
+    ["^car-plog-" + ID + "$", function(s){ var o = obj(s); return !!o && s.length < 60000 && Object.keys(o).every(function(k){ return /^\d{4}-\d\d-\d\d$/.test(k) && /^[01]{5}$/.test(o[k]); }); }],
+    ["^car-jcfav-" + ID + "$", function(s){ var a = JSON.parse(s); return s.length < 2000 && Array.isArray(a) && a.every(function(x){ return typeof x === "string"; }); }],
+    ["^car-theme$", function(s){ return s === "light" || s === "dark"; }],
     ["^car-tsb-" + ID + "$", function(s){ return s.length < 20000 && !!obj(s); }],
     ["^car-guest-memo$", function(s){ var o = obj(s); return !!o && typeof o.text === "string"; }],
     ["^car-lang$", function(s){ return /^[a-z]{2}$/.test(s); }],

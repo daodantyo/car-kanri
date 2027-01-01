@@ -81,11 +81,11 @@ The foreground service runs only while the adhan is playing. It stays silent in 
 ```
 Most pages (prayer times, mosque map, Quran links, halal words, official links) open without an account.
 An account is needed to save records and to post. Please use the test account entered here:
-Menu > Log in > e-mail and password.
-User posts: Menu > Market / Communication. Each post has "Report" and "Block this user".
+Tap "My page" (the last button at the bottom) > "Log in / Sign up" > e-mail and password.
+User posts: "Community" at the bottom, and "Market" on the home screen. Each post has "Report" and "Block this user".
 Posting rules are shown and must be accepted before the first post.
 Terms: https://muslimsupportjapan.com/terms.html
-Delete the account: bottom of the page > Account > Delete my account.
+Delete the account: My page > Account > Delete my account.
 ```
 
 ## お店のページの文

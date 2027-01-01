@@ -4,9 +4,9 @@
 // 写しを取るもの: アプリのページ（/）・住所の引っ越しのページ（/move.html。とちゅうで電波が切れても、止まらないように）・部品（/lib）・言葉・絵・字の形。取らないもの: /api（天気・通知・応募など）・記録（Firebase）・音。
 var SHELL = 'msj-shell-1';
 var FIRST = ['/', '/move.html', '/lib/firebase-app-compat-10.12.5.js', '/lib/firebase-auth-compat-10.12.5.js', '/car/app.js', '/quran-surahs.json', '/logo.png', '/icon-192.png', '/manifest.json', '/fonts/cinzel-latin.woff2',
-  '/ico/bismillah.webp', '/ico/salah.webp', '/ico/mosque.webp', '/ico/quran.webp', '/ico/qibla.webp', '/ico/tasbih.webp', '/ico/hcal.webp', '/ico/m-pray.webp', '/ico/m-halal.webp', '/ico/m-market.webp', '/ico/m-schedule.webp', '/ico/m-money.webp', '/ico/m-car.webp',
+  '/geo/jp-cities.json', '/ico/arch.svg', '/ico/a-ingr.svg', '/ico/a-card.svg', '/ico/salah.webp', '/ico/mosque.webp', '/ico/quran.webp', '/ico/qibla.webp', '/ico/tasbih.webp', '/ico/hcal.webp', '/ico/m-pray.webp', '/ico/m-halal.webp', '/ico/m-market.webp', '/ico/m-schedule.webp', '/ico/m-money.webp', '/ico/m-car.webp',
   '/ico/m-advisors.webp', '/ico/m-japan.webp', '/ico/m-jobs.webp', '/ico/m-rent.webp', '/ico/m-talk.webp'];
-var KEEP = /^\/(lib|lang|car|talk|fonts|ico)\/[\w.\-]+$|^\/(logo|icon-192|icon-512)\.png$|^\/bg\.jpg$|^\/manifest\.json$|^\/quran-surahs\.json$/;
+var KEEP = /^\/(lib|lang|car|talk|fonts|ico|geo)\/[\w.\-]+$|^\/(logo|icon-192|icon-512)\.png$|^\/bg\.jpg$|^\/manifest\.json$|^\/quran-surahs\.json$/;
 var NOTHING = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MUSLIM SUPPORT JAPAN</title></head><body style="margin:0;background:#f4f0e4;color:#0b4d33;font-family:sans-serif;text-align:center;line-height:1.8;padding:80px 24px;"><h1 style="font-size:20px;">MUSLIM SUPPORT JAPAN</h1><p>No internet connection.<br>インターネットに、つながっていません。</p><p dir="rtl">لا يوجد اتصال بالإنترنت.<br>انٹرنیٹ کنکشن نہیں ہے۔</p><p><button type="button" onclick="location.reload()" style="padding:14px 26px;font-size:16px;font-weight:700;border:0;border-radius:12px;background:#0b4d33;color:#fff;">↻ Try again / もう一度</button></p></body></html>';
 
 // 写しの入れ物が使えないブラウザでも、止まらない（そのときは、写しなしで、ふつうに動く）
@@ -48,7 +48,7 @@ self.addEventListener('fetch', function(e){
 
 // ====== お祈りの時間の通知（2026-12-21） ======
 // サーバー（/api/push-run）から届いた知らせを、スマホの通知にして出す。アプリを閉じていても、動く。
-// 届くもの: { t:題, b:本文, k:お祈りの番号（0〜4）, at:お祈りの時刻（1970年からの分） }。ためしの通知は { t, b, test:1 }
+// 届くもの: { t:題, b:本文, k:お祈りの番号（0〜4。5〜9 は、その前ぶれ、10 は、金曜日の知らせ）, at:お祈りの時刻（1970年からの分） }。ためしの通知は { t, b, test:1 }
 // アプリを見ている最中なら、通知の音は鳴らさず、アプリに知らせる（アプリが、お知らせの帯を出して、アザーンを流す）。
 // アザーンの音で鳴らせるアプリ（Android の新しい枠）から開いたことがあり、アザーンのスイッチが ON の人には、通知の名前（tag）に「-on」を付ける。
 // その名前の通知を、新しい枠が、アザーンの音で鳴らす。アプリを見ている最中でも、同じ（ページには ring:1 を付けて知らせ、ページは、帯だけ出す）。
@@ -65,6 +65,16 @@ function readNote(){
 function writeNote(o){
   return self.caches.open(NOTE_CACHE).then(function(c){ return c.put(NOTE_URL, new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } })); }).catch(function(){});
 }
+// 静かにする時間（2027-01-02）。ページ（index.html の quietNote）が書いた、このスマホの中だけの覚え書き { q:1, qf:はじまり, qt:おわり（0時からの分）, qd:曜日 }
+function quietNow(){
+  try {
+    return self.caches.match('/__quiet', { cacheName: NOTE_CACHE }).then(function(r){ return r ? r.json() : null; }).then(function(s){
+      if (!s || s.q !== 1 || typeof s.qf !== 'number' || typeof s.qt !== 'number' || s.qf === s.qt) return false;
+      var d = new Date(), m = d.getHours() * 60 + d.getMinutes(), w = d.getDay(), on = function(x){ return String(s.qd).indexOf(String((x + 7) % 7)) >= 0; };
+      return s.qf < s.qt ? (m >= s.qf && m < s.qt && on(w)) : ((m >= s.qf && on(w)) || (m < s.qt && on(w - 1)));
+    }).catch(function(){ return false; });
+  } catch (_) { return Promise.resolve(false); }
+}
 self.addEventListener('push', function(e){
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = {}; }
@@ -75,9 +85,12 @@ self.addEventListener('push', function(e){
   var data = { test: test, k: (typeof d.k === 'number' ? d.k : -1), at: (typeof d.at === 'number' ? d.at : 0) };
   e.waitUntil(Promise.all([
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).catch(function(){ return []; }),
-    readNote()
+    readNote(), quietNow()
   ]).then(function(got){
-    var list = got[0], note = got[1], seen = false, sound = !!note, name = test ? 'adhan-test' : 'adhan';
+    var quiet = got[2] && !test, pre = data.k > 4 && !test;
+    // 前ぶれ（番号 5〜9）と、金曜日の知らせ（10）: ふつうの通知。アザーンは鳴らさない。ページにも、伝えない
+    if (pre) return self.registration.showNotification(title, { body: body, icon: '/icon-192.png', tag: 'adhan-pre', renotify: !quiet, silent: quiet, data: data });
+    var list = got[0], note = quiet ? null : got[1], seen = false, sound = !!note, name = test ? 'adhan-test' : 'adhan';
     list.forEach(function(c){
       var m = null;
       if (c.visibilityState === 'visible') { seen = true; m = { type: 'adhan-push', test: data.test, k: data.k, at: data.at }; if (sound) m.ring = 1; }
@@ -88,7 +101,7 @@ self.addEventListener('push', function(e){
     // お祈りの通知は、いつも1つだけ（新しいものが、前のものと入れかわる。「-on」の付いたものと付かないものも、いっしょに残さない）
     var other = self.registration.getNotifications ? self.registration.getNotifications({ tag: sound ? name : name + '-on' }).then(function(l){ l.forEach(function(n){ n.close(); }); }).catch(function(){}) : null;
     return Promise.all([
-      self.registration.showNotification(title, { body: body, icon: '/icon-192.png', tag: sound ? name + '-on' : name, renotify: true, silent: seen && !sound, data: data }),
+      self.registration.showNotification(title, { body: body, icon: '/icon-192.png', tag: sound ? name + '-on' : name, renotify: !quiet, silent: quiet || (seen && !sound), data: data }),
       other,
       sound && !test ? writeNote(note) : null
     ]);

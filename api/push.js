@@ -17,7 +17,7 @@ const { QueueClient } = require("@vercel/queue");
 const W = require("./_webpush");
 const P = require("./_pushplan");
 
-const BODY_MAX = 12 * 1024;
+const BODY_MAX = 16 * 1024;
 const TEST_DELAY_SEC = 20;
 const HOUR_MS = 3600 * 1000;
 // 1時間あたりの上限（このサーバー1台で）。ふつうの使い方では、当たらない
