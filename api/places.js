@@ -23,10 +23,11 @@ const crypto = require("crypto");
 const { verifyIdToken } = require("./_fbauth");
 const ADMIN_EMAILS = require("./_admin");
 
-const OP_PATH = "places/op.json", OSM_PATH = "places/osm.json", STATE_PATH = "places/osm-state.json";
+const OP_PATH = "places/op.json", OSM_PATH = "places/osm.json", STATE_PATH = "places/osm-state2.json";
 const BODY_MAX = 8192, OP_MAX = 2000, OSM_MAX = 6000, OSM_MIN = 40;
 const MEMO_MS = 5 * 60 * 1000, HOUR_MS = 3600 * 1000, DAY_MS = 24 * HOUR_MS;
-const FRESH_MS = 6 * DAY_MS, RETRY_MS = HOUR_MS, OSM_TIMEOUT_MS = 45000;
+const FRESH_MS = 6 * DAY_MS, RETRY_MS = 10 * 60 * 1000;
+const OSM_EACH_MS = 22000, OSM_ALL_MS = 48000;   // 1つの入口は22秒まで。ぜんぶで48秒まで（関数は60秒で止められるので、その前に終える）
 const PUBLIC_CACHE = "public, max-age=0, s-maxage=1800, stale-while-revalidate=3600";
 const UA = "halal-map-data/1.0 (web app)";   // 何のアプリかを名のる。利用者の情報は、入れない
 const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
@@ -161,7 +162,7 @@ function normAll(d) {
   for (let i = 0; i < el.length && out.length < OSM_MAX; i++) { const o = normOsm(el[i]); if (o && !seen[o.id]) { seen[o.id] = 1; out.push(o); } }
   return out;
 }
-// OpenStreetMap から、取り直す。6日たっていないときは、何もしない。うまくいかなかったら、1時間は、聞き直さない
+// OpenStreetMap から、取り直す。6日たっていないときは、何もしない。うまくいかなかったら、10分は、聞き直さない
 async function refresh(now, fetchImpl) {
   let st = null, old = null;
   try { st = await readJson(STATE_PATH); old = await readJson(OSM_PATH); } catch (e) { return { err: "store" }; }
@@ -170,26 +171,28 @@ async function refresh(now, fetchImpl) {
   if (old && okAt && now - okAt < FRESH_MS) return { skipped: "fresh" };
   if (tryAt && now - tryAt < RETRY_MS) return { skipped: "wait" };
   await writeJson(STATE_PATH, { okAt: okAt, tryAt: now });
-  const f = fetchImpl || fetch, oldN = old && Array.isArray(old.items) ? old.items.length : 0;
+  const f = fetchImpl || fetch, oldN = old && Array.isArray(old.items) ? old.items.length : 0, t0 = Date.now(), tries = [];
   for (let i = 0; i < OVERPASS.length; i++) {
+    const left = OSM_ALL_MS - (Date.now() - t0); if (left < 4000) break;
     const ac = typeof AbortController === "function" ? new AbortController() : null;
-    const timer = ac ? setTimeout(function () { try { ac.abort(); } catch (e) {} }, OSM_TIMEOUT_MS) : null;
+    const timer = ac ? setTimeout(function () { try { ac.abort(); } catch (e) {} }, Math.min(OSM_EACH_MS, left)) : null;
+    const t1 = Date.now(), note = function (why) { tries.push({ i: i, why: why, ms: Date.now() - t1 }); };
     try {
       const r = await f(OVERPASS[i], { method: "POST", headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" }, body: "data=" + encodeURIComponent(QUERY), signal: ac ? ac.signal : undefined });
-      if (!r.ok) continue;
+      if (!r.ok) { note("http " + r.status); continue; }
       const d = await r.json();
-      if (!d || d.remark) continue;                       // 途中で切れた答え（時間切れなど）は、使わない
+      if (!d || d.remark) { note("cut"); continue; }       // 途中で切れた答え（時間切れなど）は、使わない
       const items = normAll(d);
-      if (items.length < OSM_MIN || items.length < oldN * 0.5) continue;   // 少なすぎる答えで、前の写しを、こわさない
+      if (items.length < OSM_MIN || items.length < oldN * 0.5) { note("few " + items.length); continue; }   // 少なすぎる答えで、前の写しを、こわさない
       const base = String(d.osm3s && d.osm3s.timestamp_osm_base || "").slice(0, 10);
       await writeJson(OSM_PATH, { v: 1, at: now, base: DATE_RE.test(base) ? base : "", items: items });
       await writeJson(STATE_PATH, { okAt: now, tryAt: now });
       memo = null;
-      return { ok: true, n: items.length, from: i };
-    } catch (e) { /* 次の入口へ */ }
+      return { ok: true, n: items.length, from: i, ms: Date.now() - t0 };
+    } catch (e) { note(String(e && e.name || "error")); /* 次の入口へ */ }
     finally { if (timer) clearTimeout(timer); }
   }
-  return { err: "fetch" };
+  return { err: "fetch", tries: tries };
 }
 
 // ---- 運営の登録 ----

@@ -62,20 +62,20 @@ function many(n) { const a = []; for (let i = 0; i < n; i++) a.push(N(1000 + i, 
 
   // 3. 取り直し
   const big = { osm3s: { timestamp_osm_base: "2026-12-30T01:02:03Z" }, elements: many(60).concat([N(5001, 35.66, 139.69, { name: "東京ジャーミイ", amenity: "place_of_worship", religion: "muslim" })]) };
-  r = await call("GET", "/api/places?refresh=1", { osm: { status: 504 } }); ok("all endpoints fail = 502, nothing saved", r.s === 502 && r.j.err === "fetch" && r.calls.length === 3 && !store.files["places/osm.json"], r.j);
+  r = await call("GET", "/api/places?refresh=1", { osm: { status: 504 } }); ok("all endpoints fail = 502, nothing saved", r.s === 502 && r.j.err === "fetch" && r.calls.length === 3 && r.j.tries.length === 3 && r.j.tries[0].why === "http 504" && !store.files["places/osm.json"], r.j);
   const c0 = r.calls[0]; ok("request: fixed query, app name only", c0.u === "https://overpass-api.de/api/interpreter" && c0.opt.method === "POST" && decodeURIComponent(c0.opt.body.slice(5)) === P.QUERY && !/@|muslimsupport|sheer/i.test(JSON.stringify(c0.opt.headers)), c0.opt.headers);
-  r = await call("GET", "/api/places?refresh=1", { osm: { json: big } }); ok("after a failure, waits an hour", r.s === 200 && r.j.skipped === "wait" && r.calls.length === 0, r.j);
-  store.files["places/osm-state.json"] = JSON.stringify({ okAt: 0, tryAt: Date.now() - 2 * 3600 * 1000 });
+  r = await call("GET", "/api/places?refresh=1", { osm: { json: big } }); ok("after a failure, waits 10 minutes", r.s === 200 && r.j.skipped === "wait" && r.calls.length === 0, r.j);
+  store.files["places/osm-state2.json"] = JSON.stringify({ okAt: 0, tryAt: Date.now() - 2 * 3600 * 1000 });
   r = await call("GET", "/api/places?refresh=1", { osm: { json: { remark: "runtime error: Query timed out", elements: many(60) } } }); ok("cut-off answer is not used", r.s === 502 && !store.files["places/osm.json"]);
-  store.files["places/osm-state.json"] = JSON.stringify({ okAt: 0, tryAt: Date.now() - 2 * 3600 * 1000 });
+  store.files["places/osm-state2.json"] = JSON.stringify({ okAt: 0, tryAt: Date.now() - 2 * 3600 * 1000 });
   r = await call("GET", "/api/places?refresh=1", { osm: { json: { elements: many(10) } } }); ok("too small answer is not used", r.s === 502 && !store.files["places/osm.json"]);
-  store.files["places/osm-state.json"] = JSON.stringify({ okAt: 0, tryAt: Date.now() - 2 * 3600 * 1000 });
+  store.files["places/osm-state2.json"] = JSON.stringify({ okAt: 0, tryAt: Date.now() - 2 * 3600 * 1000 });
   r = await call("GET", "/api/places?refresh=1", { osm: function (u, n) { return n === 1 ? "throw" : { json: big }; } });
   ok("second endpoint is used when the first fails", r.s === 200 && r.j.ok === true && r.j.n === 61 && r.j.from === 1 && r.calls.length === 2, r.j);
   const saved = JSON.parse(store.files["places/osm.json"]); ok("saved: date, items, no mapper data", saved.base === "2026-12-30" && saved.items.length === 61 && saved.at > 0 && !/mapper_name|"uid"|"user"/.test(store.files["places/osm.json"]));
   ok("saved privately", store.puts.every(function (x) { return x.o.access === "private" && x.o.addRandomSuffix === false; }));
   r = await call("GET", "/api/places?refresh=1", { osm: { json: big } }); ok("fresh copy: does not ask again for 6 days", r.s === 200 && r.j.skipped === "fresh" && r.calls.length === 0);
-  store.files["places/osm-state.json"] = JSON.stringify({ okAt: Date.now() - 7 * 86400000, tryAt: Date.now() - 7 * 86400000 });
+  store.files["places/osm-state2.json"] = JSON.stringify({ okAt: Date.now() - 7 * 86400000, tryAt: Date.now() - 7 * 86400000 });
   r = await call("GET", "/api/places?refresh=1", { osm: { json: { elements: many(20).concat(many(20)) } } }); ok("less than half of the old copy: keep the old one", r.s === 502 && JSON.parse(store.files["places/osm.json"]).items.length === 61);
   r = await call("GET", "/api/places"); ok("public list has the copy", r.s === 200 && r.j.osm && r.j.osm.items.length === 61 && r.j.osm.base === "2026-12-30" && r.j.osm.items[60].c === "mosque");
   r = await call("GET", "/api/places?stats=1"); ok("stats", r.s === 200 && r.j.osm.n === 61 && r.j.osm.by.rest === 60 && r.j.osm.by.mosque === 1 && r.j.op === 0 && r.h["cache-control"] === "no-store", r.j);
