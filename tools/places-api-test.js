@@ -99,7 +99,7 @@ function many(n) { const a = []; for (let i = 0; i < n; i++) a.push(N(1000 + i, 
   ok("saved privately", store.puts.every(function (x) { return x.o.access === "private" && x.o.addRandomSuffix === false; }));
   r = await ref(good); ok("fresh copy: does not ask again for 6 days", r.s === 200 && r.j.skipped === "fresh" && r.calls.length === 0);
   { const keep = store.files["places/osm-parts.json"], keepO = store.files["places/osm.json"], p = parts(); p.v = 1; store.files["places/osm-parts.json"] = JSON.stringify(p);
-    r = await ref(() => ({ status: 504 })); ok("older format + all endpoints fail: the old copy stays as it is", r.s === 502 && store.files["places/osm.json"] === keepO && parts().v === 2 && parts().parts.food.items.length === 60 && parts().parts.food.at === 0, r.j);
+    r = await ref(() => ({ status: 504 })); ok("older format + all endpoints fail: the old copy stays as it is", r.s === 502 && store.files["places/osm.json"] === keepO && parts().v === 3 && parts().parts.food.items.length === 60 && parts().parts.food.at === 0, r.j);
     { const q = parts(); q.tryAt = 0; store.files["places/osm-parts.json"] = JSON.stringify(q); }
     r = await ref((u, n, o) => partOf(o.body) === "mosque" ? good(u, n, o) : { status: 504 }); ok("older format + one part works: the other old parts are kept in the list", r.s === 200 && r.j.done.join() === "mosque:25" && r.j.n === 86 && r.j.left === 2, r.j);
     { const q = parts(); q.tryAt = 0; store.files["places/osm-parts.json"] = JSON.stringify(q); }

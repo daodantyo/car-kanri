@@ -24,7 +24,7 @@ const { verifyIdToken } = require("./_fbauth");
 const ADMIN_EMAILS = require("./_admin");
 
 const OP_PATH = "places/op.json", OSM_PATH = "places/osm.json", PARTS_PATH = "places/osm-parts.json";
-const BODY_MAX = 8192, OP_MAX = 2000, OSM_MAX = 6000, PARTS_V = 2;
+const BODY_MAX = 8192, OP_MAX = 2000, OSM_MAX = 6000, PARTS_V = 3;
 const MEMO_MS = 5 * 60 * 1000, HOUR_MS = 3600 * 1000, DAY_MS = 24 * HOUR_MS;
 const FRESH_MS = 6 * DAY_MS, RETRY_MS = 10 * 60 * 1000;
 const OSM_EACH_MS = 28000, OSM_ALL_MS = 52000, OSM_NEED_MS = 8000;   // 1回の問い合わせは28秒まで。ぜんぶで52秒まで（関数は60秒で止められるので、その前に終える）。残りが8秒より少ないときは、次の回にまわす
