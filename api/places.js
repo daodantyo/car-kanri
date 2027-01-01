@@ -23,21 +23,22 @@ const crypto = require("crypto");
 const { verifyIdToken } = require("./_fbauth");
 const ADMIN_EMAILS = require("./_admin");
 
-const OP_PATH = "places/op.json", OSM_PATH = "places/osm.json", STATE_PATH = "places/osm-state2.json";
+const OP_PATH = "places/op.json", OSM_PATH = "places/osm.json", STATE_PATH = "places/osm-state3.json";
 const BODY_MAX = 8192, OP_MAX = 2000, OSM_MAX = 6000, OSM_MIN = 40;
 const MEMO_MS = 5 * 60 * 1000, HOUR_MS = 3600 * 1000, DAY_MS = 24 * HOUR_MS;
 const FRESH_MS = 6 * DAY_MS, RETRY_MS = 10 * 60 * 1000;
-const OSM_EACH_MS = 22000, OSM_ALL_MS = 48000;   // 1つの入口は22秒まで。ぜんぶで48秒まで（関数は60秒で止められるので、その前に終える）
+const OSM_EACH_MS = 38000, OSM_ALL_MS = 52000;   // 1つの入口は38秒まで。ぜんぶで52秒まで（関数は60秒で止められるので、その前に終える）
 const PUBLIC_CACHE = "public, max-age=0, s-maxage=1800, stale-while-revalidate=3600";
 const UA = "halal-map-data/1.0 (web app)";   // 何のアプリかを名のる。利用者の情報は、入れない
 const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
-const QUERY = '[out:json][timeout:40];area["ISO3166-1"="JP"][admin_level=2]->.jp;('
-  + 'nwr["diet:halal"~"^(yes|only)$"](area.jp);'
-  + 'nwr["halal"~"^(yes|only)$"](area.jp);'
-  + 'nwr["cuisine"~"halal",i](area.jp);'
-  + 'nwr["amenity"="place_of_worship"]["religion"="muslim"](area.jp);'
-  + 'nwr["amenity"="prayer_room"](area.jp);'
-  + ');out center meta qt ' + OSM_MAX + ';';
+// 問い合わせは、「日本をかこむ四角」で聞く（国の形で聞くより、ずっと速い）。四角に入ってしまう、となりの国の場所は、inJapan() で落とす
+const QUERY = '[out:json][timeout:30][bbox:24,122,46,146];('
+  + 'nwr["diet:halal"~"^(yes|only)$"];'
+  + 'nwr["halal"~"^(yes|only)$"];'
+  + 'nwr["cuisine"~"halal",i];'
+  + 'nwr["amenity"="place_of_worship"]["religion"="muslim"];'
+  + 'nwr["amenity"="prayer_room"];'
+  + ');out center meta qt ' + (OSM_MAX * 2) + ';';
 const CATS = ["rest", "ramen", "yakiniku", "sushi", "super", "butcher", "mosque", "prayer", "hotel"];
 const WHERE = ["air", "sta", "mall"];
 const FLAGS = ["nopork", "noalcohol", "utensils", "owner", "women", "wudu", "friday", "parking", "family"];
@@ -68,7 +69,16 @@ function clean(v, max) {
   return String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 }
 function today(now) { return new Date(now + 9 * 3600 * 1000).toISOString().slice(0, 10); }
-function inJapan(la, lo) { return typeof la === "number" && typeof lo === "number" && isFinite(la) && isFinite(lo) && la >= 20 && la <= 46 && lo >= 122 && lo <= 154; }
+// 日本の中か（おおまかな線で見る）。四角（北緯20〜46・東経122〜154）の中から、韓国・北朝鮮・ロシア・中国の側を、のぞく
+function inJapan(la, lo) {
+  if (!(typeof la === "number" && typeof lo === "number" && isFinite(la) && isFinite(lo) && la >= 20 && la <= 45.6 && lo >= 122 && lo <= 154)) return false;
+  if (la > 34.75 && lo < 129.7) return false;                 // 韓国・北朝鮮（対馬・壱岐は、残る）
+  if (la > 33.0 && la <= 34.75 && lo < 129.1) return false;    // 済州島・韓国の南の島
+  if (la >= 38.7 && lo < 138) return false;                    // 大陸の側（ロシア・北朝鮮・中国）
+  if (la > 25.5 && lo < 123.4) return false;                   // 中国の沿岸の島
+  if (la >= 43.62 && lo >= 145.4) return false;                // 国後島より先
+  return true;
+}
 function r5(x) { return Math.round(x * 1e5) / 1e5; }
 async function readBody(req) {
   if (Number(req.headers["content-length"] || 0) > BODY_MAX) return null;
@@ -116,6 +126,7 @@ function normOsm(e) {
   const t = e.tags && typeof e.tags === "object" ? e.tags : {};
   const la = typeof e.lat === "number" ? e.lat : (e.center && e.center.lat), lo = typeof e.lon === "number" ? e.lon : (e.center && e.center.lon);
   if (!inJapan(la, lo)) return null;
+  if (t["addr:country"] && String(t["addr:country"]).toUpperCase() !== "JP") return null;
   if (!/^(node|way|relation)$/.test(String(e.type)) || !(Number(e.id) > 0)) return null;
   if (t.disused === "yes" || t.abandoned === "yes" || t["disused:amenity"] || t["abandoned:amenity"] || t["disused:shop"] || t.opening_hours === "closed" || t.opening_hours === "off") return null;
   const name = clean(t.name || t["name:ja"] || t["name:en"] || "", MAX.name), nameEn = clean(t["name:en"] || "", MAX.name);
