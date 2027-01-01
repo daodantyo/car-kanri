@@ -84,6 +84,16 @@ The foreground service runs only while the adhan is playing. It stays silent in 
 - **カメラ**: アプリ（Android）は、カメラの許可（`CAMERA`）を持っていない。バーコードの読み取りは、ウェブの画面（Chrome）が、その場で「カメラを使ってよいか」を聞く。写真を撮るボタンは、スマホのカメラアプリを開く。**本物のスマホのアプリの中で、カメラの読み取りが動くかは、まだ確かめていない**（確かめるまでは、数字を手で入れる方法と、写真の方法が使える）。
 - お店のページの「健康の機能」は、今までどおり「ない」（食品の栄養・病気・アレルギーの判定は、していない。宗教上の理由で気をつける言葉に、しるしを付けるだけ）。
 
+### ハラールマップ（2027-01 に足した）と、データセーフティ
+
+- **場所の一覧**: だれにでも同じもの（運営が確かめた場所・利用者の投稿・OpenStreetMap の写し）。サーバーは、利用者ごとの情報を、受け取らない
+- **位置情報**: 今までどおり「集めていない」。距離は、礼拝の時間のために決めた場所から、スマホの中で計算する。しぼりこみ・さがした名前も、スマホの中だけ
+- **Google マップ**: 「Google マップでさがす」「地図で開く」を押したときだけ、さがす言葉と、だいたいの地域（約1km に丸める）か、えらんだ場所の位置を、Google マップに渡す（今までの「近くのモスク」と同じあつかい）
+- **OpenStreetMap**: サーバーが、週に1回ほど、決まった問い合わせで取りに行く（Overpass API）。利用者の情報は、送らない。画面に「© OpenStreetMap contributors (ODbL)」と、データの日付を出している
+- **確かさの印**: ① 運営が認証を確かめた ② お店の自己申告 ③ 利用者の投稿 ④ 未確認（OpenStreetMap）。Google マップや OpenStreetMap に出ているだけの店を、「認証済み」とは出さない。店・口コミ・点数は、作っていない
+- **運営の登録**（①②）は、管理者だけ。認証の団体・範囲・確かめた日・情報源を、かならず入れる。はじめは、0件
+- 新しい許可（permission）は、ない
+
 ## 審査の人への説明（英語。Play Console の「アプリへのアクセス」）
 
 ```
@@ -111,7 +121,7 @@ Delete the account: My page > Account > Delete my account.
 Muslim Support Japan helps Muslims who live in Japan.
 
 • Prayer times, adhan notifications, Qibla, tasbih and Hijri calendar
-• Find mosques, halal restaurants and halal food shops on the map
+• Halal map: find halal food, mosques and prayer rooms near you, each marked by how reliable the information is (certification confirmed, declared by the shop, posted by a user, or not verified)
 • Food check: scan a barcode or take a photo of the ingredients, and the app marks caution words such as pork, gelatin and alcohol (this is not a halal certificate)
 • Japanese cards to show to shop staff, and Japanese words for ingredients on food labels
 • Market, message board, jobs and rental homes posted by users and companies
@@ -141,7 +151,7 @@ Privacy: https://muslimsupportjapan.com/privacy.html
 Muslim Support Japan は、日本でくらすムスリムの方のためのアプリです。
 
 ・お祈りの時間、アザーンのお知らせ、キブラ、タスビーフ、イスラム暦
-・モスク、ハラールのレストラン・食料品店を、地図で探す
+・ハラールマップ：ハラールの店・モスク・礼拝室を、近い順に探す。情報の確かさ（認証を確かめた・お店の申告・利用者の投稿・未確認）を、印で分けて表示
 ・食品チェック：バーコードを読むか、原材料の写真を撮ると、豚・ゼラチン・お酒などの注意する言葉に、しるしが付く（ハラール認証では、ありません）
 ・お店の人に見せる日本語カードと、原材料の言葉の一覧
 ・マーケット、掲示板、求人、賃貸（利用者や会社の投稿）

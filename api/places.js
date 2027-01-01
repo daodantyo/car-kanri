@@ -24,7 +24,7 @@ const { verifyIdToken } = require("./_fbauth");
 const ADMIN_EMAILS = require("./_admin");
 
 const OP_PATH = "places/op.json", OSM_PATH = "places/osm.json", PARTS_PATH = "places/osm-parts.json";
-const BODY_MAX = 8192, OP_MAX = 2000, OSM_MAX = 6000, PARTS_V = 3;
+const BODY_MAX = 8192, OP_MAX = 2000, OSM_MAX = 6000, PARTS_V = 4;
 const MEMO_MS = 5 * 60 * 1000, HOUR_MS = 3600 * 1000, DAY_MS = 24 * HOUR_MS;
 const FRESH_MS = 6 * DAY_MS, RETRY_MS = 10 * 60 * 1000;
 const OSM_EACH_MS = 28000, OSM_ALL_MS = 52000, OSM_NEED_MS = 8000;   // 1回の問い合わせは28秒まで。ぜんぶで52秒まで（関数は60秒で止められるので、その前に終える）。残りが8秒より少ないときは、次の回にまわす
@@ -117,6 +117,11 @@ async function readAll(now, fresh) {
   return memo;
 }
 
+// おもな空港の、ターミナルのあたり（緯度・経度・半径km）。名前に「空港」がなくても、この中にある場所は「空港」の分類にも出す
+const AIRPORTS = [[35.7700, 140.3880, 2.2], [35.5490, 139.7800, 2.2], [34.4347, 135.2441, 2.2], [34.8590, 136.8140, 1.8], [33.5875, 130.4470, 1.6], [42.7876, 141.6806, 1.8], [26.2065, 127.6510, 1.5],
+  [34.7880, 135.4410, 1.3], [38.1370, 140.9300, 1.3], [34.4400, 132.9190, 1.3], [31.8000, 130.7170, 1.3], [34.6370, 135.2280, 1.2], [36.4020, 136.4130, 1.2]];
+function kmBetween(a, b, c, d) { const R = Math.PI / 180, x = (c - a) * R, y = (d - b) * R, h = Math.sin(x / 2) * Math.sin(x / 2) + Math.cos(a * R) * Math.cos(c * R) * Math.sin(y / 2) * Math.sin(y / 2); return 12742 * Math.asin(Math.min(1, Math.sqrt(h))); }
+function nearAirport(la, lo) { return AIRPORTS.some(function (a) { return Math.abs(a[0] - la) < 0.05 && kmBetween(a[0], a[1], la, lo) <= a[2]; }); }
 // ---- OpenStreetMap の1件を、アプリの形にする。使わないものは null ----
 function osmWhere(s) {
   if (/空港|airport|ターミナル|terminal/i.test(s)) return "air";
@@ -177,7 +182,7 @@ function normOsm(e) {
   if (t["drink:alcohol"] === "no" || t.alcohol === "no") f.push("noalcohol");
   if (/^(yes|only|separate)$/.test(String(t.female || "")) && (c === "mosque" || c === "prayer")) f.push("women");
   if (f.length) o.f = f;
-  const w = osmWhere([name, nameEn, t.description, t.operator, t["addr:full"], t["addr:place"], t.note].filter(Boolean).join(" ")); if (w && c !== "mosque") o.w = w;
+  const w = osmWhere([name, nameEn, t.description, t.operator, t["addr:full"], t["addr:place"], t.note].filter(Boolean).join(" ")); if (c !== "mosque") { if (w) o.w = w; else if (nearAirport(la, lo)) o.w = "air"; }
   const ts = String(e.timestamp || "").slice(0, 10); if (DATE_RE.test(ts)) o.t = ts;
   return o;
 }
