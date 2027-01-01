@@ -27,11 +27,12 @@ const OP_PATH = "places/op.json", OSM_PATH = "places/osm.json", PARTS_PATH = "pl
 const BODY_MAX = 8192, OP_MAX = 2000, OSM_MAX = 6000, PARTS_V = 2;
 const MEMO_MS = 5 * 60 * 1000, HOUR_MS = 3600 * 1000, DAY_MS = 24 * HOUR_MS;
 const FRESH_MS = 6 * DAY_MS, RETRY_MS = 10 * 60 * 1000;
-const OSM_EACH_MS = 44000, OSM_ALL_MS = 52000, OSM_NEED_MS = 8000;   // 1回の問い合わせは44秒まで。ぜんぶで52秒まで（関数は60秒で止められるので、その前に終える）。残りが8秒より少ないときは、次の回にまわす
+const OSM_EACH_MS = 28000, OSM_ALL_MS = 52000, OSM_NEED_MS = 8000;   // 1回の問い合わせは28秒まで。ぜんぶで52秒まで（関数は60秒で止められるので、その前に終える）。残りが8秒より少ないときは、次の回にまわす
 const PUBLIC_CACHE = "public, max-age=0, s-maxage=1800, stale-while-revalidate=3600";
 const UA = "halal-map-data/1.0 (web app)";   // 何のアプリかを名のる。利用者の情報は、入れない
-// 公開されている Overpass の入口。上から順に聞く（サーバーの場所からは、答えない入口もあるので、3つ持つ）
-const OVERPASS = ["https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass-api.de/api/interpreter"];
+// 公開されている Overpass の入口（OpenStreetMap の写しを持つ、ボランティアや団体のサーバー）。前にうまくいった入口から、順に聞く。
+// 混んでいて答えない入口・サーバーの場所によっては断る入口があるので、いくつか持つ。送るのは、決まった問い合わせの文だけ
+const OVERPASS = ["https://overpass.osm.jp/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.openstreetmap.fr/api/interpreter", "https://overpass-api.de/api/interpreter"];
 // 問い合わせは、「日本をかこむ四角」で、3つに分けて聞く（1つずつが軽いので、時間切れになりにくい）。
 // 言葉は「ぴったり同じ」で聞く（あいまいな聞き方は、とても遅い）。四角に入ってしまう、となりの国の場所は、inJapan() で落とす
 const PARTS = [
@@ -40,7 +41,7 @@ const PARTS = [
   { k: "mosque", min: 20, q: 'nwr["religion"="muslim"];' },
   { k: "prayer", min: 0, q: 'nwr["amenity"="prayer_room"];nwr["room"="prayer"];nwr["religion"="multifaith"];' }   // 空港などの「だれでも使える礼拝室」
 ];
-function queryOf(p) { return '[out:json][timeout:40][bbox:24,122,46,146];(' + p.q + ');out center meta qt;'; }
+function queryOf(p) { return '[out:json][timeout:25][bbox:24,122,46,146];(' + p.q + ');out center meta qt;'; }
 const CATS = ["rest", "ramen", "yakiniku", "sushi", "super", "butcher", "mosque", "prayer", "hotel"];
 const WHERE = ["air", "sta", "mall"];
 const FLAGS = ["nopork", "noalcohol", "utensils", "owner", "women", "wudu", "friday", "parking", "family"];
@@ -213,7 +214,7 @@ async function refresh(now, fetchImpl) {
   if (st.tryAt && now - Number(st.tryAt) < RETRY_MS) return { skipped: "wait" };
   st.tryAt = now; await writeJson(PARTS_PATH, st);
   const f = fetchImpl || fetch, t0 = Date.now(), tries = [], done = [];
-  let first = 0;   // さっき答えてくれた入口から、先に聞く
+  let first = Number(st.ep) >= 0 && Number(st.ep) < OVERPASS.length ? Number(st.ep) : 0;   // 前に答えてくれた入口から、先に聞く
   for (let n = 0; n < due.length; n++) {
     const p = due[n], old = st.parts[p.k], oldN = old && Array.isArray(old.items) ? old.items.length : 0;
     let got = null; st.tried[p.k] = now + n;
@@ -231,7 +232,7 @@ async function refresh(now, fetchImpl) {
         const items = normAll(d);
         if (items.length < p.min || items.length < oldN * 0.5) { note("few " + items.length); continue; }   // 少なすぎる答えで、前の写しを、こわさない
         const base = String(d.osm3s && d.osm3s.timestamp_osm_base || "").slice(0, 10);
-        got = { at: now, base: DATE_RE.test(base) ? base : "", items: items }; first = i;
+        got = { at: now, base: DATE_RE.test(base) ? base : "", items: items }; first = i; st.ep = i;
       } catch (e) { note(String(e && e.name || "error")); /* 次の入口へ */ }
       finally { if (timer) clearTimeout(timer); }
     }

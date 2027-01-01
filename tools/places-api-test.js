@@ -82,7 +82,7 @@ function many(n) { const a = []; for (let i = 0; i < n; i++) a.push(N(1000 + i, 
     await P.handler({ method: "GET", url: "/api/places?refresh=1", headers: {} }, res, { fetch: fetchImpl }); return { s: res.statusCode, j: JSON.parse(res.body), calls: calls }; }
   const parts = () => JSON.parse(store.files["places/osm-parts.json"]);
   const unwait = () => { const p = parts(); p.tryAt = 0; store.files["places/osm-parts.json"] = JSON.stringify(p); };
-  r = await ref(() => ({ status: 504 })); ok("all endpoints fail = 502, nothing saved", r.s === 502 && r.j.err === "fetch" && r.calls.length === 9 && r.j.tries.length === 9 && r.j.tries[0].why === "http 504" && !store.files["places/osm.json"], r.j);
+  r = await ref(() => ({ status: 504 })); ok("all endpoints fail = 502, nothing saved", r.s === 502 && r.j.err === "fetch" && r.calls.length === 15 && r.j.tries.length === 15 && r.j.tries[0].why === "http 504" && !store.files["places/osm.json"], r.j);
   const c0 = r.calls[0]; ok("request: fixed query, app name only", /^https:\/\/overpass\./.test(c0.u) && c0.opt.method === "POST" && decodeURIComponent(c0.opt.body.slice(5)) === P.queryOf(P.PARTS[0]) && !/@|muslimsupport|sheer/i.test(JSON.stringify(c0.opt.headers)), c0.opt.headers);
   r = await ref(good); ok("after a failure, waits 10 minutes", r.s === 200 && r.j.skipped === "wait" && r.calls.length === 0, r.j);
   unwait(); r = await ref((u, n, o) => ({ json: { remark: "runtime error: Query timed out", elements: many(60) } })); ok("cut-off answer is not used", r.s === 502 && !store.files["places/osm.json"] && r.j.tries[0].why === "cut");
@@ -93,8 +93,8 @@ function many(n) { const a = []; for (let i = 0; i < n; i++) a.push(N(1000 + i, 
   ok("no wait when something worked", parts().tryAt === 0 && Object.keys(parts().parts).join() === "food");
   r = await call("GET", "/api/places"); ok("public list has the first part", r.s === 200 && r.j.osm && r.j.osm.items.length === 60 && r.j.osm.base === "2026-12-30");
   // 次の回: 残りの2つ。1つ目の入口がこわれていても、2つ目の入口で取れる
-  r = await ref((u, n, o) => /private\.coffee/.test(u) ? "throw" : good(u, n, o));
-  ok("next run: the other two parts, through the second endpoint", r.s === 200 && r.j.done.join() === "mosque:25,prayer:1" && r.j.left === 0 && r.j.n === 86 && r.calls.every(function (c) { return partOf(c.opt.body) !== "food"; }) && r.calls.length === 3, r.j);
+  r = await ref((u, n, o) => /osm\.jp/.test(u) ? "throw" : good(u, n, o));
+  ok("next run: the other two parts, through the second endpoint", r.s === 200 && r.j.done.join() === "mosque:25,prayer:1" && r.j.left === 0 && r.j.n === 86 && r.calls.every(function (c) { return partOf(c.opt.body) !== "food"; }) && r.calls.length === 3 && parts().ep === 1, r.j);
   const saved = JSON.parse(store.files["places/osm.json"]); ok("saved: date, items, no mapper data", saved.base === "2026-12-30" && saved.items.length === 86 && saved.at > 0 && !/mapper_name|"uid"|"user"/.test(store.files["places/osm.json"] + store.files["places/osm-parts.json"]));
   ok("saved privately", store.puts.every(function (x) { return x.o.access === "private" && x.o.addRandomSuffix === false; }));
   r = await ref(good); ok("fresh copy: does not ask again for 6 days", r.s === 200 && r.j.skipped === "fresh" && r.calls.length === 0);
