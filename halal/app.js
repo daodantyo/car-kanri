@@ -159,13 +159,13 @@ function css(){
   + '.hmh{display:flex;align-items:flex-start;gap:10px}.hmn{flex:1;min-width:0;font-size:16.5px;line-height:1.4;overflow-wrap:anywhere}.hmkm{flex:none;font-size:13.5px;font-weight:800;color:var(--emd);background:#e6f4ec;border-radius:999px;padding:3px 10px;white-space:nowrap}'
   + '.hmne{font-size:13.5px;color:var(--sub);line-height:1.45;overflow-wrap:anywhere;margin-top:1px}.hmtags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}'
   + '.hmb{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px 3px 4px;font-size:12.5px;font-weight:800;line-height:1.35;border:1.5px solid}.hmb i{font-style:normal;width:19px;height:19px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff;flex:none}'
-  + '.hmb1{background:#e3f6ea;border-color:#1c8a4e;color:#0c4d2a}.hmb1 i{background:#1c8a4e}.hmb2{background:#e4effc;border-color:#2b6cc4;color:#123c78}.hmb2 i{background:#2b6cc4}.hmb3{background:#fff3cc;border-color:#c79200;color:#5e4200}.hmb3 i{background:#a87a00}.hmb4{background:#eef0f2;border-color:#7b858f;color:#333c45}.hmb4 i{background:#6b7580}'
+  + '.hmb1{background:#e3f6ea;border-color:#1c8a4e;color:#0c4d2a}.hmb1 i{background:#12703c}.hmb2{background:#e4effc;border-color:#2b6cc4;color:#123c78}.hmb2 i{background:#2b6cc4}.hmb3{background:#fff3cc;border-color:#c79200;color:#5e4200}.hmb3 i{background:#7d5a00}.hmb4{background:#eef0f2;border-color:#7b858f;color:#333c45}.hmb4 i{background:#6b7580}'
   + '.hmt{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;line-height:1.35;background:#eef3f0;color:#274435}.hmt.op{background:#d9f5e4;color:#0c5a32}.hmt.cl{background:#eceef0;color:#4a545e}.hmt.ex{background:#fde5e3;color:#7c1710}'
   + '.hmad{font-size:14px;line-height:1.55;margin:8px 0 0;overflow-wrap:anywhere}.hmcav{font-size:13px;line-height:1.6;color:#5e4200;background:#fff8e3;border-radius:10px;padding:7px 10px;margin:8px 0 0}.hm-l1 .hmcav{color:#0c4d2a;background:#eaf7ef}'
   + '.hmi{margin:8px 0 0;font-size:13.5px;line-height:1.6}.hmi div{display:flex;gap:8px;padding:2px 0}.hmi dt{flex:none;color:var(--sub);font-weight:700;max-width:46%}.hmi dd{margin:0;flex:1;min-width:0;overflow-wrap:anywhere}'
   + '.hmact{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.hmact .go{background:#0f6e4d;border-color:#0f6e4d;color:#fff}.hmact .sm{min-height:40px;font-size:13px;font-weight:600;color:var(--sub);padding:6px 11px}'
   + '.hmmore{width:100%;margin:2px 0 12px}.hmleg{margin:4px 0 12px;padding:4px 14px}.hmleg summary{min-height:46px;display:flex;align-items:center;font-size:14.5px;font-weight:800;cursor:pointer}.hmleg p{font-size:13.5px;line-height:1.65;margin:0 0 10px}.hmleg .hmb{margin-bottom:4px}'
-  + '.hmcred{font-size:12.5px;line-height:1.6;color:var(--sub);margin:0 2px 14px}.hmcred a{color:inherit}'
+  + '.hmcred{font-size:12.5px;line-height:1.6;color:var(--sub);margin:0 2px 14px}.hmcred a{color:inherit}.hmcred a,.hmi a,#hm_err a,#hm_msq a{display:inline-block;padding:8px 2px;margin:-8px 0}'
   + '.hmadm{padding:14px;margin:14px 0}.hmadm input,.hmadm select,.hmadm textarea{width:100%;box-sizing:border-box;margin-bottom:8px;font-size:16px}.hmadm label{display:block;font-size:13px;font-weight:700;margin:2px 0 3px}.hmadm .fl{display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:8px}.hmadm .fl label{display:inline-flex;align-items:center;gap:5px;font-weight:500;min-height:36px}.hmadm .fl input{width:auto;margin:0}'
   + '.hmadm .it{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0;font-size:13.5px;line-height:1.5}.hmadm .it span{flex:1;min-width:0;overflow-wrap:anywhere}.hmadm .it button,.hmadm .b2{min-height:40px;border-radius:10px;border:1.5px solid #c9d6cd;background:var(--card);color:var(--ink);font-family:inherit;padding:6px 12px;cursor:pointer}'
   + '.hmadm .save{width:100%;min-height:48px;border-radius:14px;border:0;background:#0f6e4d;color:#fff;font-family:inherit;font-size:15.5px;font-weight:800;cursor:pointer}.hmmsg{font-size:13.5px;line-height:1.6;margin:8px 0}'
@@ -178,7 +178,8 @@ function load(force){
   if(!D.api){ try{ var c = JSON.parse(localStorage.getItem(LSKEY) || "null"); if(c && c.d && Array.isArray(c.d.op)){ D.api = c.d; D.at = Number(c.at) || 0; } }catch(_){} }
   if(!force && D.api && Date.now() - D.at < STALE_MS){ D.st = 2; return; }
   D.st = 1;
-  fetch("/api/places").then(function(r){ if(!r.ok) throw new Error("http"); return r.json(); }).then(function(d){
+  // 「もう一度」と、運営が保存したあとは、途中の控え（CDN）を通さずに、取り直す
+  fetch("/api/places" + (force ? "?r=" + Date.now() : "")).then(function(r){ if(!r.ok) throw new Error("http"); return r.json(); }).then(function(d){
     if(!d || !Array.isArray(d.op)) throw new Error("shape");
     D.api = { op:d.op, osm:(d.osm && Array.isArray(d.osm.items)) ? d.osm : null }; D.at = Date.now(); D.err = false; D.st = 2; D.items = null;
     try{ localStorage.setItem(LSKEY, JSON.stringify({ at:D.at, d:D.api })); }catch(_){}
@@ -390,8 +391,8 @@ window.hmAdmSave = function(){
   if((b.url && !/^https:\/\//.test(b.url)) || (b.web && !/^https:\/\//.test(b.web))) return say("ページの住所は、https:// で始まるものを入れてください。");
   if(b.oh && !parseHours(b.oh)) return say("営業時間の書き方を、読めません。例：11:00-22:00 / Mo-Sa 11:00-15:00,17:00-22:00; Su off（読めないときは、空にしてください）");
   var s = $("ha_save"); if(s) s.disabled = true;
-  admApi("POST", "", b).then(function(){ adm.msg = "保存しました（" + b.name + "）。みんなの画面に出るまで、30分ほどかかることがあります。"; adm.edit = ""; D.at = 0; admLoad(); }, function(e){ if(s) s.disabled = false; say("保存できませんでした（" + e.message + "）"); });
+  admApi("POST", "", b).then(function(){ adm.msg = "保存しました（" + b.name + "）。みんなの画面に出るまで、30分ほどかかることがあります。"; adm.edit = ""; admLoad(); load(true); }, function(e){ if(s) s.disabled = false; say("保存できませんでした（" + e.message + "）"); });
 };
 window.hmAdmDel = function(id){ var x = null; (adm.items || []).forEach(function(q){ if(q.id === id) x = q; }); if(!x || !window.confirm("「" + x.n + "」を消しますか？")) return;
-  admApi("DELETE", "?id=" + encodeURIComponent(id)).then(function(){ adm.msg = "消しました（" + x.n + "）。"; if(adm.edit === id) adm.edit = ""; D.at = 0; admLoad(); }, function(e){ adm.msg = "消せませんでした（" + e.message + "）"; admPaint(); }); };
+  admApi("DELETE", "?id=" + encodeURIComponent(id)).then(function(){ adm.msg = "消しました（" + x.n + "）。"; if(adm.edit === id) adm.edit = ""; admLoad(); load(true); }, function(e){ adm.msg = "消せませんでした（" + e.message + "）"; admPaint(); }); };
 })();
