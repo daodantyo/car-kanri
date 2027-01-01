@@ -192,9 +192,12 @@ function items(){
   if(!D.items || D.key !== key){
     D.items = build(D.api, halalPlaces); D.key = key;
     var J = (typeof jpc !== "undefined") ? jpc : null;
+    var PN = (typeof PREF_EN !== "undefined") ? Object.keys(PREF_EN) : [];
     if(J){ D.items.forEach(function(x){ if(x.la === null || x.pf) return; var best = null, km = 30;
+      var pa = ""; if(x.ad) PN.some(function(n){ if(x.ad.indexOf(n) >= 0){ pa = n; return true; } return false; });   // 住所に都道府県が書いてあれば、そちらを使う（いちばん近い市区町村は、となりの区になることがある）
       Object.keys(J).forEach(function(k){ J[k].forEach(function(c){ var dl = Math.abs(c[3] - x.la); if(dl > 0.3) return; var d = km2(x.la, x.lo, c[3], c[4]); if(d < km){ km = d; best = [k, c[0], c[1]]; } }); });
-      if(best){ x.jc = best; x.pf = prefOf(best[0]); } }); }
+      if(best){ x.jc = best; x.pf = prefOf(best[0]); }
+      if(pa){ x.pf = pa; x.adp = 1; } }); }
     else if(!D.geo){ D.geo = 1; jpcLoad().then(function(){ D.geo = 2; D.items = null; if(ui.tab === "halal") render(); }, function(){ D.geo = 3; }); }
   }
   var here = hasLoc() ? prayerLoc : null, now = new Date();
@@ -226,7 +229,7 @@ function cardHtml(x){
   var place = x.ad ? x.ad : (x.pf && !x.jc) ? (lang === "ja" ? x.pf + (x.ci ? " " + x.ci : "") : prefT(x.pf) + (x.ci ? " · " + x.ci : "")) : "";
   if(x.lv !== 4 && x.ad && x.pf) place = (lang === "ja" ? x.pf : prefT(x.pf) + " · ") + (x.ci || "") + x.ad;
   if(place) h += '<p class="hmad" dir="auto">' + esc(place) + '</p>';
-  if(x.jc && !(x.ad && x.ad.indexOf(x.jc[1]) >= 0)) h += '<p class="hmad" dir="auto"' + (place ? ' style="margin-top:2px;color:var(--sub);font-size:13px"' : '') + '>' + esc(T("near", { c:jcName(x.jc) })) + '</p>';   // 住所に市区町村が入っていないときだけ、いちばん近い市区町村を出す
+  if(x.jc && !x.adp && !(x.ad && x.ad.indexOf(x.jc[1]) >= 0)) h += '<p class="hmad" dir="auto"' + (place ? ' style="margin-top:2px;color:var(--sub);font-size:13px"' : '') + '>' + esc(T("near", { c:jcName(x.jc) })) + '</p>';   // 住所に市区町村が入っていないときだけ、いちばん近い市区町村を出す
   // 確かさの、ひとこと
   if(x.lv === 1 && !x.expired) h += '<p class="hmcav">' + esc(T("lv1s")) + '</p>';
   else if(x.expired) h += '<p class="hmcav">' + esc(T("expiredS")) + '</p>';
