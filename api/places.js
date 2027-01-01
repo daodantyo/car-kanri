@@ -24,7 +24,7 @@ const { verifyIdToken } = require("./_fbauth");
 const ADMIN_EMAILS = require("./_admin");
 
 const OP_PATH = "places/op.json", OSM_PATH = "places/osm.json", PARTS_PATH = "places/osm-parts.json";
-const BODY_MAX = 8192, OP_MAX = 2000, OSM_MAX = 6000, PARTS_V = 4;
+const BODY_MAX = 8192, OP_MAX = 2000, OSM_MAX = 6000, PARTS_V = 5;
 const MEMO_MS = 5 * 60 * 1000, HOUR_MS = 3600 * 1000, DAY_MS = 24 * HOUR_MS;
 const FRESH_MS = 6 * DAY_MS, RETRY_MS = 10 * 60 * 1000;
 const OSM_EACH_MS = 28000, OSM_ALL_MS = 52000, OSM_NEED_MS = 8000;   // 1回の問い合わせは28秒まで。ぜんぶで52秒まで（関数は60秒で止められるので、その前に終える）。残りが8秒より少ないときは、次の回にまわす
@@ -122,6 +122,9 @@ const AIRPORTS = [[35.7700, 140.3880, 2.2], [35.5490, 139.7800, 2.2], [34.4347, 
   [34.7880, 135.4410, 1.3], [38.1370, 140.9300, 1.3], [34.4400, 132.9190, 1.3], [31.8000, 130.7170, 1.3], [34.6370, 135.2280, 1.2], [36.4020, 136.4130, 1.2]];
 function kmBetween(a, b, c, d) { const R = Math.PI / 180, x = (c - a) * R, y = (d - b) * R, h = Math.sin(x / 2) * Math.sin(x / 2) + Math.cos(a * R) * Math.cos(c * R) * Math.sin(y / 2) * Math.sin(y / 2); return 12742 * Math.asin(Math.min(1, Math.sqrt(h))); }
 function nearAirport(la, lo) { return AIRPORTS.some(function (a) { return Math.abs(a[0] - la) < 0.05 && kmBetween(a[0], a[1], la, lo) <= a[2]; }); }
+const PRAYER_NAME_RE = /礼拝室|礼拝所|礼拝スペース|祈祷室|祈とう室|お祈り|プレイヤールーム|プレーヤールーム|prayer\s?(room|space)|musalla|musholla|mushola|surau/i;
+const OTHER_FAITH_RE = /教会|チャペル|chapel|church|神社|学会|佼成|葬|統一|アレフ|天理|temple|shrine|cathedral|synagogue/i;
+const OTHER_FAITH_WEAK_RE = /寺|堂|神宮|院|跡/;   // 名前に「礼拝室」などがないときだけ、見る
 // ---- OpenStreetMap の1件を、アプリの形にする。使わないものは null ----
 function osmWhere(s) {
   if (/空港|airport|ターミナル|terminal/i.test(s)) return "air";
@@ -147,14 +150,21 @@ function normOsm(e) {
   if (t["addr:country"] && String(t["addr:country"]).toUpperCase() !== "JP") return null;
   if (!/^(node|way|relation)$/.test(String(e.type)) || !(Number(e.id) > 0)) return null;
   if (t.disused === "yes" || t.abandoned === "yes" || t["disused:amenity"] || t["abandoned:amenity"] || t["disused:shop"] || t.opening_hours === "closed" || t.opening_hours === "off") return null;
-  const name = clean(t.name || t["name:ja"] || t["name:en"] || "", MAX.name), nameEn = clean(t["name:en"] || "", MAX.name);
+  const name = clean(String(t.name || t["name:ja"] || t["name:en"] || "").normalize("NFKC"), MAX.name), nameEn = clean(String(t["name:en"] || "").normalize("NFKC"), MAX.name);
   const cuisine = String(t.cuisine || "").toLowerCase(), pow = String(t.place_of_worship || "").toLowerCase();
   const halal = /^(yes|only)$/.test(String(t["diet:halal"] || "")) ? t["diet:halal"] : /^(yes|only)$/.test(String(t.halal || "")) ? t.halal : /halal/.test(cuisine) ? "yes" : "";
   let c = "";
   if (t.amenity === "place_of_worship" && t.religion === "muslim") {
     c = (/musalla|prayer|musholla/.test(pow) || /礼拝室|祈祷室|お祈り|prayer ?room|musalla|musholla|mushola/i.test(name + " " + nameEn) || t.building === "room" || t.indoor === "room") ? "prayer" : "mosque";
   } else if (t.amenity === "prayer_room" || t.room === "prayer" || (t.amenity === "place_of_worship" && t.religion === "multifaith")) {
-    if (t.religion && !/muslim|multifaith|multi|all|any/.test(String(t.religion))) return null;   // ほかの宗教だけの部屋は、出さない
+    // 「だれでも使える礼拝室」。地図では、ほかの宗教の施設にも、同じ印（multifaith）が付いていることがあるので、きびしく見る:
+    //   ・ほかの宗教の名前（教会・寺・神社・葬祭 など）が入っているものは、出さない
+    //   ・「だれでも（multifaith）の礼拝所」の印だけのものは、名前に「礼拝室・祈祷室・Prayer Room」などがあるときだけ、出す
+    //   ・礼拝室の印（amenity=prayer_room / room=prayer）があるものは、名前がなくても出す（ほかの宗教と書いてあるものは、出さない）
+    if (t.religion && !/^(muslim|multifaith)$/.test(String(t.religion))) return null;
+    const nm = name + " " + nameEn, named = PRAYER_NAME_RE.test(nm), roomTag = t.amenity === "prayer_room" || t.room === "prayer";
+    if (OTHER_FAITH_RE.test(nm)) return null;
+    if (!named && (!roomTag || OTHER_FAITH_WEAK_RE.test(nm))) return null;
     c = "prayer";
   } else if (halal) {
     if (t.shop === "butcher") c = "butcher";
@@ -177,6 +187,7 @@ function normOsm(e) {
   const oh = clean(t.opening_hours, MAX.oh); if (oh) o.oh = oh;
   const web = clean(t.website || t["contact:website"], MAX.url); if (URL_RE.test(web)) o.web = web;
   const lv = clean(t.level, 8); if (lv && c === "prayer") o.fl = lv;
+  const dn = clean(String(t.denomination || "").toLowerCase().replace(/_/g, " "), 30); if (dn && (c === "mosque" || c === "prayer") && /^[a-z ]+$/.test(dn)) o.dn = dn;   // 宗派（地図に書いてあるとおりに出す。運営は、判断しない）
   const f = [];
   if (halal === "only") f.push("only");
   if (t["drink:alcohol"] === "no" || t.alcohol === "no") f.push("noalcohol");
@@ -192,6 +203,23 @@ function normAll(d) {
   for (let i = 0; i < el.length && out.length < OSM_MAX; i++) { const o = normOsm(el[i]); if (o && !seen[o.id]) { seen[o.id] = 1; out.push(o); } }
   return out;
 }
+// 同じ場所が、点と建物の2つで地図に入っていることがある（例: 同じモスクが2回）。60m 以内で、同じ分類・同じ名前（モスクは、名前がちがっても）なら、1つにする。くわしいほうを残し、足りない所を、もう1つから足す
+function nk(x) { return String(x || "").normalize("NFKC").toLowerCase().replace(/[\s・,.\-'’()（）]/g, ""); }
+function rich(a) { return (a.n ? 2 : 0) + (a.ad ? 1 : 0) + (a.web ? 1 : 0) + (a.ne ? 1 : 0) + (a.oh ? 1 : 0); }
+function dedupe(items) {
+  const out = [];
+  items.forEach(function (o) {
+    const k = nk(o.n);
+    const j = out.findIndex(function (p) { return p.c === o.c && Math.abs(p.la - o.la) < 0.001 && kmBetween(p.la, p.lo, o.la, o.lo) < 0.06 && (o.c === "mosque" || !k || !nk(p.n) || nk(p.n) === k); });
+    if (j < 0) { out.push(Object.assign({}, o)); return; }
+    const keep = rich(o) > rich(out[j]) ? Object.assign({}, o) : out[j], other = keep === out[j] ? o : out[j];
+    ["ad", "web", "oh", "dn", "fl", "w", "h", "cu"].forEach(function (f) { if (!keep[f] && other[f]) keep[f] = other[f]; });
+    if (!keep.n && other.n) keep.n = other.n;
+    if (!keep.ne) { if (other.ne && nk(other.ne) !== nk(keep.n)) keep.ne = other.ne; else if (other.n && nk(other.n) !== nk(keep.n)) keep.ne = other.n; }
+    out[j] = keep;
+  });
+  return out;
+}
 // 3つの部分を、1つの一覧にまとめる（同じ場所は、1回だけ）。日付（base）は、いちばん古い部分のもの
 function mergeParts(parts, now) {
   const items = [], seen = {}; let base = "", at = 0;
@@ -201,7 +229,7 @@ function mergeParts(parts, now) {
     if (x.base && (!base || x.base < base)) base = x.base;
     if (x.at && (!at || x.at < at)) at = x.at;
   });
-  return { v: 2, at: at || now, base: base, items: items };
+  return { v: 2, at: at || now, base: base, items: dedupe(items) };
 }
 // OpenStreetMap から、取り直す。部分ごとに、6日たったものだけ。時間が足りない部分は、次の回に（cron が、毎日1回呼ぶ）。
 // ぜんぶ失敗したときは、10分は、聞き直さない
@@ -364,4 +392,4 @@ async function handler(req, res, deps) {
   }
 }
 module.exports = function (req, res) { return handler(req, res, null); };
-module.exports._test = { handler: handler, normOsm: normOsm, normAll: normAll, makeOp: makeOp, publicOp: publicOp, refresh: refresh, PARTS: PARTS, queryOf: queryOf, mergeParts: mergeParts, CATS: CATS, FLAGS: FLAGS, reset: function () { marks.clear(); memo = null; } };
+module.exports._test = { handler: handler, normOsm: normOsm, normAll: normAll, makeOp: makeOp, publicOp: publicOp, refresh: refresh, PARTS: PARTS, queryOf: queryOf, mergeParts: mergeParts, dedupe: dedupe, CATS: CATS, FLAGS: FLAGS, reset: function () { marks.clear(); memo = null; } };

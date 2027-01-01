@@ -49,6 +49,22 @@ function many(n) { const a = []; for (let i = 0; i < n; i++) a.push(N(1000 + i, 
   ok("prayer room at a station", P.normOsm(N(13, 35.68, 139.76, { name: "Prayer Room", "name:en": "Tokyo Station Prayer Room", amenity: "prayer_room" })).w === "sta");
   ok("prayer room in a mall", P.normOsm(N(14, 35, 139, { name: "イオンモール 礼拝室", amenity: "prayer_room", religion: "multifaith" })).w === "mall");
   ok("multi-faith prayer room / room=prayer", P.normOsm(N(15, 35.55, 139.78, { name: "Prayer Room", amenity: "place_of_worship", religion: "multifaith" })).c === "prayer" && P.normOsm(N(15, 35, 139, { room: "prayer", level: "2" })).c === "prayer" && P.normOsm(N(15, 35, 139, { room: "prayer", religion: "christian" })) === null);
+  ok("multi-faith place of another religion is dropped (by its name)", ["創価学会", "立正佼成会", "ＪＡ葬祭", "Chapel Two", "世界平和統一家庭連合 札幌白石家庭教会", "アレフ 札幌白石施設", "千手堂跡"].every(function (nm) { return P.normOsm(N(16, 35, 139, { name: nm, amenity: "place_of_worship", religion: "multifaith" })) === null; }));
+  ok("multi-faith place without a prayer-room name is dropped; with the tag it is kept", P.normOsm(N(16, 35, 139, { name: "みんなの広場", amenity: "place_of_worship", religion: "multifaith" })) === null && P.normOsm(N(16, 35, 139, { name: "みんなの広場", amenity: "prayer_room" })).c === "prayer" && P.normOsm(N(16, 35, 139, { name: "観音堂", amenity: "prayer_room" })) === null && P.normOsm(N(16, 35, 139, { name: "祈祷室", "name:en": "Prayer Room", amenity: "place_of_worship", religion: "multifaith" })).c === "prayer");
+  ok("half-width kana in a name is made normal", P.normOsm(N(17, 43.07, 141.34, { name: "札幌ﾏｽｼﾞｯﾄﾞ", amenity: "place_of_worship", religion: "muslim" })).n === "札幌マスジッド");
+  ok("denomination is passed as written, for mosques only", P.normOsm(N(18, 35.18, 136.77, { name: "M", amenity: "place_of_worship", religion: "muslim", denomination: "Ahmadiyya" })).dn === "ahmadiyya" && P.normOsm(N(18, 35.18, 136.77, { name: "M", amenity: "place_of_worship", religion: "muslim" })).dn === undefined && P.normOsm(N(18, 35.18, 136.77, { name: "R", amenity: "restaurant", "diet:halal": "yes", denomination: "sunni" })).dn === undefined);
+  { const d = P.dedupe([
+      { id: "n1", la: 35.86847, lo: 139.79161, n: "バイトルアマンモスク", ne: "Baitul Aman Mosque", c: "mosque", t: "2020-05-04" },
+      { id: "w1", la: 35.86846, lo: 139.79161, n: "バイトルアマンモスク", ne: "Baitul Aman Mosque", c: "mosque", web: "https://example.org/", t: "2026-12-26" },
+      { id: "n2", la: 33.61998, lo: 130.42714, n: "福岡モスク", ne: "Al Noor Islamic Center", c: "mosque", ad: "A", t: "2023-10-24" },
+      { id: "w2", la: 33.61999, lo: 130.42712, n: "Al Noor Fukuoka Mosque", c: "mosque", t: "2018-04-28" },
+      { id: "n3", la: 34.39443, lo: 132.47634, n: "Halal Food", c: "super", h: "only" },
+      { id: "n4", la: 34.39432, lo: 132.47635, n: "STAR MART", c: "super", h: "only" },
+      { id: "n5", la: 35.70200, lo: 139.69973, n: "Green Nasco", c: "super" }, { id: "n6", la: 35.70200, lo: 139.69974, n: "green nasco", c: "rest" },
+      { id: "n7", la: 35.0, lo: 139.0, n: "", c: "mosque" }, { id: "n8", la: 35.5, lo: 139.0, n: "", c: "mosque" } ]);
+    ok("same place entered twice (point + building) becomes one", d.length === 8 && d.filter(function (x) { return /バイトル/.test(x.n); }).length === 1 && d.find(function (x) { return /バイトル/.test(x.n); }).web === "https://example.org/", d.map(function (x) { return x.id; }));
+    ok("two names of one mosque: the fuller entry stays, nothing is lost", d.filter(function (x) { return x.c === "mosque" && Math.abs(x.la - 33.62) < 0.01; }).length === 1 && d.find(function (x) { return x.id === "n2"; }).ad === "A");
+    ok("different shops next to each other stay separate; different kinds stay separate; far places stay separate", d.some(function (x) { return x.id === "n3"; }) && d.some(function (x) { return x.id === "n4"; }) && d.some(function (x) { return x.id === "n5"; }) && d.some(function (x) { return x.id === "n6"; }) && d.some(function (x) { return x.id === "n7"; }) && d.some(function (x) { return x.id === "n8"; })); }
   ok("prayer room of another religion is dropped", P.normOsm(N(15, 35, 139, { name: "Chapel", amenity: "prayer_room", religion: "christian" })) === null);
   ok("other place of worship is dropped", P.normOsm(N(16, 35, 139, { name: "寺", amenity: "place_of_worship", religion: "buddhist" })) === null);
   ok("no halal tag is dropped", P.normOsm(N(17, 35, 139, { name: "定食", amenity: "restaurant", cuisine: "japanese" })) === null && P.normOsm(N(17, 35, 139, { name: "定食", amenity: "restaurant", "diet:halal": "no" })) === null);
@@ -100,7 +116,7 @@ function many(n) { const a = []; for (let i = 0; i < n; i++) a.push(N(1000 + i, 
   ok("saved privately", store.puts.every(function (x) { return x.o.access === "private" && x.o.addRandomSuffix === false; }));
   r = await ref(good); ok("fresh copy: does not ask again for 6 days", r.s === 200 && r.j.skipped === "fresh" && r.calls.length === 0);
   { const keep = store.files["places/osm-parts.json"], keepO = store.files["places/osm.json"], p = parts(); p.v = 1; store.files["places/osm-parts.json"] = JSON.stringify(p);
-    r = await ref(() => ({ status: 504 })); ok("older format + all endpoints fail: the old copy stays as it is", r.s === 502 && store.files["places/osm.json"] === keepO && parts().v === 4 && parts().parts.food.items.length === 60 && parts().parts.food.at === 0, r.j);
+    r = await ref(() => ({ status: 504 })); ok("older format + all endpoints fail: the old copy stays as it is", r.s === 502 && store.files["places/osm.json"] === keepO && parts().v === 5 && parts().parts.food.items.length === 60 && parts().parts.food.at === 0, r.j);
     { const q = parts(); q.tryAt = 0; store.files["places/osm-parts.json"] = JSON.stringify(q); }
     r = await ref((u, n, o) => partOf(o.body) === "mosque" ? good(u, n, o) : { status: 504 }); ok("older format + one part works: the other old parts are kept in the list", r.s === 200 && r.j.done.join() === "mosque:25" && r.j.n === 86 && r.j.left === 2, r.j);
     { const q = parts(); q.tryAt = 0; store.files["places/osm-parts.json"] = JSON.stringify(q); }

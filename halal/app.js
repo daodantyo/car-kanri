@@ -84,7 +84,7 @@ function build(api, users){
     var nk = nameKey(o.n);   // 運営が登録した店と、同じ場所（150m 以内・同じ名前）なら、運営のほうだけを出す
     if(nk && ops.some(function(p){ return p.la !== null && nameKey(p.n) === nk && km2(p.la, p.lo, o.la, o.lo) < 0.15; })) return;
     out.push({ id:String(o.id), lv:4, tl:4, n:str(o.n, 80), ne:str(o.ne, 80), c:o.c, w:WHERE[o.w] ? o.w : "", la:o.la, lo:o.lo, pf:"", ci:"", ad:str(o.ad, 120), oh:str(o.oh, 160), web:httpsUrl(o.web), tel:"",
-               f:flagsOf(o.f, ["only"]), pr:0, h:o.h === "only" ? "only" : o.h === "yes" ? "yes" : "", cu:str(o.cu, 60), fl:str(o.fl, 8), t:dateOk(o.t) });
+               f:flagsOf(o.f, ["only"]), pr:0, h:o.h === "only" ? "only" : o.h === "yes" ? "yes" : "", cu:str(o.cu, 60), fl:str(o.fl, 8), dn:/^[a-z ]{2,30}$/.test(String(o.dn || "")) ? String(o.dn) : "", t:dateOk(o.t) });
   });
   (Array.isArray(users) ? users : []).forEach(function(u){
     if(!u || !u.key || !str(u.name)) return;
@@ -238,7 +238,7 @@ function cardHtml(x){
   if(x.lv === 2) dl += row(T("checked"), esc(x.at), 1);
   if(x.lv <= 2) dl += row(T("src"), esc(x.src) + (x.url ? ' <a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + esc(T("srcLink")) + '</a>' : ''));
   if(x.lv === 3) dl += row(T("src"), esc(T("srcUser")));
-  if(x.lv === 4) dl += row(T("src"), esc(T("srcOsm"))) + row(T("edited"), esc(x.t), 1) + row(T("cuisine"), esc(x.cu), 1) + row(T("floor"), esc(x.fl), 1);
+  if(x.lv === 4) dl += row(T("src"), esc(T("srcOsm"))) + row(T("edited"), esc(x.t), 1) + row(T("cuisine"), esc(x.cu), 1) + row(T("floor"), esc(x.fl), 1) + row(T("denom"), esc(x.dn ? x.dn.charAt(0).toUpperCase() + x.dn.slice(1) : ""), 1);
   if(x.oh) dl += row(T(x.lv === 4 ? "hoursOsm" : "hours"), esc(x.oh), 1);
   if(x.tel) dl += row(T("tel"), '<a href="tel:' + esc(x.tel) + '">' + esc(x.tel) + '</a>', 1);
   var fl = x.f.map(function(k){ return '<span class="hmt">' + esc(T("f_" + k)) + '</span>'; }).join("");

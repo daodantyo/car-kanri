@@ -57,6 +57,8 @@ ok("osm: only flag, where, floor", by("n2").f.join() === "only" && by("n2").h ==
 ok("osm: no position / bad category are dropped", !by("n7") && !by("n8"));
 ok("user posts: level 3, kind → category", by("u-Nabc").lv === 3 && by("u-Nabc").c === "rest" && by("u-Nabd").c === "super" && by("u-Nabc").owner === "U1" && by("u-Nabc").la === null);
 ok("a Google/OSM listing can never be level 1", all.filter(x => x.lv === 1).every(x => /^o/.test(x.id)) && all.filter(x => x.tl === 1).length === 1);
+{ const d = H.build({ osm: { items: [{ id: "n900", la: 35.18, lo: 136.77, n: "M1", c: "mosque", dn: "ahmadiyya" }, { id: "n901", la: 35.28, lo: 136.77, n: "M2", c: "mosque", dn: "<b>x</b>" }, { id: "n902", la: 35.38, lo: 136.77, n: "M3", c: "mosque" }] } }, []);
+  ok("group written on the map is passed through; odd text is dropped", d.length === 3 && d[0].dn === "ahmadiyya" && d[1].dn === "" && d[2].dn === ""); }
 ok("junk input", H.build(null, null).length === 0 && H.build({ op: "x", osm: { items: "y" } }, "z").length === 0);
 
 // 3. しぼる・数える・並べる
