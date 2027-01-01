@@ -3383,13 +3383,13 @@ function skyPhase(now){
   else { const n = now || new Date(); h = n.getHours() + n.getMinutes()/60; a = 5; b = 6; c = 15.5; d = 18; }
   const k = (h>=a && h<b+1.5) ? "dawn" : (h>=b+1.5 && h<c+.5) ? "day" : (h>=c+.5 && h<d+.6) ? "dusk" : "night";
   const sun = h>=b && h<=d, f = sun ? (h-b)/(d-b) : ((h>d ? h-d : h+24-d) / (24-d+b));   // 空のどこにいるか（0=東 → 1=西）
-  return { k:k, sun:sun, x:Math.round(68 + 25*f), y:Math.round(150 - 66*Math.sin(Math.PI*f)) };   // x は、画面の幅の %、y は、上からの px（文字の少ない、右上を通る）
+  return { k:k, sun:sun, x:Math.round(81 + 12*f), y:Math.round(150 - 61*Math.sin(Math.PI*f)) };   // x は、画面の幅の %、y は、上からの px（文字の少ない、右上を通る）
 }
 var SKY_FL = [[352,70,7],[338,84,6],[366,92,7.5],[322,74,5],[379,62,6],[350,104,5],[384,110,6.5],[330,98,4.5]];
 function skyFlower(x, y, r){ let s = '<g transform="translate('+x+' '+y+')">'; for(let i=0;i<5;i++) s += '<path d="M0 0C'+(-.62*r)+' '+(-.35*r)+' '+(-.5*r)+' '+(-1.05*r)+' '+(-.16*r)+' '+(-.98*r)+'L0 '+(-.8*r)+'L'+(.16*r)+' '+(-.98*r)+'C'+(.5*r)+' '+(-1.05*r)+' '+(.62*r)+' '+(-.35*r)+' 0 0z" transform="rotate('+(i*72)+')"/>'; return s + '<circle r="'+(.17*r)+'" class="sk-c"/></g>'; }
 function skySvg(p){
   let st = ""; [[38,34],[74,62],[118,26],[150,70],[196,38],[232,18],[268,58],[304,30],[20,84],[96,96],[214,84],[286,92]].forEach(function(s, i){ st += '<circle cx="'+s[0]+'" cy="'+s[1]+'" r="'+(i%3===0 ? 1.5 : 1)+'" class="sk-t'+(i%3)+'"/>'; });
-  const orb = '<div class="orb" style="--x:'+p.x+'%;top:'+(p.y-36)+'px"><svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="35" class="sk-glow"/>' + (p.sun ? '<circle cx="36" cy="36" r="16" class="sk-sun"/>' : '<path d="M40 21a15 15 0 1 0 11 21.5A12.3 12.3 0 0 1 40 21z" class="sk-moon"/>') + '</svg></div>';
+  const orb = '<div class="orb" style="--x:'+p.x+'%;top:'+(p.y-36)+'px"><svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="27" class="sk-glow"/>' + (p.sun ? '<circle cx="36" cy="36" r="14" class="sk-sun"/>' : '<path d="M40 21a15 15 0 1 0 11 21.5A12.3 12.3 0 0 1 40 21z" class="sk-moon"/>') + '</svg></div>';
   return orb + '<svg class="stars" viewBox="0 0 400 110" preserveAspectRatio="xMidYMin slice"><g class="sk-stars">'+st+'</g></svg><svg class="land" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" focusable="false">'
     + '<g class="sk-cloud"><path d="M28 128h62a9 9 0 0 0 0-18h-9a15 15 0 0 0-28-4 11 11 0 0 0-17 4h-8a9 9 0 0 0 0 18z"/><path d="M232 112h46a7 7 0 0 0 0-14h-6a12 12 0 0 0-22-3 9 9 0 0 0-14 3h-4a7 7 0 0 0 0 14z"/></g>'
     // 富士山
