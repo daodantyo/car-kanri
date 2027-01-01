@@ -5,13 +5,13 @@
 //        lv 2 = お店の自己申告（お店が「こうしています」と言った内容。運営は、認証を確かめていない）
 //   2. OpenStreetMap（© OpenStreetMap contributors、ODbL）の写し（places/osm.json）
 //        ボランティアが地図に書いた情報。運営は、確かめていない（アプリでは「未確認」と出す）
-//        週に1回だけ、Overpass API から取り直す（利用者の情報は、何も送らない。決まった問い合わせの文だけ）
+//        6日に1回だけ、Overpass API から取り直す（利用者の情報は、何も送らない。決まった問い合わせの文だけ）
 //   ※ 利用者の投稿（③）は、今までどおり Firebase にある。ここでは、あつかわない。
 //
 // できること:
 //   GET    /api/places             だれでも: { at, osm: { at, base, items:[…] } | null, op: [ … ] }
 //   GET    /api/places?stats=1     だれでも: 数だけ（点検用）
-//   GET    /api/places?refresh=1   だれでも呼べる。ただし、外（OpenStreetMap）に聞くのは、6日に1回まで（Vercel の cron が、週に1回呼ぶ）
+//   GET    /api/places?refresh=1   だれでも呼べる。ただし、外（OpenStreetMap）に聞くのは、6日に1回まで（Vercel の cron が、毎日1回呼ぶ。新しいときは、何もしない）
 //   GET    /api/places?list=1      管理者だけ: 運営の登録の一覧（メモつき）
 //   POST   /api/places             管理者だけ: 登録する・直す
 //   DELETE /api/places?id=…        管理者だけ: 消す
@@ -23,22 +23,22 @@ const crypto = require("crypto");
 const { verifyIdToken } = require("./_fbauth");
 const ADMIN_EMAILS = require("./_admin");
 
-const OP_PATH = "places/op.json", OSM_PATH = "places/osm.json", STATE_PATH = "places/osm-state3.json";
-const BODY_MAX = 8192, OP_MAX = 2000, OSM_MAX = 6000, OSM_MIN = 40;
+const OP_PATH = "places/op.json", OSM_PATH = "places/osm.json", PARTS_PATH = "places/osm-parts.json";
+const BODY_MAX = 8192, OP_MAX = 2000, OSM_MAX = 6000;
 const MEMO_MS = 5 * 60 * 1000, HOUR_MS = 3600 * 1000, DAY_MS = 24 * HOUR_MS;
 const FRESH_MS = 6 * DAY_MS, RETRY_MS = 10 * 60 * 1000;
-const OSM_EACH_MS = 38000, OSM_ALL_MS = 52000;   // 1つの入口は38秒まで。ぜんぶで52秒まで（関数は60秒で止められるので、その前に終える）
+const OSM_EACH_MS = 30000, OSM_ALL_MS = 52000, OSM_NEED_MS = 12000;   // 1回の問い合わせは30秒まで。ぜんぶで52秒まで（関数は60秒で止められるので、その前に終える）。残りが12秒より少ないときは、次の回にまわす
 const PUBLIC_CACHE = "public, max-age=0, s-maxage=1800, stale-while-revalidate=3600";
 const UA = "halal-map-data/1.0 (web app)";   // 何のアプリかを名のる。利用者の情報は、入れない
-const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
-// 問い合わせは、「日本をかこむ四角」で聞く（国の形で聞くより、ずっと速い）。四角に入ってしまう、となりの国の場所は、inJapan() で落とす
-const QUERY = '[out:json][timeout:30][bbox:24,122,46,146];('
-  + 'nwr["diet:halal"~"^(yes|only)$"];'
-  + 'nwr["halal"~"^(yes|only)$"];'
-  + 'nwr["cuisine"~"halal",i];'
-  + 'nwr["amenity"="place_of_worship"]["religion"="muslim"];'
-  + 'nwr["amenity"="prayer_room"];'
-  + ');out center meta qt ' + (OSM_MAX * 2) + ';';
+const OVERPASS = ["https://overpass.kumi.systems/api/interpreter", "https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+// 問い合わせは、「日本をかこむ四角」で、3つに分けて聞く（1つずつが軽いので、時間切れになりにくい）。
+// 言葉は「ぴったり同じ」で聞く（あいまいな聞き方は、とても遅い）。四角に入ってしまう、となりの国の場所は、inJapan() で落とす
+const PARTS = [
+  { k: "food", min: 20, q: 'nwr["diet:halal"="yes"];nwr["diet:halal"="only"];nwr["halal"="yes"];nwr["halal"="only"];nwr["cuisine"="halal"];' },
+  { k: "mosque", min: 20, q: 'nwr["religion"="muslim"]["amenity"="place_of_worship"];' },
+  { k: "prayer", min: 0, q: 'nwr["amenity"="prayer_room"];' }
+];
+function queryOf(p) { return '[out:json][timeout:25][bbox:24,122,46,146];(' + p.q + ');out center meta qt;'; }
 const CATS = ["rest", "ramen", "yakiniku", "sushi", "super", "butcher", "mosque", "prayer", "hotel"];
 const WHERE = ["air", "sta", "mall"];
 const FLAGS = ["nopork", "noalcohol", "utensils", "owner", "women", "wudu", "friday", "parking", "family"];
@@ -173,37 +173,61 @@ function normAll(d) {
   for (let i = 0; i < el.length && out.length < OSM_MAX; i++) { const o = normOsm(el[i]); if (o && !seen[o.id]) { seen[o.id] = 1; out.push(o); } }
   return out;
 }
-// OpenStreetMap から、取り直す。6日たっていないときは、何もしない。うまくいかなかったら、10分は、聞き直さない
+// 3つの部分を、1つの一覧にまとめる（同じ場所は、1回だけ）。日付（base）は、いちばん古い部分のもの
+function mergeParts(parts, now) {
+  const items = [], seen = {}; let base = "", at = 0;
+  PARTS.forEach(function (p) {
+    const x = parts[p.k]; if (!x || !Array.isArray(x.items)) return;
+    x.items.forEach(function (o) { if (o && o.id && !seen[o.id] && items.length < OSM_MAX) { seen[o.id] = 1; items.push(o); } });
+    if (x.base && (!base || x.base < base)) base = x.base;
+    if (x.at && (!at || x.at < at)) at = x.at;
+  });
+  return { v: 2, at: at || now, base: base, items: items };
+}
+// OpenStreetMap から、取り直す。部分ごとに、6日たったものだけ。時間が足りない部分は、次の回に（cron が、毎日1回呼ぶ）。
+// ぜんぶ失敗したときは、10分は、聞き直さない
 async function refresh(now, fetchImpl) {
-  let st = null, old = null;
-  try { st = await readJson(STATE_PATH); old = await readJson(OSM_PATH); } catch (e) { return { err: "store" }; }
-  st = st && typeof st === "object" ? st : {};
-  const okAt = Number(st.okAt) || 0, tryAt = Number(st.tryAt) || 0;
-  if (old && okAt && now - okAt < FRESH_MS) return { skipped: "fresh" };
-  if (tryAt && now - tryAt < RETRY_MS) return { skipped: "wait" };
-  await writeJson(STATE_PATH, { okAt: okAt, tryAt: now });
-  const f = fetchImpl || fetch, oldN = old && Array.isArray(old.items) ? old.items.length : 0, t0 = Date.now(), tries = [];
-  for (let i = 0; i < OVERPASS.length; i++) {
-    const left = OSM_ALL_MS - (Date.now() - t0); if (left < 4000) break;
-    const ac = typeof AbortController === "function" ? new AbortController() : null;
-    const timer = ac ? setTimeout(function () { try { ac.abort(); } catch (e) {} }, Math.min(OSM_EACH_MS, left)) : null;
-    const t1 = Date.now(), note = function (why) { tries.push({ i: i, why: why, ms: Date.now() - t1 }); };
-    try {
-      const r = await f(OVERPASS[i], { method: "POST", headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" }, body: "data=" + encodeURIComponent(QUERY), signal: ac ? ac.signal : undefined });
-      if (!r.ok) { note("http " + r.status); continue; }
-      const d = await r.json();
-      if (!d || d.remark) { note("cut"); continue; }       // 途中で切れた答え（時間切れなど）は、使わない
-      const items = normAll(d);
-      if (items.length < OSM_MIN || items.length < oldN * 0.5) { note("few " + items.length); continue; }   // 少なすぎる答えで、前の写しを、こわさない
-      const base = String(d.osm3s && d.osm3s.timestamp_osm_base || "").slice(0, 10);
-      await writeJson(OSM_PATH, { v: 1, at: now, base: DATE_RE.test(base) ? base : "", items: items });
-      await writeJson(STATE_PATH, { okAt: now, tryAt: now });
-      memo = null;
-      return { ok: true, n: items.length, from: i, ms: Date.now() - t0 };
-    } catch (e) { note(String(e && e.name || "error")); /* 次の入口へ */ }
-    finally { if (timer) clearTimeout(timer); }
+  let st = null;
+  try { st = await readJson(PARTS_PATH); } catch (e) { return { err: "store" }; }
+  st = st && typeof st === "object" && st.parts && typeof st.parts === "object" ? st : { v: 1, parts: {}, tryAt: 0 };
+  const due = PARTS.filter(function (p) { const x = st.parts[p.k]; return !x || !(now - Number(x.at) < FRESH_MS); })
+    .sort(function (a, b) { return (st.parts[a.k] ? Number(st.parts[a.k].at) : 0) - (st.parts[b.k] ? Number(st.parts[b.k].at) : 0); });
+  if (!due.length) return { skipped: "fresh" };
+  if (st.tryAt && now - Number(st.tryAt) < RETRY_MS) return { skipped: "wait" };
+  st.tryAt = now; await writeJson(PARTS_PATH, st);
+  const f = fetchImpl || fetch, t0 = Date.now(), tries = [], done = [];
+  let first = 0;   // さっき答えてくれた入口から、先に聞く
+  for (let n = 0; n < due.length; n++) {
+    const p = due[n], old = st.parts[p.k], oldN = old && Array.isArray(old.items) ? old.items.length : 0;
+    let got = null;
+    for (let j = 0; j < OVERPASS.length && !got; j++) {
+      const i = (first + j) % OVERPASS.length, left = OSM_ALL_MS - (Date.now() - t0);
+      if (left < OSM_NEED_MS) break;
+      const ac = typeof AbortController === "function" ? new AbortController() : null;
+      const timer = ac ? setTimeout(function () { try { ac.abort(); } catch (e) {} }, Math.min(OSM_EACH_MS, left - 2000)) : null;
+      const t1 = Date.now(), note = function (why) { tries.push({ k: p.k, i: i, why: why, ms: Date.now() - t1 }); };
+      try {
+        const r = await f(OVERPASS[i], { method: "POST", headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" }, body: "data=" + encodeURIComponent(queryOf(p)), signal: ac ? ac.signal : undefined });
+        if (!r.ok) { note("http " + r.status); continue; }
+        const d = await r.json();
+        if (!d || d.remark || !Array.isArray(d.elements)) { note("cut"); continue; }   // 途中で切れた答え（時間切れなど）は、使わない
+        const items = normAll(d);
+        if (items.length < p.min || items.length < oldN * 0.5) { note("few " + items.length); continue; }   // 少なすぎる答えで、前の写しを、こわさない
+        const base = String(d.osm3s && d.osm3s.timestamp_osm_base || "").slice(0, 10);
+        got = { at: now, base: DATE_RE.test(base) ? base : "", items: items }; first = i;
+      } catch (e) { note(String(e && e.name || "error")); /* 次の入口へ */ }
+      finally { if (timer) clearTimeout(timer); }
+    }
+    if (got) { st.parts[p.k] = got; done.push(p.k + ":" + got.items.length); }
+    if (OSM_ALL_MS - (Date.now() - t0) < OSM_NEED_MS) break;
   }
-  return { err: "fetch", tries: tries };
+  if (!done.length) return { err: "fetch", tries: tries };
+  st.tryAt = 0;
+  const all = mergeParts(st.parts, now);
+  await writeJson(PARTS_PATH, st);
+  await writeJson(OSM_PATH, all);
+  memo = null;
+  return { ok: true, done: done, n: all.items.length, left: due.length - done.length, ms: Date.now() - t0, tries: tries };
 }
 
 // ---- 運営の登録 ----
@@ -254,7 +278,7 @@ async function handler(req, res, deps) {
     const q = new URL(String(req.url || "/"), "http://local").searchParams;
     const now = Date.now();
 
-    // 1. OpenStreetMap の写しを、取り直す（6日に1回まで。だれが呼んでも、同じ）
+    // 1. OpenStreetMap の写しを、取り直す（部分ごとに、6日に1回まで。だれが呼んでも、同じ）
     if (q.has("refresh")) {
       if (!allow("refresh", LIMITS.refresh, now)) return send(res, 429, { error: "wait" });
       const r = await refresh(now, deps && deps.fetch);
@@ -317,4 +341,4 @@ async function handler(req, res, deps) {
   }
 }
 module.exports = function (req, res) { return handler(req, res, null); };
-module.exports._test = { handler: handler, normOsm: normOsm, normAll: normAll, makeOp: makeOp, publicOp: publicOp, refresh: refresh, QUERY: QUERY, CATS: CATS, FLAGS: FLAGS, reset: function () { marks.clear(); memo = null; } };
+module.exports._test = { handler: handler, normOsm: normOsm, normAll: normAll, makeOp: makeOp, publicOp: publicOp, refresh: refresh, PARTS: PARTS, queryOf: queryOf, mergeParts: mergeParts, CATS: CATS, FLAGS: FLAGS, reset: function () { marks.clear(); memo = null; } };

@@ -12,7 +12,7 @@
     "api/push-run.js": { "maxDuration": 30, "experimentalTriggers": [{ "type": "queue/v2beta", "topic": "adhan", "retryAfterSeconds": 15, "maxDeliveries": 6 }] }
   },
   "crons": [
-    { "path": "/api/places?refresh=1", "schedule": "17 18 * * 0" }
+    { "path": "/api/places?refresh=1", "schedule": "17 18 * * *" }
   ],
   "headers": [
     {
