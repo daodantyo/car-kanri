@@ -47,6 +47,7 @@ function many(n) { const a = []; for (let i = 0; i < n; i++) a.push(N(1000 + i, 
   ok("prayer room by name + airport + floor", (o = P.normOsm(N(12, 35.77, 140.39, { name: "成田空港 第2ターミナル 礼拝室", amenity: "place_of_worship", religion: "muslim", level: "3" }))) && o.c === "prayer" && o.w === "air" && o.fl === "3", o);
   ok("prayer room at a station", P.normOsm(N(13, 35.68, 139.76, { name: "Prayer Room", "name:en": "Tokyo Station Prayer Room", amenity: "prayer_room" })).w === "sta");
   ok("prayer room in a mall", P.normOsm(N(14, 35, 139, { name: "イオンモール 礼拝室", amenity: "prayer_room", religion: "multifaith" })).w === "mall");
+  ok("multi-faith prayer room / room=prayer", P.normOsm(N(15, 35.55, 139.78, { name: "Prayer Room", amenity: "place_of_worship", religion: "multifaith" })).c === "prayer" && P.normOsm(N(15, 35, 139, { room: "prayer", level: "2" })).c === "prayer" && P.normOsm(N(15, 35, 139, { room: "prayer", religion: "christian" })) === null);
   ok("prayer room of another religion is dropped", P.normOsm(N(15, 35, 139, { name: "Chapel", amenity: "prayer_room", religion: "christian" })) === null);
   ok("other place of worship is dropped", P.normOsm(N(16, 35, 139, { name: "寺", amenity: "place_of_worship", religion: "buddhist" })) === null);
   ok("no halal tag is dropped", P.normOsm(N(17, 35, 139, { name: "定食", amenity: "restaurant", cuisine: "japanese" })) === null && P.normOsm(N(17, 35, 139, { name: "定食", amenity: "restaurant", "diet:halal": "no" })) === null);
@@ -57,7 +58,7 @@ function many(n) { const a = []; for (let i = 0; i < n; i++) a.push(N(1000 + i, 
   ok("http website is not kept; odd characters are cleaned", (o = P.normOsm(N(21, 35, 139, { name: " A\u202eB\u0007 ", amenity: "cafe", "diet:halal": "yes", website: "http://example.com" }))) && !o.web && o.n === "A B");
   ok("junk input", P.normOsm(null) === null && P.normOsm({ type: "area", id: 1, lat: 35, lon: 139, tags: {} }) === null);
   ok("normAll: no duplicates", P.normAll({ elements: [N(1, 35, 139, { name: "a", amenity: "cafe", "diet:halal": "yes" }), N(1, 35, 139, { name: "a", amenity: "cafe", "diet:halal": "yes" }), null, 5] }).length === 1 && P.normAll(null).length === 0);
-  ok("queries: box around Japan, exact words only, fixed text", P.PARTS.length === 3 && P.PARTS.every(function (p) { const q = P.queryOf(p); return /bbox:24,122,46,146/.test(q) && /out center meta/.test(q) && !/~/.test(q); }) && /diet:halal/.test(P.queryOf(P.PARTS[0])) && /religion"="muslim/.test(P.queryOf(P.PARTS[1])) && /prayer_room/.test(P.queryOf(P.PARTS[2])));
+  ok("queries: box around Japan, exact words only, fixed text", P.PARTS.length === 3 && P.PARTS.every(function (p) { const q = P.queryOf(p); return /bbox:24,122,46,146/.test(q) && /out center meta/.test(q) && !/~/.test(q); }) && /diet:halal/.test(P.queryOf(P.PARTS[0])) && /religion"="muslim/.test(P.queryOf(P.PARTS[1])) && /prayer_room/.test(P.queryOf(P.PARTS[2])) && /multifaith/.test(P.queryOf(P.PARTS[2])));
   // 四角に入ってしまう、となりの国は、落とす。日本の島は、残す
   const at = (la, lo, more) => P.normOsm(N(900, la, lo, Object.assign({ name: "x", amenity: "restaurant", "diet:halal": "yes" }, more || {})));
   for (const [nm, la, lo] of [["Seoul", 37.53, 126.99], ["Busan", 35.1, 129.04], ["Ulsan", 35.54, 129.31], ["Pohang", 36.03, 129.37], ["Jeju", 33.5, 126.53], ["Pyongyang", 39.02, 125.75], ["Vladivostok", 43.12, 131.89], ["Sakhalin", 46.96, 142.73], ["Zhoushan", 30.0, 122.2], ["Shanghai", 31.2, 121.5], ["Taipei", 25.03, 121.56], ["Kunashir", 44.03, 145.86]]) ok("not Japan: " + nm, at(la, lo) === null);
@@ -73,7 +74,7 @@ function many(n) { const a = []; for (let i = 0; i < n; i++) a.push(N(1000 + i, 
   const B = "2026-12-30T01:02:03Z";
   const mosques = n => { const a = []; for (let i = 0; i < n; i++) a.push(N(5000 + i, 34 + i * 0.01, 135.5, { name: i ? "モスク" + i : "東京ジャーミイ", amenity: "place_of_worship", religion: "muslim" })); return a; };
   const rooms = [N(7001, 35.77, 140.39, { name: "成田空港 礼拝室", amenity: "prayer_room" })];
-  const partOf = body => { const q = decodeURIComponent(String(body).slice(5)); return /diet:halal/.test(q) ? "food" : /religion/.test(q) ? "mosque" : "prayer"; };
+  const partOf = body => { const q = decodeURIComponent(String(body).slice(5)); return /diet:halal/.test(q) ? "food" : /prayer_room/.test(q) ? "prayer" : "mosque"; };
   const good = (u, n, opt) => { const k = partOf(opt.body); return { json: { osm3s: { timestamp_osm_base: B }, elements: k === "food" ? many(60) : k === "mosque" ? mosques(25) : rooms } }; };
   const fetchWith = fn => function (u, n) { return fn(u, n, this); };
   // call() の osm は (u, n) しか受け取らないので、body を見るために、少し書きかえる
@@ -92,17 +93,22 @@ function many(n) { const a = []; for (let i = 0; i < n; i++) a.push(N(1000 + i, 
   ok("no wait when something worked", parts().tryAt === 0 && Object.keys(parts().parts).join() === "food");
   r = await call("GET", "/api/places"); ok("public list has the first part", r.s === 200 && r.j.osm && r.j.osm.items.length === 60 && r.j.osm.base === "2026-12-30");
   // 次の回: 残りの2つ。1つ目の入口がこわれていても、2つ目の入口で取れる
-  r = await ref((u, n, o) => /kumi/.test(u) ? "throw" : good(u, n, o));
+  r = await ref((u, n, o) => /private\.coffee/.test(u) ? "throw" : good(u, n, o));
   ok("next run: the other two parts, through the second endpoint", r.s === 200 && r.j.done.join() === "mosque:25,prayer:1" && r.j.left === 0 && r.j.n === 86 && r.calls.every(function (c) { return partOf(c.opt.body) !== "food"; }) && r.calls.length === 3, r.j);
   const saved = JSON.parse(store.files["places/osm.json"]); ok("saved: date, items, no mapper data", saved.base === "2026-12-30" && saved.items.length === 86 && saved.at > 0 && !/mapper_name|"uid"|"user"/.test(store.files["places/osm.json"] + store.files["places/osm-parts.json"]));
   ok("saved privately", store.puts.every(function (x) { return x.o.access === "private" && x.o.addRandomSuffix === false; }));
   r = await ref(good); ok("fresh copy: does not ask again for 6 days", r.s === 200 && r.j.skipped === "fresh" && r.calls.length === 0);
-  { const keep = store.files["places/osm-parts.json"], p = parts(); p.v = 1; store.files["places/osm-parts.json"] = JSON.stringify(p);
-    r = await ref(good); ok("older format of the saved parts: everything is fetched again", r.s === 200 && r.j.done.length === 3 && parts().v === 2, r.j); store.files["places/osm-parts.json"] = keep; }
+  { const keep = store.files["places/osm-parts.json"], keepO = store.files["places/osm.json"], p = parts(); p.v = 1; store.files["places/osm-parts.json"] = JSON.stringify(p);
+    r = await ref(() => ({ status: 504 })); ok("older format + all endpoints fail: the old copy stays as it is", r.s === 502 && store.files["places/osm.json"] === keepO && parts().v === 2 && parts().parts.food.items.length === 60 && parts().parts.food.at === 0, r.j);
+    { const q = parts(); q.tryAt = 0; store.files["places/osm-parts.json"] = JSON.stringify(q); }
+    r = await ref((u, n, o) => partOf(o.body) === "mosque" ? good(u, n, o) : { status: 504 }); ok("older format + one part works: the other old parts are kept in the list", r.s === 200 && r.j.done.join() === "mosque:25" && r.j.n === 86 && r.j.left === 2, r.j);
+    { const q = parts(); q.tryAt = 0; store.files["places/osm-parts.json"] = JSON.stringify(q); }
+    r = await ref(good); ok("older format: the rest is fetched again", r.s === 200 && r.j.done.length === 2 && r.j.left === 0, r.j); store.files["places/osm-parts.json"] = keep; store.files["places/osm.json"] = keepO; }
   // 7日たった: 古い部分から、取り直す。半分より少ない答えは、使わない
   { const p = parts(); p.parts.food.at = Date.now() - 7 * 86400000; p.parts.mosque.at = Date.now() - 8 * 86400000; store.files["places/osm-parts.json"] = JSON.stringify(p); }
   r = await ref((u, n, o) => partOf(o.body) === "mosque" ? { json: { elements: mosques(21) } } : { json: { elements: many(25) } });
-  ok("oldest part first; less than half of the old part is rejected", r.s === 200 && partOf(r.calls[0].opt.body) === "mosque" && r.j.done.join() === "mosque:21" && r.j.left === 1 && r.j.tries.some(function (t) { return t.k === "food" && /^few 25/.test(t.why); }) && JSON.parse(store.files["places/osm.json"]).items.length === 82, r.j);
+  ok("less than half of the old part is rejected", r.s === 200 && r.j.done.join() === "mosque:21" && r.j.left === 1 && r.j.tries.some(function (t) { return t.k === "food" && /^few 25/.test(t.why); }) && JSON.parse(store.files["places/osm.json"]).items.length === 82, r.j);
+  ok("a part that just failed is asked last next time", (function () { const t = parts().tried; return t.food > 0 && t.mosque > 0; })());
   ok("prayer part was not asked (still fresh)", r.calls.every(function (c) { return partOf(c.opt.body) !== "prayer"; }));
   ok("mergeParts: same place once, oldest date", (function () { const m = P.mergeParts({ food: { at: 5, base: "2026-12-02", items: [{ id: "n1" }, { id: "n2" }] }, mosque: { at: 3, base: "2026-12-01", items: [{ id: "n2" }, { id: "n3" }] } }, 9); return m.items.length === 3 && m.base === "2026-12-01" && m.at === 3; })());
   r = await call("GET", "/api/places?stats=1"); ok("stats", r.s === 200 && r.j.osm.n === 82 && r.j.osm.by.rest === 60 && r.j.osm.by.mosque === 21 && r.j.osm.by.prayer === 1 && r.j.osm.flags["w:air"] === 1 && r.j.op === 0 && r.h["cache-control"] === "no-store", r.j);

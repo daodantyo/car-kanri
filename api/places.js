@@ -27,19 +27,20 @@ const OP_PATH = "places/op.json", OSM_PATH = "places/osm.json", PARTS_PATH = "pl
 const BODY_MAX = 8192, OP_MAX = 2000, OSM_MAX = 6000, PARTS_V = 2;
 const MEMO_MS = 5 * 60 * 1000, HOUR_MS = 3600 * 1000, DAY_MS = 24 * HOUR_MS;
 const FRESH_MS = 6 * DAY_MS, RETRY_MS = 10 * 60 * 1000;
-const OSM_EACH_MS = 30000, OSM_ALL_MS = 52000, OSM_NEED_MS = 12000;   // 1回の問い合わせは30秒まで。ぜんぶで52秒まで（関数は60秒で止められるので、その前に終える）。残りが12秒より少ないときは、次の回にまわす
+const OSM_EACH_MS = 44000, OSM_ALL_MS = 52000, OSM_NEED_MS = 8000;   // 1回の問い合わせは44秒まで。ぜんぶで52秒まで（関数は60秒で止められるので、その前に終える）。残りが8秒より少ないときは、次の回にまわす
 const PUBLIC_CACHE = "public, max-age=0, s-maxage=1800, stale-while-revalidate=3600";
 const UA = "halal-map-data/1.0 (web app)";   // 何のアプリかを名のる。利用者の情報は、入れない
-const OVERPASS = ["https://overpass.kumi.systems/api/interpreter", "https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+// 公開されている Overpass の入口。上から順に聞く（サーバーの場所からは、答えない入口もあるので、3つ持つ）
+const OVERPASS = ["https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass-api.de/api/interpreter"];
 // 問い合わせは、「日本をかこむ四角」で、3つに分けて聞く（1つずつが軽いので、時間切れになりにくい）。
 // 言葉は「ぴったり同じ」で聞く（あいまいな聞き方は、とても遅い）。四角に入ってしまう、となりの国の場所は、inJapan() で落とす
 const PARTS = [
   { k: "food", min: 20, q: 'nwr["diet:halal"="yes"];nwr["diet:halal"="only"];nwr["halal"="yes"];nwr["halal"="only"];nwr["cuisine"="halal"];' },
   // 「礼拝の場所」で聞くと、日本じゅうの神社・寺を見に行くので、時間切れになる。「イスラム教」だけで聞いて、normOsm() で、礼拝の場所だけを残す
   { k: "mosque", min: 20, q: 'nwr["religion"="muslim"];' },
-  { k: "prayer", min: 0, q: 'nwr["amenity"="prayer_room"];' }
+  { k: "prayer", min: 0, q: 'nwr["amenity"="prayer_room"];nwr["room"="prayer"];nwr["religion"="multifaith"];' }   // 空港などの「だれでも使える礼拝室」
 ];
-function queryOf(p) { return '[out:json][timeout:25][bbox:24,122,46,146];(' + p.q + ');out center meta qt;'; }
+function queryOf(p) { return '[out:json][timeout:40][bbox:24,122,46,146];(' + p.q + ');out center meta qt;'; }
 const CATS = ["rest", "ramen", "yakiniku", "sushi", "super", "butcher", "mosque", "prayer", "hotel"];
 const WHERE = ["air", "sta", "mall"];
 const FLAGS = ["nopork", "noalcohol", "utensils", "owner", "women", "wudu", "friday", "parking", "family"];
@@ -146,8 +147,8 @@ function normOsm(e) {
   let c = "";
   if (t.amenity === "place_of_worship" && t.religion === "muslim") {
     c = (/musalla|prayer|musholla/.test(pow) || /礼拝室|祈祷室|お祈り|prayer ?room|musalla|musholla|mushola/i.test(name + " " + nameEn) || t.building === "room" || t.indoor === "room") ? "prayer" : "mosque";
-  } else if (t.amenity === "prayer_room") {
-    if (t.religion && !/muslim|multifaith|multi|all|any/.test(String(t.religion))) return null;
+  } else if (t.amenity === "prayer_room" || t.room === "prayer" || (t.amenity === "place_of_worship" && t.religion === "multifaith")) {
+    if (t.religion && !/muslim|multifaith|multi|all|any/.test(String(t.religion))) return null;   // ほかの宗教だけの部屋は、出さない
     c = "prayer";
   } else if (halal) {
     if (t.shop === "butcher") c = "butcher";
@@ -201,9 +202,13 @@ function mergeParts(parts, now) {
 async function refresh(now, fetchImpl) {
   let st = null;
   try { st = await readJson(PARTS_PATH); } catch (e) { return { err: "store" }; }
-  st = st && typeof st === "object" && st.v === PARTS_V && st.parts && typeof st.parts === "object" ? st : { v: PARTS_V, parts: {}, tryAt: 0 };   // 場所の形の決まり（normOsm）を変えたら、PARTS_V を上げる（ぜんぶ、取り直す）
+  st = st && typeof st === "object" && st.parts && typeof st.parts === "object" ? st : { v: PARTS_V, parts: {}, tried: {}, tryAt: 0 };
+  if (!st.tried || typeof st.tried !== "object") st.tried = {};
+  // 場所の形の決まり（normOsm）を変えたら、PARTS_V を上げる。前の写しは、新しいものが取れるまで、そのまま使う（「古い」の印だけ付ける）
+  if (st.v !== PARTS_V) { Object.keys(st.parts).forEach(function (k) { if (st.parts[k]) st.parts[k].at = 0; }); st.v = PARTS_V; st.tryAt = 0; }
+  // 古くなった部分を、「さいきん聞いていない順」に聞く（1つの部分が、いつも時間切れでも、ほかの部分が進むように）
   const due = PARTS.filter(function (p) { const x = st.parts[p.k]; return !x || !(now - Number(x.at) < FRESH_MS); })
-    .sort(function (a, b) { return (st.parts[a.k] ? Number(st.parts[a.k].at) : 0) - (st.parts[b.k] ? Number(st.parts[b.k].at) : 0); });
+    .sort(function (a, b) { return (Number(st.tried[a.k]) || 0) - (Number(st.tried[b.k]) || 0); });
   if (!due.length) return { skipped: "fresh" };
   if (st.tryAt && now - Number(st.tryAt) < RETRY_MS) return { skipped: "wait" };
   st.tryAt = now; await writeJson(PARTS_PATH, st);
@@ -211,7 +216,7 @@ async function refresh(now, fetchImpl) {
   let first = 0;   // さっき答えてくれた入口から、先に聞く
   for (let n = 0; n < due.length; n++) {
     const p = due[n], old = st.parts[p.k], oldN = old && Array.isArray(old.items) ? old.items.length : 0;
-    let got = null;
+    let got = null; st.tried[p.k] = now + n;
     for (let j = 0; j < OVERPASS.length && !got; j++) {
       const i = (first + j) % OVERPASS.length, left = OSM_ALL_MS - (Date.now() - t0);
       if (left < OSM_NEED_MS) break;
@@ -233,7 +238,7 @@ async function refresh(now, fetchImpl) {
     if (got) { st.parts[p.k] = got; done.push(p.k + ":" + got.items.length); }
     if (OSM_ALL_MS - (Date.now() - t0) < OSM_NEED_MS) break;
   }
-  if (!done.length) return { err: "fetch", tries: tries };
+  if (!done.length) { try { st.tryAt = now; await writeJson(PARTS_PATH, st); } catch (e) {} return { err: "fetch", tries: tries }; }
   st.tryAt = 0;
   const all = mergeParts(st.parts, now);
   await writeJson(PARTS_PATH, st);
