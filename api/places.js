@@ -1,0 +1,306 @@
+// 「ハラールマップ」の入口（Vercel の関数）。場所の一覧を、2つの出どころから出す。
+//
+//   1. 運営の登録（Vercel Blob の鍵つきの入れ物 places/op.json）
+//        lv 1 = ハラール認証を、運営が確かめた（認証団体・範囲・確かめた日・情報源が、かならず付く）
+//        lv 2 = お店の自己申告（お店が「こうしています」と言った内容。運営は、認証を確かめていない）
+//   2. OpenStreetMap（© OpenStreetMap contributors、ODbL）の写し（places/osm.json）
+//        ボランティアが地図に書いた情報。運営は、確かめていない（アプリでは「未確認」と出す）
+//        週に1回だけ、Overpass API から取り直す（利用者の情報は、何も送らない。決まった問い合わせの文だけ）
+//   ※ 利用者の投稿（③）は、今までどおり Firebase にある。ここでは、あつかわない。
+//
+// できること:
+//   GET    /api/places             だれでも: { at, osm: { at, base, items:[…] } | null, op: [ … ] }
+//   GET    /api/places?stats=1     だれでも: 数だけ（点検用）
+//   GET    /api/places?refresh=1   だれでも呼べる。ただし、外（OpenStreetMap）に聞くのは、6日に1回まで（Vercel の cron が、週に1回呼ぶ）
+//   GET    /api/places?list=1      管理者だけ: 運営の登録の一覧（メモつき）
+//   POST   /api/places             管理者だけ: 登録する・直す
+//   DELETE /api/places?id=…        管理者だけ: 消す
+//
+// 記録（ログ）には、中身を書かない。OpenStreetMap の「だれが書いたか」（user・uid）は、取りのぞいて、保存しない。
+
+const blob = require("@vercel/blob");
+const crypto = require("crypto");
+const { verifyIdToken } = require("./_fbauth");
+const ADMIN_EMAILS = require("./_admin");
+
+const OP_PATH = "places/op.json", OSM_PATH = "places/osm.json", STATE_PATH = "places/osm-state.json";
+const BODY_MAX = 8192, OP_MAX = 2000, OSM_MAX = 6000, OSM_MIN = 40;
+const MEMO_MS = 5 * 60 * 1000, HOUR_MS = 3600 * 1000, DAY_MS = 24 * HOUR_MS;
+const FRESH_MS = 6 * DAY_MS, RETRY_MS = HOUR_MS, OSM_TIMEOUT_MS = 45000;
+const PUBLIC_CACHE = "public, max-age=0, s-maxage=1800, stale-while-revalidate=3600";
+const UA = "halal-map-data/1.0 (web app)";   // 何のアプリかを名のる。利用者の情報は、入れない
+const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+const QUERY = '[out:json][timeout:40];area["ISO3166-1"="JP"][admin_level=2]->.jp;('
+  + 'nwr["diet:halal"~"^(yes|only)$"](area.jp);'
+  + 'nwr["halal"~"^(yes|only)$"](area.jp);'
+  + 'nwr["cuisine"~"halal",i](area.jp);'
+  + 'nwr["amenity"="place_of_worship"]["religion"="muslim"](area.jp);'
+  + 'nwr["amenity"="prayer_room"](area.jp);'
+  + ');out center meta qt ' + OSM_MAX + ';';
+const CATS = ["rest", "ramen", "yakiniku", "sushi", "super", "butcher", "mosque", "prayer", "hotel"];
+const WHERE = ["air", "sta", "mall"];
+const FLAGS = ["nopork", "noalcohol", "utensils", "owner", "women", "wudu", "friday", "parking", "family"];
+const MAX = { name: 80, city: 40, addr: 120, body: 80, scope: 120, no: 40, src: 200, memo: 200, oh: 160, tel: 20, url: 200, pref: 8 };
+const DATE_RE = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const URL_RE = /^https:\/\/[^\s<>"'`\\]+\.[^\s<>"'`\\]+$/;
+const ID_RE = /^[a-f0-9]{12}$/;
+const LIMITS = { read: 600, refresh: 30, adminRead: 120, adminWrite: 300 };
+const marks = new Map();
+let memo = null;   // { at, op, osm }
+
+function allow(key, max, now) {
+  let a = marks.get(key);
+  if (!a) { if (marks.size >= 5000) marks.clear(); a = []; marks.set(key, a); }
+  while (a.length && now - a[0] >= HOUR_MS) a.shift();
+  if (a.length >= max) return false;
+  a.push(now);
+  return true;
+}
+function send(res, status, obj, cache) {
+  res.statusCode = status;
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", cache || "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.end(JSON.stringify(obj));
+}
+function clean(v, max) {
+  return String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+}
+function today(now) { return new Date(now + 9 * 3600 * 1000).toISOString().slice(0, 10); }
+function inJapan(la, lo) { return typeof la === "number" && typeof lo === "number" && isFinite(la) && isFinite(lo) && la >= 20 && la <= 46 && lo >= 122 && lo <= 154; }
+function r5(x) { return Math.round(x * 1e5) / 1e5; }
+async function readBody(req) {
+  if (Number(req.headers["content-length"] || 0) > BODY_MAX) return null;
+  let b;
+  try { b = req.body; } catch (e) { return null; }
+  if (b && typeof b === "object" && !Buffer.isBuffer(b)) return b;
+  if (typeof b === "string" || Buffer.isBuffer(b)) { try { const s = String(b); return s.length > BODY_MAX ? null : JSON.parse(s); } catch (e) { return null; } }
+  return await new Promise(function (done) {
+    let n = 0; const parts = [];
+    req.on("data", function (c) { n += c.length; if (n > BODY_MAX) { done(null); try { req.destroy(); } catch (e) {} } else { parts.push(c); } });
+    req.on("end", function () { try { done(JSON.parse(Buffer.concat(parts).toString("utf8"))); } catch (e) { done(null); } });
+    req.on("error", function () { done(null); });
+  });
+}
+// 入れ物を読む。無いときは null。読めないとき（こわれている・つながらない）は、投げる
+async function readJson(path) {
+  const r = await blob.get(path, { access: "private", useCache: false });
+  if (!r || r.statusCode !== 200 || !r.stream) return null;
+  return JSON.parse(await new Response(r.stream).text());
+}
+async function writeJson(path, obj) {
+  await blob.put(path, JSON.stringify(obj), { access: "private", allowOverwrite: true, addRandomSuffix: false, contentType: "application/json; charset=utf-8" });
+}
+async function readAll(now, fresh) {
+  if (!fresh && memo && now - memo.at < MEMO_MS) return memo;
+  let op = {}, osm = null;
+  try {
+    const a = await Promise.all([readJson(OP_PATH), readJson(OSM_PATH)]);
+    if (a[0] && a[0].items && typeof a[0].items === "object" && !Array.isArray(a[0].items)) op = a[0].items;
+    if (a[1] && Array.isArray(a[1].items)) osm = { at: Number(a[1].at) || 0, base: String(a[1].base || ""), items: a[1].items };
+  } catch (e) { if (memo && !fresh) return memo; throw e; }
+  memo = { at: now, op: op, osm: osm };
+  return memo;
+}
+
+// ---- OpenStreetMap の1件を、アプリの形にする。使わないものは null ----
+function osmWhere(s) {
+  if (/空港|airport|ターミナル|terminal/i.test(s)) return "air";
+  if (/駅|station/i.test(s)) return "sta";
+  if (/モール|mall|百貨店|デパート|アウトレット|outlet|イオン|aeon|ショッピング|shopping|プラザ|plaza|ららぽーと|lalaport|パルコ|parco|ルミネ|lumine|タワー|tower|ヒルズ|hills/i.test(s)) return "mall";
+  return "";
+}
+function normOsm(e) {
+  if (!e || typeof e !== "object") return null;
+  const t = e.tags && typeof e.tags === "object" ? e.tags : {};
+  const la = typeof e.lat === "number" ? e.lat : (e.center && e.center.lat), lo = typeof e.lon === "number" ? e.lon : (e.center && e.center.lon);
+  if (!inJapan(la, lo)) return null;
+  if (!/^(node|way|relation)$/.test(String(e.type)) || !(Number(e.id) > 0)) return null;
+  if (t.disused === "yes" || t.abandoned === "yes" || t["disused:amenity"] || t["abandoned:amenity"] || t["disused:shop"] || t.opening_hours === "closed" || t.opening_hours === "off") return null;
+  const name = clean(t.name || t["name:ja"] || t["name:en"] || "", MAX.name), nameEn = clean(t["name:en"] || "", MAX.name);
+  const cuisine = String(t.cuisine || "").toLowerCase(), pow = String(t.place_of_worship || "").toLowerCase();
+  const halal = /^(yes|only)$/.test(String(t["diet:halal"] || "")) ? t["diet:halal"] : /^(yes|only)$/.test(String(t.halal || "")) ? t.halal : /halal/.test(cuisine) ? "yes" : "";
+  let c = "";
+  if (t.amenity === "place_of_worship" && t.religion === "muslim") {
+    c = (/musalla|prayer|musholla/.test(pow) || /礼拝室|祈祷室|お祈り|prayer ?room|musalla|musholla|mushola/i.test(name + " " + nameEn) || t.building === "room" || t.indoor === "room") ? "prayer" : "mosque";
+  } else if (t.amenity === "prayer_room") {
+    if (t.religion && !/muslim|multifaith|multi|all|any/.test(String(t.religion))) return null;
+    c = "prayer";
+  } else if (halal) {
+    if (t.shop === "butcher") c = "butcher";
+    else if (t.shop) c = "super";
+    else if (/^(hotel|guest_house|hostel|motel|apartment)$/.test(String(t.tourism || ""))) c = "hotel";
+    else if (/ramen/.test(cuisine)) c = "ramen";
+    else if (/yakiniku|barbecue|bbq/.test(cuisine)) c = "yakiniku";
+    else if (/sushi/.test(cuisine)) c = "sushi";
+    else if (/^(restaurant|fast_food|cafe|food_court|ice_cream|bar|pub)$/.test(String(t.amenity || ""))) c = "rest";
+    else return null;
+  } else return null;
+  if (!name && c !== "mosque" && c !== "prayer") return null;   // 名前のない店は、出さない
+  const o = { id: String(e.type).charAt(0) + e.id, la: r5(la), lo: r5(lo), n: name, c: c };
+  if (nameEn && nameEn !== name) o.ne = nameEn;
+  if (halal) o.h = halal;
+  const cu = clean(cuisine.replace(/;/g, ", ").replace(/_/g, " "), 60); if (cu && c !== "mosque" && c !== "prayer") o.cu = cu;
+  const ad = clean(t["addr:full"] || [t["addr:province"], t["addr:city"], t["addr:suburb"], t["addr:quarter"], t["addr:neighbourhood"], t["addr:block_number"], t["addr:housenumber"]].filter(Boolean).join(""), MAX.addr);
+  if (ad) o.ad = ad;
+  const oh = clean(t.opening_hours, MAX.oh); if (oh) o.oh = oh;
+  const web = clean(t.website || t["contact:website"], MAX.url); if (URL_RE.test(web)) o.web = web;
+  const lv = clean(t.level, 8); if (lv && c === "prayer") o.fl = lv;
+  const f = [];
+  if (halal === "only") f.push("only");
+  if (t["drink:alcohol"] === "no" || t.alcohol === "no") f.push("noalcohol");
+  if (/^(yes|only|separate)$/.test(String(t.female || "")) && (c === "mosque" || c === "prayer")) f.push("women");
+  if (f.length) o.f = f;
+  const w = osmWhere([name, nameEn, t.description, t.operator, t["addr:full"], t["addr:place"], t.note].filter(Boolean).join(" ")); if (w && c !== "mosque") o.w = w;
+  const ts = String(e.timestamp || "").slice(0, 10); if (DATE_RE.test(ts)) o.t = ts;
+  return o;
+}
+function normAll(d) {
+  const out = [], seen = {};
+  const el = d && Array.isArray(d.elements) ? d.elements : [];
+  for (let i = 0; i < el.length && out.length < OSM_MAX; i++) { const o = normOsm(el[i]); if (o && !seen[o.id]) { seen[o.id] = 1; out.push(o); } }
+  return out;
+}
+// OpenStreetMap から、取り直す。6日たっていないときは、何もしない。うまくいかなかったら、1時間は、聞き直さない
+async function refresh(now, fetchImpl) {
+  let st = null, old = null;
+  try { st = await readJson(STATE_PATH); old = await readJson(OSM_PATH); } catch (e) { return { err: "store" }; }
+  st = st && typeof st === "object" ? st : {};
+  const okAt = Number(st.okAt) || 0, tryAt = Number(st.tryAt) || 0;
+  if (old && okAt && now - okAt < FRESH_MS) return { skipped: "fresh" };
+  if (tryAt && now - tryAt < RETRY_MS) return { skipped: "wait" };
+  await writeJson(STATE_PATH, { okAt: okAt, tryAt: now });
+  const f = fetchImpl || fetch, oldN = old && Array.isArray(old.items) ? old.items.length : 0;
+  for (let i = 0; i < OVERPASS.length; i++) {
+    const ac = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = ac ? setTimeout(function () { try { ac.abort(); } catch (e) {} }, OSM_TIMEOUT_MS) : null;
+    try {
+      const r = await f(OVERPASS[i], { method: "POST", headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" }, body: "data=" + encodeURIComponent(QUERY), signal: ac ? ac.signal : undefined });
+      if (!r.ok) continue;
+      const d = await r.json();
+      if (!d || d.remark) continue;                       // 途中で切れた答え（時間切れなど）は、使わない
+      const items = normAll(d);
+      if (items.length < OSM_MIN || items.length < oldN * 0.5) continue;   // 少なすぎる答えで、前の写しを、こわさない
+      const base = String(d.osm3s && d.osm3s.timestamp_osm_base || "").slice(0, 10);
+      await writeJson(OSM_PATH, { v: 1, at: now, base: DATE_RE.test(base) ? base : "", items: items });
+      await writeJson(STATE_PATH, { okAt: now, tryAt: now });
+      memo = null;
+      return { ok: true, n: items.length, from: i };
+    } catch (e) { /* 次の入口へ */ }
+    finally { if (timer) clearTimeout(timer); }
+  }
+  return { err: "fetch" };
+}
+
+// ---- 運営の登録 ----
+function publicOp(id, it) {
+  const o = { id: "o" + id, lv: it.lv === 1 ? 1 : 2, n: clean(it.name, MAX.name), c: it.cat, pf: clean(it.pref, MAX.pref), at: String(it.at || "") };
+  if (it.city) o.ci = clean(it.city, MAX.city);
+  if (it.addr) o.ad = clean(it.addr, MAX.addr);
+  if (inJapan(it.la, it.lo)) { o.la = it.la; o.lo = it.lo; }
+  if (it.where) o.w = it.where;
+  if (it.body) o.body = clean(it.body, MAX.body);
+  if (it.scope) o.scope = clean(it.scope, MAX.scope);
+  if (it.no) o.no = clean(it.no, MAX.no);
+  if (it.until) o.until = String(it.until);
+  if (it.src) o.src = clean(it.src, MAX.src);
+  if (it.url) o.url = it.url;
+  if (it.oh) o.oh = clean(it.oh, MAX.oh);
+  if (it.price) o.pr = it.price;
+  if (it.tel) o.tel = it.tel;
+  if (it.web) o.web = it.web;
+  if (Array.isArray(it.f) && it.f.length) o.f = it.f.filter(function (x) { return FLAGS.indexOf(x) >= 0; });
+  return o;
+}
+function makeOp(input, now) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  const lv = Number(input.lv) === 1 ? 1 : Number(input.lv) === 2 ? 2 : 0;
+  const it = { lv: lv, name: clean(input.name, MAX.name), cat: String(input.cat || ""), pref: clean(input.pref, MAX.pref), city: clean(input.city, MAX.city), addr: clean(input.addr, MAX.addr),
+               body: clean(input.body, MAX.body), scope: clean(input.scope, MAX.scope), no: clean(input.no, MAX.no), at: String(input.at || ""), until: String(input.until || ""),
+               src: clean(input.src, MAX.src), url: clean(input.url, MAX.url), memo: clean(input.memo, MAX.memo), oh: clean(input.oh, MAX.oh), tel: clean(input.tel, MAX.tel).replace(/[^0-9+\-]/g, ""), web: clean(input.web, MAX.url),
+               where: WHERE.indexOf(input.where) >= 0 ? input.where : "", price: [1, 2, 3].indexOf(Number(input.price)) >= 0 ? Number(input.price) : 0 };
+  if (!lv || it.name.length < 2 || CATS.indexOf(it.cat) < 0 || it.pref.length < 2) return null;
+  if (!DATE_RE.test(it.at) || it.at > today(now)) return null;             // 確かめた日（未来の日は、だめ）
+  if (it.until && (!DATE_RE.test(it.until) || it.until < it.at)) return null;
+  if (it.src.length < 2) return null;                                       // 情報源は、かならず
+  if (lv === 1 && (it.body.length < 2 || it.scope.length < 2)) return null;   // 認証を確かめた登録は、団体と範囲が、かならず
+  if (it.url && !URL_RE.test(it.url)) return null;
+  if (it.web && !URL_RE.test(it.web)) return null;
+  const la = Number(input.la), lo = Number(input.lo);
+  if (input.la !== undefined && input.la !== "" && input.la !== null || input.lo !== undefined && input.lo !== "" && input.lo !== null) { if (!inJapan(la, lo)) return null; it.la = r5(la); it.lo = r5(lo); }
+  const f = Array.isArray(input.f) ? input.f.filter(function (x, i, a) { return FLAGS.indexOf(x) >= 0 && a.indexOf(x) === i; }) : [];
+  if (f.length) it.f = f;
+  return it;
+}
+
+async function handler(req, res, deps) {
+  try {
+    const method = req.method;
+    if (method !== "GET" && method !== "POST" && method !== "DELETE") { res.setHeader("Allow", "GET, POST, DELETE"); return send(res, 405, { error: "method" }); }
+    const q = new URL(String(req.url || "/"), "http://local").searchParams;
+    const now = Date.now();
+
+    // 1. OpenStreetMap の写しを、取り直す（6日に1回まで。だれが呼んでも、同じ）
+    if (q.has("refresh")) {
+      if (!allow("refresh", LIMITS.refresh, now)) return send(res, 429, { error: "wait" });
+      const r = await refresh(now, deps && deps.fetch);
+      return send(res, r.err ? 502 : 200, r);
+    }
+    // 2. だれでも: 一覧
+    if (method === "GET" && !q.has("list")) {
+      if (!allow("read", LIMITS.read, now)) return send(res, 429, { error: "wait" });
+      const m = await readAll(now);
+      const op = Object.keys(m.op).map(function (id) { return publicOp(id, m.op[id]); });
+      const td = today(now); op.forEach(function (o) { if (o.until && o.until < td) o.expired = true; });
+      if (q.has("stats")) {
+        const by = {}, fl = {}; let oh = 0;
+        (m.osm ? m.osm.items : []).forEach(function (x) { by[x.c] = (by[x.c] || 0) + 1; if (x.oh) oh++; (x.f || []).forEach(function (k) { fl[k] = (fl[k] || 0) + 1; }); if (x.w) fl["w:" + x.w] = (fl["w:" + x.w] || 0) + 1; });
+        return send(res, 200, { op: op.length, osm: m.osm ? { at: m.osm.at, base: m.osm.base, n: m.osm.items.length, by: by, hours: oh, flags: fl } : null }, "no-store");
+      }
+      return send(res, 200, { at: now, osm: m.osm, op: op }, PUBLIC_CACHE);
+    }
+
+    // 3. ここから下は、管理者だけ
+    const mm = /^Bearer\s+(\S+)$/i.exec(String(req.headers.authorization || ""));
+    const who = mm ? await (deps && deps.verify ? deps.verify : verifyIdToken)(mm[1]) : null;
+    if (!who || !who.uid) return send(res, 401, { error: "login" });
+    const admin = who.emailVerified === true && !!who.email && ADMIN_EMAILS.indexOf(who.email) >= 0;
+    if (!admin) return send(res, 403, { error: "admin" });
+
+    if (method === "GET") {
+      if (!allow("adminRead", LIMITS.adminRead, now)) return send(res, 429, { error: "wait" });
+      const m = await readAll(now, true);
+      const list = Object.keys(m.op).map(function (id) { const o = publicOp(id, m.op[id]); o.memo = clean(m.op[id].memo, MAX.memo); return o; }).sort(function (x, y) { return x.at < y.at ? 1 : -1; });
+      return send(res, 200, { items: list });
+    }
+    if (!allow("adminWrite", LIMITS.adminWrite, now)) return send(res, 429, { error: "wait" });
+    if (method === "POST") {
+      const b = await readBody(req);
+      const it = makeOp(b, now);
+      if (!it) return send(res, 400, { error: "form" });
+      let id = b && typeof b.id === "string" ? b.id.replace(/^o/, "") : "";
+      const m = await readAll(now, true), items = Object.assign({}, m.op);
+      if (id) { if (!ID_RE.test(id) || !items[id]) return send(res, 404, { error: "none" }); }
+      else { if (Object.keys(items).length >= OP_MAX) return send(res, 409, { error: "full" }); id = crypto.randomBytes(6).toString("hex"); }
+      it.by = String(who.uid).slice(0, 128); it.saved = now;
+      items[id] = it;
+      await writeJson(OP_PATH, { v: 1, items: items });
+      memo = null;
+      return send(res, 200, { ok: true, item: publicOp(id, it) });
+    }
+    // DELETE
+    const id = String(q.get("id") || "").replace(/^o/, "");
+    if (!ID_RE.test(id)) return send(res, 400, { error: "id" });
+    const m = await readAll(now, true), items = Object.assign({}, m.op);
+    if (!items[id]) return send(res, 404, { error: "none" });
+    delete items[id];
+    await writeJson(OP_PATH, { v: 1, items: items });
+    memo = null;
+    return send(res, 200, { ok: true });
+  } catch (e) {
+    console.error("places api: " + String(e && e.name || "error"));   // 中身は、書かない
+    return send(res, 500, { error: "server" });
+  }
+}
+module.exports = function (req, res) { return handler(req, res, null); };
+module.exports._test = { handler: handler, normOsm: normOsm, normAll: normAll, makeOp: makeOp, publicOp: publicOp, refresh: refresh, QUERY: QUERY, CATS: CATS, FLAGS: FLAGS, reset: function () { marks.clear(); memo = null; } };

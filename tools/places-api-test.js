@@ -1,0 +1,114 @@
+// ハラールマップの入口（api/places.js）の試験。にせものの入れ物（Blob）と、にせものの OpenStreetMap を使う。外へは、つながない。
+//   node tools/places-api-test.js
+const path = require("path");
+const store = { files: {}, fail: false, puts: [] };
+const fakeBlob = {
+  get: async function (p, o) { if (store.fail) throw new Error("down"); if (!o || o.access !== "private") throw new Error("bad get"); if (!(p in store.files)) return null; return { statusCode: 200, stream: new Response(store.files[p]).body }; },
+  put: async function (p, body, o) { if (store.fail) throw new Error("down"); store.puts.push({ p: p, o: o }); store.files[p] = body; return {}; }
+};
+const Module = require("module"), realLoad = Module._load;
+Module._load = function (request) { return request === "@vercel/blob" ? fakeBlob : realLoad.apply(this, arguments); };
+const P = require(path.join(__dirname, "..", "api", "places.js"))._test;
+const ADMIN = require(path.join(__dirname, "..", "api", "_admin.js"))[0];
+let pass = 0, bad = 0;
+function ok(name, cond, more) { if (cond) pass++; else { bad++; console.log("NG", name, more === undefined ? "" : JSON.stringify(more).slice(0, 400)); } }
+function mkRes() { return { statusCode: 0, h: {}, body: "", setHeader: function (k, v) { this.h[k.toLowerCase()] = v; }, end: function (b) { this.body = b || ""; } }; }
+let realNow = Date.now;
+async function call(method, url, o) {
+  o = o || {}; const res = mkRes(), calls = [];
+  const req = { method: method, url: url, headers: Object.assign({}, o.token ? { authorization: "Bearer " + o.token } : {}, o.headers || {}), body: o.body };
+  const fetchImpl = async function (u, opt) { calls.push({ u: u, opt: opt }); const a = typeof o.osm === "function" ? o.osm(u, calls.length) : o.osm; if (a === "throw" || a === undefined) throw new Error("net"); return { status: a.status || 200, ok: !a.status || a.status < 300, json: async function () { return a.json; } }; };
+  const verify = async function (t) { return t === "admin" ? { uid: "A1", email: ADMIN, emailVerified: true } : t === "user" ? { uid: "U1", email: "someone@example.com", emailVerified: true } : null; };
+  await P.handler(req, res, { fetch: fetchImpl, verify: verify });
+  let j = null; try { j = JSON.parse(res.body); } catch (e) {}
+  return { s: res.statusCode, j: j, h: res.h, calls: calls };
+}
+const N = (id, la, lo, tags, more) => Object.assign({ type: "node", id: id, lat: la, lon: lo, timestamp: "2026-03-04T05:06:07Z", version: 3, user: "mapper_name", uid: 4242, changeset: 99, tags: tags }, more || {});
+function many(n) { const a = []; for (let i = 0; i < n; i++) a.push(N(1000 + i, 35 + i * 0.001, 139.7, { name: "店" + i, amenity: "restaurant", "diet:halal": "yes" })); return a; }
+(async function () {
+  // 1. OpenStreetMap の1件を、アプリの形にする
+  let o = P.normOsm(N(1, 35.681236, 139.767125, { name: "ケバブ屋", "name:en": "Kebab Ya", amenity: "restaurant", "diet:halal": "only", cuisine: "kebab;turkish", opening_hours: "Mo-Su 11:00-22:00", website: "https://example.com/", "addr:city": "千代田区", "addr:quarter": "丸の内", "drink:alcohol": "no" }));
+  ok("restaurant", o && o.id === "n1" && o.la === 35.68124 && o.lo === 139.76713 && o.n === "ケバブ屋" && o.ne === "Kebab Ya" && o.c === "rest" && o.h === "only" && o.cu === "kebab, turkish" && o.oh === "Mo-Su 11:00-22:00" && o.web === "https://example.com/" && o.ad === "千代田区丸の内" && o.t === "2026-03-04" && o.f.join() === "only,noalcohol", o);
+  ok("mapper's name and number are not kept", !/mapper_name|4242|changeset|version/.test(JSON.stringify(o)));
+  ok("ramen", P.normOsm(N(2, 35, 139, { name: "麺", amenity: "restaurant", cuisine: "ramen", "diet:halal": "yes" })).c === "ramen");
+  ok("yakiniku", P.normOsm(N(3, 35, 139, { name: "焼肉", amenity: "restaurant", cuisine: "yakiniku", halal: "yes" })).c === "yakiniku" && P.normOsm(N(3, 35, 139, { name: "BBQ", amenity: "restaurant", cuisine: "barbecue", "diet:halal": "yes" })).c === "yakiniku");
+  ok("sushi", P.normOsm(N(4, 35, 139, { name: "寿司", amenity: "restaurant", cuisine: "sushi;japanese", "diet:halal": "yes" })).c === "sushi");
+  ok("cuisine=halal only", (o = P.normOsm(N(5, 35, 139, { name: "Curry", amenity: "fast_food", cuisine: "indian;halal" }))) && o.c === "rest" && o.h === "yes");
+  ok("butcher", P.normOsm(N(6, 35, 139, { name: "肉屋", shop: "butcher", "diet:halal": "only" })).c === "butcher");
+  ok("grocery", P.normOsm(N(7, 35, 139, { name: "Halal Food", shop: "supermarket", halal: "yes" })).c === "super" && P.normOsm(N(7, 35, 139, { name: "Spice", shop: "convenience", "diet:halal": "yes" })).c === "super");
+  ok("hotel", P.normOsm(N(8, 35, 139, { name: "Hotel", tourism: "hotel", "diet:halal": "yes" })).c === "hotel");
+  ok("mosque", (o = P.normOsm(N(9, 35.66, 139.69, { name: "東京ジャーミイ", amenity: "place_of_worship", religion: "muslim", female: "yes" }))) && o.c === "mosque" && !o.h && o.f.join() === "women" && !o.cu);
+  ok("mosque without name is kept", (o = P.normOsm(N(10, 35, 139, { amenity: "place_of_worship", religion: "muslim" }))) && o.c === "mosque" && o.n === "");
+  ok("musalla = prayer room", P.normOsm(N(11, 35, 139, { name: "X", amenity: "place_of_worship", religion: "muslim", place_of_worship: "musalla" })).c === "prayer");
+  ok("prayer room by name + airport + floor", (o = P.normOsm(N(12, 35.77, 140.39, { name: "成田空港 第2ターミナル 礼拝室", amenity: "place_of_worship", religion: "muslim", level: "3" }))) && o.c === "prayer" && o.w === "air" && o.fl === "3", o);
+  ok("prayer room at a station", P.normOsm(N(13, 35.68, 139.76, { name: "Prayer Room", "name:en": "Tokyo Station Prayer Room", amenity: "prayer_room" })).w === "sta");
+  ok("prayer room in a mall", P.normOsm(N(14, 35, 139, { name: "イオンモール 礼拝室", amenity: "prayer_room", religion: "multifaith" })).w === "mall");
+  ok("prayer room of another religion is dropped", P.normOsm(N(15, 35, 139, { name: "Chapel", amenity: "prayer_room", religion: "christian" })) === null);
+  ok("other place of worship is dropped", P.normOsm(N(16, 35, 139, { name: "寺", amenity: "place_of_worship", religion: "buddhist" })) === null);
+  ok("no halal tag is dropped", P.normOsm(N(17, 35, 139, { name: "定食", amenity: "restaurant", cuisine: "japanese" })) === null && P.normOsm(N(17, 35, 139, { name: "定食", amenity: "restaurant", "diet:halal": "no" })) === null);
+  ok("shop without a name is dropped", P.normOsm(N(18, 35, 139, { amenity: "restaurant", "diet:halal": "yes" })) === null);
+  ok("outside Japan is dropped", P.normOsm(N(19, 1.35, 103.8, { name: "SG", amenity: "restaurant", "diet:halal": "yes" })) === null && P.normOsm(N(19, NaN, 139, { name: "x", amenity: "restaurant", "diet:halal": "yes" })) === null);
+  ok("closed place is dropped", P.normOsm(N(20, 35, 139, { name: "x", amenity: "restaurant", "diet:halal": "yes", "disused:amenity": "restaurant" })) === null && P.normOsm(N(20, 35, 139, { name: "x", amenity: "restaurant", "diet:halal": "yes", opening_hours: "closed" })) === null);
+  ok("way uses its centre", (o = P.normOsm({ type: "way", id: 77, center: { lat: 34.7, lon: 135.5 }, timestamp: "2025-01-02T00:00:00Z", tags: { name: "神戸モスク", amenity: "place_of_worship", religion: "muslim" } })) && o.id === "w77" && o.la === 34.7);
+  ok("http website is not kept; odd characters are cleaned", (o = P.normOsm(N(21, 35, 139, { name: " A\u202eB\u0007 ", amenity: "cafe", "diet:halal": "yes", website: "http://example.com" }))) && !o.web && o.n === "A B");
+  ok("junk input", P.normOsm(null) === null && P.normOsm({ type: "area", id: 1, lat: 35, lon: 139, tags: {} }) === null);
+  ok("normAll: no duplicates", P.normAll({ elements: [N(1, 35, 139, { name: "a", amenity: "cafe", "diet:halal": "yes" }), N(1, 35, 139, { name: "a", amenity: "cafe", "diet:halal": "yes" }), null, 5] }).length === 1 && P.normAll(null).length === 0);
+  ok("query: Japan only, fixed text", /ISO3166-1"="JP"/.test(P.QUERY) && /diet:halal/.test(P.QUERY) && /religion"="muslim/.test(P.QUERY) && /out center meta/.test(P.QUERY));
+
+  // 2. だれでも: 一覧（はじめは、空）
+  P.reset(); let r = await call("GET", "/api/places");
+  ok("empty at first", r.s === 200 && r.j.osm === null && Array.isArray(r.j.op) && r.j.op.length === 0 && /s-maxage=1800/.test(r.h["cache-control"]) && r.calls.length === 0, r.j);
+  r = await call("PUT", "/api/places"); ok("405", r.s === 405);
+
+  // 3. 取り直し
+  const big = { osm3s: { timestamp_osm_base: "2026-12-30T01:02:03Z" }, elements: many(60).concat([N(5001, 35.66, 139.69, { name: "東京ジャーミイ", amenity: "place_of_worship", religion: "muslim" })]) };
+  r = await call("GET", "/api/places?refresh=1", { osm: { status: 504 } }); ok("all endpoints fail = 502, nothing saved", r.s === 502 && r.j.err === "fetch" && r.calls.length === 3 && !store.files["places/osm.json"], r.j);
+  const c0 = r.calls[0]; ok("request: fixed query, app name only", c0.u === "https://overpass-api.de/api/interpreter" && c0.opt.method === "POST" && decodeURIComponent(c0.opt.body.slice(5)) === P.QUERY && !/@|muslimsupport|sheer/i.test(JSON.stringify(c0.opt.headers)), c0.opt.headers);
+  r = await call("GET", "/api/places?refresh=1", { osm: { json: big } }); ok("after a failure, waits an hour", r.s === 200 && r.j.skipped === "wait" && r.calls.length === 0, r.j);
+  store.files["places/osm-state.json"] = JSON.stringify({ okAt: 0, tryAt: Date.now() - 2 * 3600 * 1000 });
+  r = await call("GET", "/api/places?refresh=1", { osm: { json: { remark: "runtime error: Query timed out", elements: many(60) } } }); ok("cut-off answer is not used", r.s === 502 && !store.files["places/osm.json"]);
+  store.files["places/osm-state.json"] = JSON.stringify({ okAt: 0, tryAt: Date.now() - 2 * 3600 * 1000 });
+  r = await call("GET", "/api/places?refresh=1", { osm: { json: { elements: many(10) } } }); ok("too small answer is not used", r.s === 502 && !store.files["places/osm.json"]);
+  store.files["places/osm-state.json"] = JSON.stringify({ okAt: 0, tryAt: Date.now() - 2 * 3600 * 1000 });
+  r = await call("GET", "/api/places?refresh=1", { osm: function (u, n) { return n === 1 ? "throw" : { json: big }; } });
+  ok("second endpoint is used when the first fails", r.s === 200 && r.j.ok === true && r.j.n === 61 && r.j.from === 1 && r.calls.length === 2, r.j);
+  const saved = JSON.parse(store.files["places/osm.json"]); ok("saved: date, items, no mapper data", saved.base === "2026-12-30" && saved.items.length === 61 && saved.at > 0 && !/mapper_name|"uid"|"user"/.test(store.files["places/osm.json"]));
+  ok("saved privately", store.puts.every(function (x) { return x.o.access === "private" && x.o.addRandomSuffix === false; }));
+  r = await call("GET", "/api/places?refresh=1", { osm: { json: big } }); ok("fresh copy: does not ask again for 6 days", r.s === 200 && r.j.skipped === "fresh" && r.calls.length === 0);
+  store.files["places/osm-state.json"] = JSON.stringify({ okAt: Date.now() - 7 * 86400000, tryAt: Date.now() - 7 * 86400000 });
+  r = await call("GET", "/api/places?refresh=1", { osm: { json: { elements: many(20).concat(many(20)) } } }); ok("less than half of the old copy: keep the old one", r.s === 502 && JSON.parse(store.files["places/osm.json"]).items.length === 61);
+  r = await call("GET", "/api/places"); ok("public list has the copy", r.s === 200 && r.j.osm && r.j.osm.items.length === 61 && r.j.osm.base === "2026-12-30" && r.j.osm.items[60].c === "mosque");
+  r = await call("GET", "/api/places?stats=1"); ok("stats", r.s === 200 && r.j.osm.n === 61 && r.j.osm.by.rest === 60 && r.j.osm.by.mosque === 1 && r.j.op === 0 && r.h["cache-control"] === "no-store", r.j);
+
+  // 4. 運営の登録（管理者だけ）
+  r = await call("GET", "/api/places?list=1"); ok("list 401", r.s === 401);
+  r = await call("GET", "/api/places?list=1", { token: "user" }); ok("list 403", r.s === 403);
+  const g1 = { lv: 1, name: "ハラール食堂", cat: "rest", pref: "東京都", city: "新宿区", addr: "新宿1-2-3", la: 35.69, lo: 139.7, body: "テスト認証団体", scope: "店全体", no: "A-1", at: "2026-12-20", until: "2099-01-01", src: "認証団体の公式サイトの一覧", url: "https://example.org/list", memo: "電話でも確認", oh: "11:00-22:00", price: 2, tel: "03-1234-5678", web: "https://example.com", f: ["nopork", "noalcohol", "bogus", "nopork"] };
+  r = await call("POST", "/api/places", { token: "user", body: g1 }); ok("post 403", r.s === 403);
+  for (const [nm, ch] of [["no level", { lv: 0 }], ["level 3", { lv: 3 }], ["no name", { name: "a" }], ["bad category", { cat: "bar" }], ["no prefecture", { pref: "" }], ["no date", { at: "" }], ["future date", { at: "2099-01-01" }], ["until before at", { until: "2026-01-01" }], ["no source", { src: "" }], ["certified without body", { body: "" }], ["certified without scope", { scope: "" }], ["http link", { url: "http://example.org" }], ["bad website", { web: "example" }], ["outside Japan", { la: 1.3, lo: 103.8 }], ["half a position", { la: 35.6, lo: "" }]]) {
+    r = await call("POST", "/api/places", { token: "admin", body: Object.assign({}, g1, ch) }); ok("post 400: " + nm, r.s === 400, r.j);
+  }
+  r = await call("POST", "/api/places", { token: "admin", body: g1 });
+  ok("post ok (certified)", r.s === 200 && r.j.item.lv === 1 && /^o[a-f0-9]{12}$/.test(r.j.item.id) && r.j.item.body === "テスト認証団体" && r.j.item.scope === "店全体" && r.j.item.f.join() === "nopork,noalcohol" && r.j.item.pr === 2 && r.j.item.la === 35.69 && !("memo" in r.j.item) && !("by" in r.j.item), r.j);
+  const id1 = r.j.item.id;
+  const g2 = { lv: 2, name: "自己申告の店", cat: "ramen", pref: "大阪府", at: "2026-11-01", src: "お店の人に聞いた（電話）" };
+  r = await call("POST", "/api/places", { token: "admin", body: g2 }); ok("post ok (self-declared: no body needed, no position)", r.s === 200 && r.j.item.lv === 2 && !("body" in r.j.item) && !("la" in r.j.item), r.j);
+  const id2 = r.j.item.id;
+  r = await call("GET", "/api/places"); ok("public: 2 entries, no private fields", r.j.op.length === 2 && !/電話でも確認|"by"|"saved"|"memo"/.test(JSON.stringify(r.j.op)) && r.j.op.some(function (x) { return x.id === id1 && x.src === "認証団体の公式サイトの一覧" && x.url === "https://example.org/list"; }));
+  r = await call("GET", "/api/places?list=1", { token: "admin" }); ok("admin list: memo, newest first", r.s === 200 && r.j.items.length === 2 && r.j.items[0].id === id1 && r.j.items[0].memo === "電話でも確認");
+  r = await call("POST", "/api/places", { token: "admin", body: Object.assign({}, g1, { id: id1, name: "ハラール食堂 本店" }) }); ok("update by id", r.s === 200 && r.j.item.id === id1 && Object.keys(JSON.parse(store.files["places/op.json"]).items).length === 2 && r.j.item.n === "ハラール食堂 本店");
+  r = await call("POST", "/api/places", { token: "admin", body: Object.assign({}, g1, { id: "oaaaaaaaaaaaa" }) }); ok("update unknown id = 404", r.s === 404);
+  r = await call("POST", "/api/places", { token: "admin", body: Object.assign({}, g1, { name: "期限切れ", at: "2024-01-01", until: "2025-01-01" }) }); const id3 = r.j.item.id;
+  r = await call("GET", "/api/places"); ok("expired flag", r.j.op.filter(function (x) { return x.expired; }).map(function (x) { return x.id; }).join() === id3);
+  r = await call("DELETE", "/api/places?id=zzz", { token: "admin" }); ok("delete 400", r.s === 400);
+  r = await call("DELETE", "/api/places?id=oaaaaaaaaaaaa", { token: "admin" }); ok("delete 404", r.s === 404);
+  r = await call("DELETE", "/api/places?id=" + id2, { token: "user" }); ok("delete 403", r.s === 403);
+  r = await call("DELETE", "/api/places?id=" + id2, { token: "admin" }); ok("delete ok", r.s === 200 && Object.keys(JSON.parse(store.files["places/op.json"]).items).length === 2);
+  // 5. 入れ物が読めないとき
+  P.reset(); store.fail = true;
+  r = await call("GET", "/api/places"); ok("store down: 500 (the app keeps its last copy)", r.s === 500);
+  r = await call("GET", "/api/places?refresh=1", { osm: { json: big } }); ok("store down: refresh does not ask OpenStreetMap", r.s === 502 && r.j.err === "store" && r.calls.length === 0);
+  store.fail = false;
+  console.log("places api: " + pass + " pass" + (bad ? " / " + bad + " NG" : ""));
+  process.exit(bad ? 1 : 0);
+})().catch(function (e) { console.log("ERR", e && e.stack); process.exit(1); });
