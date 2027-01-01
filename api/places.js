@@ -24,7 +24,7 @@ const { verifyIdToken } = require("./_fbauth");
 const ADMIN_EMAILS = require("./_admin");
 
 const OP_PATH = "places/op.json", OSM_PATH = "places/osm.json", PARTS_PATH = "places/osm-parts.json";
-const BODY_MAX = 8192, OP_MAX = 2000, OSM_MAX = 6000, PARTS_V = 5;
+const BODY_MAX = 8192, OP_MAX = 2000, OSM_MAX = 6000, PARTS_V = 6;
 const MEMO_MS = 5 * 60 * 1000, HOUR_MS = 3600 * 1000, DAY_MS = 24 * HOUR_MS;
 const FRESH_MS = 6 * DAY_MS, RETRY_MS = 10 * 60 * 1000;
 const OSM_EACH_MS = 28000, OSM_ALL_MS = 52000, OSM_NEED_MS = 8000;   // 1回の問い合わせは28秒まで。ぜんぶで52秒まで（関数は60秒で止められるので、その前に終える）。残りが8秒より少ないときは、次の回にまわす
@@ -239,7 +239,7 @@ async function refresh(now, fetchImpl) {
   st = st && typeof st === "object" && st.parts && typeof st.parts === "object" ? st : { v: PARTS_V, parts: {}, tried: {}, tryAt: 0 };
   if (!st.tried || typeof st.tried !== "object") st.tried = {};
   // 場所の形の決まり（normOsm）を変えたら、PARTS_V を上げる。前の写しは、新しいものが取れるまで、そのまま使う（「古い」の印だけ付ける）
-  if (st.v !== PARTS_V) { Object.keys(st.parts).forEach(function (k) { if (st.parts[k]) st.parts[k].at = 0; }); st.v = PARTS_V; st.tryAt = 0; }
+  if (st.v !== PARTS_V) { Object.keys(st.parts).forEach(function (k) { if (st.parts[k]) { st.parts[k].at = 0; st.parts[k].re = 1; } }); st.v = PARTS_V; st.tryAt = 0; }   // re: えらび方の決まりが変わった（前の件数と、くらべない）
   // 古くなった部分を、「さいきん聞いていない順」に聞く（1つの部分が、いつも時間切れでも、ほかの部分が進むように）
   const due = PARTS.filter(function (p) { const x = st.parts[p.k]; return !x || !(now - Number(x.at) < FRESH_MS); })
     .sort(function (a, b) { return (Number(st.tried[a.k]) || 0) - (Number(st.tried[b.k]) || 0); });
@@ -249,7 +249,7 @@ async function refresh(now, fetchImpl) {
   const f = fetchImpl || fetch, t0 = Date.now(), tries = [], done = [];
   let first = Number(st.ep) >= 0 && Number(st.ep) < OVERPASS.length ? Number(st.ep) : 0;   // 前に答えてくれた入口から、先に聞く
   for (let n = 0; n < due.length; n++) {
-    const p = due[n], old = st.parts[p.k], oldN = old && Array.isArray(old.items) ? old.items.length : 0;
+    const p = due[n], old = st.parts[p.k], oldN = old && !old.re && Array.isArray(old.items) ? old.items.length : 0;
     let got = null; st.tried[p.k] = now + n;
     for (let j = 0; j < OVERPASS.length && !got; j++) {
       const i = (first + j) % OVERPASS.length, left = OSM_ALL_MS - (Date.now() - t0);
