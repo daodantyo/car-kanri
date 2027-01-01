@@ -27,15 +27,19 @@ const N = (id, la, lo, tags, more) => Object.assign({ type: "node", id: id, lat:
 function many(n) { const a = []; for (let i = 0; i < n; i++) a.push(N(1000 + i, 35 + i * 0.001, 139.7, { name: "店" + i, amenity: "restaurant", "diet:halal": "yes" })); return a; }
 (async function () {
   // 1. OpenStreetMap の1件を、アプリの形にする
-  let o = P.normOsm(N(1, 35.681236, 139.767125, { name: "ケバブ屋", "name:en": "Kebab Ya", amenity: "restaurant", "diet:halal": "only", cuisine: "kebab;turkish", opening_hours: "Mo-Su 11:00-22:00", website: "https://example.com/", "addr:city": "千代田区", "addr:quarter": "丸の内", "drink:alcohol": "no" }));
-  ok("restaurant", o && o.id === "n1" && o.la === 35.68124 && o.lo === 139.76713 && o.n === "ケバブ屋" && o.ne === "Kebab Ya" && o.c === "rest" && o.h === "only" && o.cu === "kebab, turkish" && o.oh === "Mo-Su 11:00-22:00" && o.web === "https://example.com/" && o.ad === "千代田区丸の内" && o.t === "2026-03-04" && o.f.join() === "only,noalcohol", o);
+  let o = P.normOsm(N(1, 35.681236, 139.767125, { name: "ケバブ屋", "name:en": "Kebab Ya", amenity: "restaurant", "diet:halal": "only", cuisine: "kebab;turkish", opening_hours: "Mo-Su 11:00-22:00", website: "https://example.com/", "addr:province": "東京都", "addr:city": "千代田区", "addr:quarter": "丸の内", "addr:neighbourhood": "1", "addr:block_number": "9", "addr:housenumber": "1", "drink:alcohol": "no" }));
+  ok("restaurant", o && o.id === "n1" && o.la === 35.68124 && o.lo === 139.76713 && o.n === "ケバブ屋" && o.ne === "Kebab Ya" && o.c === "rest" && o.h === "only" && o.cu === "kebab, turkish" && o.oh === "Mo-Su 11:00-22:00" && o.web === "https://example.com/" && o.ad === "東京都千代田区丸の内1-9-1" && o.t === "2026-03-04" && o.f.join() === "only,noalcohol", o);
   ok("mapper's name and number are not kept", !/mapper_name|4242|changeset|version/.test(JSON.stringify(o)));
   ok("ramen", P.normOsm(N(2, 35, 139, { name: "麺", amenity: "restaurant", cuisine: "ramen", "diet:halal": "yes" })).c === "ramen");
   ok("yakiniku", P.normOsm(N(3, 35, 139, { name: "焼肉", amenity: "restaurant", cuisine: "yakiniku", halal: "yes" })).c === "yakiniku" && P.normOsm(N(3, 35, 139, { name: "BBQ", amenity: "restaurant", cuisine: "barbecue", "diet:halal": "yes" })).c === "yakiniku");
   ok("sushi", P.normOsm(N(4, 35, 139, { name: "寿司", amenity: "restaurant", cuisine: "sushi;japanese", "diet:halal": "yes" })).c === "sushi");
   ok("cuisine=halal only", (o = P.normOsm(N(5, 35, 139, { name: "Curry", amenity: "fast_food", cuisine: "indian;halal" }))) && o.c === "rest" && o.h === "yes");
   ok("butcher", P.normOsm(N(6, 35, 139, { name: "肉屋", shop: "butcher", "diet:halal": "only" })).c === "butcher");
-  ok("grocery", P.normOsm(N(7, 35, 139, { name: "Halal Food", shop: "supermarket", halal: "yes" })).c === "super" && P.normOsm(N(7, 35, 139, { name: "Spice", shop: "convenience", "diet:halal": "yes" })).c === "super");
+  ok("grocery", P.normOsm(N(7, 35, 139, { name: "Halal Food", shop: "supermarket", halal: "yes" })).c === "super" && P.normOsm(N(7, 35, 139, { name: "Spice", shop: "convenience", "diet:halal": "only" })).c === "super");
+  ok("ordinary convenience store with 'halal=yes' is dropped", P.normOsm(N(7, 35, 139, { name: "コンビニ", shop: "convenience", "diet:halal": "yes" })) === null);
+  ok("address: chome kept as written; romaji joined with spaces; full address wins", P.normOsm(N(7, 35, 139, { name: "a", amenity: "cafe", "diet:halal": "yes", "addr:city": "富士吉田市", "addr:quarter": "下吉田", "addr:neighbourhood": "三丁目", "addr:block_number": "6", "addr:housenumber": "28" })).ad === "富士吉田市下吉田三丁目6-28"
+    && P.normOsm(N(7, 35, 139, { name: "a", amenity: "cafe", "diet:halal": "yes", "addr:province": "Shizuoka", "addr:city": "Mishima", "addr:quarter": "Yata", "addr:block_number": "1056", "addr:housenumber": "5" })).ad === "Shizuoka Mishima Yata 1056-5"
+    && P.normOsm(N(7, 35, 139, { name: "a", amenity: "cafe", "diet:halal": "yes", "addr:full": "東京都港区1-1", "addr:city": "x" })).ad === "東京都港区1-1" && !("ad" in P.normOsm(N(7, 35, 139, { name: "a", amenity: "cafe", "diet:halal": "yes" }))));
   ok("hotel", P.normOsm(N(8, 35, 139, { name: "Hotel", tourism: "hotel", "diet:halal": "yes" })).c === "hotel");
   ok("mosque", (o = P.normOsm(N(9, 35.66, 139.69, { name: "東京ジャーミイ", amenity: "place_of_worship", religion: "muslim", female: "yes" }))) && o.c === "mosque" && !o.h && o.f.join() === "women" && !o.cu);
   ok("mosque without name is kept", (o = P.normOsm(N(10, 35, 139, { amenity: "place_of_worship", religion: "muslim" }))) && o.c === "mosque" && o.n === "");
@@ -93,6 +97,8 @@ function many(n) { const a = []; for (let i = 0; i < n; i++) a.push(N(1000 + i, 
   const saved = JSON.parse(store.files["places/osm.json"]); ok("saved: date, items, no mapper data", saved.base === "2026-12-30" && saved.items.length === 86 && saved.at > 0 && !/mapper_name|"uid"|"user"/.test(store.files["places/osm.json"] + store.files["places/osm-parts.json"]));
   ok("saved privately", store.puts.every(function (x) { return x.o.access === "private" && x.o.addRandomSuffix === false; }));
   r = await ref(good); ok("fresh copy: does not ask again for 6 days", r.s === 200 && r.j.skipped === "fresh" && r.calls.length === 0);
+  { const keep = store.files["places/osm-parts.json"], p = parts(); p.v = 1; store.files["places/osm-parts.json"] = JSON.stringify(p);
+    r = await ref(good); ok("older format of the saved parts: everything is fetched again", r.s === 200 && r.j.done.length === 3 && parts().v === 2, r.j); store.files["places/osm-parts.json"] = keep; }
   // 7日たった: 古い部分から、取り直す。半分より少ない答えは、使わない
   { const p = parts(); p.parts.food.at = Date.now() - 7 * 86400000; p.parts.mosque.at = Date.now() - 8 * 86400000; store.files["places/osm-parts.json"] = JSON.stringify(p); }
   r = await ref((u, n, o) => partOf(o.body) === "mosque" ? { json: { elements: mosques(21) } } : { json: { elements: many(25) } });

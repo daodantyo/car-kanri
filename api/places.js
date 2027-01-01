@@ -24,7 +24,7 @@ const { verifyIdToken } = require("./_fbauth");
 const ADMIN_EMAILS = require("./_admin");
 
 const OP_PATH = "places/op.json", OSM_PATH = "places/osm.json", PARTS_PATH = "places/osm-parts.json";
-const BODY_MAX = 8192, OP_MAX = 2000, OSM_MAX = 6000;
+const BODY_MAX = 8192, OP_MAX = 2000, OSM_MAX = 6000, PARTS_V = 2;
 const MEMO_MS = 5 * 60 * 1000, HOUR_MS = 3600 * 1000, DAY_MS = 24 * HOUR_MS;
 const FRESH_MS = 6 * DAY_MS, RETRY_MS = 10 * 60 * 1000;
 const OSM_EACH_MS = 30000, OSM_ALL_MS = 52000, OSM_NEED_MS = 12000;   // 1回の問い合わせは30秒まで。ぜんぶで52秒まで（関数は60秒で止められるので、その前に終える）。残りが12秒より少ないときは、次の回にまわす
@@ -122,6 +122,16 @@ function osmWhere(s) {
   if (/モール|mall|百貨店|デパート|アウトレット|outlet|イオン|aeon|ショッピング|shopping|プラザ|plaza|ららぽーと|lalaport|パルコ|parco|ルミネ|lumine|タワー|tower|ヒルズ|hills/i.test(s)) return "mall";
   return "";
 }
+// 住所を組み立てる。日本の書き方（県・市・町・丁目・番・号）。数字どうしは「-」でつなぐ（例: 難波中3-7-3）
+function addrOf(t) {
+  const head = [t["addr:province"], t["addr:city"], t["addr:suburb"], t["addr:quarter"]].filter(Boolean).map(String);
+  const nb = String(t["addr:neighbourhood"] || ""), nums = [t["addr:block_number"], t["addr:housenumber"]].filter(Boolean).map(String);
+  const ascii = head.length > 0 && head.every(function (x) { return /^[\x20-\x7e]+$/.test(x); });
+  let s = head.join(ascii ? " " : "");
+  if (nb) { if (/^\d+$/.test(nb)) nums.unshift(nb); else s += (ascii ? " " : "") + nb; }
+  if (nums.length) s += (ascii && s ? " " : "") + nums.join("-");
+  return s;
+}
 function normOsm(e) {
   if (!e || typeof e !== "object") return null;
   const t = e.tags && typeof e.tags === "object" ? e.tags : {};
@@ -141,6 +151,7 @@ function normOsm(e) {
     c = "prayer";
   } else if (halal) {
     if (t.shop === "butcher") c = "butcher";
+    else if (t.shop === "convenience" && halal !== "only") return null;   // ふつうのコンビニに「ハラールあり」と書かれているものは、出さない（店ぜんたいがハラール、と読みまちがえるため）
     else if (t.shop) c = "super";
     else if (/^(hotel|guest_house|hostel|motel|apartment)$/.test(String(t.tourism || ""))) c = "hotel";
     else if (/ramen/.test(cuisine)) c = "ramen";
@@ -154,7 +165,7 @@ function normOsm(e) {
   if (nameEn && nameEn !== name) o.ne = nameEn;
   if (halal) o.h = halal;
   const cu = clean(cuisine.replace(/;/g, ", ").replace(/_/g, " "), 60); if (cu && c !== "mosque" && c !== "prayer") o.cu = cu;
-  const ad = clean(t["addr:full"] || [t["addr:province"], t["addr:city"], t["addr:suburb"], t["addr:quarter"], t["addr:neighbourhood"], t["addr:block_number"], t["addr:housenumber"]].filter(Boolean).join(""), MAX.addr);
+  const ad = clean(t["addr:full"] || addrOf(t), MAX.addr);
   if (ad) o.ad = ad;
   const oh = clean(t.opening_hours, MAX.oh); if (oh) o.oh = oh;
   const web = clean(t.website || t["contact:website"], MAX.url); if (URL_RE.test(web)) o.web = web;
@@ -190,7 +201,7 @@ function mergeParts(parts, now) {
 async function refresh(now, fetchImpl) {
   let st = null;
   try { st = await readJson(PARTS_PATH); } catch (e) { return { err: "store" }; }
-  st = st && typeof st === "object" && st.parts && typeof st.parts === "object" ? st : { v: 1, parts: {}, tryAt: 0 };
+  st = st && typeof st === "object" && st.v === PARTS_V && st.parts && typeof st.parts === "object" ? st : { v: PARTS_V, parts: {}, tryAt: 0 };   // 場所の形の決まり（normOsm）を変えたら、PARTS_V を上げる（ぜんぶ、取り直す）
   const due = PARTS.filter(function (p) { const x = st.parts[p.k]; return !x || !(now - Number(x.at) < FRESH_MS); })
     .sort(function (a, b) { return (st.parts[a.k] ? Number(st.parts[a.k].at) : 0) - (st.parts[b.k] ? Number(st.parts[b.k].at) : 0); });
   if (!due.length) return { skipped: "fresh" };
