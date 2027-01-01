@@ -76,6 +76,14 @@ The foreground service runs only while the adhan is playing. It stays silent in 
 
 中身を変えたら、`privacy.html` と、この表と、Play Console の3つを、同じにする。
 
+### 食品チェック（2027-01 に足した）と、データセーフティ
+
+- **写真・原材料の文**: スマホの中で調べる。サーバーに送らない・保存しない。だから、表の「写真」は、今までどおり「マーケットの写真」だけ。
+- **バーコードの数字**: さがしたときだけ、当社のサーバーに送り、サーバーが Open Food Facts に聞く。数字は、その場の答えを作るためだけに使い、当社の入れ物には保存しない（置き場所の Vercel の技術的な記録には、しばらく残ることがある）。商品の数字で、人の情報ではないので、表は変えていない。Google が「アプリ内の検索履歴」に入れるように言ってきたら、「任意・アプリの機能・渡す（Open Food Facts へ、数字だけ）」で足す。
+- **わたしの基準**（何をさけるか）: スマホの中だけ。送らない。宗教の考え方にかかわる設定なので、サーバーには、置かない。広告にも、使わない。
+- **カメラ**: アプリ（Android）は、カメラの許可（`CAMERA`）を持っていない。バーコードの読み取りは、ウェブの画面（Chrome）が、その場で「カメラを使ってよいか」を聞く。写真を撮るボタンは、スマホのカメラアプリを開く。**本物のスマホのアプリの中で、カメラの読み取りが動くかは、まだ確かめていない**（確かめるまでは、数字を手で入れる方法と、写真の方法が使える）。
+- お店のページの「健康の機能」は、今までどおり「ない」（食品の栄養・病気・アレルギーの判定は、していない。宗教上の理由で気をつける言葉に、しるしを付けるだけ）。
+
 ## 審査の人への説明（英語。Play Console の「アプリへのアクセス」）
 
 ```
@@ -104,7 +112,8 @@ Muslim Support Japan helps Muslims who live in Japan.
 
 • Prayer times, adhan notifications, Qibla, tasbih and Hijri calendar
 • Find mosques, halal restaurants and halal food shops on the map
-• Japanese words for pork, alcohol and other ingredients on food labels
+• Food check: scan a barcode or take a photo of the ingredients, and the app marks caution words such as pork, gelatin and alcohol (this is not a halal certificate)
+• Japanese cards to show to shop staff, and Japanese words for ingredients on food labels
 • Market, message board, jobs and rental homes posted by users and companies
 • Links to official pages about visa, tax, company registration and study in Japan
 • Tools for car businesses: expenses, estimates, purchases, stock and inspection dates
@@ -133,7 +142,8 @@ Muslim Support Japan は、日本でくらすムスリムの方のためのア�
 
 ・お祈りの時間、アザーンのお知らせ、キブラ、タスビーフ、イスラム暦
 ・モスク、ハラールのレストラン・食料品店を、地図で探す
-・食品の袋に書いてある、豚・お酒などの原材料の言葉
+・食品チェック：バーコードを読むか、原材料の写真を撮ると、豚・ゼラチン・お酒などの注意する言葉に、しるしが付く（ハラール認証では、ありません）
+・お店の人に見せる日本語カードと、原材料の言葉の一覧
 ・マーケット、掲示板、求人、賃貸（利用者や会社の投稿）
 ・ビザ、税金、会社づくり、留学の、公式ページへのリンク
 ・車の仕事の道具（経費、見積、仕入れ、在庫、車検の期限）

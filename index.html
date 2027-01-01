@@ -107,7 +107,7 @@
   .duetop { display:flex; width:100%; align-items:center; justify-content:space-between; gap:8px; text-align:start; border:2px solid #f59e0b; background:#fffbeb; color:#92400e; border-radius:14px; padding:11px 14px; margin-bottom:12px; font-family:inherit; font-size:15px; font-weight:700; line-height:1.45; cursor:pointer; }
   .duetop span { min-width:0; overflow-wrap:anywhere; } .duetop b { flex:none; color:#1d4ed8; font-weight:600; }
   .duetop.over { border-color:#dc2626; background:#fef2f2; color:#991b1b; }
-  .carbar.four { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .carbar.four { grid-template-columns:repeat(4,minmax(0,1fr)); } .carbar.four .cartab { padding-inline:2px; } .carbar.four .pgname { display:block; overflow-wrap:normal; word-break:keep-all; }
      /* 言葉の途中では折らない（入らないときは barFit で字を小さく） */
   .carbar.one { grid-template-columns:1fr; }
   #praybox { margin-bottom:22px; }
@@ -756,6 +756,11 @@
   .jcrow { display:flex; align-items:stretch; gap:0; margin-bottom:8px; overflow:hidden; } .jcrow .go { flex:1; min-width:0; border:0; background:none; text-align:start; padding:12px 14px; font-family:inherit; cursor:pointer; color:var(--ink); } .jcrow .go b { display:block; font-size:17px; line-height:1.5; } .jcrow .go small { display:block; margin-top:3px; font-size:14px; line-height:1.5; color:var(--sub); } .jcrow .fv { flex:none; width:52px; border:0; background:none; color:#8a9a91; cursor:pointer; } .jcrow .fv[aria-pressed="true"] { color:#b8901a; } .jcrow .fv[aria-pressed="true"] .ic { fill:#f0c94a; } .jcrow .fv .ic { width:26px; height:26px; }
   .jcfull { position:fixed; inset:0; z-index:70; background:#fff; color:#111; display:flex; flex-direction:column; padding:14px 18px calc(16px + env(safe-area-inset-bottom)); overflow-y:auto; } .jcfull .tp { display:flex; align-items:center; gap:10px; } .jcfull .tp button { margin-inline-start:auto; width:48px; height:48px; border-radius:50%; border:0; background:#eef3ef; color:#14241d; cursor:pointer; } .jcfull .tp .ic { width:24px; height:24px; }
   .jcfull .jp { margin:auto 0 10px; font-size:clamp(34px,10.5vw,64px); font-weight:800; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere; } .jcfull .me { margin:0 0 auto; padding-top:10px; border-top:2px solid #e3e9e4; font-size:16px; line-height:1.55; color:#4b5d55; } .jcfull .an { display:grid; gap:10px; margin-top:16px; } .jcfull .an button { min-height:64px; border-radius:16px; border:3px solid #0b6b4b; background:#fff; color:#0b4d33; font-family:inherit; font-size:24px; font-weight:800; line-height:1.2; cursor:pointer; } .jcfull .an small { display:block; font-size:14px; font-weight:600; } .jcfull .an button.sel { background:#0b6b4b; color:#fff; } .jcfull .rd { min-height:54px; border-radius:16px; border:0; background:#0b4d33; color:#fff; font-size:17px; font-weight:800; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:8px; margin-top:12px; cursor:pointer; }
+  .jcmb { width:100%; display:flex; align-items:center; justify-content:center; gap:8px; margin:6px 0 4px; min-height:50px; } .jcmb .ic { width:20px; height:20px; flex:none; }
+  .jcrow.pick .go { display:flex; align-items:center; gap:12px; } .jcrow.pick .tx { flex:1; min-width:0; } .jcrow.pick .ck { flex:none; width:30px; height:30px; border-radius:9px; border:2px solid #8a9a91; display:grid; place-items:center; color:transparent; background:#fff; } .jcrow.pick .ck .ic { width:20px; height:20px; stroke-width:3; } .jcrow.pick.on { border-color:#0b6b4b; box-shadow:0 0 0 2px #0b6b4b inset; } .jcrow.pick.on .ck { background:#0b6b4b; border-color:#0b6b4b; color:#fff; }
+  .jcbar { position:sticky; bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 10px); z-index:12; margin-top:14px; padding:10px; background:var(--card); border:1px solid var(--line); border-radius:18px; box-shadow:0 8px 24px rgba(6,53,33,.2); } .jcbar .bt { display:flex; gap:8px; } .jcbar button { min-height:52px; border-radius:14px; font-family:inherit; font-size:16px; font-weight:800; cursor:pointer; padding:6px 12px; line-height:1.3; } .jcbar .go { flex:1; min-width:0; border:0; background:#0b6b4b; color:#fff; } .jcbar .go:disabled { background:#c9d3cd; color:#53635b; cursor:default; } .jcbar .no { flex:none; border:2px solid var(--line); background:var(--card); color:var(--ink); } .jcbar .nv { font-size:13.5px; line-height:1.5; color:#9a3412; } .jcbar .nv:not(:empty) { margin:0 4px 8px; }
+  .jcfull.multi .jm { list-style:none; margin:12px 0 0; padding:0; counter-reset:jm; } .jcfull.multi .jm li { counter-increment:jm; padding:14px 8px 16px; border-top:2px solid #e3e9e4; border-radius:12px; } .jcfull.multi .jm li:first-child { border-top:0; } .jcfull.multi .jm li.now { background:#fff6d8; } .jcfull.multi .jm li::before { content:counter(jm); display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:#0b4d33; color:#fff; font-weight:800; font-size:16px; margin-bottom:6px; }
+  .jcfull.multi .jp { margin:0; font-size:clamp(22px,6.6vw,34px); line-height:1.45; } .jcfull.multi .me { margin:6px 0 0; padding-top:0; border-top:0; font-size:15px; } .jcfull.multi .an { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:12px; } .jcfull.multi .an button { min-height:58px; border-width:2px; border-radius:14px; padding:4px 2px; font-size:clamp(13px,4.1vw,19px); overflow-wrap:anywhere; } .jcfull.multi .an small { font-size:11.5px; line-height:1.25; margin-top:2px; } .jcfull.multi .rd { flex:none; margin-top:14px; }
   .hh.sub { font-size:14px; margin-top:14px; } .hh.in { margin:2px 2px 8px; } .hh small { margin-inline-start:auto; font-size:12.5px; font-weight:600; color:var(--sub); } .nt.jclead { font-size:14px; line-height:1.6; color:var(--sub); margin:0 2px 4px; }
   .wxi { width:1.55em; height:1.55em; flex:none; vertical-align:-.4em; } .we .wxi { width:26px; height:26px; vertical-align:middle; } .wkex .ic { width:11px; height:11px; vertical-align:-1.5px; stroke-width:2.2; margin-inline-end:1px; }
   .infobar.wkcard { display:block; background:var(--card); color:var(--ink); padding:12px 10px; border:1px solid var(--line); border-radius:18px; box-shadow:0 2px 8px rgba(6,53,33,.06); }
@@ -3067,7 +3072,7 @@ function render(){
   // ゲスト: ログインが要るページは、鍵の枠だけ（記録の一覧・月の切りかえ・追加のボタンは、出さない）
   if(guestLocked(ui.tab)){ app.innerHTML = html + guestPageLockHtml(ui.tab) + bottomBarHtml(true) + '</div>' + bnavHtml(); bnavFit(); return; }
 
-  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="study" && ui.tab!=="apply" && ui.tab!=="salah" && ui.tab!=="mosque" && ui.tab!=="halal" && ui.tab!=="quran" && ui.tab!=="qibla" && ui.tab!=="tasbih" && ui.tab!=="hcal" && ui.tab!=="ingr" && ui.tab!=="jobs" && ui.tab!=="rent" && !CARX_TABS[ui.tab] && !TALK_TABS[ui.tab]){
+  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="study" && ui.tab!=="apply" && ui.tab!=="salah" && ui.tab!=="mosque" && ui.tab!=="halal" && ui.tab!=="quran" && ui.tab!=="qibla" && ui.tab!=="tasbih" && ui.tab!=="hcal" && ui.tab!=="ingr" && ui.tab!=="jobs" && ui.tab!=="rent" && !CARX_TABS[ui.tab] && !TALK_TABS[ui.tab] && !FOOD_TABS[ui.tab]){
     html += '<div class="card monthnav">'
       + '<button onclick="moveMonth(-1)" aria-label="'+esc((MONTHNAVL[lang]||MONTHNAVL.en).prev)+'">‹</button>'
       + '<div class="monthlabel">'+label+'</div>'
@@ -3108,6 +3113,8 @@ function render(){
     html += halalHtml();
   } else if(ui.tab==="market"){
     html += marketListHtml();
+  } else if(FOOD_TABS[ui.tab]){
+    html += foodHtml();        // 食品チェック（/food/app.js）
   } else if(TALK_TABS[ui.tab]){
     html += talkHtml();        // コミュニケーション: 掲示板・お問い合わせ（/talk/app.js）
   } else if(CARX_TABS[ui.tab]){
@@ -3152,8 +3159,8 @@ function render(){
     html += '<button class="addbtn dark" onclick="openSForm()">'+t("addSchedule")+'</button>';
   } else if(ui.tab==="parts"){
     html += '<button class="addbtn dark" onclick="openPForm()">'+t("addParts")+'</button>';
-  } else if(TALK_TABS[ui.tab]){
-    html += '';   // 掲示板の「＋ 書きこむ」は、ページの中にある
+  } else if(TALK_TABS[ui.tab] || FOOD_TABS[ui.tab]){
+    html += '';   // 掲示板の「＋ 書きこむ」は、ページの中にある。食品チェックには、下のボタンはない
   } else if(CARX_TABS[ui.tab]){
     html += (carxSt===2 && window.carxFab) ? window.carxFab(ui.tab) : '';   // 在庫と利益「＋ 仕入れを追加」・期限「＋ 車を追加」（/car/app.js。車のことばには、ない）
   } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="study" || ui.tab==="apply" || ui.tab==="salah" || ui.tab==="mosque" || ui.tab==="halal" || ui.tab==="quran" || ui.tab==="qibla" || ui.tab==="tasbih" || ui.tab==="hcal" || ui.tab==="ingr" || ui.tab==="jobs" || ui.tab==="rent"){
@@ -3223,6 +3230,19 @@ function talkHtml(){
   return talkSt===3
     ? '<div class="empty" id="talk_err">'+esc(t("carxErr"))+'<br><button type="button" class="docbtn" id="talk_retry" style="margin:12px 0 0" onclick="talkSt=0;render()">'+esc(t("carxRetry"))+'</button></div>'
     : '<div class="empty" id="talk_wait">'+esc(t("loading"))+'</div>';
+}
+// ====== 食品チェック（food。2027-01。第2段階） ======
+// 中身は、別のファイル（/food/app.js と、言葉ごとの /food/l-xx.js）。そのページを開いたときに、読み込む。直したら、FOOD_VER を1つ上げる
+// 写真から文字を読む部品（/food/ocr-worker.js と /food/ocr/）は、利用者が「写真」を使うときにだけ、/food/app.js が読み込む
+var FOOD_TABS = { food:1 }, FOOD_VER = 1, foodSt = 0;   // foodSt: 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
+var FOODL = { ja:{ tab:"食品チェック" }, en:{ tab:"Food check" }, ar:{ tab:"فحص الطعام" }, ur:{ tab:"کھانے کی جانچ" }, id:{ tab:"Cek makanan" }, bn:{ tab:"খাবার যাচাই" }, ms:{ tab:"Semak makanan" }, tr:{ tab:"Gıda kontrolü" }, fa:{ tab:"بررسی غذا" }, uz:{ tab:"Ovqatni tekshirish" } };
+function fdl(k){ var d = FOODL[lang] || FOODL.en; return d[k] != null ? d[k] : FOODL.en[k]; }
+function foodHtml(){
+  if(foodSt===2 && window.foodPage) return window.foodPage(ui.tab);
+  if(foodSt===0){ foodSt = 1; carxLoad("/food/app.js?v="+FOOD_VER, function(ok){ foodSt = (ok && window.foodPage) ? 2 : 3; if(FOOD_TABS[ui.tab]) render(); }); }
+  return foodSt===3
+    ? '<div class="empty" id="food_err">'+esc(t("carxErr"))+'<br><button type="button" class="docbtn" id="food_retry" style="margin:12px 0 0" onclick="foodSt=0;render()">'+esc(t("carxRetry"))+'</button></div>'
+    : '<div class="empty" id="food_wait">'+esc(t("loading"))+'</div>';
 }
 // お問い合わせの1人ぶん（{ name, seenU, seenA, m:{ 番号:{ from:"user"|"admin", text, ts } } }）から、やりとりを、古い順に並べる。おかしな形は、捨てる
 function talkMsgs(box){
@@ -3329,7 +3349,7 @@ function carDueTopHtml(){
 var TAB_DEFS = [["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["money","tabExpense"],["car","tabCar"],["advisors","tabAdvisors"],["japan","tabJapan"],["jobs","tabJobs"],["rent","tabRent"],["talk","tabTalk"]];   // まとまりの名前（切りかえボタンの、読み上げ用の名前に使う）
 var TAB_GROUPS = {
   pray: [["salah","prayerTitle"],["quran","tabQuran"],["qibla","tabQibla"],["tasbih","tabTasbih"],["hcal","tabHcal"]],   // 礼拝: お祈りの時間・コーラン（114章の一覧。押すと Quran.com）・キブラ・タスビーフ・イスラム暦
-  map: [["mosque","tabMosque"],["halal","tabHalal"],["ingr","tabIngr"]],   // マップ: モスク・ハラールの店（どちらも、Google マップと、みんなが足した所）・原材料の言葉
+  map: [["mosque","tabMosque"],["halal","tabHalal"],["food","tabFood"],["ingr","tabIngr"]],   // マップ: モスク・ハラールの店（どちらも、Google マップと、みんなが足した所）・原材料の言葉
   money: [["expense","tabExpense"],["purchase","tabPurchase"],["estimate","tabEstimate"]],
   car:  [["rikuun","tabRikuun"],["parts","tabParts"],["stock","tabStock"],["cardue","tabDue"],["carwords","tabWords"]],   // 在庫と利益・車検と保険の期限・車のことば（2026-12-20。中身は /car/app.js）
   japan: [["study","tabStudy"],["apply","tabApply"]],
@@ -3408,7 +3428,7 @@ function skySvg(p){
 // ====== 下の固定メニュー（2027-01-02）: ホーム・マップ・礼拝・コミュニティ・マイページ。どのページでも、同じ場所 ======
 var ME_TAB = "me", CARD_TAB = "jcard";
 var BNAV = [["home", HOME_TAB, "home", "navHome"], ["map", "mosque", "pin", "navMap"], ["pray", PRAY_TAB, "mosque", "navPray"], ["talk", "board", "people", "navTalk"], ["me", ME_TAB, "user", "navMe"]];
-var BNAV_OF = { prayer:"home", jobs:"home", rent:"home", study:"home", apply:"home", jcard:"home", mosque:"map", halal:"map", ingr:"map", salah:"pray", quran:"pray", qibla:"pray", tasbih:"pray", hcal:"pray", board:"talk" };   // ここにないページは、マイページの中
+var BNAV_OF = { prayer:"home", jobs:"home", rent:"home", study:"home", apply:"home", jcard:"home", mosque:"map", halal:"map", food:"map", ingr:"map", salah:"pray", quran:"pray", qibla:"pray", tasbih:"pray", hcal:"pray", board:"talk" };   // ここにないページは、マイページの中
 function bnavHtml(){
   var at = BNAV_OF[ui.tab] || "me";
   return '<nav class="bnav" id="bnav" aria-label="'+esc(t("menuLabel"))+'"><div>' + BNAV.map(function(b){
@@ -3454,10 +3474,10 @@ function homeDraw(){ var b = document.getElementById("herobox"); if(!b) return; 
 function ptFit(){ var a = document.querySelectorAll("#ptimes small"); for(var i=0;i<a.length;i++){ var el = a[i], fs = 11.5; el.style.fontSize = ""; while(el.scrollWidth > el.clientWidth + .5 && fs > 8.5){ fs -= .5; el.style.fontSize = fs+"px"; } } }
 window.addEventListener("resize", ptFit);
 // すぐに使える6つ・イスラム生活・生活支援
-var QUICK = [["salah","salah","qSalah"],["qibla","qibla","qQibla"],["mosque","mosque","qMosque"],["halal","halal","qHalal"],["ingr","ingr","qIngr"],["card",CARD_TAB,"qCard"]];
+var QUICK = [["salah","salah","qSalah"],["qibla","qibla","qQibla"],["mosque","mosque","qMosque"],["halal","halal","qHalal"],["food","food","qFood"],["card",CARD_TAB,"qCard"]];   // 2027-01: 「原材料の言葉」のかわりに「食品チェック」（言葉の一覧は、食品チェックの中と、マップの切りかえから行ける）
 function qBtn(id, tab, ico, name){ return '<button type="button" class="qb" id="q_'+id+'" onclick="navTo(\''+tab+'\')">'+ico+'<span>'+esc(name)+'</span></button>'; }
 function navTo(k){ setTab(k, 1); try{ window.scrollTo(0, 0); }catch(_){} }
-function quickHtml(){ return '<div class="hh" id="quickhead">'+esc(px("quick"))+'</div><div class="qgrid" id="quick">' + QUICK.map(function(q){ return qBtn(q[0], q[1], q[0]==="halal" ? supIco("halal") : pgIco(q[0]), px(q[2])); }).join("") + '</div>'; }
+function quickHtml(){ return '<div class="hh" id="quickhead">'+esc(px("quick"))+'</div><div class="qgrid" id="quick">' + QUICK.map(function(q){ return qBtn(q[0], q[1], q[0]==="halal" ? supIco("halal") : pgIco(q[0]), q[0]==="food" ? fdl("tab") : px(q[2])); }).join("") + '</div>'; }
 function islRowHtml(){ return '<div class="hh" id="topislhead">'+esc(menuText("pray"))+'</div><div class="qgrid sm" id="islrow">' + [["quran","tabQuran"],["tasbih","tabTasbih"],["hcal","tabHcal"]].map(function(q){ return qBtn(q[0], q[0], pgIco(q[0]), pageText(q[0], q[1])); }).join("") + '</div>'; }
 var LIV_CARDS = [["jobs","jobs","jobs"],["rent","rent","rent"],["study","japan","study"],["market","market","market"]];
 function livHtml(){
@@ -3505,24 +3525,59 @@ function mePs(){ navTo(PRAY_TAB); var e = document.getElementById("pshead") || d
 
 // ====== 日本語カード（2027-01-02。はじめの16文）: お店や会社の人に、大きな字の日本語を見せる ======
 // 日本語は、いつも JCL.ja から出す。意味は、いまの言葉。お気に入りは、この端末の中だけ。電波がなくても使える（アプリの中に入っている文だけ）
-var JC_GROUPS = [["food",["c1","c2","c3","c4","c5","c6","c7","c8"]],["pray",["p1","p2","p3"]],["work",["w1","w2"]],["help",["h1","h2"]]];
-var JC_ASK = { c1:0, h1:0, h2:0 };   // 質問ではない文（「はい・いいえ」を出さない）
-function jcl(k){ return (JCL[lang] || JCL.en)[k] || JCL.en[k]; }
+var JC_GROUPS = [["food",["c1","c2","c3","c4","c5","c6","c7","c8","c9","c10","c11","c12"]],["pray",["p1","p2","p3"]],["work",["w1","w2"]],["help",["h1","h2"]]];
+var JC_ASK = { c1:0, c9:0, h1:0, h2:0 };   // 質問ではない文（「はい・いいえ」を出さない）
+// JCX = 2027-01 に足したカード（c9〜c12）と、「まとめて見せる」の言葉。10の言葉を、ここに置く（/lang のファイルは、さわらない）
+var JCX = {
+ja:{ multi:"まとめて見せる", multiHint:"見せたいカードをえらんで、下のボタンを押してください。", multiGo:"{n}枚をまとめて見せる", multiCancel:"やめる", multiFav:"お気に入りをまとめて見せる", multiMax:"えらべるのは、{n}枚までです。", speakAll:"ぜんぶ日本語で読み上げる", c9:"原材料の表示を見せてください。", c10:"このゼラチンは、豚から作られていますか？", c11:"乳化剤やショートニングは、動物の油から作られていますか？", c12:"肉のエキス（ポーク・チキン・ビーフ）は入っていますか？" },
+en:{ multi:"Show several together", multiHint:"Tap the cards you want to show, then press the button below.", multiGo:"Show {n} together", multiCancel:"Cancel", multiFav:"Show favorites together", multiMax:"You can choose up to {n}.", speakAll:"Read all aloud in Japanese", c9:"Please show me the ingredients label.", c10:"Is this gelatin made from pork?", c11:"Are the emulsifier or shortening made from animal fat?", c12:"Does this contain meat extract (pork, chicken or beef)?" },
+ar:{ multi:"عرض عدة بطاقات معًا", multiHint:"اضغط على البطاقات التي تريد عرضها، ثم اضغط الزر في الأسفل.", multiGo:"عرض {n} معًا", multiCancel:"إلغاء", multiFav:"عرض المفضلة معًا", multiMax:"يمكنك اختيار {n} بطاقات كحد أقصى.", speakAll:"قراءة الكل بصوت عالٍ باليابانية", c9:"من فضلك أرني ملصق المكونات.", c10:"هل هذا الجيلاتين مصنوع من الخنزير؟", c11:"هل المستحلب أو الشورتنينغ مصنوع من دهن حيواني؟", c12:"هل يحتوي هذا على خلاصة لحم (خنزير أو دجاج أو بقر)؟" },
+ur:{ multi:"کئی کارڈ ایک ساتھ دکھائیں", multiHint:"جو کارڈ دکھانے ہیں اُن پر ٹیپ کریں، پھر نیچے کا بٹن دبائیں۔", multiGo:"{n} کارڈ ایک ساتھ دکھائیں", multiCancel:"منسوخ", multiFav:"پسندیدہ ایک ساتھ دکھائیں", multiMax:"آپ زیادہ سے زیادہ {n} کارڈ چن سکتے ہیں۔", speakAll:"سب جاپانی میں پڑھ کر سنائیں", c9:"براہ کرم مجھے اجزاء کا لیبل دکھائیں۔", c10:"کیا یہ جیلیٹن سور سے بنی ہے؟", c11:"کیا ایملسیفائر یا شارٹننگ جانور کی چربی سے بنی ہے؟", c12:"کیا اس میں گوشت کا عرق (سور، مرغی یا گائے) شامل ہے؟" },
+id:{ multi:"Tampilkan beberapa sekaligus", multiHint:"Ketuk kartu yang ingin ditampilkan, lalu tekan tombol di bawah.", multiGo:"Tampilkan {n} sekaligus", multiCancel:"Batal", multiFav:"Tampilkan favorit sekaligus", multiMax:"Anda bisa memilih paling banyak {n}.", speakAll:"Bacakan semua dalam bahasa Jepang", c9:"Tolong perlihatkan label bahan-bahannya.", c10:"Apakah gelatin ini dibuat dari babi?", c11:"Apakah pengemulsi atau shortening dibuat dari lemak hewan?", c12:"Apakah ini mengandung ekstrak daging (babi, ayam, atau sapi)?" },
+bn:{ multi:"কয়েকটি একসঙ্গে দেখান", multiHint:"যে কার্ডগুলো দেখাতে চান সেগুলোতে ট্যাপ করুন, তারপর নিচের বোতাম চাপুন।", multiGo:"{n}টি একসঙ্গে দেখান", multiCancel:"বাতিল", multiFav:"পছন্দের কার্ডগুলো একসঙ্গে দেখান", multiMax:"সর্বোচ্চ {n}টি বেছে নিতে পারবেন।", speakAll:"সব জাপানি ভাষায় পড়ে শোনান", c9:"অনুগ্রহ করে উপাদানের লেবেলটি দেখান।", c10:"এই জেলাটিন কি শূকর থেকে তৈরি?", c11:"ইমালসিফায়ার বা শর্টেনিং কি প্রাণীর চর্বি থেকে তৈরি?", c12:"এতে কি মাংসের নির্যাস (শূকর, মুরগি বা গরু) আছে?" },
+ms:{ multi:"Tunjuk beberapa sekali gus", multiHint:"Ketik kad yang ingin ditunjukkan, kemudian tekan butang di bawah.", multiGo:"Tunjuk {n} sekali gus", multiCancel:"Batal", multiFav:"Tunjuk kegemaran sekali gus", multiMax:"Anda boleh memilih sehingga {n}.", speakAll:"Baca semua dalam bahasa Jepun", c9:"Tolong tunjukkan label bahan.", c10:"Adakah gelatin ini dibuat daripada babi?", c11:"Adakah pengemulsi atau lelemak dibuat daripada lemak haiwan?", c12:"Adakah ini mengandungi ekstrak daging (babi, ayam atau lembu)?" },
+tr:{ multi:"Birkaçını birlikte göster", multiHint:"Göstermek istediğiniz kartlara dokunun, sonra alttaki düğmeye basın.", multiGo:"{n} kartı birlikte göster", multiCancel:"Vazgeç", multiFav:"Favorileri birlikte göster", multiMax:"En fazla {n} kart seçebilirsiniz.", speakAll:"Hepsini Japonca sesli oku", c9:"Lütfen içindekiler etiketini gösterin.", c10:"Bu jelatin domuzdan mı yapılmış?", c11:"Emülgatör veya şortening hayvansal yağdan mı yapılmış?", c12:"İçinde et özü (domuz, tavuk veya sığır) var mı?" },
+fa:{ multi:"نمایش چند کارت با هم", multiHint:"روی کارت‌هایی که می‌خواهید نشان دهید بزنید، سپس دکمهٔ پایین را فشار دهید.", multiGo:"نمایش {n} کارت با هم", multiCancel:"لغو", multiFav:"نمایش علاقه‌مندی‌ها با هم", multiMax:"حداکثر {n} کارت می‌توانید انتخاب کنید.", speakAll:"خواندن همه به ژاپنی با صدای بلند", c9:"لطفاً برچسب مواد تشکیل‌دهنده را نشان دهید.", c10:"آیا این ژلاتین از خوک ساخته شده است؟", c11:"آیا امولسیفایر یا شورتنینگ از چربی حیوانی ساخته شده است؟", c12:"آیا این عصارهٔ گوشت (خوک، مرغ یا گاو) دارد؟" },
+uz:{ multi:"Bir nechtasini birga koʻrsatish", multiHint:"Koʻrsatmoqchi boʻlgan kartochkalarni bosing, soʻng pastdagi tugmani bosing.", multiGo:"{n} tasini birga koʻrsatish", multiCancel:"Bekor qilish", multiFav:"Sevimlilarni birga koʻrsatish", multiMax:"Koʻpi bilan {n} ta tanlash mumkin.", speakAll:"Hammasini yapon tilida oʻqib berish", c9:"Iltimos, tarkib yozilgan yorliqni koʻrsating.", c10:"Bu jelatin choʻchqadan tayyorlanganmi?", c11:"Emulgator yoki shortening hayvon yogʻidan tayyorlanganmi?", c12:"Bunda goʻsht ekstrakti (choʻchqa, tovuq yoki mol) bormi?" }
+};
+var JC_MAX = 6;   // いちどに見せられる枚数
+function jcJa(k){ return JCL.ja[k] || JCX.ja[k] || ""; }
+function jcl(k){ return (JCL[lang] || JCL.en)[k] || (JCX[lang] || JCX.en)[k] || JCL.en[k] || JCX.en[k]; }
 function jcFavKey(){ return "car-jcfav-"+localUid(); }
-function jcFav(){ try{ var a = JSON.parse(localStorage.getItem(jcFavKey()) || "[]"); return Array.isArray(a) ? a.filter(function(k){ return !!JCL.ja[k] && /^[cpwh]\d$/.test(k); }) : []; }catch(_){ return []; } }
-function jcRow(k, fav, p){ var on = fav.indexOf(k)>=0; return '<div class="card jcrow"><button type="button" class="go" id="jc_'+p+k+'" onclick="jcOpen(\''+k+'\')"><b lang="ja" dir="ltr">'+esc(JCL.ja[k])+'</b>'+(lang==="ja" ? '' : '<small>'+esc(jcl(k))+'</small>')+'</button><button type="button" class="fv" aria-pressed="'+on+'" aria-label="'+esc(jcl(on ? "favDel" : "favAdd"))+'" id="jcf_'+p+k+'" onclick="jcFavSet(\''+k+'\',\''+p+'\')">'+ic("star")+'</button></div>'; }
+function jcFav(){ try{ var a = JSON.parse(localStorage.getItem(jcFavKey()) || "[]"); return Array.isArray(a) ? a.filter(function(k){ return !!jcJa(k) && /^[cpwh]\d{1,2}$/.test(k); }) : []; }catch(_){ return []; } }
+var jcSel = null;   // null = ふつう。配列 = 「まとめて見せる」のために、えらんでいるところ
+function jcRow(k, fav, p){
+  if(jcSel){ var sel = jcSel.indexOf(k)>=0; return '<div class="card jcrow pick'+(sel ? ' on' : '')+'"><button type="button" class="go" id="jc_'+k+'" data-k="'+k+'" role="checkbox" aria-checked="'+sel+'" onclick="jcSelTog(\''+k+'\')"><span class="ck" aria-hidden="true">'+ic("check")+'</span><span class="tx"><b lang="ja" dir="ltr">'+esc(jcJa(k))+'</b>'+(lang==="ja" ? '' : '<small>'+esc(jcl(k))+'</small>')+'</span></button></div>'; }
+  var on = fav.indexOf(k)>=0; return '<div class="card jcrow"><button type="button" class="go" id="jc_'+p+k+'" onclick="jcOpen(\''+k+'\')"><b lang="ja" dir="ltr">'+esc(jcJa(k))+'</b>'+(lang==="ja" ? '' : '<small>'+esc(jcl(k))+'</small>')+'</button><button type="button" class="fv" aria-pressed="'+on+'" aria-label="'+esc(jcl(on ? "favDel" : "favAdd"))+'" id="jcf_'+p+k+'" onclick="jcFavSet(\''+k+'\',\''+p+'\')">'+ic("star")+'</button></div>'; }
+function jcGoTxt(){ return jcl("multiGo").replace("{n}", jcSel ? jcSel.length : 0); }
 function jcardHtml(){
-  var fav = jcFav(), h = '<div class="hh" id="jchead">'+esc(jcl("title"))+'</div><p class="nt jclead">'+esc(jcl("lead"))+'</p>';
-  if(fav.length) h += '<div class="hh sub">'+esc(jcl("fav"))+'</div><div id="jcfav">'+fav.map(function(k){ return jcRow(k, fav, "f"); }).join("")+'</div>';
+  var fav = jcFav(), h = '<div class="hh" id="jchead">'+esc(jcl("title"))+'</div>';
+  if(jcSel){
+    h += '<p class="nt jclead" id="jc_hint">'+esc(jcl("multiHint"))+'</p>';
+    JC_GROUPS.forEach(function(g){ h += '<div class="hh sub">'+esc(jcl(g[0]))+'</div>' + g[1].map(function(k){ return jcRow(k, fav, ""); }).join(""); });
+    return h + '<div class="jcbar" id="jcbar"><div class="nv" id="jc_max" role="status"></div><div class="bt"><button type="button" class="go" id="jc_go" onclick="jcSelGo()"'+(jcSel.length ? '' : ' disabled')+'>'+esc(jcGoTxt())+'</button><button type="button" class="no" id="jc_cancel" onclick="jcSelOff()">'+esc(jcl("multiCancel"))+'</button></div></div>';
+  }
+  h += '<p class="nt jclead">'+esc(jcl("lead"))+'</p><button type="button" class="docbtn jcmb" id="jc_multi" onclick="jcSelOn()">'+ic("grid")+'<span>'+esc(jcl("multi"))+'</span></button>';
+  if(fav.length) h += '<div class="hh sub">'+esc(jcl("fav"))+'</div><div id="jcfav">'+fav.map(function(k){ return jcRow(k, fav, "f"); }).join("")+'</div>'
+    + (fav.length>1 ? '<button type="button" class="docbtn jcmb" id="jc_mfav" onclick="jcMulti(jcFav())">'+ic("star")+'<span>'+esc(jcl("multiFav"))+'</span></button>' : '');
   JC_GROUPS.forEach(function(g){ h += '<div class="hh sub">'+esc(jcl(g[0]))+'</div>' + g[1].map(function(k){ return jcRow(k, fav, ""); }).join(""); });
   return h;
 }
+function jcSelOn(){ jcSel = []; render(); window.scrollTo(0, 0); var b = document.getElementById("jc_hint"); if(b){ b.tabIndex = -1; b.focus({ preventScroll:true }); } }
+function jcSelOff(){ jcSel = null; render(); var b = document.getElementById("jc_multi"); if(b) b.focus({ preventScroll:true }); }
+function jcSelTog(k){
+  if(!jcSel) return; var i = jcSel.indexOf(k), m = document.getElementById("jc_max"); if(m) m.textContent = "";
+  if(i>=0) jcSel.splice(i, 1); else if(jcSel.length < JC_MAX) jcSel.push(k); else { if(m) m.textContent = jcl("multiMax").replace("{n}", JC_MAX); return; }
+  var b = document.getElementById("jc_"+k), on = jcSel.indexOf(k)>=0; if(b){ b.setAttribute("aria-checked", on ? "true" : "false"); b.parentNode.classList.toggle("on", on); }
+  var g = document.getElementById("jc_go"); if(g){ g.disabled = !jcSel.length; g.textContent = jcGoTxt(); }
+}
+function jcSelGo(){ if(!jcSel || !jcSel.length) return; var ks = []; JC_GROUPS.forEach(function(g){ g[1].forEach(function(k){ if(jcSel.indexOf(k)>=0) ks.push(k); }); }); jcMulti(ks); }   // 見せる順番は、一覧の順番
 function jcFavSet(k, p){ var a = jcFav(), i = a.indexOf(k); if(i>=0) a.splice(i, 1); else a.push(k); try{ localStorage.setItem(jcFavKey(), JSON.stringify(a)); }catch(_){} var y = window.scrollY, was = document.documentElement.scrollHeight; render(); window.scrollTo(0, p ? y : y + document.documentElement.scrollHeight - was); var b = document.getElementById("jcf_"+k); if(b && !p) b.focus({ preventScroll:true }); }
 var jcAns = "";
 function jcOpen(k){
   jcAns = ""; var ask = JC_ASK[k]!==0, ja = lang==="ja";
   openModal('<div class="jcfull" id="jcfull" role="dialog" aria-modal="true"><div class="tp"><span class="logo">'+APP_ICON_HTML+'</span><button type="button" id="jc_x" onclick="jcHush();closeModal()" aria-label="'+esc(t("close"))+'">'+ic("x")+'</button></div>'
-    + '<div class="jp" lang="ja" dir="ltr" id="jc_jp">'+esc(JCL.ja[k])+'</div>' + (ja ? '<div class="me"></div>' : '<div class="me">'+esc(jcl(k))+'</div>')
+    + '<div class="jp" lang="ja" dir="ltr" id="jc_jp">'+esc(jcJa(k))+'</div>' + (ja ? '<div class="me"></div>' : '<div class="me">'+esc(jcl(k))+'</div>')
     + (ask ? '<div class="an" role="group" aria-label="'+esc(jcl("ans"))+'">' + ["yes","no","dk"].map(function(a){ return '<button type="button" id="jca_'+a+'" aria-pressed="false" onclick="jcPick(\''+a+'\')"><span lang="ja">'+esc(JCL.ja[a])+'</span>'+(ja ? '' : '<small>'+esc(jcl(a))+'</small>')+'</button>'; }).join("") + '</div>' : '')
     + '<button type="button" class="rd" id="jc_rd" onclick="jcSpeak(\''+k+'\')">'+ic("sound")+esc(jcl("speak"))+'</button><div class="nv" id="jc_nv" role="status"></div></div>');
   var b = document.getElementById("jc_x"); if(b) b.focus();
@@ -3530,14 +3585,33 @@ function jcOpen(k){
 function jcPick(a){ jcAns = a; ["yes","no","dk"].forEach(function(x){ var b = document.getElementById("jca_"+x); if(b){ b.classList.toggle("sel", x===a); b.setAttribute("aria-pressed", x===a ? "true" : "false"); } }); }
 function jcHush(){ try{ window.speechSynthesis.cancel(); }catch(_){} }
 function jcNoVoice(){ var n = document.getElementById("jc_nv"); if(n) n.textContent = jcl("noVoice"); }
-function jcSpeak(k){
+function jcSay(keys){
   var S = window.speechSynthesis, n = document.getElementById("jc_nv"); if(n) n.textContent = "";
   if(!S || !window.SpeechSynthesisUtterance){ jcNoVoice(); return; }
   var vs = []; try{ vs = S.getVoices() || []; }catch(_){}
   var v = vs.filter(function(x){ return /^ja\b|^ja[-_]/i.test(x.lang || ""); })[0];
   if(vs.length && !v){ jcNoVoice(); return; }
-  try{ S.cancel(); var u = new SpeechSynthesisUtterance(JCL.ja[k]); u.lang = "ja-JP"; u.rate = .9; if(v) u.voice = v; u.onerror = function(e){ if(!e || (e.error!=="canceled" && e.error!=="interrupted")) jcNoVoice(); }; S.speak(u); }catch(_){ jcNoVoice(); }
+  try{ S.cancel(); keys.forEach(function(k){ var u = new SpeechSynthesisUtterance(jcJa(k)); u.lang = "ja-JP"; u.rate = .9; if(v) u.voice = v;
+    u.onstart = function(){ jcNow(k); }; u.onend = function(){ jcNow(""); };
+    u.onerror = function(e){ jcNow(""); if(!e || (e.error!=="canceled" && e.error!=="interrupted")) jcNoVoice(); }; S.speak(u); }); }catch(_){ jcNoVoice(); }
 }
+function jcNow(k){ var l = document.querySelectorAll("#jc_list li"); for(var i=0;i<l.length;i++) l[i].classList.toggle("now", !!k && l[i].id==="jcm_"+k); }   // まとめて見せる画面で、いま読んでいる文に、しるしを付ける
+function jcSpeak(k){ jcSay([k]); }
+// ---- まとめて見せる：えらんだ質問を、1つの画面に並べる。質問ごとに、相手が「はい・いいえ・分かりません」を押せる ----
+var jcAnsM = {}, jcMKeys = [];
+function jcMulti(keys){
+  var ks = []; (keys || []).forEach(function(k){ if(jcJa(k) && /^[cpwh]\d{1,2}$/.test(k) && ks.indexOf(k)<0 && ks.length<JC_MAX) ks.push(k); });
+  if(!ks.length) return; if(ks.length===1){ jcOpen(ks[0]); return; }
+  jcAnsM = {}; jcMKeys = ks; var ja = lang==="ja";
+  openModal('<div class="jcfull multi" id="jcfull" role="dialog" aria-modal="true"><div class="tp"><span class="logo">'+APP_ICON_HTML+'</span><button type="button" id="jc_x" onclick="jcHush();closeModal()" aria-label="'+esc(t("close"))+'">'+ic("x")+'</button></div>'
+    + '<ol class="jm" id="jc_list">' + ks.map(function(k){
+        return '<li id="jcm_'+k+'" dir="ltr"><div class="jp" lang="ja">'+esc(jcJa(k))+'</div>' + (ja ? '' : '<div class="me" dir="'+(document.documentElement.dir==="rtl" ? "rtl" : "ltr")+'">'+esc(jcl(k))+'</div>')
+          + (JC_ASK[k]!==0 ? '<div class="an" role="group" aria-label="'+esc(jcl("ans"))+'">' + ["yes","no","dk"].map(function(a){ return '<button type="button" id="jcma_'+k+'_'+a+'" aria-pressed="false" onclick="jcPickM(\''+k+'\',\''+a+'\')"><span lang="ja">'+esc(JCL.ja[a])+'</span>'+(ja ? '' : '<small dir="auto">'+esc(jcl(a))+'</small>')+'</button>'; }).join("") + '</div>' : '')
+          + '</li>'; }).join("") + '</ol>'
+    + '<button type="button" class="rd" id="jc_rd" onclick="jcSay(jcMKeys)">'+ic("sound")+esc(jcl("speakAll"))+'</button><div class="nv" id="jc_nv" role="status"></div></div>');
+  var b = document.getElementById("jc_x"); if(b) b.focus();
+}
+function jcPickM(k, a){ jcAnsM[k] = a; ["yes","no","dk"].forEach(function(x){ var b = document.getElementById("jcma_"+k+"_"+x); if(b){ b.classList.toggle("sel", x===a); b.setAttribute("aria-pressed", x===a ? "true" : "false"); } }); }
 try{ if(window.speechSynthesis) window.speechSynthesis.getVoices(); }catch(_){}   // 声の一覧は、はじめて聞いたあとに、届くことがある
 // ====== 画面の明るさ（2027-01-02）: 自動（スマホの設定に合わせる）・明るい・暗い。この端末の中だけに覚える ======
 // 暗い画面の色は、明るい画面の CSS から、計算で作る（背景は暗く、文字は明るく、線は控えめに）。だから、CSS を足しても、暗い画面に、自動で出る
@@ -3611,12 +3685,12 @@ function groupOf(k){ for(var g in TAB_GROUPS){ var a = TAB_GROUPS[g]; for(var i=
 // メニューに出す名前。"pray" は、TOP の見出し「イスラム生活 / Islamic Life」（MENUL の islam。その言葉になければ、英語）
 function menuText(key, tkey){ if(key==="talk") return tkl("tab"); if(key==="pray") return (MENUL[lang] || MENUL.en).islam || MENUL.en.islam; if(key==="japan") return (STUL[lang] || STUL.en).tab || STUL.en.tab; return t(tkey); }
 // まとまりの中の、ページの名前（切りかえのボタンに出す）
-function pageText(key, tkey){ if(key==="board" || key==="contact") return tkl(key); if(key==="tasbih") return tsl("tab"); if(key==="hcal") return hcl("tab"); if(key==="ingr") return igl("tab"); if(key==="halal") return igl("shops"); if(key==="qibla") return qbl("tab"); if(key==="salah") return (QURL[lang] || QURL.en).salah || QURL.en.salah; if(key==="quran") return (QURL[lang] || QURL.en).tab || QURL.en.tab; if(key==="study") return (STUL[lang] || STUL.en).guide || STUL.en.guide; if(key==="apply") return (APPL[lang] || APPL.en).tab || APPL.en.tab; return t(tkey); }
+function pageText(key, tkey){ if(key==="board" || key==="contact") return tkl(key); if(key==="tasbih") return tsl("tab"); if(key==="hcal") return hcl("tab"); if(key==="food") return fdl("tab"); if(key==="ingr") return igl("tab"); if(key==="halal") return igl("shops"); if(key==="qibla") return qbl("tab"); if(key==="salah") return (QURL[lang] || QURL.en).salah || QURL.en.salah; if(key==="quran") return (QURL[lang] || QURL.en).tab || QURL.en.tab; if(key==="study") return (STUL[lang] || STUL.en).guide || STUL.en.guide; if(key==="apply") return (APPL[lang] || APPL.en).tab || APPL.en.tab; return t(tkey); }
 // 「イスラム生活」の6つのページの絵（/ico/<名前>.webp。192×192、背景は透明。2026-12-17 に、金の線の絵から、持ち主が用意した本物らしい絵に変えた）
 // お祈り＝赤と金の礼拝の敷物、モスク＝緑の丸屋根と白い塔、コーラン＝書見台の上の開いた聖典、キブラ＝カアバ（金の帯と扉）、
 // タスビーフ＝緑の玉と金の飾りと房、イスラム暦＝三日月の暦。絵を差しかえたら、PAGE_ICO_VER を1つ上げる（古い絵が残らないように）
 var PAGE_ICO = { salah:1, mosque:1, quran:1, qibla:1, tasbih:1, hcal:1 }, PAGE_ICO_VER = 1;
-// 4つ並びのボタン（イスラム生活）で、名前の1語がボタンの幅に入らないときは、その名前だけ字を小さくする（14px → 10px まで）
+// 4つ並びのボタン（マップ）で、名前の1語がボタンの幅に入らないときは、その名前だけ字を小さくする（14px → 10px まで）。言葉の途中では、行を変えない
 function barFit(){
   const a = document.querySelectorAll(".carbar.four .pgname");
   for(let i=0;i<a.length;i++){ const el = a[i]; el.style.fontSize = ""; let fs = 14;
@@ -3634,12 +3708,15 @@ function groupBarHtml(){
   var h = '<div class="card carbar'+(a.length===2?" two":"")+(a.length===4?" four":"")+(a.length>=5?" scr":"")+'" role="group" aria-label="'+esc(label)+'">';
   for(var i=0;i<a.length;i++){
     var k = a[i][0], on = (ui.tab===k), nm = esc(pageText(k, a[i][1]));
-    h += '<button type="button" class="cartab'+(on?" on":"")+'"'+(on?' aria-current="page"':"")+' onclick="setTab(\''+k+'\',1)">'+barNameHtml(nm)+(k==="contact" ? talkBadgeHtml() : "")+'</button>';
+    h += '<button type="button" class="cartab'+(on?" on":"")+'"'+(on?' aria-current="page"':"")+' onclick="setTab(\''+k+'\',1)">'+(a.length===4 ? '<span class="pgname">'+barNameHtml(nm)+'</span>' : barNameHtml(nm))+(k==="contact" ? talkBadgeHtml() : "")+'</button>';
   }
   return h + '</div>';
 }
 // ボタンの名前に「・」があるときは、そこで行を変える（「車検・保険の期／限」のように、ことばの途中で切れないように。2026-12-20）
+var BAR_BREAK = { "食品チェック":"食品\u200bチェック", "原材料の言葉":"原材料の\u200b言葉" };   // 日本語の名前の、行を変えてよい所（ボタンが4つ並ぶと、1行に入らない）
 function barNameHtml(nm){
+  nm = BAR_BREAK[nm] || nm;
+  if(nm.indexOf("\u200b") >= 0) return nm.split("\u200b").map(function(x){ return '<span class="bp">'+x+'</span>'; }).join("");
   if(nm.indexOf("・") < 0) return nm;
   var a = nm.split("・");
   return a.map(function(x, i){ return '<span class="bp">'+x+(i < a.length-1 ? "・" : "")+'</span>'; }).join("");
