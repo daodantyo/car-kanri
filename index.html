@@ -1081,7 +1081,7 @@ var MISCL = {
 function mx(k){ return (MISCL[lang] && MISCL[lang][k]!=null) ? MISCL[lang][k] : MISCL.en[k]; }
 function appNameHtml(){ return '<span class="appname" dir="ltr">'+esc(t("appTitle"))+'</span>'; }
 var SALAM_HTML = '<div class="salam"><span class="ar" lang="ar" dir="rtl">السلام عليكم</span><span class="tr">Assalamu Alaikum</span></div>';
-var APP_ICON_HTML = '<img src="/icon-192.png" alt="" width="40" height="40" decoding="sync">';
+var APP_ICON_HTML = '<img src="/ico/app-120.webp?v=1" alt="" width="40" height="40" decoding="sync">';   // 小さい絵（120×120・約6KB）。前は /icon-192.png（60KB）を、そのまま出していた
 function langSwHtml(){
   var cur = ""; LANGS.forEach(function(a){ if(a[0]===lang) cur = a[1]; });
   var h = '<span class="lgico" aria-hidden="true">🌐</span><span class="lgfit"><span class="lgfit-t" aria-hidden="true">'+esc(cur)+'</span><select class="langsel" aria-label="Language" onchange="setLang(this.value)">';
@@ -2702,7 +2702,7 @@ function showLogin(msg){
   document.getElementById("app").innerHTML =
     '<div class="loginwrap">'+SALAM_HTML+'<div class="logincard">'
     + '<div class="lbadge blogin">'+x.login+'</div>'
-    + '<div class="loginbrand"><img src="/logo.png" alt="'+esc(t("appTitle"))+'" width="720" height="609" decoding="sync"></div>'
+    + '<div class="loginbrand"><img src="/ico/logo-720.webp?v=1" alt="'+esc(t("appTitle"))+'" width="720" height="609" decoding="sync"></div>'
     + afterNoteHtml() + (msg? '<div class="loginerr">'+esc(msg)+'</div>':'')
     + '<input type="email" id="em_email" placeholder="'+x.email+'" autocomplete="username" style="margin-bottom:8px;">'
     + '<input type="password" id="em_pass" placeholder="'+x.pass+'" autocomplete="current-password" style="margin-bottom:12px;">'
@@ -3538,14 +3538,15 @@ function ptFit(){ var a = document.querySelectorAll("#ptimes small"); for(var i=
 window.addEventListener("resize", ptFit);
 // すぐに使える6つ・イスラム生活・生活支援
 var QUICK = [["salah","salah","qSalah"],["qibla","qibla","qQibla"],["mosque","mosque","qMosque"],["halal","halal","qHalal"],["food","food","qFood"],["card",CARD_TAB,"qCard"]];   // 2027-01: 「原材料の言葉」のかわりに「食品チェック」（言葉の一覧は、食品チェックの中と、マップの切りかえから行ける）
+function lazyImg(h){ return String(h).replace("<img ", '<img loading="lazy" '); }   // ホームの下のほうの絵: 近づいてから読む（はじめの読み込みを軽くする）
 function qBtn(id, tab, ico, name){ return '<button type="button" class="qb" id="q_'+id+'" onclick="navTo(\''+tab+'\')">'+ico+'<span>'+esc(name)+'</span></button>'; }
 function navTo(k){ setTab(k, 1); try{ window.scrollTo(0, 0); }catch(_){} }
 function quickHtml(){ return '<div class="hh" id="quickhead">'+esc(px("quick"))+'</div><div class="qgrid" id="quick">' + QUICK.map(function(q){ return qBtn(q[0], q[1], q[0]==="halal" ? supIco("halal") : pgIco(q[0]), q[0]==="food" ? fdl("tab") : px(q[2])); }).join("") + '</div>'; }
-function islRowHtml(){ return '<div class="hh" id="topislhead">'+esc(menuText("pray"))+'</div><div class="qgrid sm" id="islrow">' + [["quran","tabQuran"],["tasbih","tabTasbih"],["hcal","tabHcal"]].map(function(q){ return qBtn(q[0], q[0], pgIco(q[0]), pageText(q[0], q[1])); }).join("") + '</div>'; }
+function islRowHtml(){ return '<div class="hh" id="topislhead">'+esc(menuText("pray"))+'</div><div class="qgrid sm" id="islrow">' + [["quran","tabQuran"],["tasbih","tabTasbih"],["hcal","tabHcal"]].map(function(q){ return qBtn(q[0], q[0], lazyImg(pgIco(q[0])), pageText(q[0], q[1])); }).join("") + '</div>'; }
 var LIV_CARDS = [["jobs","jobs","jobs"],["rent","rent","rent"],["study","japan","study"],["market","market","market"]];
 function livHtml(){
   return '<div class="hh" id="livhead">'+esc(hmx("liv"))+'</div><div class="livbox" id="livbox" role="group" aria-label="'+esc(hmx("liv"))+'">' + LIV_CARDS.map(function(c){ var m = c[0]==="market";
-    return '<button type="button" class="livcard" id="liv_'+c[0]+'" onclick="navTo(\''+c[2]+'\')"><span class="supico" aria-hidden="true">'+supIco(c[1])+'</span><span class="livtxt"><b>'+esc(m ? t("tabMarket") : hmx(c[0]))+'</b><small>'+esc(m ? supSub("market") : hmx(c[0] + "S"))+'</small></span></button>'; }).join("") + '</div>';
+    return '<button type="button" class="livcard" id="liv_'+c[0]+'" onclick="navTo(\''+c[2]+'\')"><span class="supico" aria-hidden="true">'+lazyImg(supIco(c[1]))+'</span><span class="livtxt"><b>'+esc(m ? t("tabMarket") : hmx(c[0]))+'</b><small>'+esc(m ? supSub("market") : hmx(c[0] + "S"))+'</small></span></button>'; }).join("") + '</div>';
 }
 function homeHtml(){
   jmLast = jumuaHtml();

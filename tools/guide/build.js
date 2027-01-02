@@ -8,7 +8,7 @@ const YEAR = 2027, DATE = "2026-12-27";
 const src = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 const cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i + a.length); if(i < 0 || j < 0) throw new Error("見つかりません: " + a); return src.slice(i, j); };
 const IG = JSON.parse(cut("IG_WORDS = ", "\n").slice(11).trim().replace(/;$/, ""));
-const P = new Function(cut("function pdg(x)", "function hm(h)") + cut("function hm(h)", "\n") + "\nconst " + src.match(/KAABA\s*=\s*\[[^\]]+\]/)[0] + ";\n" + cut("function qiblaBearing(", "function qbDeg") + "\nreturn { computePrayer, hm, qiblaBearing, qiblaKm };")();
+const P = new Function("const PMETHODS = " + cut("PMETHODS = ", "\n").slice(11).trim().replace(/;$/, "") + ";\n" + cut("function pdg(x)", "function hm(h)") + cut("function hm(h)", "\n") + "\nconst " + src.match(/KAABA\s*=\s*\[[^\]]+\]/)[0] + ";\n" + cut("function qiblaBearing(", "function qbDeg") + "\nreturn { computePrayer, hm, qiblaBearing, qiblaKm };")();
 const appJs = fs.readFileSync(path.join(ROOT, "car/app.js"), "utf8"), ci = appJs.indexOf("var CXW = [");
 const CXW = new Function("return " + appJs.slice(ci + 10, appJs.indexOf("\n];", ci) + 2))();
 const carDef = l => { const w = {}; new Function("window", fs.readFileSync(path.join(ROOT, "car/l-" + l + ".js"), "utf8"))(w); return w.__CARL[l].w; };
@@ -16,7 +16,9 @@ const CAR = [carDef("ja"), carDef("en")];
 
 const cities = [["札幌","Sapporo",43.06,141.35],["仙台","Sendai",38.27,140.87],["東京","Tokyo",35.68,139.65],["名古屋","Nagoya",35.18,136.90],["大阪","Osaka",34.69,135.50],["広島","Hiroshima",34.39,132.46],["福岡","Fukuoka",33.59,130.40],["那覇","Naha",26.21,127.68]].map(c => ({ ja:c[0], en:c[1], lat:c[2], lng:c[3] }));
 const city = n => cities.find(c => c.ja === n);
-const at = (c, y, m, d) => P.computePrayer(c.lat, c.lng, 9, new Date(y, m - 1, d));
+// 計算の方式は、アプリのはじめの設定と同じ（MWL・アスルはふつう・直しなし）。アプリの computePrayer は、設定（5つ目）を、じかに受け取れる
+const PS = { m:"mwl", asr:1, adj:{}, q:0 };
+const at = (c, y, m, d) => P.computePrayer(c.lat, c.lng, 9, new Date(y, m - 1, d), PS);
 const MON = ["January","February","March","April","May","June","July","August","September","October","November","December"], WJ = "日月火水木金土", WE = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 // イスラム暦（アプリと同じ、ウンム・アル＝クラー暦）
 const HK = { "9/1":"ramadan", "10/1":"fitr", "12/9":"arafah", "12/10":"adha", "1/1":"newyear", "1/10":"ashura" }, HD = {};
@@ -92,7 +94,7 @@ function page(L, slug, title, desc, h1, crumb, body){
 <link rel="stylesheet" href="/guide/guide.css">
 </head>
 <body>
-<header><div class="in"><a href="/"><img src="/icon-192.png" alt="MUSLIM SUPPORT JAPAN" width="40" height="40"></a><a class="nm" href="${u.dir}">MUSLIM SUPPORT JAPAN</a><a class="app" href="/">${u.app}</a></div></header>
+<header><div class="in"><a href="/"><img src="/ico/app-120.webp?v=1" alt="MUSLIM SUPPORT JAPAN" width="40" height="40"></a><a class="nm" href="${u.dir}">MUSLIM SUPPORT JAPAN</a><a class="app" href="/">${u.app}</a></div></header>
 <main>
 <div class="top"><span>${slug ? `<a href="${u.dir}">${u.site}</a> › ${crumb}` : u.site}</span><a class="lg" lang="${UI[1 - L].lang}" hreflang="${UI[1 - L].lang}" href="${url(1 - L, slug)}">${u.other}</a></div>
 <h1>${h1}</h1>

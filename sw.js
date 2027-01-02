@@ -2,8 +2,8 @@
 // いつも、まずインターネットから読む（新しい版が、すぐ出るように）。読めたら、写しを、このスマホの中に取っておく。
 // 読めなかったとき（電波がない・サーバーが答えない）だけ、写しを出す。写しもないときは、「つながりません」の画面。
 // 写しを取るもの: アプリのページ（/）・住所の引っ越しのページ（/move.html。とちゅうで電波が切れても、止まらないように）・部品（/lib）・言葉・絵・字の形。取らないもの: /api（天気・通知・応募など）・記録（Firebase）・音。
-var SHELL = 'msj-shell-1';
-var FIRST = ['/', '/move.html', '/lib/firebase-app-compat-10.12.5.js', '/lib/firebase-auth-compat-10.12.5.js', '/car/app.js', '/food/app.js', '/food/l-en.js', '/halal/app.js', '/halal/l-en.js', '/work/app.js', '/work/l-en.js', '/study/app.js', '/study/l-en.js', '/ramadan/app.js', '/share/app.js', '/share/qr.svg', '/soc/l-en.js', '/quran-surahs.json', '/logo.png', '/icon-192.png', '/manifest.json', '/fonts/cinzel-latin.woff2',
+var SHELL = 'msj-shell-1', SLOW_MS = 5000;
+var FIRST = ['/', '/move.html', '/lib/firebase-app-compat-10.12.5.js', '/lib/firebase-auth-compat-10.12.5.js', '/car/app.js', '/food/app.js', '/food/l-en.js', '/halal/app.js', '/halal/l-en.js', '/work/app.js', '/work/l-en.js', '/study/app.js', '/study/l-en.js', '/ramadan/app.js', '/share/app.js', '/share/qr.svg', '/soc/l-en.js', '/quran-surahs.json', '/ico/app-120.webp', '/ico/logo-720.webp', '/icon-192.png', '/manifest.json', '/fonts/cinzel-latin.woff2',
   '/geo/jp-cities.json', '/ico/arch.svg', '/ico/a-ingr.svg', '/ico/a-card.svg', '/ico/a-food.svg', '/ico/salah.webp', '/ico/mosque.webp', '/ico/quran.webp', '/ico/qibla.webp', '/ico/tasbih.webp', '/ico/hcal.webp', '/ico/m-pray.webp', '/ico/m-halal.webp', '/ico/m-market.webp', '/ico/m-schedule.webp', '/ico/m-money.webp', '/ico/m-car.webp',
   '/ico/m-advisors.webp', '/ico/m-japan.webp', '/ico/m-jobs.webp', '/ico/m-rent.webp', '/ico/m-talk.webp'];
 var KEEP = /^\/(lib|lang|car|talk|food|halal|work|study|ramadan|share|soc|fonts|ico|geo)\/[\w.\-]+$|^\/(logo|icon-192|icon-512)\.png$|^\/bg\.jpg$|^\/manifest\.json$|^\/quran-surahs\.json$/;
@@ -33,7 +33,7 @@ self.addEventListener('fetch', function(e){
   if (page && u.pathname.indexOf('/__/') === 0) return;   // Google でログインの、とちゅうのページ
   if (!page && !KEEP.test(u.pathname)) return;
   var name = u.pathname === '/index.html' ? '/' : u.pathname;
-  e.respondWith(fetch(r).then(function(res){
+  var net = fetch(r).then(function(res){
     if (res.ok && res.type === 'basic' && !res.redirected && (top || !page)) { var copy = res.clone(); e.waitUntil(keepCopy(name, copy)); }
     if (res.status >= 500 && (top || !page)) return copyOf(name).then(function(c){ return c || res; });
     return res;
@@ -43,6 +43,15 @@ self.addEventListener('fetch', function(e){
       if (page) return new Response(NOTHING, { status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } });
       throw err;
     });
+  });
+  if (!(page && top)) { e.respondWith(net); return; }
+  // 電波が、とても遅い・止まっているとき（2027-01）: アプリのページは、SLOW_MS 待っても返事がなければ、しまってある写しを、先に出す。
+  // 読みこみは、うしろで続けて、届いたら、写しを新しくする（次に開いたとき、新しい版になる）。写しがないときは、今までどおり、待つ。
+  // 部品（/car・/talk など）は、今までどおり（ページと部品の版が、食いちがわないように、ここでは早めに切らない）。
+  e.waitUntil(net.then(function(){}, function(){}));
+  e.respondWith(new Promise(function(resolve, reject){
+    var done = false, timer = setTimeout(function(){ copyOf(name).then(function(c){ if (c && !done) { done = true; resolve(c); } }); }, SLOW_MS);
+    net.then(function(x){ clearTimeout(timer); if (!done) { done = true; resolve(x); } }, function(err){ clearTimeout(timer); if (!done) { done = true; reject(err); } });
   }));
 });
 
