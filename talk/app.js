@@ -233,7 +233,7 @@ function tkCss(){
     ".tkhd{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}",
     ".tknm{font-size:15px;color:#0f172a;overflow-wrap:anywhere}",
     ".tkyou{font-size:11px;font-weight:700;color:#0b4d33;background:#dcfce7;border-radius:999px;padding:1px 8px}",
-    ".tktm{font-size:12px;color:#64748b;font-weight:400}",
+    ".tktm{font-size:12px;color:#5b6a80;font-weight:400}",
     ".tktx{font-size:16px;line-height:1.6;color:#0f172a;margin:6px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}",
     ".tkrep{background:#f1f5f9;border-radius:12px;padding:10px 12px;margin-bottom:8px}",
     ".tkrep .tknm{font-size:14px}.tkrep .tktx{font-size:15px;line-height:1.5;margin:2px 0 6px}",
@@ -247,9 +247,10 @@ function tkCss(){
     ".tkquote{font-size:13px;line-height:1.5;color:#475569;background:#f1f5f9;border-radius:10px;padding:8px 10px;margin-bottom:14px;overflow-wrap:anywhere}",
     ".tkform{padding:14px;margin-bottom:14px}",
     ".tksafe{font-size:14px;line-height:1.6;color:#334155;background:#ecfdf5;border-radius:10px;padding:8px 10px;margin-bottom:12px}",
-    ".tkhint{font-size:12px;color:#64748b;line-height:1.5;margin:8px 2px 0}.tkhint.up{margin:-10px 2px 14px}",
+    ".tkfb{margin:0 0 14px}.tkfbl{font-size:14px;line-height:1.6;color:var(--ink);margin:0 2px 8px}",
+    ".tkhint{font-size:12px;color:#5b6a80;line-height:1.5;margin:8px 2px 0}.tkhint.up{margin:-10px 2px 14px}",
     ".tkta{margin-bottom:2px}",
-    ".tkcnt{font-size:12px;color:#64748b;text-align:end;margin:0 2px 10px;font-variant-numeric:tabular-nums}",
+    ".tkcnt{font-size:12px;color:#5b6a80;text-align:end;margin:0 2px 10px;font-variant-numeric:tabular-nums}",
     ".tkok{font-size:14px;font-weight:700;color:#047857;margin-top:10px}.tkok[hidden]{display:none}",
     ".tkthread{padding:14px}",
     ".tkbub{display:flex;margin-bottom:10px}.tkbub:last-child{margin-bottom:0}.tkbub.me{justify-content:flex-end}",
@@ -492,6 +493,7 @@ function tkContactHtml(){
   if(TK.boxSt===0) tkLoadBox();
   var d = TK.cdraft || "";
   return h + '<div class="card tkform" id="tkc_form"><div class="tksafe">🔒 '+esc(tk("cLead"))+'</div>'
+    + (typeof socSlot==="function" ? socSlot("tkc_fb", tkFbHtml) : "")
     + '<label for="tkc_name">'+esc(tk("cName"))+'</label><input type="text" id="tkc_name" maxlength="'+TK_MAX.name+'" value="'+esc(tkSavedName())+'" autocomplete="nickname" dir="auto">'
     + '<textarea class="protext tkta" id="tkc_text" rows="4" maxlength="'+TK_MAX.msg+'" dir="auto" aria-label="'+esc(tkl("contact"))+'" placeholder="'+esc(tk("cPh"))+'" oninput="TK.cdraft=this.value;tkCount(\'tkc_text\',\'tkc_cnt\','+TK_MAX.msg+')">'+esc(d)+'</textarea>'
     + '<div class="tkcnt" id="tkc_cnt" dir="ltr">'+d.length+' / '+TK_MAX.msg+'</div>'
@@ -499,6 +501,20 @@ function tkContactHtml(){
     + '<div class="tkok" id="tkc_ok" role="status"'+(TK.sent ? '' : ' hidden')+'>'+esc(tk("cSent"))+'</div>'
     + '<div class="tkhint">'+esc(tk("cLead2"))+'</div></div>'
     + '<div class="listhead" id="tkc_hist">'+esc(tk("cHist"))+'</div><div id="tkc_box">'+tkBoxHtml()+'</div>';
+}
+// ご意見（2027-01-02）: 話題を選ぶと、書きはじめ（【礼拝の時刻 / Prayer times】）が、入力欄に入る。運営が読めるように、日本語を先に入れる。
+// 送り先・保存の形は、お問い合わせと同じ（新しいデータは、ない）。言葉は /soc/l-xx.js の talk（fb, fbLead, fb1〜fb4）
+var TK_FB_JA = ["礼拝の時刻", "ことば・翻訳", "お店・モスクの情報", "使いにくい所・ほしい機能"], TK_FB_RE = /^【[^】\n]*】[ \t]*\n?/;
+function tkFbHtml(){
+  return '<div class="tkfb" id="tkc_fb"><div class="tkfbl">'+esc(sx("talk", "fbLead"))+'</div><div class="tkchips" role="group" aria-label="'+esc(sx("talk", "fb"))+'">'
+    + [1, 2, 3, 4].map(function(i){ return '<button type="button" id="tkc_fb'+i+'" onclick="tkFb('+i+')">'+esc(sx("talk", "fb"+i))+'</button>'; }).join("") + '</div></div>';
+}
+function tkFbTag(i){ var ja = TK_FB_JA[i-1], me = sx("talk", "fb"+i); return "【" + (!me || me===ja ? ja : ja + " / " + me) + "】"; }
+function tkFb(i){
+  var e = tkEl("tkc_text"); if(!e || !TK_FB_JA[i-1]) return;
+  var v = (tkFbTag(i) + "\n" + e.value.replace(TK_FB_RE, "")).slice(0, TK_MAX.msg);
+  e.value = v; TK.cdraft = v; tkCount("tkc_text", "tkc_cnt", TK_MAX.msg);
+  try{ e.focus(); e.setSelectionRange(v.length, v.length); }catch(_){}
 }
 // me: 自分の側（"user" か "admin"）。自分の文は、右。相手の文は、左に、名前つき
 function tkBubbleHtml(m, me, other){
@@ -542,7 +558,7 @@ async function tkSendMsg(){
   if(TK.busy) return;
   var te = tkEl("tkc_text"), ne = tkEl("tkc_name"), btn = tkEl("tkc_send"); if(!te) return;
   var text = tkCleanText(te.value, TK_MAX.msg), name = msqClean(ne ? ne.value : "", TK_MAX.name);
-  if(!text){ alert(tk("needText")); te.focus(); return; }
+  if(!text || !text.replace(TK_FB_RE, "").trim()){ alert(tk("needText")); te.focus(); return; }   // 話題の印だけでは、送らない
   if(!tkAuthed()){ alert(tk("failed")); return; }
   var w = tkWaitSec(); if(w){ alert(tk("wait").replace("{n}", String(w))); return; }
   var uid = currentUser, body = {};

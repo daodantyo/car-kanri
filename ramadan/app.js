@@ -91,6 +91,7 @@ function css(){
   + '.rmb{padding:0 16px 16px;font-size:14.5px;line-height:1.65;color:var(--ink)}.rmb p{margin:0 0 10px}.rmnote{background:#fff6dc;color:#5c4000;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.55;margin:0 0 10px}html[data-theme=dark] .rmnote{background:#3a3115;color:#f3e2ad}'
   + '.rmtbl{width:100%;border-collapse:collapse;font-size:14.5px;margin:0 0 10px}.rmtbl th{font-size:12.5px;color:var(--sub);font-weight:800;text-align:start;padding:6px 4px;border-bottom:2px solid var(--line)}.rmtbl td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:middle}.rmtbl td.n{font-weight:800;color:var(--emd);width:1%;white-space:nowrap;padding-inline-end:10px}.rmtbl td.v,.rmtbl th.v{text-align:end;font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}.rmtbl tr.now td{background:#e6f3ea}html[data-theme=dark] .rmtbl tr.now td{background:#1c3a2a}'
   + '.rmbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:10px 14px;margin:0 0 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--emd);font-weight:800;font-size:15px}.rmbtn.on{background:var(--em);border-color:var(--em);color:#fff}html[data-theme=dark] .rmbtn.on{color:var(--bg)}'
+  + '.rmfv{display:contents}.rmsr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}'
   + '.rmgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 10px}.rmgrid button{min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:4px 0;font-size:15px;font-weight:800;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center}.rmgrid button small{font-size:11.5px;font-weight:700;color:var(--sub)}.rmgrid button:disabled{opacity:.4}'
   + '.rmgrid .s1{background:#0b6b4b;border-color:#0b6b4b;color:#fff}.rmgrid .s1 small{color:#d9f2e6}.rmgrid .s2{background:#fff1d6;border-color:#d9a63a;color:#5c4000}.rmgrid .s2 small{color:#5c4000}.rmgrid .s3{background:#e3ecfb;border-color:#6d8fd0;color:#1c3766}.rmgrid .s3 small{color:#1c3766}'
   + '.rmleg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--sub);margin:0 0 10px}.rmleg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-inline-end:5px;border:1.5px solid var(--line)}.rmleg .s1{background:#0b6b4b;border-color:#0b6b4b}.rmleg .s2{background:#fff1d6;border-color:#d9a63a}.rmleg .s3{background:#e3ecfb;border-color:#6d8fd0}'
@@ -144,6 +145,8 @@ function tblHtml(sp){
     + '<button type="button" class="rmbtn on" id="rm_share" onclick="rmShareCal()">' + ic("next") + esc(T("shareCal")) + '</button><button type="button" class="rmbtn" id="rm_place_btn" onclick="placeOpen()">' + ic("pin") + esc(T("change")) + '</button>';
 }
 // ---- 断食の記録（この端末の中だけ） ----
+// 読み上げ用の名前: 「3日目 (2/10): 断食した」。見える数字（.rmfv）は、読み上げからは外して、この文（.rmsr。見えない）を読ませる
+function fastAria(i, d, st){ return T("dayN", { n:String(i) }) + (d ? " (" + d + ")" : "") + ": " + T("f" + st); }
 function fastKey(hy){ return "car-fast-" + localUid() + "-" + hy; }
 function fastLoad(hy, days){ var o = null; try{ o = JSON.parse(localStorage.getItem(fastKey(hy)) || "null"); }catch(_){} return fastClean(o, days); }
 function fastSave(hy, o){ try{ if(Object.keys(o).length) localStorage.setItem(fastKey(hy), JSON.stringify(o)); else localStorage.removeItem(fastKey(hy)); }catch(_){} }
@@ -162,7 +165,7 @@ function fastHtml(sp){
   h += '<p><b>' + esc(T("name")) + ' ' + ltr(String(v.hy)) + '</b></p><div class="rmsum" id="rm_sum">' + sumHtml(o) + '</div><div class="rmgrid" id="rm_grid">';
   for(var i = 1; i <= v.len; i++){
     var st = o[i] || 0, dt = v.dates ? v.dates[i - 1] : null;
-    h += '<button type="button" id="rm_f' + i + '" class="s' + st + '"' + (i > v.upto ? ' disabled' : '') + ' aria-label="' + esc(T("dayN", { n:String(i) }) + ": " + T("f" + st)) + '" onclick="rmFast(' + v.hy + ',' + v.len + ',' + i + ')">' + i + (dt ? '<small dir="ltr">' + dt.m + '/' + dt.d + '</small>' : '') + '</button>';
+    h += '<button type="button" id="rm_f' + i + '" class="s' + st + '"' + (i > v.upto ? ' disabled' : '') + (dt ? ' data-d="' + dt.m + '/' + dt.d + '"' : '') + ' onclick="rmFast(' + v.hy + ',' + v.len + ',' + i + ')"><span class="rmfv" aria-hidden="true">' + i + (dt ? '<small dir="ltr">' + dt.m + '/' + dt.d + '</small>' : '') + '</span><span class="rmsr">' + esc(fastAria(i, dt ? dt.m + '/' + dt.d : "", st)) + '</span></button>';
   }
   return h + '</div><div class="rmleg"><span><i class="s1"></i>' + esc(T("f1")) + '</span><span><i class="s2"></i>' + esc(T("f2")) + '</span><span><i class="s3"></i>' + esc(T("f3")) + '</span></div><div class="rmnote">' + esc(T("fNote")) + '</div>';
 }
@@ -249,7 +252,7 @@ root.rmAdj = function(n){ if([-2, -1, 0, 1, 2].indexOf(n) < 0) return; psetSet("
 root.rmFast = function(hy, len, i){
   var o = fastLoad(hy, len), v = fastNext(o[i] || 0); if(v) o[i] = v; else delete o[i];
   fastSave(hy, o);
-  var b = el("rm_f" + i); if(b){ b.className = "s" + v; b.setAttribute("aria-label", T("dayN", { n:String(i) }) + ": " + T("f" + v)); }
+  var b = el("rm_f" + i); if(b){ b.className = "s" + v; var sr = b.querySelector(".rmsr"); if(sr) sr.textContent = fastAria(i, b.getAttribute("data-d") || "", v); }
   var s = el("rm_sum"); if(s) s.innerHTML = sumHtml(o);
 };
 root.rmZk = function(){ var r = el("zk_res"); if(r) r.innerHTML = zkResHtml(zakat(zkRead())); };

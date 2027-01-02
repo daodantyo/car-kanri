@@ -127,7 +127,7 @@
   .monthlabel { font-size:18px; font-weight:600; }
   .total { border-radius:16px; padding:20px; color:#fff; margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
   .total.dark { background:#0b4d33; } .total.indigo { background:#4f46e5; }
-  .total .l { font-size:13px; opacity:.75; } .total .n { font-size:30px; font-weight:700; margin-top:4px; }
+  .total .l { font-size:13px; opacity:.88; } .total .n { font-size:30px; font-weight:700; margin-top:4px; }
   .cats { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px; }
   .catcard { border-radius:16px; padding:16px; border:1px solid; }
   .catcard .l { font-size:13px; font-weight:500; color:#475569; display:flex; gap:6px; align-items:center; }
@@ -137,7 +137,7 @@
   .emerald {background:#ecfdf5;border-color:#a7f3d0;} .emerald .n {color:#047857;}
   .violet {background:#f5f3ff;border-color:#ddd6fe;} .violet .n {color:#6d28d9;}
   .listhead { width:fit-content; max-width:100%; font-size:13px; font-weight:700; color:#334155; background:rgba(255,255,255,.86); border-radius:12px; padding:4px 12px; margin-bottom:8px; line-height:1.5; }
-  .empty { border:2px dashed #cbd5e1; border-radius:16px; background:#fff; padding:32px; text-align:center; color:#64748b; line-height:1.7; }
+  .empty { border:2px dashed #cbd5e1; border-radius:16px; background:#fff; padding:32px; text-align:center; color:#5b6a80; line-height:1.7; }
   .row { background:#fff; border-radius:16px; box-shadow:0 1px 3px rgba(0,0,0,.06); padding:14px; margin-bottom:8px; }
   .rowtop { display:flex; align-items:center; gap:12px; }
   .dot { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; color:#fff; }
@@ -145,7 +145,7 @@
   .rowmid { flex:1; min-width:0; }
   .chip { display:inline-block; border-radius:999px; padding:2px 8px; font-size:12px; font-weight:500; }
   .chip.sky {background:#e0f2fe;color:#0369a1;} .chip.amber {background:#fef3c7;color:#b45309;} .chip.emerald {background:#d1fae5;color:#047857;} .chip.violet {background:#ede9fe;color:#6d28d9;}
-  .date { font-size:12px; color:#64748b; margin-inline-start:8px; }
+  .date { font-size:12px; color:#5b6a80; margin-inline-start:8px; }
   .memo { font-size:14px; color:#475569; margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .amt { font-weight:600; text-align:right; flex-shrink:0; }
   .del { display:inline-flex; align-items:center; justify-content:center; border:none; background:none; min-width:44px; min-height:44px; padding:0; margin-block:-8px; margin-inline-end:-8px; border-radius:10px; color:#94a3b8; font-size:17px; cursor:pointer; flex-shrink:0; font-family:inherit; }
@@ -154,7 +154,7 @@
   .paybtn:hover { background:#d1fae5; }
   .vcard { background:#fff; border-radius:16px; box-shadow:0 1px 3px rgba(0,0,0,.06); padding:16px; margin-bottom:8px; }
   .vtop { display:flex; justify-content:space-between; align-items:flex-start; }
-  .vmodel { font-size:18px; font-weight:700; } .vgrade { font-size:14px; color:#64748b; }
+  .vmodel { font-size:18px; font-weight:700; } .vgrade { font-size:14px; color:#5b6a80; }
   .vmeta { margin-top:12px; display:flex; flex-wrap:wrap; gap:4px 16px; font-size:14px; color:#475569; }
   .vcost { margin-top:8px; border-top:1px solid #f1f5f9; padding-top:8px; text-align:right; }
   .docbtn { width:100%; display:flex; align-items:center; justify-content:center; gap:8px; border:2px solid #0b4d33; background:#fff; color:#0b4d33; border-radius:16px; padding:12px; font-size:15px; font-weight:600; cursor:pointer; margin-bottom:16px; font-family:inherit; }
@@ -180,7 +180,7 @@
   @media(min-width:640px){ .sheet {border-radius:24px;} }
   .sheethead { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
   .sheethead h2 { font-size:18px; margin:0; }
-  .xbtn { flex:none; border:none; background:none; min-width:44px; min-height:44px; padding:0; margin-block:-8px; margin-inline-end:-10px; border-radius:10px; color:#64748b; cursor:pointer; font-size:20px; font-family:inherit; }
+  .xbtn { flex:none; border:none; background:none; min-width:44px; min-height:44px; padding:0; margin-block:-8px; margin-inline-end:-10px; border-radius:10px; color:#5b6a80; cursor:pointer; font-size:20px; font-family:inherit; }
   label { display:block; font-size:14px; font-weight:500; color:#475569; margin-bottom:4px; }
   input, select { width:100%; border:1px solid #cbd5e1; border-radius:12px; padding:12px 16px; font-size:16px; margin-bottom:16px; font-family:inherit; background-color:#fff; color:#1e293b; }
   input:focus, select:focus { outline:none; border-color:#1d4ed8; box-shadow:0 0 0 3px rgba(29,78,216,.15); }
@@ -189,13 +189,13 @@
   label.chk { display:flex; align-items:center; gap:10px; margin:0 0 16px; font-size:15px; color:#1e293b; cursor:pointer; }
   label.chk input { width:22px; height:22px; margin:0; padding:0; flex:none; accent-color:#1d4ed8; }
   .catgrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px; }
-  .catpick { border:2px solid #e2e8f0; background:#fff; color:#64748b; border-radius:12px; padding:12px; font-size:16px; font-weight:500; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; font-family:inherit; }
+  .catpick { border:2px solid #e2e8f0; background:#fff; color:#5b6a80; border-radius:12px; padding:12px; font-size:16px; font-weight:500; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; font-family:inherit; }
   .catpick.on.sky {background:#f0f9ff;color:#0369a1;border-color:#0369a1;}
   .catpick.on.amber {background:#fffbeb;color:#b45309;border-color:#b45309;}
   .catpick.on.emerald {background:#ecfdf5;color:#047857;border-color:#047857;}
   .catpick.on.violet {background:#f5f3ff;color:#6d28d9;border-color:#6d28d9;}
   .yeninput { position:relative; }
-  .yeninput span { position:absolute; left:16px; top:12px; color:#64748b; font-size:18px; }
+  .yeninput span { position:absolute; left:16px; top:12px; color:#5b6a80; font-size:18px; }
   .yeninput input { padding-left:36px; }
   .submit { width:100%; border:none; color:#fff; border-radius:16px; padding:16px; font-size:18px; font-weight:600; cursor:pointer; font-family:inherit; }
   .submit.dark {background:#0b4d33;} .submit.indigo {background:#4f46e5;}
@@ -214,13 +214,13 @@
   .itemrow select { width:auto; margin:0; padding:6px 8px; font-size:14px; min-height:44px; }
   .itemrow .desc { flex:1; min-width:0; margin:0; padding:6px 8px; font-size:14px; min-height:44px; }
   .itemrow .r2 { display:flex; gap:8px; align-items:center; font-size:14px; }
-  .itemrow .r2 .lbl { color:#64748b; }
+  .itemrow .r2 .lbl { color:#5b6a80; }
   .itemrow .qty { width:64px; margin:0; padding:6px 8px; font-size:14px; text-align:right; min-height:44px; }
   .itemrow .prc { flex:1; margin:0; padding:6px 8px 6px 24px; font-size:14px; text-align:right; min-height:44px; }
   .itemrow .prcwrap { position:relative; flex:1; }
-  .itemrow .prcwrap span { position:absolute; left:8px; top:50%; transform:translateY(-50%); color:#64748b; }
-  .addrow { width:100%; min-height:46px; border:2px dashed #cbd5e1; background:none; border-radius:12px; padding:10px; font-size:14px; font-weight:500; color:#64748b; cursor:pointer; margin-bottom:16px; font-family:inherit; }
-  .prevnote { border-top:1px dashed #e2e8f0; padding-top:12px; text-align:center; font-size:12.5px; color:#64748b; margin-bottom:16px; line-height:1.5; }
+  .itemrow .prcwrap span { position:absolute; left:8px; top:50%; transform:translateY(-50%); color:#5b6a80; }
+  .addrow { width:100%; min-height:46px; border:2px dashed #cbd5e1; background:none; border-radius:12px; padding:10px; font-size:14px; font-weight:500; color:#5b6a80; cursor:pointer; margin-bottom:16px; font-family:inherit; }
+  .prevnote { border-top:1px dashed #e2e8f0; padding-top:12px; text-align:center; font-size:12.5px; color:#5b6a80; margin-bottom:16px; line-height:1.5; }
   .docbtns { display:flex; gap:8px; margin-top:16px; }
   .docbtns .close { flex:1; min-height:48px; border:1px solid #cbd5e1; background:none; border-radius:12px; padding:12px; font-weight:600; color:#475569; cursor:pointer; font-family:inherit; }
   .docbtns .print { flex:2; min-height:48px; border:none; background:#0b4d33; color:#fff; border-radius:12px; padding:12px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; font-family:inherit; }
@@ -244,7 +244,7 @@
   .doctotals .line { display:flex; justify-content:space-between; padding:4px 0; }
   .doctotals .grand { border-top:2px solid #1e293b; font-weight:700; font-size:16px; padding:6px 0; }
   .docpay { margin-top:20px; border:1px solid #cbd5e1; border-radius:8px; padding:12px; font-size:14px; }
-  .docmemo { margin-top:16px; font-size:12px; color:#64748b; }
+  .docmemo { margin-top:16px; font-size:12px; color:#5b6a80; }
 
   .langsw { display:inline-flex; align-items:center; gap:6px; background:#e2e8f0; border-radius:999px; padding:3px 3px 3px 12px; }
   [dir="rtl"] .langsw { padding:3px 12px 3px 3px; }
@@ -265,11 +265,11 @@
   .loginbrand { text-align:center; margin:4px 0 20px; font-size:18px; font-weight:700; color:#015e30; }
   .loginbrand img { width:min(220px, 76%); height:auto; display:inline-block; vertical-align:top; }
   .loginpriv { text-align:center; margin-top:8px; }
-  .loginagree { font-size:12px; line-height:1.6; color:#64748b; margin:4px 4px 0; }
-  .loginpriv a { display:inline-block; padding:14px 10px; font-size:13px; line-height:1.4; color:#64748b; text-decoration:underline; }
+  .loginagree { font-size:12px; line-height:1.6; color:#5b6a80; margin:4px 4px 0; }
+  .loginpriv a { display:inline-block; padding:14px 10px; font-size:13px; line-height:1.4; color:#5b6a80; text-decoration:underline; }
   .loginlinks { text-align:center; margin-top:6px; }
   .loginlink { display:inline-block; padding:12px 10px; font-size:14px; font-weight:600; line-height:1.45; color:#4338ca; text-decoration:none; }
-  .loginlink.sub { font-size:13.5px; font-weight:500; color:#64748b; }
+  .loginlink.sub { font-size:13.5px; font-weight:500; color:#5b6a80; }
   .loginhint { text-align:center; font-size:13.5px; color:#475569; margin:6px 0 14px; line-height:1.6; }
   .loginerr { background:#fef2f2; color:#dc2626; border-radius:10px; padding:10px; font-size:14px; text-align:center; margin-bottom:14px; }
   .adminwrap { max-width:520px; margin:0 auto; padding:20px 16px 60px; }
@@ -283,12 +283,12 @@
   .adhanseg button { border:0; margin:0; background:transparent; color:#475569; min-width:56px; min-height:44px; padding:0 10px; border-radius:999px; font-size:15px; font-weight:800; font-family:inherit; letter-spacing:.03em; cursor:pointer; }
   .adhanseg button.sel { color:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); }
   .adhanseg button.sel.on { background:#0b4d33; }
-  .adhanseg button.sel.off { background:#64748b; }
+  .adhanseg button.sel.off { background:#5b6a80; }
   .adhanmore { margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0; }
   .adhannote { font-size:13px; color:#475569; line-height:1.6; }
   .adhantry { display:inline-block; margin-top:10px; border:1.5px solid #0b4d33; background:#fff; color:#0b4d33; border-radius:999px; padding:9px 16px; min-height:44px; font-size:14px; font-weight:700; font-family:inherit; cursor:pointer; text-decoration:none; }
   .pushmsg { margin-top:10px; font-weight:700; color:#0b4d33; }
-  .adhancredit { font-size:12px; color:#64748b; margin-top:8px; line-height:1.5; overflow-wrap:anywhere; }
+  .adhancredit { font-size:12px; color:#5b6a80; margin-top:8px; line-height:1.5; overflow-wrap:anywhere; }
   #adhanbar { position:fixed; left:10px; right:10px; top:10px; z-index:60; max-width:520px; margin:0 auto; box-sizing:border-box; background:#0b4d33; color:#fff; border:2px solid #d4af37; border-radius:14px; padding:10px 12px; box-shadow:0 8px 24px rgba(15,23,42,.4); display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
   #adhanbar .t { flex:1 1 150px; min-width:0; font-size:16px; font-weight:700; line-height:1.4; }
   #adhanbar button { flex:none; border:0; border-radius:999px; padding:9px 14px; min-height:44px; font-size:14px; font-weight:700; font-family:inherit; background:#fff; color:#0b4d33; cursor:pointer; }
@@ -297,7 +297,7 @@
   .gcalbtn:hover { background:#dbeafe; }
   .memocard { padding:14px; margin-bottom:12px; }
   .memoarea { display:block; width:100%; min-height:260px; border:1px solid #e7d9a8; border-radius:12px; padding:12px 14px; font-size:16px; line-height:1.6; font-family:inherit; resize:vertical; background:#fffbea; color:#1e293b; }
-  .memostat { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; font-size:12.5px; color:#64748b; margin:6px 2px 12px; }
+  .memostat { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; font-size:12.5px; color:#5b6a80; margin:6px 2px 12px; }
   .memostat .warn { color:#b45309; }
   .memoretry { border:1px solid #b45309; background:#fff; color:#b45309; border-radius:999px; padding:6px 12px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; margin-top:4px; }
   .memotosched { width:100%; min-height:48px; border:none; border-radius:12px; padding:10px; background:#dbeafe; color:#1d4ed8; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; }
@@ -319,7 +319,7 @@
   .memoarea.small { min-height:120px; max-height:60vh; }
   .memofold { display:flex; align-items:center; gap:8px; width:100%; min-height:52px; padding:8px 14px; margin-bottom:16px; border:none; cursor:pointer; font-family:inherit; text-align:start; font-size:14px; color:#1e293b; }
   .memofold .mf-name { flex:none; font-weight:700; white-space:nowrap; }
-  .memofold .mf-pv { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#64748b; }
+  .memofold .mf-pv { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#5b6a80; }
   .memofold .mf-open { flex:none; white-space:nowrap; color:#1d4ed8; font-weight:600; font-size:13px; }
   .advlead { font-size:14px; line-height:1.6; color:#1e293b; padding:14px 16px; margin-bottom:12px; }
   .advlead .free { margin-top:8px; font-size:12.5px; color:#475569; background:#f1f5f9; border-radius:10px; padding:8px 10px; }
@@ -337,7 +337,7 @@
   .qn { flex:none; width:36px; height:36px; border-radius:50%; background:#0b4d33; color:#fff; font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center; box-shadow:inset 0 0 0 1.5px rgba(212,175,55,.85); }
   .qname { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; }
   .qname b { font-size:16px; overflow-wrap:anywhere; }
-  .qname small { font-size:12.5px; color:#64748b; margin-top:2px; }
+  .qname small { font-size:12.5px; color:#5b6a80; margin-top:2px; }
   .qar { flex:none; font-size:21px; font-weight:700; color:#0b4d33; line-height:1.3; }
   .qgo { flex:none; color:#94a3b8; font-size:15px; }
   .qmsg { padding:16px; text-align:center; color:#475569; line-height:1.6; }
@@ -348,7 +348,7 @@
   .msq { display:flex; align-items:center; gap:10px; }
   .msq .msqmid { flex:1; min-width:0; }
   .msq .msqname { font-size:16px; font-weight:700; overflow-wrap:anywhere; }
-  .msq .msqsub { font-size:12.5px; color:#64748b; margin-top:2px; line-height:1.45; overflow-wrap:anywhere; }
+  .msq .msqsub { font-size:12.5px; color:#5b6a80; margin-top:2px; line-height:1.45; overflow-wrap:anywhere; }
   .msq .msqbtn { flex:none; border:none; background:#eff6ff; color:#1d4ed8; border-radius:12px; padding:10px 12px; min-height:44px; font-size:14px; font-weight:700; font-family:inherit; cursor:pointer; }
   .msquser .msqname, .msquser .msqsub { text-align:-webkit-match-parent; text-align:match-parent; }
   .msq .msqtag { margin-top:6px; }
@@ -357,7 +357,7 @@
   .submit.hlbtn { font-size:16px; line-height:1.4; text-wrap:balance; word-break:auto-phrase; }
   .submit.hlshop { margin-top:10px; background:#065f46; }
   .submit.msqgo { margin-top:10px; background:#065f46; }
-  .msqgonote { font-size:12.5px; color:#64748b; margin-top:8px; line-height:1.5; text-align:center; }
+  .msqgonote { font-size:12.5px; color:#5b6a80; margin-top:8px; line-height:1.5; text-align:center; }
   .rmd { padding:14px 16px; margin-bottom:16px; border-inline-start:6px solid #065f46; }
   .rmdgo { width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:48px; margin-top:10px; padding:8px 12px; border-radius:12px; border:1.5px solid var(--line); background:var(--card); color:var(--emd); font-weight:800; font-size:14.5px; text-align:start; }
   .rmdtop { width:100%; display:flex; align-items:center; gap:12px; min-height:60px; margin:0 0 14px; padding:10px 16px; border:0; border-radius:18px; color:#fff; text-align:start; background:linear-gradient(120deg,#0a2a3c,#0b4d3a 70%,#0d5a3f); box-shadow:0 4px 14px rgba(8,40,30,.18); }
@@ -371,7 +371,7 @@
   .rmdbox span { display:block; font-size:14px; font-weight:700; color:#065f46; line-height:1.4; }
   .rmdbox b { display:block; font-size:22px; font-weight:800; color:#0f172a; margin-top:2px; }
   .rmdbox small { display:block; font-size:12.5px; color:#475569; line-height:1.4; }
-  .rmdnote { font-size:12.5px; color:#64748b; margin-top:10px; line-height:1.5; }
+  .rmdnote { font-size:12.5px; color:#5b6a80; margin-top:10px; line-height:1.5; }
   .msq .msqtag .chip { margin-bottom:2px; }
   .rulelink { margin-top:10px; text-align:center; font-size:13px; }
   .rulelink a { color:#4338ca; font-weight:600; display:inline-block; padding:14px 8px; }
@@ -389,7 +389,7 @@
   .rulelist { margin:0 0 12px; padding-inline-start:22px; font-size:14.5px; line-height:1.6; color:#0f172a; }
   .rulelist li { margin-bottom:6px; }
   .rulecancel { margin:10px 0 0; min-height:48px; }
-  .accmail { font-size:13px; color:#64748b; margin-bottom:12px; overflow-wrap:anywhere; }
+  .accmail { font-size:13px; color:#5b6a80; margin-bottom:12px; overflow-wrap:anywhere; }
   .accrow { display:block; width:100%; box-sizing:border-box; text-align:start; border:1px solid #e2e8f0; background:#fff; color:#0f172a; border-radius:12px; padding:14px; min-height:48px; font-size:15px; font-weight:600; font-family:inherit; cursor:pointer; margin-bottom:8px; text-decoration:none; }
   .accdel { margin-top:18px; padding-top:14px; border-top:1px solid #e2e8f0; }
   .accdelbtn { width:100%; border:1.5px solid #dc2626; background:#fff; color:#b91c1c; border-radius:12px; padding:13px; min-height:48px; font-size:15px; font-weight:700; font-family:inherit; cursor:pointer; }
@@ -397,7 +397,7 @@
   .msqadd { margin:14px 0 0; padding:12px; min-height:48px; font-size:15px; font-weight:700; color:#1e293b; }
   .govnote a { color:#4338ca; }
   .govnote { font-size:12.5px; color:#475569; background:#f1f5f9; border-radius:10px; padding:8px 10px; margin-bottom:12px; line-height:1.5; }
-  .advcard .advrole { font-size:12px; color:#64748b; margin-inline-start:6px; }
+  .advcard .advrole { font-size:12px; color:#5b6a80; margin-inline-start:6px; }
   .advcard .advname { font-size:17px; font-weight:700; margin:8px 0 4px; overflow-wrap:anywhere; }
   .advcard .advsub { font-size:13px; color:#475569; line-height:1.5; overflow-wrap:anywhere; }
   .advcard .advbtn { display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:10px; text-decoration:none; border-radius:12px; padding:12px; font-size:15px; font-weight:700; min-height:48px; overflow-wrap:anywhere; }
@@ -415,13 +415,13 @@
   .submit.applygo { background:#0f766e; }
   .applydate { font-size:13px; color:#475569; margin:8px 0 2px; }
   .applyrows { margin:8px 0 2px; font-size:14px; line-height:1.5; }
-  .applyrows dt { color:#64748b; font-size:12.5px; margin-top:6px; }
+  .applyrows dt { color:#5b6a80; font-size:12.5px; margin-top:6px; }
   .applyrows dd { margin:0; color:#1e293b; overflow-wrap:anywhere; }
   .applywait { font-size:14px; line-height:1.6; color:#475569; }
   .applylink { display:block; width:100%; margin:0 0 12px; padding:12px; min-height:48px; border:none; border-radius:12px; background:rgba(255,255,255,.88); color:#1d4ed8; font-size:14px; font-weight:600; font-family:inherit; cursor:pointer; text-decoration:underline; }
   .applyitem { border-top:1px solid #e2e8f0; margin-top:12px; padding-top:12px; }
   .applyhead { display:flex; justify-content:space-between; gap:8px; align-items:baseline; font-size:15px; overflow-wrap:anywhere; }
-  .applyhead span { font-size:12.5px; color:#64748b; flex:none; }
+  .applyhead span { font-size:12.5px; color:#5b6a80; flex:none; }
   .applydel { margin-top:8px; min-height:44px; padding:8px 12px; border:1px solid #fecaca; border-radius:10px; background:#fff; color:#b91c1c; font-size:13px; font-weight:600; font-family:inherit; cursor:pointer; }
   .applycount { font-size:13px; font-weight:600; color:#475569; margin-inline-start:6px; }
   .applylab { display:inline-block; margin-top:6px; border-radius:10px; padding:3px 9px; font-size:12.5px; font-weight:600; line-height:1.45; overflow-wrap:anywhere; }
@@ -455,8 +455,8 @@
   .mkind { max-width:calc(100% - 104px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:top; display:inline-block; font-size:12px; font-weight:700; color:#fff; background:#0b4d33; border-radius:999px; padding:2px 10px; margin-bottom:6px; }
   .mname { font-size:17px; font-weight:700; }
   .mprice { font-size:16px; font-weight:700; color:#0369a1; margin-top:2px; }
-  .mmeta { font-size:13px; color:#64748b; margin-top:2px; }
-  .mowner { font-size:12px; color:#64748b; margin-top:6px; }
+  .mmeta { font-size:13px; color:#5b6a80; margin-top:2px; }
+  .mowner { font-size:12px; color:#5b6a80; margin-top:6px; }
   /* 連絡先（WhatsApp・LINE・その他）。出品のフォームの枠と、カードの連絡ボタン */
   .mcbox { border:1px solid #e2cd8f; border-radius:12px; padding:10px 12px 12px; margin:6px 0 4px; background:#fffdf6; }
   .mcbox > .mchead { display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:14px; font-weight:700; color:#0b4d33; margin-bottom:2px; }
@@ -485,7 +485,7 @@
   .itemrow .mcat { width:auto; min-width:66px; max-width:92px; margin:0; padding:6px 8px; font-size:14px; min-height:44px; }
   .gsigninbtn { width:100%; display:flex; align-items:center; justify-content:center; gap:10px; border:1px solid #dadce0; background:#fff; border-radius:12px; padding:14px; min-height:52px; font-size:16px; font-weight:600; color:#3c4043; cursor:pointer; font-family:inherit; }
   .gsigninbtn svg { flex:none; width:20px; height:20px; }
-  .loginor { display:flex; align-items:center; gap:10px; margin:14px 0 12px; color:#64748b; font-size:13px; }
+  .loginor { display:flex; align-items:center; gap:10px; margin:14px 0 12px; color:#5b6a80; font-size:13px; }
   .loginor::before, .loginor::after { content:""; flex:1; height:1px; background:#e2e8f0; }
   .gsigninbtn:hover { background:#f8f9fa; }
   .mktfilter { display:flex; gap:8px; margin-bottom:12px; }
@@ -517,13 +517,13 @@
   .bklead { font-size:14.5px; line-height:1.6; color:#334155; margin:0 0 12px; }
   #bk_cloud .bkc1, #bk_cloud .bkc2 { display:block; }
   #bk_cloud .bkc2 { font-size:13px; font-weight:600; line-height:1.45; opacity:.92; margin-top:4px; overflow-wrap:anywhere; }
-  .bkhint { font-size:13px; line-height:1.55; color:#64748b; margin:6px 2px 0; overflow-wrap:anywhere; }
+  .bkhint { font-size:13px; line-height:1.55; color:#5b6a80; margin:6px 2px 0; overflow-wrap:anywhere; }
   .bkwarn { font-size:13px; line-height:1.55; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:8px 10px; margin:12px 0 0; }
   .bksep { border:none; border-top:1px solid #e5e7eb; margin:16px 0; }
   .bknote { font-size:13.5px; line-height:1.6; color:#065f46; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px; padding:9px 11px; margin:10px 0 0; overflow-wrap:anywhere; }
-  .bknote small { color:#64748b; font-size:12px; }
+  .bknote small { color:#5b6a80; font-size:12px; }
   .bkprev { font-size:12.5px; line-height:1.55; color:#92400e; margin:12px 2px 0; overflow-wrap:anywhere; }
-  .bkdiag { font-size:11.5px; line-height:1.5; color:#64748b; margin:12px 2px 0; overflow-wrap:anywhere; text-align:left; }
+  .bkdiag { font-size:11.5px; line-height:1.5; color:#5b6a80; margin:12px 2px 0; overflow-wrap:anywhere; text-align:left; }
   .submit.bkdl { margin-top:12px; background:#f1f5f9; color:#0f172a; font-size:16px; padding:13px; }
   .submit.orange { background:#ea580c; }
   .logincard.csignup { border-top:6px solid #059669; }
@@ -590,12 +590,12 @@
   .tsbcard.flash { animation:tsbflash .6s ease-out; }
   @keyframes tsbflash { from { box-shadow:0 0 0 4px #d4af37; } to { box-shadow:0 0 0 0 rgba(212,175,55,0); } }
   .tsbsteps { display:flex; justify-content:center; gap:8px; margin-bottom:10px; }
-  .tsbstep { min-width:52px; padding:4px 10px; border-radius:999px; background:#f1f5f9; color:#64748b; font-size:13px; font-weight:700; }
+  .tsbstep { min-width:52px; padding:4px 10px; border-radius:999px; background:#f1f5f9; color:#5b6a80; font-size:13px; font-weight:700; }
   .tsbstep.on { background:#0b4d33; color:#fff; }
   .tsbstep.ok { background:#fdf3d6; color:#8a6410; }
   .tsbar { font-size:32px; line-height:1.6; color:#0b4d33; font-family:"Amiri","Noto Naskh Arabic","Scheherazade New",serif; }
   .tsbrd { font-size:17px; font-weight:700; color:#1e293b; margin-top:2px; }
-  .tsbmn { font-size:14px; color:#64748b; margin-top:2px; }
+  .tsbmn { font-size:14px; color:#5b6a80; margin-top:2px; }
   .tsbrd:empty, .tsbmn:empty { display:none; }
   .tsbbtn { display:flex; flex-direction:column; align-items:center; justify-content:center; width:min(230px, 68vw); aspect-ratio:1; margin:16px auto 10px; border-radius:50%; border:3px solid #d4af37;
     background:radial-gradient(circle at 35% 30%, #18805a 0%, #0b4d33 60%, #063521 100%); color:#fff; cursor:pointer; touch-action:manipulation; -webkit-user-select:none; user-select:none;
@@ -621,7 +621,7 @@
   .hcrow:last-child { border-bottom:none; }
   .hcl { display:flex; flex-direction:column; gap:2px; min-width:0; }
   .hcl b { font-size:15px; color:#0b4d33; line-height:1.4; }
-  .hcl small { font-size:13px; color:#64748b; }
+  .hcl small { font-size:13px; color:#5b6a80; }
   .hcleft { flex:none; padding:5px 10px; border-radius:999px; background:#fdf3d6; color:#8a6410; font-size:13px; font-weight:800; white-space:nowrap; }
   .hcrow.today .hcleft { background:#0b4d33; color:#fff; }
   /* ジュムア（金曜日の TOP） */
@@ -640,12 +640,12 @@
   /* 原材料の言葉 */
   .igch { font-size:15px; font-weight:800; margin:6px 2px 6px; padding-inline-start:10px; border-inline-start:5px solid #94a3b8; color:#1e293b; }
   .igc-a .igch { border-color:#e11d48; } .igc-b .igch { border-color:#7c3aed; } .igc-c .igch { border-color:#d97706; }
-  .igcs { font-size:12.5px; color:#64748b; margin:-2px 2px 6px; }
+  .igcs { font-size:12.5px; color:#5b6a80; margin:-2px 2px 6px; }
   .igbox { padding:2px 14px; margin-bottom:12px; }
   .igrow { padding:10px 0; border-bottom:1px solid #eef2f7; }
   .igrow:last-child { border-bottom:none; }
   .igjp { font-size:18px; font-weight:800; color:#0f172a; line-height:1.4; overflow-wrap:anywhere; }
-  .igro { font-size:13px; color:#64748b; margin-top:1px; }
+  .igro { font-size:13px; color:#5b6a80; margin-top:1px; }
   .igm { font-size:14px; color:#334155; margin-top:2px; line-height:1.5; }
   .ighit { font-size:13.5px; font-weight:700; color:#0b4d33; margin:0 2px 8px; }
   .ighit[hidden] { display:none; }
@@ -2301,7 +2301,7 @@ function tasbihHtml(){
   h += '<div class="tsbar" id="tsbar" lang="ar" dir="rtl">'+TSB_AR[i]+'</div>';
   h += '<div class="tsbrd" id="tsbrd">'+esc(tsl("r"+(i+1)))+'</div>';
   h += '<div class="tsbmn" id="tsbmn">'+esc(tsl("m"+(i+1)))+'</div>';
-  h += '<button type="button" class="tsbbtn'+(st.done?" done":"")+'" id="tsbbtn" onclick="tsbTap()" aria-label="'+esc(tsl("tap"))+'"><b id="tsbn" dir="ltr">'+st.n+'</b><small id="tsbt" dir="ltr">/ '+TSB_T[i]+'</small></button>';
+  h += '<button type="button" class="tsbbtn'+(st.done?" done":"")+'" id="tsbbtn" onclick="tsbTap()" aria-label="'+esc(tsbAria(st.n, i))+'"><b id="tsbn" dir="ltr">'+st.n+'</b><small id="tsbt" dir="ltr">/ '+TSB_T[i]+'</small></button>';
   h += '<div class="tsbtot" id="tsbtot">'+esc(tsl("total").replace("{n}", String(st.done ? 100 : tsbTotal(st))))+'</div>';
   h += '<div class="tsbdone" id="tsbdone"'+(st.done?"":" hidden")+'><span>✅ '+esc(tsl("done"))+'</span><button type="button" class="submit dark" onclick="tsbAgain()">'+esc(tsl("again"))+'</button></div>';
   h += '<div class="tsbacts"><button type="button" class="msqact" id="tsbundo" onclick="tsbUndo()">↩ '+esc(tsl("undo"))+'</button><button type="button" class="msqact" id="tsbreset" onclick="tsbReset()">⟲ '+esc(tsl("reset"))+'</button></div>';
@@ -2309,12 +2309,13 @@ function tasbihHtml(){
   return h + '</div>';
 }
 // 画面を描き直さずに、数と言葉だけ直す（速く押しても、ボタンがなくならない）
+function tsbAria(n, i){ return n + " / " + TSB_T[i] + " — " + tsl("tap"); }
 function tsbPaint(flash){
   const st = tsbLoad(), i = st.s, g = function(id){ return document.getElementById(id); };
   if(!g("tsbcard")) return;
   g("tsbsteps").innerHTML = tsbStepsHtml(st);
   g("tsbar").textContent = TSB_AR[i]; g("tsbrd").textContent = tsl("r"+(i+1)); g("tsbmn").textContent = tsl("m"+(i+1));
-  g("tsbn").textContent = String(st.n); g("tsbt").textContent = "/ " + TSB_T[i];
+  g("tsbn").textContent = String(st.n); g("tsbt").textContent = "/ " + TSB_T[i]; g("tsbbtn").setAttribute("aria-label", tsbAria(st.n, i));
   g("tsbtot").textContent = tsl("total").replace("{n}", String(st.done ? 100 : tsbTotal(st)));
   g("tsbdone").hidden = !st.done; g("tsbbtn").classList.toggle("done", st.done);
   if(flash){ const c = g("tsbcard"); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); }
@@ -2449,7 +2450,8 @@ var IC = {
   off:'<path d="M3.5 3.5l17 17M8.5 8.2a5.6 5.6 0 0 0-1.2 1.5A4.2 4.2 0 0 0 7.5 18h9.6M11 6.4A5.6 5.6 0 0 1 17.6 11a3.6 3.6 0 0 1 2.9 5.2"/>',
   wave:'<path d="M8.5 5.5v13M15.5 5.5v13M5 9v6M19 9v6M12 3.5v17"/>', quiet:'<path d="M4 9.5v5h3.4l4.6 3.9V5.6L7.4 9.5zM16 9.6l4.8 4.8M20.8 9.6 16 14.4"/>',
   wind:'<path d="M3 9h10.5a2.8 2.8 0 1 0-2.7-3.6M3 13.2h15a2.7 2.7 0 1 1-2.6 3.5M3 17.4h7.4a2.1 2.1 0 1 1-2 2.7"/>', drop:'<path d="M4 11.5a8 8 0 0 1 16 0zM12 11.5v7a2 2 0 0 0 4 0M12 3.5V2.4"/>', hum:'<path d="M12 3.4s-6.2 6.5-6.2 11a6.2 6.2 0 0 0 12.4 0c0-4.5-6.2-11-6.2-11z"/>',
-  login:'<path d="M10.4 4.2H18a1.4 1.4 0 0 1 1.4 1.4v12.8a1.4 1.4 0 0 1-1.4 1.4h-7.6M3.4 12H14M10.4 8.2l3.8 3.8-3.8 3.8"/>'
+  login:'<path d="M10.4 4.2H18a1.4 1.4 0 0 1 1.4 1.4v12.8a1.4 1.4 0 0 1-1.4 1.4h-7.6M3.4 12H14M10.4 8.2l3.8 3.8-3.8 3.8"/>',
+  msg:'<path d="M5.4 4.6h13.2A1.9 1.9 0 0 1 20.5 6.5v8.2a1.9 1.9 0 0 1-1.9 1.9h-6.4l-4.6 3.6v-3.6H5.4a1.9 1.9 0 0 1-1.9-1.9V6.5a1.9 1.9 0 0 1 1.9-1.9zM7.8 9h8.4M7.8 12.3h5.4"/>'
 };
 function ic(k, c){ return '<svg class="ic'+(c ? " "+c : "")+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[k] || "")+'</svg>'; }
 // ====== 新しい画面の言葉（2027-01-02。10の言葉）: PXL=ホーム・礼拝の設定など、PML=計算方式の名前、PREFL=都道府県の名前（ほかの言葉は、ローマ字）、JCL=日本語カード ======
@@ -3191,7 +3193,7 @@ function render(){
 // まとまり（TAB_GROUPS）の中のページは、上の切りかえボタン（groupBarHtml）でも行ける。
 // ====== 自動車の3つのページ（在庫と利益 stock・車検と保険の期限 cardue・車のことば carwords。2026-12-20） ======
 // 中身は、別のファイル（/car/app.js と、言葉ごとの /car/l-xx.js）。そのページを開いたときに、読み込む。直したら、CARX_VER を1つ上げる
-var CARX_TABS = { stock:1, cardue:1, carwords:1 }, CARX_VER = 3, carxSt = 0;   // carxSt: 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
+var CARX_TABS = { stock:1, cardue:1, carwords:1 }, CARX_VER = 4, carxSt = 0;   // carxSt: 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
 var CARXL = {
   ja:{"tabStock":"在庫と利益","tabDue":"車検・保険の期限","tabWords":"車のことば","dueK_shaken":"車検","dueK_jibai":"自賠責保険","dueK_nini":"任意保険","dueTopLeft":"{k}まで あと{n}日：{x}","dueTopToday":"{k}の期限は 今日です：{x}","dueTopOver":"{k}の期限が {n}日 すぎています：{x}","dueTopMore":"（ほか{n}件）","dueTopSee":"見る","carxErr":"読み込めませんでした。電波のよい所で、もう一度ためしてください。","carxRetry":"もう一度"},
   en:{"tabStock":"Stock & profit","tabDue":"Inspection & insurance dates","tabWords":"Car words","dueK_shaken":"Vehicle inspection (shaken)","dueK_jibai":"Compulsory insurance (jibaiseki)","dueK_nini":"Voluntary insurance","dueTopLeft":"{k}: {n} days left — {x}","dueTopToday":"{k} expires today — {x}","dueTopOver":"{k} expired {n} days ago — {x}","dueTopMore":"(+{n} more)","dueTopSee":"View","carxErr":"Could not load this page. Please check your connection and try again.","carxRetry":"Try again"},
@@ -3209,7 +3211,7 @@ function carxLoad(src, cb){
 function carxErrHtml(){ return '<div class="empty" id="carx_err">'+esc(t("carxErr"))+'<br><button type="button" class="docbtn" id="carx_retry" style="margin:12px 0 0" onclick="carxSt=0;render()">'+esc(t("carxRetry"))+'</button></div>'; }
 // ====== 第4段階（2027-01）: 共有・ラマダン・コミュニティ ======
 // 言葉は /soc/l-xx.js（window.__SOCL[xx] = { share:{…}, rmd:{…}, talk:{…} }）。直したら SOC_VER を1つ上げる
-var SOC_VER = 1, socSt = {}, socCbs = [];
+var SOC_VER = 2, socSt = {}, socCbs = [];
 function socLang(l){   // 読めた（2）か、あきらめた（3）なら true
   if(socSt[l]===2 || socSt[l]===3) return true;
   if(!socSt[l]){ socSt[l] = 1; carxLoad("/soc/l-"+l+".js?v="+SOC_VER, function(ok){ socSt[l] = (ok && window.__SOCL && window.__SOCL[l]) ? 2 : 3; if(socSt.en && socSt.en!==1 && socSt[lang] && socSt[lang]!==1) socCbs.splice(0).forEach(function(f){ try{ f(); }catch(_){} }); }); }
@@ -3245,7 +3247,7 @@ function socTyping(){ var a = document.activeElement; return !!(a && /^(INPUT|SE
 // はじめの画面が出たあとで、言葉を、先に読んでおく（ページを開いたときに、待たないように）
 setTimeout(function(){ try{ socReady(); }catch(_){} }, 2500);
 // ラマダンのページ（/ramadan/app.js）
-var RMD_VER = 1, rmdSt = 0;   // 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
+var RMD_VER = 2, rmdSt = 0;   // 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
 function ramadanPageHtml(){
   if(rmdSt===2 && window.ramadanPage){ if(!socReady(socAgainRmd)) return '<div class="empty" id="rm_wait">'+esc(t("loading"))+'</div>'; return socOk() ? window.ramadanPage() : socErrHtml(); }
   if(rmdSt===0){ rmdSt = 1; carxLoad("/ramadan/app.js?v="+RMD_VER, function(ok){ rmdSt = (ok && window.ramadanPage) ? 2 : 3; if(ui.tab==="ramadan") render(); }); }
@@ -3272,7 +3274,7 @@ function carxHtml(){
 // ====== コミュニケーション（掲示板 board・お問い合わせ contact。2026-12-24） ======
 // 中身は、別のファイル（/talk/app.js）。そのページを開いたときに、読み込む。直したら、TALK_VER を1つ上げる
 // しまう場所（Firebase）: /car-kanri/board（みんなが読める）・/car-kanri/inbox/<利用者の番号>（本人と運営だけ）・/car-kanri/talkLast（続けて書けないようにする、時刻の印）
-var TALK_TABS = { board:1, contact:1 }, TALK_VER = 3, talkSt = 0;   // talkSt: 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
+var TALK_TABS = { board:1, contact:1 }, TALK_VER = 4, talkSt = 0;   // talkSt: 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
 // メニューに出す名前（10の言葉）。ページの中の言葉は、/talk/app.js
 var TALKL = {
   ja:{ tab:"コミュニケーション", board:"掲示板", contact:"お問い合わせ" },
@@ -3505,7 +3507,7 @@ window.addEventListener("resize", bnavFit);
 function langBtnHtml(){ var cur = ""; LANGS.forEach(function(a){ if(a[0]===lang) cur = a[1]; }); return '<label class="lgbtn">'+ic("globe")+'<span class="lgn">'+esc(cur)+'</span><select class="langsel" aria-label="Language" onchange="setLang(this.value)">'+langOptsHtml()+'</select></label>'; }
 function langOptsHtml(){ return LANGS.map(function(a){ return '<option value="'+a[0]+'"'+(lang===a[0]?' selected':'')+' lang="'+a[0]+'">'+esc(a[1])+'</option>'; }).join(""); }
 // ほかのページの、いちばん上: アイコンと名前（押すとホーム）・言葉
-function pageHeadHtml(){ return '<div class="phead"><div class="hbar"><button type="button" class="hbtn" id="headhome" onclick="goHome()" aria-label="'+esc(px("navHome"))+'"><span class="logo">'+APP_ICON_HTML+'</span><h1>'+appNameHtml()+'</h1></button>'+langBtnHtml()+'</div></div>'; }
+function pageHeadHtml(){ return '<div class="phead"><div class="hbar"><button type="button" class="hbtn" id="headhome" onclick="goHome()" aria-label="'+esc(t("appTitle")+" – "+px("navHome"))+'"><span class="logo">'+APP_ICON_HTML+'</span><h1>'+appNameHtml()+'</h1></button>'+langBtnHtml()+'</div></div>'; }
 
 // ====== ホーム ======
 // 緑のアーチの絵: 枠は /ico/arch.svg。中の絵は、もとからある絵と、新しい2つ（a-ingr・a-card）
@@ -3581,7 +3583,7 @@ function meHtml(){
     + mRow("me_place", "pin", px("pkTitle"), "placeOpen()") + mRow("me_ps", "tune", px("ps"), "mePs()") + '</div>';
   if(!isGuest) h += '<div class="hh">'+esc(px("dataHead"))+'</div><div class="card mlist" id="me_data">' + mRow("me_backup", "save", t("backupTitle"), "openBackup()") + mRow("accbtn", "gear", (ACCL[lang]||ACCL.en).btn, "openAccountSheet()") + mRow("me_out", "out", t("logout"), "logout()") + '</div>';
   var p = ""; try{ p = privacyUrl(); }catch(_){}
-  return h + '<div class="hh">'+esc(px("infoHead"))+'</div><div class="card mlist" id="me_info">' + socSlot("me_invite", function(){ return mRow("me_invite", "people", sx("share", "invite"), "shareInvite()"); }) + mLink("me_guide", "book", t("guideBtn"), "/guide/"+(lang==="ja" ? "" : "en/"))
+  return h + '<div class="hh">'+esc(px("infoHead"))+'</div><div class="card mlist" id="me_info">' + socSlot("me_invite", function(){ return mRow("me_invite", "people", sx("share", "invite"), "shareInvite()"); }) + socSlot("me_fb", function(){ return mRow("me_fb", "msg", sx("talk", "fb"), "navTo('contact')"); }) + mLink("me_guide", "book", t("guideBtn"), "/guide/"+(lang==="ja" ? "" : "en/"))
     + (p ? mLink("me_priv", "lock", mx("m1"), p+"#"+legalHash(), 1) : "") + mLink("me_terms", "doc", mx("m17"), TERMS_URL+"#"+legalHash(), 1) + '</div>'
     + '<div class="wxcredit"><span>'+esc((WXL[lang]||WXL.en).credit)+'</span></div>';
 }
@@ -5294,9 +5296,9 @@ function openMosqueForm(){
   mosqueSending = false;
   openModal('<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
     + '<div class="sheethead"><h2>'+esc(T.addTitle)+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
-    + '<label>'+esc(T.fName)+'</label><input type="text" id="q_name" maxlength="'+MSQ_NAME_MAX+'" dir="auto" autocomplete="off" placeholder="'+esc(T.phName)+'">'
-    + '<label>'+esc(T.fPref)+'</label><select id="q_pref">'+opts+'</select>'
-    + '<label>'+esc(T.fCity)+'</label><input type="text" id="q_city" maxlength="'+MSQ_CITY_MAX+'" dir="auto" autocomplete="off" placeholder="'+esc(T.phCity)+'">'
+    + '<label for="q_name">'+esc(T.fName)+'</label><input type="text" id="q_name" maxlength="'+MSQ_NAME_MAX+'" dir="auto" autocomplete="off" placeholder="'+esc(T.phName)+'">'
+    + '<label for="q_pref">'+esc(T.fPref)+'</label><select id="q_pref">'+opts+'</select>'
+    + '<label for="q_city">'+esc(T.fCity)+'</label><input type="text" id="q_city" maxlength="'+MSQ_CITY_MAX+'" dir="auto" autocomplete="off" placeholder="'+esc(T.phCity)+'">'
     + '<div class="govnote" style="margin-top:14px;">'+esc(T.rule)+'</div>'
     + '<button class="submit dark" id="q_save" onclick="submitMosque()">'+esc(T.save)+'</button>'
     + '</div></div>');
@@ -5385,7 +5387,7 @@ function mosqueHtml(){
     + '<div class="msqgonote" id="msqmapnote">'+esc(T.mapNote)+'</div></div>';
   h += '<div class="listhead" id="msqhead">'+esc(T.title)+'</div>';
   h += '<div class="card" style="padding:16px;margin-bottom:12px;">'
-    + '<label>'+esc(T.pref)+'</label>'
+    + '<label for="msq_pref">'+esc(T.pref)+'</label>'
     + '<select id="msq_pref" onchange="setMosquePref(this.value)">'+areaOptionsHtml(mosquePref)+'</select>'
     + '<button class="addrow msqadd" onclick="openMosqueForm()">'+esc(T.add)+'</button>'
     + rulesLinkHtml()
@@ -5511,9 +5513,9 @@ function openHalalForm(){
   openModal('<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
     + '<div class="sheethead"><h2>'+esc(T.addTitle)+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
     + '<label>'+esc(T.fKind)+'</label><div class="doctypesw" id="h_kindsw">'+halalKindSwHtml()+'</div>'
-    + '<label>'+esc(T.fName)+'</label><input type="text" id="h_name" maxlength="'+MSQ_NAME_MAX+'" dir="auto" autocomplete="off" placeholder="'+esc(T.phName)+'">'
-    + '<label>'+esc(M.fPref)+'</label><select id="h_pref">'+opts+'</select>'
-    + '<label>'+esc(M.fCity)+'</label><input type="text" id="h_city" maxlength="'+MSQ_CITY_MAX+'" dir="auto" autocomplete="off" placeholder="'+esc(M.phCity)+'">'
+    + '<label for="h_name">'+esc(T.fName)+'</label><input type="text" id="h_name" maxlength="'+MSQ_NAME_MAX+'" dir="auto" autocomplete="off" placeholder="'+esc(T.phName)+'">'
+    + '<label for="h_pref">'+esc(M.fPref)+'</label><select id="h_pref">'+opts+'</select>'
+    + '<label for="h_city">'+esc(M.fCity)+'</label><input type="text" id="h_city" maxlength="'+MSQ_CITY_MAX+'" dir="auto" autocomplete="off" placeholder="'+esc(M.phCity)+'">'
     + '<div class="govnote" style="margin-top:14px;">'+esc(T.rule)+'</div>'
     + '<button class="submit dark" id="h_save" onclick="submitHalal()">'+esc(M.save)+'</button>'
     + '</div></div>');
@@ -5803,7 +5805,10 @@ async function deleteMyAccount(){
     if(!r.ok) throw new Error("delete data");
     db = emptyDb(); cloudTag = ""; cloudBase = null;   // このあとで失敗しても、消した記録を、書きもどさない
     // 4. この端末に残っている写し
-    ["car-photos-", "car-pray-", "car-pset-", "car-plog-", "car-jcfav-", "car-rules-ok-", "car-unsynced-", "car-apply-", "car-tsb-", "car-backup-at-"].forEach(function(k){ try { localStorage.removeItem(k + uid); } catch(_){} });
+    ["car-photos-", "car-pray-", "car-pset-", "car-plog-", "car-jcfav-", "car-rules-ok-", "car-unsynced-", "car-apply-", "car-tsb-", "car-backup-at-", "car-fcrit-", "car-talk-dup-"].forEach(function(k){ try { localStorage.removeItem(k + uid); } catch(_){} });
+    // 断食の記録（年ごとに1つ）。それと、この端末にだけある、留学ガイドの進みぐあい・費用の計算・求人と賃貸のお気に入り（2027-01 に足した）
+    try { var fk = [], fp = "car-fast-" + uid + "-"; for(var fi = 0; fi < localStorage.length; fi++){ var fn = localStorage.key(fi); if(fn && fn.indexOf(fp)===0) fk.push(fn); } fk.forEach(function(k){ localStorage.removeItem(k); }); } catch(_){}
+    ["car-study-steps", "car-study-calc", "car-work-fav"].forEach(function(k){ try { localStorage.removeItem(k); } catch(_){} });
     try { localStorage.removeItem(KEY + "_" + uid); } catch(_){}
     delete rulesMem[uid];
     // 5. ログイン用のアカウント
@@ -5839,9 +5844,9 @@ function openSForm(){
   requestNotify();
   const html = '<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
     + '<div class="sheethead"><h2>'+t("titleAddSchedule")+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
-    + '<label>'+t("fDate")+'</label><input type="date" id="s_date" value="'+todayStr()+'">'
-    + '<label>'+t("fSchedTime")+'</label><input type="time" id="s_time">'
-    + '<label>'+t("fSchedText")+'</label><input type="text" id="s_text" placeholder="'+esc(t("phSchedText"))+'">'
+    + '<label for="s_date">'+t("fDate")+'</label><input type="date" id="s_date" value="'+todayStr()+'">'
+    + '<label for="s_time">'+t("fSchedTime")+'</label><input type="time" id="s_time">'
+    + '<label for="s_text">'+t("fSchedText")+'</label><input type="text" id="s_text" placeholder="'+esc(t("phSchedText"))+'">'
     + '<label class="chk"><input type="checkbox" id="s_gcal"'+(gcalAutoOn()?' checked':'')+'><span>'+esc(GCAL_AUTO[lang]||GCAL_AUTO.en)+'</span></label>'
     + '<button class="submit dark" onclick="submitSchedule()">'+t("saveSchedule")+'</button>'
     + '</div></div>';
@@ -6352,10 +6357,10 @@ function openPForm(){
   pformPhotos=[];
   const html = '<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
     + '<div class="sheethead"><h2>'+t("titleAddParts")+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
-    + '<label>'+t("fDate")+'</label><input type="date" id="p_date" value="'+todayStr()+'">'
-    + '<label>'+t("fPartName")+'</label><input type="text" id="p_name" placeholder="'+esc(t("phPartName"))+'">'
-    + '<label>'+t("fPartPrice")+'</label><div class="yeninput"><span>¥</span><input type="number" inputmode="numeric" id="p_price" placeholder="0"></div>'
-    + '<label>'+t("fMemo")+'</label><input type="text" id="p_memo" placeholder="'+esc(t("phMemo"))+'">'
+    + '<label for="p_date">'+t("fDate")+'</label><input type="date" id="p_date" value="'+todayStr()+'">'
+    + '<label for="p_name">'+t("fPartName")+'</label><input type="text" id="p_name" placeholder="'+esc(t("phPartName"))+'">'
+    + '<label for="p_price">'+t("fPartPrice")+'</label><div class="yeninput"><span>¥</span><input type="number" inputmode="numeric" id="p_price" placeholder="0"></div>'
+    + '<label for="p_memo">'+t("fMemo")+'</label><input type="text" id="p_memo" placeholder="'+esc(t("phMemo"))+'">'
     + '<label>'+t("photo")+'</label><div id="pphotos"></div>'
     + '<label class="addrow" style="cursor:pointer;display:block;text-align:center;">'+t("addPhoto")+'<input type="file" accept="image/*" style="display:none;" onchange="onPickPhoto(this,\'p\')"></label>'
     + '<button class="submit dark" onclick="submitPart()">'+t("savePart")+'</button>'
@@ -6515,8 +6520,8 @@ function rikuunHtml(){
     + '<div class="rsvnote">'+x.rsvNote+'</div>'
     + '</div>';
   h += '<div class="card" style="padding:16px;margin-bottom:16px;">'
-    + '<label>'+x.pref+'</label>'
-    + '<select onchange="setRikuunPref(this.value)">'+areaOptionsHtml(rikuunPref)+'</select>'
+    + '<label for="rk_pref">'+x.pref+'</label>'
+    + '<select id="rk_pref" onchange="setRikuunPref(this.value)">'+areaOptionsHtml(rikuunPref)+'</select>'
     + '<button class="submit dark" style="margin-top:12px;" onclick="rikuunGo(\'normal\')">🚗 '+x.normal+'</button>'
     + '<button class="submit" style="margin-top:10px;background:#0369a1;" onclick="rikuunGo(\'kei\')">🚙 '+x.kei+'</button>'
     + '</div>';
@@ -6605,8 +6610,8 @@ function marketListHtml(){
   let h = marketRiskHtml();
   h += '<div class="mktnote">'+t("mktShareNote")+rulesLinkHtml()+'</div>';
   h += '<div class="mktfilter">'
-    + '<select onchange="setMktArea(this.value)">'+areaOptionsHtml(mktFilterArea)+'</select>'
-    + '<select onchange="setMktKind(this.value)">'
+    + '<select aria-label="'+esc(t("mktArea"))+'" onchange="setMktArea(this.value)">'+areaOptionsHtml(mktFilterArea)+'</select>'
+    + '<select aria-label="'+esc(t("mktKind"))+'" onchange="setMktKind(this.value)">'
       + '<option value=""'+(mktFilterKind===""?" selected":"")+'>'+t("kindAll")+'</option>'
       + mktKindOptionsHtml(mktFilterKind)
     + '</select></div>';
@@ -6659,10 +6664,10 @@ function openMForm(key){
   var btn = it ? (mx("m16")) : t("mktSave");
   const html = '<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
     + '<div class="sheethead"><h2>'+title+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
-    + '<label>'+t("mktKind")+'</label><select id="m_kind" onchange="setMKind(this.value)">'+mktKindOptionsHtml(mformKind)+'</select>'
-    + '<label>'+t("mktName")+'</label><input type="text" id="m_name" value="'+(it?esc(it.name||""):"")+'" placeholder="'+esc(t("phMktName"))+'">'
-    + '<label>'+t("mktPrice")+'</label><div class="yeninput"><span>¥</span><input type="number" inputmode="numeric" id="m_price" value="'+(it&&it.price?esc(it.price):"")+'" placeholder="0"></div>'
-    + '<label>'+t("mktArea")+'</label><select id="m_area">'+areaOptionsHtml(it?(it.area||""):"")+'</select>'
+    + '<label for="m_kind">'+t("mktKind")+'</label><select id="m_kind" onchange="setMKind(this.value)">'+mktKindOptionsHtml(mformKind)+'</select>'
+    + '<label for="m_name">'+t("mktName")+'</label><input type="text" id="m_name" value="'+(it?esc(it.name||""):"")+'" placeholder="'+esc(t("phMktName"))+'">'
+    + '<label for="m_price">'+t("mktPrice")+'</label><div class="yeninput"><span>¥</span><input type="number" inputmode="numeric" id="m_price" value="'+(it&&it.price?esc(it.price):"")+'" placeholder="0"></div>'
+    + '<label for="m_area">'+t("mktArea")+'</label><select id="m_area">'+areaOptionsHtml(it?(it.area||""):"")+'</select>'
     + mktContactFormHtml(it)
     + '<label>'+t("photo")+'</label><div id="mphotoprev">'+(mformPhoto? '<div class="photoedit"><img src="'+esc(mformPhoto)+'"><button type="button" onclick="clearMPhoto()">✕</button></div>' : '')+'</div>'
     + '<label class="addrow" style="cursor:pointer;display:block;text-align:center;">'+t("addPhoto")+'<input type="file" accept="image/*" style="display:none;" onchange="onPickMPhoto(this)"></label>'
@@ -6894,10 +6899,10 @@ function openForm(){
   formCat = "部品";
   const html = '<div class="overlay" onclick="closeModal(event)"><div class="sheet" onclick="event.stopPropagation()">'
     + '<div class="sheethead"><h2>'+(isEst?t("titleAddEstimate"):t("titleAddExpense"))+'</h2><button class="xbtn" onclick="closeModal()">✕</button></div>'
-    + '<label>'+(isEst?t("fSched"):t("fDate"))+'</label><input type="date" id="f_date" value="'+todayStr()+'">'
-    + '<label>'+t("fCategory")+'</label><input type="text" id="f_cat" placeholder="'+esc(t("phCat"))+'">'
-    + '<label>'+t("fAmount")+'</label><div class="yeninput"><span>¥</span><input type="number" inputmode="numeric" id="f_amount" placeholder="0"></div>'
-    + '<label>'+t("fMemo")+'</label><input type="text" id="f_memo" placeholder="'+esc(t("phMemoExp"))+'">'
+    + '<label for="f_date">'+(isEst?t("fSched"):t("fDate"))+'</label><input type="date" id="f_date" value="'+todayStr()+'">'
+    + '<label for="f_cat">'+t("fCategory")+'</label><input type="text" id="f_cat" placeholder="'+esc(t("phCat"))+'">'
+    + '<label for="f_amount">'+t("fAmount")+'</label><div class="yeninput"><span>¥</span><input type="number" inputmode="numeric" id="f_amount" placeholder="0"></div>'
+    + '<label for="f_memo">'+t("fMemo")+'</label><input type="text" id="f_memo" placeholder="'+esc(t("phMemoExp"))+'">'
     + '<button class="submit '+(isEst?"indigo":"dark")+'" onclick="submitItem()">'+(isEst?t("saveEstimate"):t("saveExpense"))+'</button>'
     + '</div></div>';
   openModal(html);
@@ -6995,7 +7000,7 @@ function renderDoc(){
     + '<label>'+t("items")+'</label>' + itemsEditorHtml()
     + '<button class="addrow" onclick="addDocRow()">'+t("addItem")+'</button>';
   if(!isQ){
-    controls += '<label>'+t("due")+'</label><input type="date" value="'+esc(doc.due)+'" oninput="docField(\'due\',this.value); syncPrev()">'
+    controls += '<label>'+t("due")+'</label><input type="date" aria-label="'+esc(t("due"))+'" value="'+esc(doc.due)+'" oninput="docField(\'due\',this.value); syncPrev()">'
       + '<label>'+t("bank")+'</label><input type="text" value="'+esc(doc.issuer.bank)+'" placeholder="'+esc(t("phBank"))+'" oninput="docIssuer(\'bank\',this.value); syncPrev()">';
   }
   controls += '<label>'+t("note")+'</label><input type="text" value="'+esc(doc.note)+'" placeholder="'+esc(t("phNote"))+'" oninput="docField(\'note\',this.value); syncPrev()">'

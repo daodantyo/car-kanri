@@ -116,6 +116,16 @@ The foreground service runs only while the adhan is playing. It stays silent in 
 - データセーフティ: 新しく集める情報は、ない（掲示板の書きこみは、前から「ユーザーが作ったコンテンツ」）。新しい許可（permission）も、ない。
 - 数字を直すとき: ニサーブのグラム（85 / 87.48、595 / 612.36）と 2.5% は `ramadan/app.js`。直したら `tools/ramadan-test.js` と、`index.html` の `RMD_VER`。言葉は `soc/l-xx.js`（直したら `SOC_VER`）。
 
+### 速さ・安全・使いやすさの直し（2027-01 に足した。第5段階）と、データセーフティ
+
+- **速さ**: 上のアイコン（60KB → 6KB）・ログインの絵（135KB → 58KB）を小さい WebP に。ホームの下のほうの絵は、近づいたときに読む（`loading="lazy"`）。`/lib` `/ico` `/fonts` `/audio` は、ブラウザが覚えておく（`vercel.json` の Cache-Control）。電波が弱くて5秒たっても返事がないときは、前に開いたときの写しを出す（`sw.js` の `SLOW_MS`。ページだけ。部品は、いつも新しいものを待つ）。
+- **安全**: ヘッダーを足した（`Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'self'`、`Permissions-Policy` でマイク・支払い・USB などを切る）。サーバーの部品（通知を送る所が使うもの）の、既知の弱い所を、`package.json` の `overrides`（zod・minimatch）で直した（`npm audit --omit=dev` が 0）。
+- **アカウントの削除**: スマホの中の写しも消す（断食の記録・食品チェックの基準・掲示板の二重送信よけ・留学ガイドの進みぐあい・求人と賃貸のお気に入り）。`delete-account.html` にも書いた。
+- **読み上げ・色**: 入力欄とラベルを結びつけた。うすい灰色の文字を少し濃く（#64748b → #5b6a80）。断食の記録のボタンは、見えない文（`.rmsr`）で「3日目 (2/10): 断食した」と読ませる。
+- **ご意見**: マイページ →「ご意見・ご感想を送る」→ お問い合わせのページ。話題（礼拝の時刻・ことば・お店の情報・使いにくい所）を押すと、書きはじめが入る。**送り先・保存の形は、お問い合わせと同じ**（新しく集める情報は、ない）。点数・星・利用者数は、出さない。
+- データセーフティ: 変わらない。新しい許可（permission）も、ない。
+- 言葉を直したら `SOC_VER`。`talk/app.js` を直したら `TALK_VER`、`ramadan/app.js` は `RMD_VER`、`car/app.js` は `CARX_VER`。
+
 ## 審査の人への説明（英語。Play Console の「アプリへのアクセス」）
 
 ```
