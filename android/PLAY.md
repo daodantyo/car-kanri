@@ -126,10 +126,19 @@ The foreground service runs only while the adhan is playing. It stays silent in 
 - データセーフティ: 変わらない。新しい許可（permission）も、ない。
 - 言葉を直したら `SOC_VER`。`talk/app.js` を直したら `TALK_VER`、`ramadan/app.js` は `RMD_VER`、`car/app.js` は `CARX_VER`。
 
+### コーランを読む画面（2027-01 に足した）と、データセーフティ
+
+- **何を足したか**: 「コーラン」のページで、章を押すと、アプリの中で、アラビア語の本文を読める（前は、Quran.com を開くだけだった。右の ↗ で、今も開ける）。しおり・前回の続き・文字の大きさ・節の番号へ行く・「全部の章を、このスマホに保存する」（電波がなくても読める。約1.6MB。送られてくる量は、約0.4MB）。
+- **本文の出どころ**: Tanzil Quran Text（Uthmani, Version 1.1）。tanzil.net から受け取ったファイル（`tools/quran/quran-uthmani.txt`。SHA-256 は `tools/quran/build.js`）を、`tools/quran/build.js` が、章ごとのファイル（`/quran/s001.js` … `s114.js`）に分けただけ。**本文は、1文字も変えない**（Tanzil の決まり: 変えない・出どころを書く・tanzil.net へのリンクを置く・著作権の知らせを入れる。仕様書の決まり: 検証ずみのデータだけ。AI が書かない・直さない）。**`/quran/s*.js` を、手で直さない**。
+- **確かめ方**: `node tools/quran-test.js`（もとの文と、章ごとのファイルを、6,236節ぜんぶ、1文字ずつ比べる）。新しい版の本文に替えるときは、もとのファイルと `SHA` を替えて、`node tools/quran/build.js` → `node tools/quran-test.js` → `index.html` の `QTXT_VER` を1つ上げる。読む画面（`quran/app.js`）を直したら `QRX_VER`。
+- **文字**: Amiri Quran（`fonts/amiri-quran.woff2`。SIL Open Font License 1.1。`fonts/OFL-AmiriQuran.txt`）。
+- **データセーフティ**: 変わらない。しおり・最後に読んだ所・文字の大きさは、スマホの中だけ（`car-qbm-<利用者>`・`car-qlast-<利用者>`・`car-qfs`）。サーバーには送らない。何を読んだかは、記録しない。アカウントの削除で、しおりと最後に読んだ所も消える。新しい許可（permission）も、ない。
+- **まだ、ないもの**: アプリの中の訳（多言語の翻訳）・朗読の音声・ドゥアー。訳と朗読は、Quran.com へのリンク。
+
 ## 審査の人への説明（英語。Play Console の「アプリへのアクセス」）
 
 ```
-Most pages (prayer times, mosque map, Quran links, halal words, official links) open without an account.
+Most pages (prayer times, mosque map, Quran reading, halal words, official links) open without an account.
 An account is needed to save records and to post. Please use the test account entered here:
 Tap "My page" (the last button at the bottom) > "Log in / Sign up" > e-mail and password.
 User posts: "Community" at the bottom, and "Market" on the home screen. Each post has "Report" and "Block this user".

@@ -332,14 +332,18 @@
   /* コーラン: 114章の一覧 */
   .qfind { padding:10px 12px; margin-bottom:10px; }
   .qfind input { width:100%; min-height:46px; font-size:16px; }
-  .qrow { display:flex; align-items:center; gap:12px; background:#fff; border-radius:14px; box-shadow:0 1px 3px rgba(15,23,42,.10); padding:10px 14px; margin-bottom:8px; min-height:60px; text-decoration:none; color:#1e293b; border:1px solid rgba(212,175,55,.35); }
-  .qrow:active { background:#f4f0e4; }
+  .qrow { display:flex; align-items:stretch; background:#fff; border-radius:14px; box-shadow:0 1px 3px rgba(15,23,42,.10); margin-bottom:8px; min-height:60px; color:#1e293b; border:1px solid rgba(212,175,55,.35); overflow:hidden; }
+  .qopen { flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:12px; padding:10px 6px 10px 14px; border:0; background:none; color:inherit; font-family:inherit; text-align:start; }
+  [dir="rtl"] .qopen { padding:10px 14px 10px 6px; }
+  .qopen:active { background:#f4f0e4; }
+  .qext { flex:none; width:48px; display:flex; align-items:center; justify-content:center; text-decoration:none; border-inline-start:1px solid rgba(212,175,55,.35); }
+  .qext:active { background:#f4f0e4; }
   .qn { flex:none; width:36px; height:36px; border-radius:50%; background:#0b4d33; color:#fff; font-weight:700; font-size:14px; display:flex; align-items:center; justify-content:center; box-shadow:inset 0 0 0 1.5px rgba(212,175,55,.85); }
   .qname { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; }
   .qname b { font-size:16px; overflow-wrap:anywhere; }
   .qname small { font-size:12.5px; color:#5b6a80; margin-top:2px; }
   .qar { flex:none; font-size:21px; font-weight:700; color:#0b4d33; line-height:1.3; }
-  .qgo { flex:none; color:#94a3b8; font-size:15px; }
+  .qgo { flex:none; color:#5b6a80; font-size:17px; }
   .qmsg { padding:16px; text-align:center; color:#475569; line-height:1.6; }
   .qretry { display:block; margin:10px auto 0; min-height:44px; padding:0 18px; border:none; border-radius:12px; background:#0b4d33; color:#fff; font-weight:700; font-size:15px; cursor:pointer; font-family:inherit; }
   .advoff .offttl { font-weight:700; font-size:14px; margin-bottom:4px; }
@@ -3792,6 +3796,7 @@ function setTab(t2, exact){
   // まとまり（「イスラム生活」「自動車」）を選んだら、その中で前に見ていたページ（なければ、最初のページ）を開く
   if(TAB_GROUPS[t2] && !exact){ var g0 = t2, last = ui.lastIn ? ui.lastIn[g0] : ""; t2 = (groupOf(last)===g0) ? last : TAB_GROUPS[g0][0][0]; }
   var g1 = groupOf(t2); if(g1){ ui.lastIn = ui.lastIn || {}; ui.lastIn[g1] = t2; }
+  ui.quranS = 0; ui.quranA = 0;   // コーラン: タブを押したら、いつも、章の一覧から
   ui.tab=t2; render(); if(t2==="market"){ loadMarket().then(function(){ if(ui.tab==="market") render(); }); } if(t2==="mosque"){ openMosqueTab(); } if(t2==="halal"){ openHalalTab(); } if(t2==="advisors"){ openProsTab(); } if(t2==="jobs" || t2==="rent"){ curOpen(); } if(t2==="quran"){ openQuranTab(); } if(t2==="apply"){ openApplyTab(); } if(TALK_TABS[t2] && window.talkOpen){ window.talkOpen(t2); } }
 
 // ====== 法人・税務・ビザ（相談できる専門家。無料の紹介） ======
@@ -3941,15 +3946,39 @@ const STU_OFFICIAL = [
 // 114の章（スーラ）の一覧。押すと、Quran.com（外の、無料のコーランのサイト）が、新しいタブで開く。
 // コーランの本文は、アプリに入れない（1文字もまちがえないため）。章の名前の表は /quran-surahs.json（開いたときだけ読む）。
 // 名前は、2つの資料（quran-json・quran-meta）で照らし合わせた。アラビア語の名前は、ハムザの書き方が正しい quran-meta のもの。
-var QURL = {"ja":{"tab":"コーラン","salah":"お祈り","lead":"コーランの114の章（スーラ）の一覧です。章を押すと、Quran.com が開きます。読むこと、朗読を聞くこと、いろいろな言葉の訳を見ることが、できます。","note":"Quran.com は、このアプリの外の、無料のサイトです。このアプリが運営しているものではありません。","find":"章の番号か名前でさがす","none":"見つかりませんでした。","loading":"読み込んでいます…","err":"読み込めませんでした。電波のよい所で、もう一度ためしてください。","retry":"もう一度","verses":"{n}節"},"en":{"tab":"Quran","salah":"Prayer","lead":"A list of the 114 surahs (chapters) of the Quran. Tap a surah to open it on Quran.com, where you can read it, listen to recitations and choose a translation in many languages.","note":"Quran.com is a free external website. It is not run by this app.","find":"Search by surah number or name","none":"No surah found.","loading":"Loading…","err":"Could not load. Please try again where the connection is good.","retry":"Try again","verses":"{n} verses"},"ar":{"tab":"القرآن الكريم","salah":"الصلاة","lead":"قائمة بسور القرآن الكريم (114 سورة). اضغط على السورة لتفتح في موقع Quran.com، حيث يمكنك القراءة والاستماع إلى التلاوة واختيار ترجمة بلغات كثيرة.","note":"موقع Quran.com موقع خارجي مجاني، ولا يديره هذا التطبيق.","find":"ابحث برقم السورة أو اسمها","none":"لم يتم العثور على سورة.","loading":"جارٍ التحميل…","err":"تعذّر التحميل. يرجى المحاولة مرة أخرى في مكان فيه اتصال جيد.","retry":"حاول مرة أخرى","verses":"عدد الآيات: {n}"},"ur":{"tab":"قرآن مجید","salah":"نماز","lead":"قرآن مجید کی 114 سورتوں کی فہرست۔ کسی سورت کو دبائیں تو وہ Quran.com پر کھلے گی، جہاں آپ پڑھ سکتے ہیں، تلاوت سن سکتے ہیں اور کئی زبانوں میں ترجمہ منتخب کر سکتے ہیں۔","note":"Quran.com ایک مفت بیرونی ویب سائٹ ہے۔ اسے یہ ایپ نہیں چلاتی۔","find":"سورت کا نمبر یا نام تلاش کریں","none":"کوئی سورت نہیں ملی۔","loading":"لوڈ ہو رہا ہے…","err":"لوڈ نہیں ہو سکا۔ اچھے کنکشن والی جگہ پر دوبارہ کوشش کریں۔","retry":"دوبارہ کوشش کریں","verses":"{n} آیات"},"id":{"tab":"Al-Qur'an","salah":"Salat","lead":"Daftar 114 surah Al-Qur'an. Ketuk surah untuk membukanya di Quran.com, tempat Anda bisa membaca, mendengarkan murotal, dan memilih terjemahan dalam banyak bahasa.","note":"Quran.com adalah situs luar yang gratis. Situs ini tidak dikelola oleh aplikasi ini.","find":"Cari dengan nomor atau nama surah","none":"Surah tidak ditemukan.","loading":"Memuat…","err":"Gagal memuat. Silakan coba lagi di tempat dengan sinyal yang baik.","retry":"Coba lagi","verses":"{n} ayat"},"bn":{"tab":"আল-কুরআন","salah":"নামাজ","lead":"কুরআনের ১১৪টি সূরার তালিকা। কোনো সূরায় চাপ দিলে Quran.com-এ খুলবে, যেখানে আপনি পড়তে, তিলাওয়াত শুনতে এবং অনেক ভাষায় অনুবাদ বেছে নিতে পারবেন।","note":"Quran.com একটি বিনামূল্যের বাইরের ওয়েবসাইট। এটি এই অ্যাপ চালায় না।","find":"সূরার নম্বর বা নাম দিয়ে খুঁজুন","none":"কোনো সূরা পাওয়া যায়নি।","loading":"লোড হচ্ছে…","err":"লোড করা যায়নি। ভালো সংযোগ আছে এমন জায়গায় আবার চেষ্টা করুন।","retry":"আবার চেষ্টা করুন","verses":"{n} আয়াত"},"ms":{"tab":"Al-Quran","salah":"Solat","lead":"Senarai 114 surah Al-Quran. Ketik surah untuk membukanya di Quran.com, di mana anda boleh membaca, mendengar bacaan dan memilih terjemahan dalam banyak bahasa.","note":"Quran.com ialah laman web luar yang percuma. Ia tidak dikendalikan oleh aplikasi ini.","find":"Cari mengikut nombor atau nama surah","none":"Surah tidak dijumpai.","loading":"Memuatkan…","err":"Tidak dapat dimuatkan. Sila cuba lagi di tempat yang mempunyai sambungan yang baik.","retry":"Cuba lagi","verses":"{n} ayat"},"tr":{"tab":"Kur'an-ı Kerim","salah":"Namaz","lead":"Kur'an-ı Kerim'in 114 suresinin listesi. Bir sureye dokunduğunuzda Quran.com'da açılır; orada okuyabilir, tilaveti dinleyebilir ve birçok dilde meal seçebilirsiniz.","note":"Quran.com ücretsiz bir dış web sitesidir. Bu uygulama tarafından işletilmez.","find":"Sure numarası veya adıyla arayın","none":"Sure bulunamadı.","loading":"Yükleniyor…","err":"Yüklenemedi. Lütfen bağlantının iyi olduğu bir yerde tekrar deneyin.","retry":"Tekrar dene","verses":"{n} ayet"},"fa":{"tab":"قرآن کریم","salah":"نماز","lead":"فهرست ۱۱۴ سوره قرآن کریم. روی یک سوره بزنید تا در Quran.com باز شود؛ آنجا می‌توانید بخوانید، به تلاوت گوش دهید و ترجمه را به زبان‌های بسیار انتخاب کنید.","note":"Quran.com یک وب‌سایت بیرونی و رایگان است و این برنامه آن را اداره نمی‌کند.","find":"جستجو با شماره یا نام سوره","none":"سوره‌ای پیدا نشد.","loading":"در حال بارگیری…","err":"بارگیری نشد. لطفاً در جایی با اتصال خوب دوباره امتحان کنید.","retry":"دوباره امتحان کنید","verses":"{n} آیه"},"uz":{"tab":"Qurʼoni Karim","salah":"Namoz","lead":"Qurʼoni Karimning 114 ta surasi roʻyxati. Surani bossangiz, Quran.com saytida ochiladi: u yerda oʻqish, tilovatni tinglash va koʻp tillardagi tarjimani tanlash mumkin.","note":"Quran.com — bepul tashqi sayt. Uni bu ilova boshqarmaydi.","find":"Sura raqami yoki nomi boʻyicha qidirish","none":"Sura topilmadi.","loading":"Yuklanmoqda…","err":"Yuklab boʻlmadi. Aloqa yaxshi joyda qayta urinib koʻring.","retry":"Qayta urinish","verses":"{n} oyat"}};
+var QURL = {"ja":{"tab":"コーラン","salah":"お祈り","lead":"コーランの114の章（スーラ）の一覧です。章を押すと、アプリの中で、アラビア語の本文を読めます。訳や朗読は、右の ↗ から Quran.com で開けます。","note":"Quran.com は、このアプリの外の、無料のサイトです。このアプリが運営しているものではありません。","find":"章の番号か名前でさがす","none":"見つかりませんでした。","loading":"読み込んでいます…","err":"読み込めませんでした。電波のよい所で、もう一度ためしてください。","retry":"もう一度","verses":"{n}節"},"en":{"tab":"Quran","salah":"Prayer","lead":"A list of the 114 surahs (chapters) of the Quran. Tap a surah to read the Arabic text in this app. For translations and recitations, tap ↗ to open Quran.com.","note":"Quran.com is a free external website. It is not run by this app.","find":"Search by surah number or name","none":"No surah found.","loading":"Loading…","err":"Could not load. Please try again where the connection is good.","retry":"Try again","verses":"{n} verses"},"ar":{"tab":"القرآن الكريم","salah":"الصلاة","lead":"قائمة بسور القرآن الكريم (114 سورة). اضغط على السورة لقراءة النص العربي داخل التطبيق. للترجمات والتلاوات اضغط ↗ لفتح موقع Quran.com.","note":"موقع Quran.com موقع خارجي مجاني، ولا يديره هذا التطبيق.","find":"ابحث برقم السورة أو اسمها","none":"لم يتم العثور على سورة.","loading":"جارٍ التحميل…","err":"تعذّر التحميل. يرجى المحاولة مرة أخرى في مكان فيه اتصال جيد.","retry":"حاول مرة أخرى","verses":"عدد الآيات: {n}"},"ur":{"tab":"قرآن مجید","salah":"نماز","lead":"قرآن مجید کی 114 سورتوں کی فہرست۔ کسی سورت کو دبائیں تو ایپ کے اندر عربی متن پڑھ سکتے ہیں۔ ترجمے اور تلاوت کے لیے ↗ دبا کر Quran.com کھولیں۔","note":"Quran.com ایک مفت بیرونی ویب سائٹ ہے۔ اسے یہ ایپ نہیں چلاتی۔","find":"سورت کا نمبر یا نام تلاش کریں","none":"کوئی سورت نہیں ملی۔","loading":"لوڈ ہو رہا ہے…","err":"لوڈ نہیں ہو سکا۔ اچھے کنکشن والی جگہ پر دوبارہ کوشش کریں۔","retry":"دوبارہ کوشش کریں","verses":"{n} آیات"},"id":{"tab":"Al-Qur'an","salah":"Salat","lead":"Daftar 114 surah Al-Qur'an. Ketuk surah untuk membaca teks Arab di dalam aplikasi ini. Untuk terjemahan dan murotal, ketuk ↗ untuk membuka Quran.com.","note":"Quran.com adalah situs luar yang gratis. Situs ini tidak dikelola oleh aplikasi ini.","find":"Cari dengan nomor atau nama surah","none":"Surah tidak ditemukan.","loading":"Memuat…","err":"Gagal memuat. Silakan coba lagi di tempat dengan sinyal yang baik.","retry":"Coba lagi","verses":"{n} ayat"},"bn":{"tab":"আল-কুরআন","salah":"নামাজ","lead":"কুরআনের ১১৪টি সূরার তালিকা। কোনো সূরায় চাপ দিলে অ্যাপের ভেতরেই আরবি মূল পাঠ পড়তে পারবেন। অনুবাদ ও তিলাওয়াতের জন্য ↗ চেপে Quran.com খুলুন।","note":"Quran.com একটি বিনামূল্যের বাইরের ওয়েবসাইট। এটি এই অ্যাপ চালায় না।","find":"সূরার নম্বর বা নাম দিয়ে খুঁজুন","none":"কোনো সূরা পাওয়া যায়নি।","loading":"লোড হচ্ছে…","err":"লোড করা যায়নি। ভালো সংযোগ আছে এমন জায়গায় আবার চেষ্টা করুন।","retry":"আবার চেষ্টা করুন","verses":"{n} আয়াত"},"ms":{"tab":"Al-Quran","salah":"Solat","lead":"Senarai 114 surah Al-Quran. Ketik surah untuk membaca teks Arab di dalam aplikasi ini. Untuk terjemahan dan bacaan, ketik ↗ untuk membuka Quran.com.","note":"Quran.com ialah laman web luar yang percuma. Ia tidak dikendalikan oleh aplikasi ini.","find":"Cari mengikut nombor atau nama surah","none":"Surah tidak dijumpai.","loading":"Memuatkan…","err":"Tidak dapat dimuatkan. Sila cuba lagi di tempat yang mempunyai sambungan yang baik.","retry":"Cuba lagi","verses":"{n} ayat"},"tr":{"tab":"Kur'an-ı Kerim","salah":"Namaz","lead":"Kur'an-ı Kerim'in 114 suresinin listesi. Bir sureye dokunarak Arapça metni bu uygulamanın içinde okuyabilirsiniz. Meal ve tilavet için ↗ simgesine dokunarak Quran.com'u açın.","note":"Quran.com ücretsiz bir dış web sitesidir. Bu uygulama tarafından işletilmez.","find":"Sure numarası veya adıyla arayın","none":"Sure bulunamadı.","loading":"Yükleniyor…","err":"Yüklenemedi. Lütfen bağlantının iyi olduğu bir yerde tekrar deneyin.","retry":"Tekrar dene","verses":"{n} ayet"},"fa":{"tab":"قرآن کریم","salah":"نماز","lead":"فهرست ۱۱۴ سوره قرآن کریم. روی یک سوره بزنید تا متن عربی را در همین برنامه بخوانید. برای ترجمه و تلاوت، روی ↗ بزنید تا Quran.com باز شود.","note":"Quran.com یک وب‌سایت بیرونی و رایگان است و این برنامه آن را اداره نمی‌کند.","find":"جستجو با شماره یا نام سوره","none":"سوره‌ای پیدا نشد.","loading":"در حال بارگیری…","err":"بارگیری نشد. لطفاً در جایی با اتصال خوب دوباره امتحان کنید.","retry":"دوباره امتحان کنید","verses":"{n} آیه"},"uz":{"tab":"Qurʼoni Karim","salah":"Namoz","lead":"Qurʼoni Karimning 114 ta surasi roʻyxati. Surani bossangiz, arabcha matnni shu ilovaning ichida oʻqiysiz. Tarjima va tilovat uchun ↗ ni bosib, Quran.com saytini oching.","note":"Quran.com — bepul tashqi sayt. Uni bu ilova boshqarmaydi.","find":"Sura raqami yoki nomi boʻyicha qidirish","none":"Sura topilmadi.","loading":"Yuklanmoqda…","err":"Yuklab boʻlmadi. Aloqa yaxshi joyda qayta urinib koʻring.","retry":"Qayta urinish","verses":"{n} oyat"}};
 var quranData = null, quranLoading = false, quranErr = false;
+// 読む画面（/quran/app.js）と、本文（/quran/s001.js … s114.js。Tanzil Quran Text, Uthmani, Version 1.1。本文は、変えない）
+var QRX_VER = 1, QTXT_VER = 1, qrxSt = 0;   // 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
+function qrxLoad(){
+  if(qrxSt!==0) return; qrxSt = 1;
+  carxLoad("/quran/app.js?v="+QRX_VER, function(ok){
+    qrxSt = (ok && window.quranReader) ? 2 : 3;
+    if(ui.tab!=="quran") return;
+    if(ui.quranS){ render(); if(qrxSt===2) window.quranShown(); return; }
+    var e = document.getElementById("q_top");   // 一覧は、かき直さない（さがす欄の入力を消さないため）。上の枠だけ入れる
+    if(e && qrxSt===2) e.innerHTML = window.quranTop();
+  });
+}
+function quranOpen(s, a){
+  s = Number(s); if(!(s>=1 && s<=114 && s===Math.floor(s))) return;
+  // 「戻る」で一覧に帰ったとき、ブラウザーが、画面の位置を、かってに動かさないようにする（下の quranClose が、読んでいた章の所にそろえる）
+  try{ history.scrollRestoration = "manual"; }catch(_){}
+  ui.quranS = s; ui.quranA = Number(a) > 0 ? Math.floor(Number(a)) : 0; render();
+  if(qrxSt===2) window.quranShown(); else { try{ window.scrollTo(0, 0); }catch(_){} }
+}
+function quranClose(){
+  var s = ui.quranS; ui.quranS = 0; ui.quranA = 0; render();
+  var go = function(){ if(ui.tab!=="quran" || ui.quranS) return; var e = document.getElementById("q_s"+s); try{ if(e) e.scrollIntoView({ block:"center" }); else window.scrollTo(0, 0); }catch(_){} };
+  go(); setTimeout(go, 0);   // 履歴が1つ戻ったあとでも、同じ所になるように、もう一度
+}
 function openQuranTab(){
   if(quranData || quranLoading) return;
   quranLoading = true; quranErr = false;
   fetch("/quran-surahs.json").then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
     .then(function(d){ if(!d || !Array.isArray(d.s) || d.s.length !== 114) throw new Error("bad data"); quranData = d.s; })
     .catch(function(){ quranErr = true; })
-    .then(function(){ quranLoading = false; if(ui.tab==="quran") render(); });
+    .then(function(){ quranLoading = false; if(ui.tab==="quran"){ render(); if(ui.quranS && qrxSt===2) window.quranShown(); } });
 }
 function quranRetry(){ quranErr = false; openQuranTab(); render(); }
 // さがす: 番号・読み方（記号と大文字小文字は気にしない）・アラビア語の名前
@@ -3967,22 +3996,32 @@ function quranFilter(v){
 function quranHtml(){
   var T = QURL[lang] || QURL.en;
   var h = '<div class="listhead ph" id="quranhead">'+pageIco("quran")+'<span>'+esc(T.tab)+'</span></div>';
+  if(ui.quranS){   // 読む画面（アプリの中で、本文を読む）
+    if(qrxSt===2 && quranData) return window.quranReader();
+    qrxLoad();
+    if(qrxSt===3 || (!quranData && quranErr)) return h + '<div class="card qmsg" id="qerr">'+esc(T.err)+'<button type="button" class="qretry" onclick="qrxSt=qrxSt===3?0:qrxSt;quranRetry()">'+esc(T.retry)+'</button></div>';
+    return h + '<div class="card qmsg" id="qload">'+esc(T.loading)+'</div>';
+  }
   h += '<div class="card advlead qlead">'+esc(T.lead)+'<div class="free">'+esc(T.note)+'</div></div>';
   if(!quranData){
     if(quranErr) return h + '<div class="card qmsg" id="qerr">'+esc(T.err)+'<button type="button" class="qretry" onclick="quranRetry()">'+esc(T.retry)+'</button></div>';
     return h + '<div class="card qmsg" id="qload">'+esc(T.loading)+'</div>';
   }
   var q = ui.quranQ || "";
+  qrxLoad();
+  h += '<div id="q_top">'+(qrxSt===2 ? window.quranTop() : '')+'</div>';   // 前回の続き・しおり・全部の章を保存
   h += '<div class="card qfind"><input type="search" id="qfind" placeholder="'+esc(T.find)+'" value="'+esc(q)+'" oninput="quranFilter(this.value)" autocomplete="off"></div>';
   h += '<div id="qlist">';
   var shown = 0;
   quranData.forEach(function(r){
     var ok = quranMatch(r, q); if(ok) shown++;
-    h += '<a class="qrow" data-n="'+r[0]+'" href="https://quran.com/'+r[0]+'" target="_blank" rel="noopener"'+(ok ? '' : ' style="display:none"')+'>'
+    // 章を押す → アプリの中の読む画面。右の ↗ → Quran.com（訳・朗読。前からの機能）
+    h += '<div class="qrow" data-n="'+r[0]+'"'+(ok ? '' : ' style="display:none"')+'>'
+      + '<button type="button" class="qopen" id="q_s'+r[0]+'" onclick="quranOpen('+r[0]+')">'
       + '<span class="qn">'+r[0]+'</span>'
       + '<span class="qname"><b dir="ltr">'+esc(r[1])+'</b><small>'+esc(T.verses.replace("{n}", String(r[3])))+'</small></span>'
-      + '<span class="qar" lang="ar" dir="rtl">'+esc(r[2])+'</span>'
-      + '<span class="qgo" aria-hidden="true">↗</span></a>';
+      + '<span class="qar" lang="ar" dir="rtl">'+esc(r[2])+'</span></button>'
+      + '<a class="qext" href="https://quran.com/'+r[0]+'" target="_blank" rel="noopener" aria-label="Quran.com: '+esc(r[1])+'"><span class="qgo" aria-hidden="true">↗</span></a></div>';
   });
   h += '</div><div class="card qmsg" id="qnone"'+(shown ? ' style="display:none"' : '')+'>'+esc(T.none)+'</div>';
   return h;
@@ -5805,7 +5844,7 @@ async function deleteMyAccount(){
     if(!r.ok) throw new Error("delete data");
     db = emptyDb(); cloudTag = ""; cloudBase = null;   // このあとで失敗しても、消した記録を、書きもどさない
     // 4. この端末に残っている写し
-    ["car-photos-", "car-pray-", "car-pset-", "car-plog-", "car-jcfav-", "car-rules-ok-", "car-unsynced-", "car-apply-", "car-tsb-", "car-backup-at-", "car-fcrit-", "car-talk-dup-"].forEach(function(k){ try { localStorage.removeItem(k + uid); } catch(_){} });
+    ["car-photos-", "car-pray-", "car-pset-", "car-plog-", "car-jcfav-", "car-rules-ok-", "car-unsynced-", "car-apply-", "car-tsb-", "car-backup-at-", "car-fcrit-", "car-talk-dup-", "car-qbm-", "car-qlast-"].forEach(function(k){ try { localStorage.removeItem(k + uid); } catch(_){} });
     // 断食の記録（年ごとに1つ）。それと、この端末にだけある、留学ガイドの進みぐあい・費用の計算・求人と賃貸のお気に入り（2027-01 に足した）
     try { var fk = [], fp = "car-fast-" + uid + "-"; for(var fi = 0; fi < localStorage.length; fi++){ var fn = localStorage.key(fi); if(fn && fn.indexOf(fp)===0) fk.push(fn); } fk.forEach(function(k){ localStorage.removeItem(k); }); } catch(_){}
     ["car-study-steps", "car-study-calc", "car-work-fav"].forEach(function(k){ try { localStorage.removeItem(k); } catch(_){} });
@@ -7312,15 +7351,16 @@ function syncPrev(){ renderDocPreviewOnly(); }
 
 // ====== スマホの「戻る」（2026-12-25） ======
 // 画面を1枚開くたびに、ブラウザの履歴を1つ足す。「戻る」を押すと、いちばん上の1枚だけ閉じる（TOP で押したときだけ、アプリが閉じる）。
-// 1枚 = 書く画面・知らせの画面（modal）/ 見積書（docmodal）/ ログインの画面 / メニュー / TOP でないページ
+// 1枚 = 書く画面・知らせの画面（modal）/ 見積書（docmodal）/ ログインの画面 / メニュー / TOP でないページ / コーランの読む画面
 var navN = 0, navBusy = false, navTimer = null;
 try { navN = (history.state && history.state.msj) || 0; } catch(e){}   // 読み込み直したとき
-function navDepth(){ return (ui.tab!==HOME_TAB ? 1 : 0) + (loginOpen ? 1 : 0) + (document.getElementById("docmodal") ? 1 : 0) + (document.getElementById("modal") ? 1 : 0); }
+function navDepth(){ return (ui.tab!==HOME_TAB ? 1 : 0) + (ui.tab==="quran" && ui.quranS ? 1 : 0) + (loginOpen ? 1 : 0) + (document.getElementById("docmodal") ? 1 : 0) + (document.getElementById("modal") ? 1 : 0); }
 function navClose(){
   if(accDeleting) return;   // アカウントを消している最中
   if(document.getElementById("modal")){ rulesNext = null; closeModal(); }
   else if(document.getElementById("docmodal")) closeDoc();
   else if(loginOpen) guestBack();
+  else if(ui.tab==="quran" && ui.quranS) quranClose();   // コーランの読む画面 → 章の一覧
   else if(ui.tab!==HOME_TAB) goHome();
 }
 function navFree(){ if(navTimer){ clearTimeout(navTimer); navTimer = null; } navBusy = false; navSync(); }
