@@ -7,11 +7,14 @@
 //     場所と情報の名前は、気象庁の日本語・英語のまま（ほかの言葉に、訳さない）。利用者の場所は、送らない（「自分の都道府県」のしぼりこみは、この端末の中でする）。
 //  3. 在留期間のお知らせ: 満了日を、この端末の中にだけ、しまう（localStorage の car-zairyu）。どこにも送らない。
 //     「3か月前から」は、出入国在留管理庁のページ（在留期間更新許可申請／在留カードの有効期間の更新申請）に書いてある決まり。
+//  5. 近くの避難場所（2027-01 に足した）: 国土地理院の「指定緊急避難場所」（災害の種類ごと）と「指定避難所」のデータを、スマホが、国土地理院から、じかに取る。
+//     近い順に並べるのは、スマホの中。名前・住所・市町村のメモは、日本語のまま（訳さない）。えらんだ場所の一覧だけ、スマホにおぼえる（car-shelter）。「今いる場所」は、しまわない。
+//     国土地理院の「ご利用上の注意」（最新は市町村に確かめる・2つの種類のちがい・データは新しくなる）を、かならず、いっしょに出す。
 //  4. 相談できるところ・国の公式ガイド: 出入国在留管理庁・気象庁のページへのリンクと、電話番号。
 // 決まり: 架空の情報を出さない。気象庁の文字を変えない。「安全です」と言わない。
 (function(root){
 "use strict";
-var VER = 1;
+var VER = 2;
 var LFL = {
 ja:{ lead:"日本でくらすときの、安全と手続きの情報です。国の公式の情報をもとにしています。", hEm:"緊急の電話", em110:"警察（事件・事故）", em119:"火事・救急車", emHotT:"Japan Visitor Hotline（日本政府観光局）", emHotD:"24時間・365日。英語・中国語・韓国語。病気、事故、災害のときに相談できます。", em171T:"災害用伝言ダイヤル", em171D:"大きな災害のとき、声の伝言を残したり、聞いたりできます。", web171T:"災害用伝言板（web171）", web171D:"インターネットで伝言を残せます（英語・中国語・韓国語・日本語）。",
  hQk:"地震・津波（気象庁の発表）", qkNote:"気象庁が発表した情報を、1〜2分おくれて、うつしています。このアプリは、予想や警報を出しません。避難するかどうかは、気象庁・テレビ・市区町村の情報で決めてください。", qkLoad:"読み込んでいます…", qkErr:"気象庁の情報を読み込めませんでした。下のボタンから、気象庁のページを見てください。", qkRetry:"もう一度", qkRef:"更新", qkGot:"取得: {t}（日本時間）", qkNone:"あてはまる地震の発表は、ありません。", qkAll:"すべて", qk3:"震度3以上", qkMine:"{p}でゆれた地震", qkMaxI:"最大震度", qkYou:"{p}: 震度 {i}", qkIHelp:"震度は、ゆれの強さです（気象庁の段階。0〜7。5と6は、弱と強があります）。M（マグニチュード）は、地震の大きさで、震度とは、ちがいます。時刻は、日本時間です。", qkShow:"もっと見る", qkSrc:"出典：気象庁ホームページ（{u}）を加工して作成。場所と情報の名前は、気象庁の日本語・英語のままです。", qkMore:"気象庁のページで見る（地震）", tsMore:"気象庁のページで見る（津波）",
@@ -74,6 +77,129 @@ uz:{ lead:"Yaponiyada yashash uchun xavfsizlik va rasmiy ishlar haqida ma'lumot.
  hAsk:"Qayerdan so'rash mumkin", askIsaT:"Immigratsiya axborot markazi (Immigratsiya xizmatlari agentligi)", askIsaD:"Yashash tartiblari bo'yicha savollar. Ish kunlari 8:30–17:15. Yapon, ingliz, xitoy, koreys, ispan, portugal, vyetnam, nepal, tay, myanma, singal tillari.", askFrT:"Chet ellik yashovchilarni qo'llab-quvvatlash markazi (FRESC)", askFrD:"Ish, uy-joy, yashash maqomi va kundalik hayot bo'yicha maslahat. Ish kunlari 9:00–17:00.",
  hGd:"Rasmiy davlat qo'llanmalari", gdBookT:"Yashash va ishlash bo'yicha qo'llanma (Immigratsiya xizmatlari agentligi)", gdBookD:"Yaponiyada hayot qoidalari: yashash, ish, shifoxona, soliq, ofatlar va boshqalar. Oson yapon, ingliz, indonez, turk va boshqa tillarda.", gdPortalT:"Chet elliklar uchun kundalik hayotni qo'llab-quvvatlash portali", gdJmaT:"JMA ning ko'p tilli ofat ma'lumotlari", gdJmaD:"Ob-havo, zilzila, sunami, vulqon (ingliz, indonez va boshqalar).", ext:"(tashqi sayt ochiladi)" }
 };
+// 「近くの避難場所」の言葉（10の言葉）。名前・住所・市町村のメモは、国土地理院のデータの日本語のまま出す（訳さない）
+var SHL = {
+ja:{ hSh:"近くの避難場所", shLead:"災害の種類ごとに、逃げる場所が決まっています。種類をえらんで、さがしてください。国土地理院のデータです。",
+ k04:"地震", k05:"津波", k01:"洪水", k02:"崖崩れ・土石流・地滑り", k03:"高潮", k06:"大規模な火事", k07:"内水氾濫", k08:"火山現象", ksih:"避難所（生活する所）",
+ shJa:"日本語の名前: {n}", shEvNote:"「指定緊急避難場所」は、災害の危険がせまったときに、命を守るために、急いで逃げる場所です。", shSihNote:"「指定避難所」は、危険がなくなるまで、または、家に戻れなくなったときに、しばらく滞在する施設です。急いで逃げる場所（指定緊急避難場所）とは、別の場所のことがあります。",
+ shFrom:"「{p}」から近い順", shFromHere:"今いる場所から近い順", shUseHere:"今いる場所", shChange:"場所を変える", shPick:"場所をえらぶ", shNoPlace:"場所が、まだ決まっていません。「場所をえらぶ」か「今いる場所」を押してください。",
+ shFind:"近くをさがす", shLoad:"さがしています…", shErr:"読み込めませんでした。電波を確かめて、もう一度おためしください。", shNone:"{km} km 以内に、この種類の場所は、見つかりませんでした。", shNoData:"この場所のデータは、ありません（日本の中だけです）。",
+ shCount:"近い順に {n} か所", shData:"国土地理院のファイルの日付: {d}", shFor:"対象の災害:", shMemo:"市町村のメモ:", shMap:"地図で開く",
+ shSaved:"{t} に取ったデータです。このスマホに保存してあるので、電波がなくても見られます。", shKept:"この一覧を、このスマホに保存しました（電波がなくても見られます）。", shNoKeep:"今いる場所でさがした一覧は、保存しません。", shDel:"保存した一覧を消す",
+ shCH:"ご注意（国土地理院の注意書き）", shC1:"このデータは、市町村が指定した場所を、市町村が登録したものです。最新でないことや、のっていない場所があります。最新でくわしいことは、かならず、その市町村に確かめてください。",
+ shC2:"「指定緊急避難場所」と「指定避難所」は、ちがいます。指定緊急避難場所は、災害の種類ごとに指定されています。", shC3:"データは、ときどき新しくなります。保存した一覧は、古いことがあります。ときどき「{r}」を押してください。",
+ shC4:"名前と住所は、日本語のまま出します。距離は、直線の距離です（道のりでは、ありません）。",
+ shPriv:"さがすとき、このスマホが、国土地理院のサーバーから、この地域（約30km×30km）のデータを取ります。くわしい場所は、どこにも送りません。「今いる場所」は、保存しません。",
+ shSrc:"出典：国土地理院（地理院タイル「指定緊急避難場所・指定避難所」）{u} を加工して作成（近い順に並べました）。", shGsi:"国土地理院の説明（日本語）" },
+en:{ hSh:"Evacuation sites near you", shLead:"In Japan, evacuation sites are designated for each type of disaster. Choose the type and search. Data: Geospatial Information Authority of Japan (GSI).",
+ k04:"Earthquake", k05:"Tsunami", k01:"Flood", k02:"Landslide", k03:"Storm surge", k06:"Large fire", k07:"Inland flooding", k08:"Volcano", ksih:"Shelter (place to stay)",
+ shJa:"Name in Japanese: {n}", shEvNote:"A “designated emergency evacuation site” is a place to go to quickly to protect your life when danger is close.", shSihNote:"A “designated shelter” is a facility where people stay until the danger has passed, or stay for a while when they cannot return home. It may be a different place from the emergency evacuation site.",
+ shFrom:"Nearest to “{p}”", shFromHere:"Nearest to where you are now", shUseHere:"Where I am now", shChange:"Change place", shPick:"Choose a place", shNoPlace:"No place has been chosen yet. Tap “Choose a place” or “Where I am now”.",
+ shFind:"Search nearby", shLoad:"Searching…", shErr:"Could not load. Check your connection and try again.", shNone:"No site of this type was found within {km} km.", shNoData:"There is no data for this place (Japan only).",
+ shCount:"{n} sites, nearest first", shData:"GSI file date: {d}", shFor:"Designated for:", shMemo:"Note from the municipality:", shMap:"Open in map",
+ shSaved:"Data fetched on {t}. It is saved on this phone, so you can see it without a connection.", shKept:"This list has been saved on this phone (you can see it without a connection).", shNoKeep:"Lists searched from where you are now are not saved.", shDel:"Delete the saved list",
+ shCH:"Please note (from GSI)", shC1:"This data is what each municipality registered about the sites it designated. It may not be the latest, and some sites may be missing. Always check the latest details with your municipality (city hall).",
+ shC2:"“Designated emergency evacuation sites” and “designated shelters” are different. Emergency evacuation sites are designated for each type of disaster.", shC3:"The data is updated from time to time. A saved list may be old. Tap “{r}” now and then.",
+ shC4:"Names and addresses are shown in Japanese as registered. Distances are straight-line, not walking distance.",
+ shPriv:"When you search, this phone downloads the data for this area (about 30 km × 30 km) from the GSI server. Your exact location is not sent anywhere. “Where I am now” is not saved.",
+ shSrc:"Source: Geospatial Information Authority of Japan (GSI Tiles: designated emergency evacuation sites / designated shelters) {u}, processed by this app (sorted by distance).", shGsi:"GSI's explanation (Japanese)" },
+ar:{ hSh:"أماكن الإخلاء القريبة", shLead:"في اليابان تُحدَّد أماكن الإخلاء لكل نوع من الكوارث. اختر النوع ثم ابحث. البيانات من هيئة المعلومات الجغرافية المكانية اليابانية (GSI).",
+ k04:"زلزال", k05:"تسونامي", k01:"فيضان", k02:"انهيار أرضي", k03:"مدّ عاصفي", k06:"حريق كبير", k07:"غمر بمياه الأمطار", k08:"بركان", ksih:"ملجأ (مكان للإقامة)",
+ shJa:"الاسم باليابانية: {n}", shEvNote:"«مكان الإخلاء الطارئ المعيَّن» هو مكان تذهب إليه بسرعة لحماية حياتك عند اقتراب الخطر.", shSihNote:"«الملجأ المعيَّن» هو منشأة يقيم فيها الناس حتى يزول الخطر، أو يقيمون فيها مؤقتًا إذا تعذّرت العودة إلى المنزل. قد يكون مكانًا مختلفًا عن مكان الإخلاء الطارئ.",
+ shFrom:"الأقرب إلى «{p}»", shFromHere:"الأقرب إلى مكانك الحالي", shUseHere:"مكاني الحالي", shChange:"تغيير المكان", shPick:"اختيار مكان", shNoPlace:"لم يتم اختيار مكان بعد. اضغط «اختيار مكان» أو «مكاني الحالي».",
+ shFind:"ابحث بالقرب", shLoad:"جارٍ البحث…", shErr:"تعذّر التحميل. تحقّق من الاتصال وحاول مرة أخرى.", shNone:"لم يُعثر على مكان من هذا النوع ضمن {km} كم.", shNoData:"لا توجد بيانات لهذا المكان (اليابان فقط).",
+ shCount:"{n} مكانًا، الأقرب أولًا", shData:"تاريخ ملف GSI: {d}", shFor:"معيَّن لـ:", shMemo:"ملاحظة من البلدية:", shMap:"افتح في الخريطة",
+ shSaved:"بيانات تم جلبها في {t}. وهي محفوظة على هذا الهاتف، فيمكنك رؤيتها بدون اتصال.", shKept:"تم حفظ هذه القائمة على هذا الهاتف (يمكنك رؤيتها بدون اتصال).", shNoKeep:"القوائم التي يُبحث عنها من مكانك الحالي لا تُحفظ.", shDel:"حذف القائمة المحفوظة",
+ shCH:"تنبيهات (من GSI)", shC1:"هذه البيانات هي ما سجّلته كل بلدية عن الأماكن التي عيّنتها. قد لا تكون الأحدث، وقد تكون بعض الأماكن غير مدرجة. تأكّد دائمًا من أحدث التفاصيل من بلديتك.",
+ shC2:"«أماكن الإخلاء الطارئ المعيَّنة» و«الملاجئ المعيَّنة» مختلفتان. أماكن الإخلاء الطارئ تُعيَّن لكل نوع من الكوارث.", shC3:"تُحدَّث البيانات من وقت لآخر. قد تكون القائمة المحفوظة قديمة. اضغط «{r}» بين حين وآخر.",
+ shC4:"تُعرض الأسماء والعناوين باليابانية كما هي مسجّلة. المسافات بخط مستقيم وليست مسافة المشي.",
+ shPriv:"عند البحث ينزّل هذا الهاتف بيانات هذه المنطقة (نحو 30 كم × 30 كم) من خادم GSI. لا يُرسَل موقعك الدقيق إلى أي مكان. «مكاني الحالي» لا يُحفظ.",
+ shSrc:"المصدر: هيئة المعلومات الجغرافية المكانية اليابانية (GSI Tiles: أماكن الإخلاء الطارئ المعيَّنة / الملاجئ المعيَّنة) {u}، مع معالجة من هذا التطبيق (ترتيب حسب المسافة).", shGsi:"شرح GSI (باليابانية)" },
+ur:{ hSh:"قریبی انخلا کے مقامات", shLead:"جاپان میں ہر قسم کی آفت کے لیے انخلا کے مقامات مقرر ہیں۔ آفت کی قسم منتخب کریں اور تلاش کریں۔ ڈیٹا: جاپان کی جغرافیائی معلومات اتھارٹی (GSI)۔",
+ k04:"زلزلہ", k05:"سونامی", k01:"سیلاب", k02:"لینڈ سلائیڈ", k03:"طوفانی لہر", k06:"بڑی آگ", k07:"بارش کا پانی بھر جانا", k08:"آتش فشاں", ksih:"پناہ گاہ (رہنے کی جگہ)",
+ shJa:"جاپانی نام: {n}", shEvNote:"”مقررہ ہنگامی انخلا کی جگہ“ وہ جگہ ہے جہاں خطرہ قریب ہونے پر جان بچانے کے لیے فوراً جایا جاتا ہے۔", shSihNote:"”مقررہ پناہ گاہ“ وہ عمارت ہے جہاں لوگ خطرہ ختم ہونے تک ٹھہرتے ہیں، یا گھر واپس نہ جا سکنے پر کچھ عرصہ رہتے ہیں۔ یہ ہنگامی انخلا کی جگہ سے مختلف ہو سکتی ہے۔",
+ shFrom:"”{p}“ سے قریب ترین", shFromHere:"آپ کی موجودہ جگہ سے قریب ترین", shUseHere:"میری موجودہ جگہ", shChange:"جگہ بدلیں", shPick:"جگہ منتخب کریں", shNoPlace:"ابھی کوئی جگہ منتخب نہیں ہوئی۔ ”جگہ منتخب کریں“ یا ”میری موجودہ جگہ“ دبائیں۔",
+ shFind:"قریب تلاش کریں", shLoad:"تلاش ہو رہی ہے…", shErr:"لوڈ نہیں ہو سکا۔ کنکشن چیک کریں اور دوبارہ کوشش کریں۔", shNone:"{km} کلومیٹر کے اندر اس قسم کی کوئی جگہ نہیں ملی۔", shNoData:"اس جگہ کا ڈیٹا موجود نہیں (صرف جاپان)۔",
+ shCount:"{n} مقامات، قریب ترین پہلے", shData:"GSI فائل کی تاریخ: {d}", shFor:"ان آفات کے لیے مقرر:", shMemo:"بلدیہ کا نوٹ:", shMap:"نقشے میں کھولیں",
+ shSaved:"یہ ڈیٹا {t} کو لیا گیا۔ یہ اس فون میں محفوظ ہے، اس لیے کنکشن کے بغیر بھی دیکھ سکتے ہیں۔", shKept:"یہ فہرست اس فون میں محفوظ کر لی گئی ہے (کنکشن کے بغیر بھی دیکھ سکتے ہیں)۔", shNoKeep:"موجودہ جگہ سے تلاش کی گئی فہرست محفوظ نہیں کی جاتی۔", shDel:"محفوظ فہرست حذف کریں",
+ shCH:"توجہ فرمائیں (GSI کی طرف سے)", shC1:"یہ ڈیٹا وہ ہے جو ہر بلدیہ نے اپنے مقرر کردہ مقامات کے بارے میں درج کیا ہے۔ ممکن ہے یہ تازہ ترین نہ ہو اور کچھ مقامات درج نہ ہوں۔ تازہ ترین تفصیلات ہمیشہ اپنی بلدیہ سے معلوم کریں۔",
+ shC2:"”مقررہ ہنگامی انخلا کی جگہیں“ اور ”مقررہ پناہ گاہیں“ الگ الگ ہیں۔ ہنگامی انخلا کی جگہیں ہر قسم کی آفت کے لیے الگ مقرر ہوتی ہیں۔", shC3:"ڈیٹا وقتاً فوقتاً اپ ڈیٹ ہوتا ہے۔ محفوظ فہرست پرانی ہو سکتی ہے۔ کبھی کبھی ”{r}“ دبائیں۔",
+ shC4:"نام اور پتے جاپانی میں ویسے ہی دکھائے جاتے ہیں جیسے درج ہیں۔ فاصلہ سیدھی لکیر کا ہے، پیدل راستے کا نہیں۔",
+ shPriv:"تلاش کرتے وقت یہ فون GSI کے سرور سے اس علاقے (تقریباً 30 کلومیٹر × 30 کلومیٹر) کا ڈیٹا ڈاؤن لوڈ کرتا ہے۔ آپ کی درست جگہ کہیں نہیں بھیجی جاتی۔ ”میری موجودہ جگہ“ محفوظ نہیں کی جاتی۔",
+ shSrc:"ماخذ: جاپان کی جغرافیائی معلومات اتھارٹی (GSI Tiles: مقررہ ہنگامی انخلا کی جگہیں / مقررہ پناہ گاہیں) {u}، اس ایپ نے فاصلے کے حساب سے ترتیب دیا۔", shGsi:"GSI کی وضاحت (جاپانی)" },
+id:{ hSh:"Tempat evakuasi terdekat", shLead:"Di Jepang, tempat evakuasi ditetapkan untuk tiap jenis bencana. Pilih jenis bencana lalu cari. Data: Otoritas Informasi Geospasial Jepang (GSI).",
+ k04:"Gempa", k05:"Tsunami", k01:"Banjir", k02:"Tanah longsor", k03:"Gelombang badai", k06:"Kebakaran besar", k07:"Genangan air hujan", k08:"Gunung berapi", ksih:"Tempat pengungsian (untuk tinggal)",
+ shJa:"Nama dalam bahasa Jepang: {n}", shEvNote:"“Tempat evakuasi darurat yang ditetapkan” adalah tempat untuk segera menyelamatkan diri saat bahaya mendekat.", shSihNote:"“Tempat pengungsian yang ditetapkan” adalah fasilitas untuk tinggal sampai bahaya berlalu, atau tinggal sementara bila tidak bisa pulang ke rumah. Tempatnya bisa berbeda dari tempat evakuasi darurat.",
+ shFrom:"Terdekat dari “{p}”", shFromHere:"Terdekat dari lokasi Anda sekarang", shUseHere:"Lokasi saya sekarang", shChange:"Ganti tempat", shPick:"Pilih tempat", shNoPlace:"Tempat belum dipilih. Ketuk “Pilih tempat” atau “Lokasi saya sekarang”.",
+ shFind:"Cari di sekitar", shLoad:"Mencari…", shErr:"Gagal memuat. Periksa koneksi lalu coba lagi.", shNone:"Tidak ditemukan tempat jenis ini dalam {km} km.", shNoData:"Tidak ada data untuk tempat ini (hanya Jepang).",
+ shCount:"{n} tempat, dari yang terdekat", shData:"Tanggal berkas GSI: {d}", shFor:"Ditetapkan untuk:", shMemo:"Catatan dari pemerintah kota:", shMap:"Buka di peta",
+ shSaved:"Data diambil pada {t}. Tersimpan di ponsel ini, jadi bisa dilihat tanpa koneksi.", shKept:"Daftar ini sudah disimpan di ponsel ini (bisa dilihat tanpa koneksi).", shNoKeep:"Daftar yang dicari dari lokasi Anda sekarang tidak disimpan.", shDel:"Hapus daftar tersimpan",
+ shCH:"Perhatian (dari GSI)", shC1:"Data ini didaftarkan oleh tiap pemerintah kota tentang tempat yang mereka tetapkan. Mungkin bukan yang terbaru dan ada tempat yang belum tercantum. Selalu pastikan informasi terbaru ke pemerintah kota Anda.",
+ shC2:"“Tempat evakuasi darurat yang ditetapkan” dan “tempat pengungsian yang ditetapkan” itu berbeda. Tempat evakuasi darurat ditetapkan untuk tiap jenis bencana.", shC3:"Data diperbarui dari waktu ke waktu. Daftar tersimpan mungkin sudah lama. Sesekali ketuk “{r}”.",
+ shC4:"Nama dan alamat ditampilkan dalam bahasa Jepang sesuai pendaftaran. Jarak adalah garis lurus, bukan jarak berjalan.",
+ shPriv:"Saat mencari, ponsel ini mengunduh data wilayah ini (sekitar 30 km × 30 km) dari server GSI. Lokasi persis Anda tidak dikirim ke mana pun. “Lokasi saya sekarang” tidak disimpan.",
+ shSrc:"Sumber: Otoritas Informasi Geospasial Jepang (GSI Tiles: tempat evakuasi darurat / tempat pengungsian yang ditetapkan) {u}, diolah oleh aplikasi ini (diurutkan menurut jarak).", shGsi:"Penjelasan GSI (bahasa Jepang)" },
+bn:{ hSh:"কাছের আশ্রয়স্থল", shLead:"জাপানে প্রতিটি ধরনের দুর্যোগের জন্য আশ্রয়স্থল নির্ধারিত আছে। দুর্যোগের ধরন বেছে নিয়ে খুঁজুন। তথ্য: জাপানের ভূ-স্থানিক তথ্য কর্তৃপক্ষ (GSI)।",
+ k04:"ভূমিকম্প", k05:"সুনামি", k01:"বন্যা", k02:"ভূমিধস", k03:"জলোচ্ছ্বাস", k06:"বড় অগ্নিকাণ্ড", k07:"বৃষ্টির জলাবদ্ধতা", k08:"আগ্নেয়গিরি", ksih:"আশ্রয়কেন্দ্র (থাকার জায়গা)",
+ shJa:"জাপানি নাম: {n}", shEvNote:"“নির্ধারিত জরুরি আশ্রয়স্থল” হলো বিপদ কাছে এলে জীবন বাঁচাতে দ্রুত যাওয়ার জায়গা।", shSihNote:"“নির্ধারিত আশ্রয়কেন্দ্র” হলো এমন স্থাপনা যেখানে বিপদ কেটে না যাওয়া পর্যন্ত, অথবা বাড়ি ফিরতে না পারলে কিছুদিন থাকা যায়। এটি জরুরি আশ্রয়স্থল থেকে আলাদা জায়গা হতে পারে।",
+ shFrom:"“{p}” থেকে সবচেয়ে কাছের", shFromHere:"আপনার বর্তমান অবস্থান থেকে সবচেয়ে কাছের", shUseHere:"আমার বর্তমান অবস্থান", shChange:"জায়গা বদলান", shPick:"জায়গা বেছে নিন", shNoPlace:"এখনো কোনো জায়গা বেছে নেওয়া হয়নি। “জায়গা বেছে নিন” অথবা “আমার বর্তমান অবস্থান” চাপুন।",
+ shFind:"কাছাকাছি খুঁজুন", shLoad:"খোঁজা হচ্ছে…", shErr:"লোড করা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।", shNone:"{km} কিমি-র মধ্যে এই ধরনের কোনো জায়গা পাওয়া যায়নি।", shNoData:"এই জায়গার তথ্য নেই (শুধু জাপান)।",
+ shCount:"{n}টি জায়গা, কাছেরটি আগে", shData:"GSI ফাইলের তারিখ: {d}", shFor:"যে দুর্যোগের জন্য নির্ধারিত:", shMemo:"পৌরসভার নোট:", shMap:"মানচিত্রে খুলুন",
+ shSaved:"তথ্য নেওয়া হয়েছে {t}-এ। এটি এই ফোনে সংরক্ষিত, তাই সংযোগ ছাড়াও দেখা যাবে।", shKept:"এই তালিকা এই ফোনে সংরক্ষণ করা হয়েছে (সংযোগ ছাড়াও দেখা যাবে)।", shNoKeep:"বর্তমান অবস্থান থেকে খোঁজা তালিকা সংরক্ষণ করা হয় না।", shDel:"সংরক্ষিত তালিকা মুছুন",
+ shCH:"লক্ষ্য করুন (GSI থেকে)", shC1:"এই তথ্য প্রতিটি পৌরসভা তাদের নির্ধারিত জায়গা সম্পর্কে নিবন্ধন করেছে। এটি সর্বশেষ নাও হতে পারে এবং কিছু জায়গা তালিকায় নাও থাকতে পারে। সর্বশেষ তথ্য অবশ্যই আপনার পৌরসভা থেকে জেনে নিন।",
+ shC2:"“নির্ধারিত জরুরি আশ্রয়স্থল” ও “নির্ধারিত আশ্রয়কেন্দ্র” আলাদা। জরুরি আশ্রয়স্থল প্রতিটি ধরনের দুর্যোগের জন্য আলাদাভাবে নির্ধারিত।", shC3:"তথ্য মাঝে মাঝে হালনাগাদ হয়। সংরক্ষিত তালিকা পুরোনো হতে পারে। মাঝে মাঝে “{r}” চাপুন।",
+ shC4:"নাম ও ঠিকানা নিবন্ধিত জাপানি ভাষাতেই দেখানো হয়। দূরত্ব সরলরেখায়, হাঁটার পথের নয়।",
+ shPriv:"খোঁজার সময় এই ফোন GSI-এর সার্ভার থেকে এই এলাকার (প্রায় ৩০ কিমি × ৩০ কিমি) তথ্য ডাউনলোড করে। আপনার সঠিক অবস্থান কোথাও পাঠানো হয় না। “আমার বর্তমান অবস্থান” সংরক্ষণ করা হয় না।",
+ shSrc:"উৎস: জাপানের ভূ-স্থানিক তথ্য কর্তৃপক্ষ (GSI Tiles: নির্ধারিত জরুরি আশ্রয়স্থল / নির্ধারিত আশ্রয়কেন্দ্র) {u}, এই অ্যাপ দূরত্ব অনুযায়ী সাজিয়েছে।", shGsi:"GSI-এর ব্যাখ্যা (জাপানি)" },
+ms:{ hSh:"Tempat pemindahan berhampiran", shLead:"Di Jepun, tempat pemindahan ditetapkan bagi setiap jenis bencana. Pilih jenis bencana dan cari. Data: Pihak Berkuasa Maklumat Geospatial Jepun (GSI).",
+ k04:"Gempa bumi", k05:"Tsunami", k01:"Banjir", k02:"Tanah runtuh", k03:"Ombak ribut", k06:"Kebakaran besar", k07:"Air hujan bertakung", k08:"Gunung berapi", ksih:"Pusat pemindahan (tempat tinggal sementara)",
+ shJa:"Nama dalam bahasa Jepun: {n}", shEvNote:"“Tempat pemindahan kecemasan yang ditetapkan” ialah tempat untuk segera menyelamatkan diri apabila bahaya hampir.", shSihNote:"“Pusat pemindahan yang ditetapkan” ialah kemudahan untuk tinggal sehingga bahaya berlalu, atau tinggal sementara jika tidak dapat pulang ke rumah. Ia mungkin berbeza daripada tempat pemindahan kecemasan.",
+ shFrom:"Paling hampir dengan “{p}”", shFromHere:"Paling hampir dengan lokasi anda sekarang", shUseHere:"Lokasi saya sekarang", shChange:"Tukar tempat", shPick:"Pilih tempat", shNoPlace:"Tempat belum dipilih. Ketik “Pilih tempat” atau “Lokasi saya sekarang”.",
+ shFind:"Cari berhampiran", shLoad:"Sedang mencari…", shErr:"Tidak dapat dimuatkan. Semak sambungan dan cuba lagi.", shNone:"Tiada tempat jenis ini ditemui dalam lingkungan {km} km.", shNoData:"Tiada data untuk tempat ini (Jepun sahaja).",
+ shCount:"{n} tempat, yang terdekat dahulu", shData:"Tarikh fail GSI: {d}", shFor:"Ditetapkan untuk:", shMemo:"Nota daripada majlis perbandaran:", shMap:"Buka dalam peta",
+ shSaved:"Data diambil pada {t}. Ia disimpan dalam telefon ini, jadi boleh dilihat tanpa sambungan.", shKept:"Senarai ini telah disimpan dalam telefon ini (boleh dilihat tanpa sambungan).", shNoKeep:"Senarai yang dicari dari lokasi anda sekarang tidak disimpan.", shDel:"Padam senarai tersimpan",
+ shCH:"Sila ambil perhatian (daripada GSI)", shC1:"Data ini didaftarkan oleh setiap majlis perbandaran tentang tempat yang mereka tetapkan. Ia mungkin bukan yang terkini dan ada tempat yang mungkin tidak tersenarai. Sentiasa sahkan maklumat terkini dengan majlis perbandaran anda.",
+ shC2:"“Tempat pemindahan kecemasan yang ditetapkan” dan “pusat pemindahan yang ditetapkan” adalah berbeza. Tempat pemindahan kecemasan ditetapkan bagi setiap jenis bencana.", shC3:"Data dikemas kini dari semasa ke semasa. Senarai tersimpan mungkin sudah lama. Sesekali ketik “{r}”.",
+ shC4:"Nama dan alamat dipaparkan dalam bahasa Jepun seperti yang didaftarkan. Jarak ialah garis lurus, bukan jarak berjalan.",
+ shPriv:"Semasa mencari, telefon ini memuat turun data kawasan ini (kira-kira 30 km × 30 km) daripada pelayan GSI. Lokasi tepat anda tidak dihantar ke mana-mana. “Lokasi saya sekarang” tidak disimpan.",
+ shSrc:"Sumber: Pihak Berkuasa Maklumat Geospatial Jepun (GSI Tiles: tempat pemindahan kecemasan / pusat pemindahan yang ditetapkan) {u}, diproses oleh aplikasi ini (disusun mengikut jarak).", shGsi:"Penjelasan GSI (bahasa Jepun)" },
+tr:{ hSh:"Yakındaki tahliye yerleri", shLead:"Japonya'da tahliye yerleri her afet türü için ayrı belirlenir. Afet türünü seçip arayın. Veri: Japonya Coğrafi Bilgi Kurumu (GSI).",
+ k04:"Deprem", k05:"Tsunami", k01:"Sel", k02:"Heyelan", k03:"Fırtına kabarması", k06:"Büyük yangın", k07:"Yağmur suyu baskını", k08:"Yanardağ", ksih:"Barınak (kalınacak yer)",
+ shJa:"Japonca adı: {n}", shEvNote:"“Belirlenmiş acil tahliye yeri”, tehlike yaklaştığında canınızı korumak için hemen gidilecek yerdir.", shSihNote:"“Belirlenmiş barınak”, tehlike geçene kadar veya eve dönülemediğinde bir süre kalınan tesistir. Acil tahliye yerinden farklı bir yer olabilir.",
+ shFrom:"“{p}” konumuna en yakın", shFromHere:"Şu an bulunduğunuz yere en yakın", shUseHere:"Şu anki konumum", shChange:"Yeri değiştir", shPick:"Yer seç", shNoPlace:"Henüz bir yer seçilmedi. “Yer seç” veya “Şu anki konumum” düğmesine dokunun.",
+ shFind:"Yakında ara", shLoad:"Aranıyor…", shErr:"Yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.", shNone:"{km} km içinde bu türde bir yer bulunamadı.", shNoData:"Bu yer için veri yok (yalnızca Japonya).",
+ shCount:"{n} yer, en yakın önce", shData:"GSI dosya tarihi: {d}", shFor:"Şunlar için belirlenmiş:", shMemo:"Belediyenin notu:", shMap:"Haritada aç",
+ shSaved:"Veri {t} tarihinde alındı. Bu telefonda kayıtlı olduğu için bağlantı olmadan da görülebilir.", shKept:"Bu liste bu telefona kaydedildi (bağlantı olmadan da görülebilir).", shNoKeep:"Şu anki konumunuzdan aranan listeler kaydedilmez.", shDel:"Kayıtlı listeyi sil",
+ shCH:"Lütfen dikkat (GSI'den)", shC1:"Bu veri, her belediyenin belirlediği yerler hakkında kendi kaydettiği bilgidir. En güncel olmayabilir ve bazı yerler listede olmayabilir. En güncel bilgiyi mutlaka belediyenizden öğrenin.",
+ shC2:"“Belirlenmiş acil tahliye yerleri” ile “belirlenmiş barınaklar” farklıdır. Acil tahliye yerleri her afet türü için ayrı belirlenir.", shC3:"Veri zaman zaman güncellenir. Kayıtlı liste eski olabilir. Ara sıra “{r}” düğmesine dokunun.",
+ shC4:"Adlar ve adresler kayıtlı olduğu gibi Japonca gösterilir. Mesafeler kuş uçuşudur, yürüme mesafesi değildir.",
+ shPriv:"Arama yaparken bu telefon, bu bölgenin (yaklaşık 30 km × 30 km) verisini GSI sunucusundan indirir. Tam konumunuz hiçbir yere gönderilmez. “Şu anki konumum” kaydedilmez.",
+ shSrc:"Kaynak: Japonya Coğrafi Bilgi Kurumu (GSI Tiles: belirlenmiş acil tahliye yerleri / belirlenmiş barınaklar) {u}; bu uygulama tarafından işlenmiştir (mesafeye göre sıralandı).", shGsi:"GSI'nin açıklaması (Japonca)" },
+fa:{ hSh:"مکان‌های پناه‌گیری نزدیک", shLead:"در ژاپن برای هر نوع حادثه، مکان‌های پناه‌گیری جداگانه تعیین شده است. نوع حادثه را انتخاب و جستجو کنید. داده‌ها: سازمان اطلاعات مکانی ژاپن (GSI).",
+ k04:"زلزله", k05:"سونامی", k01:"سیل", k02:"رانش زمین", k03:"خیزاب توفان", k06:"آتش‌سوزی بزرگ", k07:"آب‌گرفتگی باران", k08:"آتشفشان", ksih:"پناهگاه (محل اقامت)",
+ shJa:"نام ژاپنی: {n}", shEvNote:"«مکان تعیین‌شدهٔ پناه‌گیری اضطراری» جایی است که هنگام نزدیک شدن خطر، برای حفظ جان، فوراً به آن می‌روید.", shSihNote:"«پناهگاه تعیین‌شده» ساختمانی است که مردم تا رفع خطر در آن می‌مانند، یا اگر نتوانند به خانه برگردند مدتی در آن اقامت می‌کنند. ممکن است با مکان پناه‌گیری اضطراری فرق داشته باشد.",
+ shFrom:"نزدیک‌ترین به «{p}»", shFromHere:"نزدیک‌ترین به جای فعلی شما", shUseHere:"جای فعلی من", shChange:"تغییر مکان", shPick:"انتخاب مکان", shNoPlace:"هنوز مکانی انتخاب نشده است. «انتخاب مکان» یا «جای فعلی من» را بزنید.",
+ shFind:"جستجوی اطراف", shLoad:"در حال جستجو…", shErr:"بارگیری نشد. اتصال را بررسی کنید و دوباره تلاش کنید.", shNone:"در شعاع {km} کیلومتر مکانی از این نوع پیدا نشد.", shNoData:"برای این مکان داده‌ای نیست (فقط ژاپن).",
+ shCount:"{n} مکان، نزدیک‌ترین اول", shData:"تاریخ فایل GSI: {d}", shFor:"تعیین‌شده برای:", shMemo:"یادداشت شهرداری:", shMap:"باز کردن در نقشه",
+ shSaved:"داده‌ها در {t} گرفته شده‌اند. در این گوشی ذخیره شده‌اند و بدون اتصال هم دیده می‌شوند.", shKept:"این فهرست در این گوشی ذخیره شد (بدون اتصال هم دیده می‌شود).", shNoKeep:"فهرستی که از جای فعلی شما جستجو می‌شود ذخیره نمی‌شود.", shDel:"حذف فهرست ذخیره‌شده",
+ shCH:"توجه (از GSI)", shC1:"این داده‌ها را هر شهرداری دربارهٔ مکان‌هایی که خودش تعیین کرده ثبت کرده است. ممکن است تازه‌ترین نباشد و برخی مکان‌ها در آن نباشند. همیشه تازه‌ترین جزئیات را از شهرداری خود بپرسید.",
+ shC2:"«مکان‌های تعیین‌شدهٔ پناه‌گیری اضطراری» و «پناهگاه‌های تعیین‌شده» با هم فرق دارند. مکان‌های پناه‌گیری اضطراری برای هر نوع حادثه جداگانه تعیین می‌شوند.", shC3:"داده‌ها هر از گاهی به‌روز می‌شوند. فهرست ذخیره‌شده ممکن است قدیمی باشد. گاهی «{r}» را بزنید.",
+ shC4:"نام‌ها و نشانی‌ها همان‌طور که ثبت شده‌اند به ژاپنی نمایش داده می‌شوند. فاصله‌ها خط مستقیم است، نه مسیر پیاده‌روی.",
+ shPriv:"هنگام جستجو، این گوشی دادهٔ این منطقه (حدود ۳۰ × ۳۰ کیلومتر) را از سرور GSI دریافت می‌کند. مکان دقیق شما به هیچ‌جا فرستاده نمی‌شود. «جای فعلی من» ذخیره نمی‌شود.",
+ shSrc:"منبع: سازمان اطلاعات مکانی ژاپن (GSI Tiles: مکان‌های تعیین‌شدهٔ پناه‌گیری اضطراری / پناهگاه‌های تعیین‌شده) {u}، با پردازش این برنامه (مرتب‌سازی بر اساس فاصله).", shGsi:"توضیح GSI (ژاپنی)" },
+uz:{ hSh:"Yaqin atrofdagi evakuatsiya joylari", shLead:"Yaponiyada evakuatsiya joylari har bir ofat turi uchun alohida belgilangan. Ofat turini tanlab, qidiring. Ma'lumot: Yaponiya Geofazoviy axborot boshqarmasi (GSI).",
+ k04:"Zilzila", k05:"Sunami", k01:"Suv toshqini", k02:"Ko'chki", k03:"Bo'ron to'lqini", k06:"Katta yong'in", k07:"Yomg'ir suvi bosishi", k08:"Vulqon", ksih:"Boshpana (yashab turish joyi)",
+ shJa:"Yaponcha nomi: {n}", shEvNote:"“Belgilangan favqulodda evakuatsiya joyi” — xavf yaqinlashganda hayotni saqlash uchun darhol boriladigan joy.", shSihNote:"“Belgilangan boshpana” — xavf o'tib ketguncha yoki uyga qaytib bo'lmaganda bir muddat yashab turiladigan bino. U favqulodda evakuatsiya joyidan boshqa joy bo'lishi mumkin.",
+ shFrom:"“{p}” ga eng yaqinlari", shFromHere:"Hozir turgan joyingizga eng yaqinlari", shUseHere:"Hozirgi joyim", shChange:"Joyni o'zgartirish", shPick:"Joy tanlash", shNoPlace:"Hali joy tanlanmagan. “Joy tanlash” yoki “Hozirgi joyim” tugmasini bosing.",
+ shFind:"Yaqin atrofdan qidirish", shLoad:"Qidirilmoqda…", shErr:"Yuklab bo'lmadi. Aloqani tekshirib, qayta urinib ko'ring.", shNone:"{km} km ichida bu turdagi joy topilmadi.", shNoData:"Bu joy uchun ma'lumot yo'q (faqat Yaponiya).",
+ shCount:"{n} ta joy, eng yaqini birinchi", shData:"GSI fayli sanasi: {d}", shFor:"Quyidagilar uchun belgilangan:", shMemo:"Munitsipalitet izohi:", shMap:"Xaritada ochish",
+ shSaved:"Ma'lumot {t} da olingan. U shu telefonda saqlangan, shuning uchun aloqasiz ham ko'rish mumkin.", shKept:"Bu ro'yxat shu telefonda saqlandi (aloqasiz ham ko'rish mumkin).", shNoKeep:"Hozirgi joyingizdan qidirilgan ro'yxat saqlanmaydi.", shDel:"Saqlangan ro'yxatni o'chirish",
+ shCH:"Diqqat (GSI dan)", shC1:"Bu ma'lumotni har bir munitsipalitet o'zi belgilagan joylar haqida ro'yxatdan o'tkazgan. U eng yangi bo'lmasligi va ba'zi joylar kiritilmagan bo'lishi mumkin. Eng yangi ma'lumotni albatta o'z munitsipalitetingizdan aniqlang.",
+ shC2:"“Belgilangan favqulodda evakuatsiya joylari” va “belgilangan boshpanalar” bir-biridan farq qiladi. Favqulodda evakuatsiya joylari har bir ofat turi uchun alohida belgilanadi.", shC3:"Ma'lumot vaqti-vaqti bilan yangilanadi. Saqlangan ro'yxat eskirgan bo'lishi mumkin. Ba'zan “{r}” tugmasini bosing.",
+ shC4:"Nomlar va manzillar ro'yxatdan o'tgan holicha yapon tilida ko'rsatiladi. Masofa to'g'ri chiziq bo'yicha, piyoda yo'l emas.",
+ shPriv:"Qidirganda bu telefon shu hudud (taxminan 30 km × 30 km) ma'lumotini GSI serveridan yuklab oladi. Aniq joylashuvingiz hech qayerga yuborilmaydi. “Hozirgi joyim” saqlanmaydi.",
+ shSrc:"Manba: Yaponiya Geofazoviy axborot boshqarmasi (GSI Tiles: belgilangan favqulodda evakuatsiya joylari / belgilangan boshpanalar) {u}; ushbu ilova tomonidan qayta ishlangan (masofa bo'yicha tartiblangan).", shGsi:"GSI izohi (yaponcha)" }
+};
 
 // ---------- 計算だけ（node の試験でも使う） ----------
 var LV = { "1":1, "2":2, "3":3, "4":4, "5-":5, "5+":6, "6-":7, "6+":8, "7":9 };
@@ -131,7 +257,85 @@ function fresh(list, now, hours){ if(!Array.isArray(list) || !list.length) retur
 function recent(list, now, days){ return (list || []).filter(function(x){ var ms = Date.parse(x.rdt); return !isNaN(ms) && now - ms < days * DAY; }); }
 function jmaLang(l){ return l === "id" ? "id" : "en"; }   // 気象庁の多言語ページにある言葉（このアプリの10の言葉のうち、インドネシア語と英語）
 
-var API = { VER:VER, WORDS:LFL, URLS:URLS, TEL:TEL, ZKEY:ZKEY, NEAR:NEAR, lvl:lvl, shTxt:shTxt, jst:jst, dateOk:dateOk, dayNum:dayNum, today:today, daysLeft:daysLeft, monthsBefore:monthsBefore, zrInfo:zrInfo, zrRead:zrRead, clean:clean, filt:filt, tsLevel:tsLevel, fresh:fresh, recent:recent, jmaLang:jmaLang };
+// ---------- 近くの避難場所（計算だけ。node の試験でも使う） ----------
+// データ: 国土地理院の地理院タイル「指定緊急避難場所」（災害の種類ごと）と「指定避難所（一般）」。ズームレベル10 の GeoJSON を、スマホが、じかに取る。
+// 種類の名前（日本語）は、国土地理院の一覧（https://maps.gsi.go.jp/development/ichiran.html）のまま
+var SHK = ["04", "05", "01", "02", "03", "06", "07", "08", "sih"];   // ボタンの順（地震が、はじめ）
+var SH_JA = { "01":"洪水", "02":"崖崩れ、土石流及び地滑り", "03":"高潮", "04":"地震", "05":"津波", "06":"大規模な火事", "07":"内水氾濫", "08":"火山現象" };
+var SH_BASE = "https://cyberjapandata.gsi.go.jp/xyz/", SH_Z = 10, SH_WANT = 20, SH_FIRST = 8, SH_CAP = 10, SH_KEY = "car-shelter";
+var SH_URLS = { list:"https://maps.gsi.go.jp/development/ichiran.html", about:"https://www.gsi.go.jp/bousaichiri/hinanbasho.html", map:"https://www.google.com/maps/search/?api=1&query=" };
+function shKind(k){ return SHK.indexOf(k) >= 0 ? k : ""; }
+function shLayer(k){ return k === "sih" ? "sih" : "skhb" + k; }
+function shJaName(k){ return k === "sih" ? "指定避難所" : "指定緊急避難場所（" + SH_JA[k] + "）"; }
+function shInJapan(la, lo){ return typeof la === "number" && typeof lo === "number" && isFinite(la) && isFinite(lo) && la >= 20 && la <= 46 && lo >= 122 && lo <= 154; }
+function shKm(a, b, c, d){ var R = Math.PI / 180, x = (c - a) * R, y = (d - b) * R, h = Math.sin(x / 2) * Math.sin(x / 2) + Math.cos(a * R) * Math.cos(c * R) * Math.sin(y / 2) * Math.sin(y / 2); return 12742 * Math.asin(Math.min(1, Math.sqrt(h))); }
+// 地図のタイルの番号と、その四角（ウェブメルカトル）
+function shTile(la, lo){ var n = Math.pow(2, SH_Z), r = la * Math.PI / 180; return [Math.floor((lo + 180) / 360 * n), Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n)]; }
+function shBox(x, y){ var n = Math.pow(2, SH_Z), lat = function(v){ return Math.atan(Math.sinh(Math.PI * (1 - 2 * v / n))) * 180 / Math.PI; }; return { w:x / n * 360 - 180, e:(x + 1) / n * 360 - 180, n:lat(y), s:lat(y + 1) }; }
+function shBoxKm(la, lo, b){ return shKm(la, lo, Math.min(Math.max(la, b.s), b.n), Math.min(Math.max(lo, b.w), b.e)); }   // 四角までの距離（中なら 0）
+// 半径 r km の円に かかる タイル（自分のタイルが、はじめ。となりは 8つまで）
+function shTiles(la, lo, r){
+  var t = shTile(la, lo), out = [t];
+  for(var dy = -1; dy <= 1; dy++) for(var dx = -1; dx <= 1; dx++){ if(!dx && !dy) continue; if(shBoxKm(la, lo, shBox(t[0] + dx, t[1] + dy)) <= r * 1.02 + 0.05) out.push([t[0] + dx, t[1] + dy]); }
+  return out;
+}
+function shUrl(k, x, y){ return SH_BASE + shLayer(k) + "/" + SH_Z + "/" + x + "/" + y + ".geojson"; }
+function sh1(v, n){ return sx(v, n * 3).replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, "").replace(/\s+/g, " ").trim().slice(0, n); }
+// 国土地理院の GeoJSON → [{ n 名前, a 住所, r 市町村のメモ, la, lo, f 対象の災害（1〜8 の印） }]。形がおかしければ null。名前・住所・メモの文字は、変えない（前後の空白と、見えない記号だけ取る）
+function shClean(j, k){
+  if(!j || typeof j !== "object" || !Array.isArray(j.features)) return null;
+  var out = [], fs = j.features, n = Math.min(fs.length, 8000);
+  for(var i = 0; i < n; i++){
+    var f = fs[i], g = f && f.geometry, p = f && f.properties;
+    if(!g || g.type !== "Point" || !Array.isArray(g.coordinates) || !p || typeof p !== "object") continue;
+    var lo = g.coordinates[0], la = g.coordinates[1]; if(!shInJapan(la, lo)) continue;
+    var name = sh1(p.name, 80); if(!name) continue;
+    var fl = 0, r = sh1(p.remarks, 240);
+    if(k === "sih"){ var ac = sh1(p.accept, 80); if(ac) r = "受入対象者: " + ac + (r ? " ／ " + r : ""); }
+    else for(var b = 1; b <= 8; b++){ var v = p["disaster" + b]; if(v === 1 || v === "1") fl |= 1 << (b - 1); }
+    out.push({ n:name, a:sh1(p.address, 100), r:r, la:Math.round(la * 1e6) / 1e6, lo:Math.round(lo * 1e6) / 1e6, f:fl });
+  }
+  return out;
+}
+// 近い順（同じ名前・同じ場所は、1つにする）
+function shSort(items, la, lo){
+  var seen = {}, out = [];
+  (items || []).forEach(function(x){ var key = x.n + "|" + x.la + "|" + x.lo; if(seen[key]) return; seen[key] = 1; out.push({ n:x.n, a:x.a, r:x.r, la:x.la, lo:x.lo, f:x.f, d:shKm(la, lo, x.la, x.lo) }); });
+  out.sort(function(a, b){ return a.d - b.d || (a.n < b.n ? -1 : a.n > b.n ? 1 : 0); });
+  return out;
+}
+// 正しく「近い順」と言える半径: SH_WANT こ目までの距離（10km まで）。この円にかかるタイルを、ぜんぶ読めば、円の中の順番は正しい
+function shRadius(sorted){ return sorted.length >= SH_WANT ? Math.min(sorted[SH_WANT - 1].d, SH_CAP) : SH_CAP; }
+function shPick(sorted, r){ return sorted.filter(function(x){ return x.d <= r; }).slice(0, SH_WANT); }
+function shDist(km){ if(km < 0.995){ return Math.max(10, Math.round(km * 100) * 10) + " m"; } return (km < 9.95 ? km.toFixed(1) : String(Math.round(km))) + " km"; }
+function shFlags(f){ var out = []; for(var b = 1; b <= 8; b++) if(f & (1 << (b - 1))) out.push("0" + b); return out; }
+function shOrigin(la, lo){ return la.toFixed(4) + "," + lo.toFixed(4); }
+// スマホにおぼえる一覧: { v:1, o:"緯度,経度"（さがした場所）, p:{ 種類:{ at 取った時刻, lm ファイルの日付, r 半径, list:[[n,a,r,la,lo,f,d]…] } } }。こわれていれば null
+function shCacheRead(raw){
+  try {
+    var j = JSON.parse(raw); if(!j || j.v !== 1 || typeof j.o !== "string" || !/^-?\d+\.\d{4},-?\d+\.\d{4}$/.test(j.o) || !j.p || typeof j.p !== "object") return null;
+    var p = {};
+    SHK.forEach(function(k){
+      var e = j.p[k]; if(!e || typeof e !== "object" || typeof e.at !== "number" || !isFinite(e.at) || !Array.isArray(e.list)) return;
+      var list = [];
+      e.list.slice(0, SH_WANT).forEach(function(a){
+        if(!Array.isArray(a) || !shInJapan(a[3], a[4]) || typeof a[6] !== "number" || !isFinite(a[6]) || a[6] < 0) return; var n = sh1(a[0], 80); if(!n) return;
+        list.push({ n:n, a:sh1(a[1], 100), r:sh1(a[2], 330), la:a[3], lo:a[4], f:typeof a[5] === "number" ? a[5] & 255 : 0, d:a[6] });
+      });
+      p[k] = { at:e.at, lm:typeof e.lm === "number" && isFinite(e.lm) ? e.lm : 0, r:typeof e.r === "number" && e.r > 0 && e.r <= SH_CAP ? e.r : SH_CAP, list:list };
+    });
+    return { v:1, o:j.o, p:p };
+  } catch(e){ return null; }
+}
+function shCachePut(c, o, k, res){
+  if(!c || c.o !== o) c = { v:1, o:o, p:{} };
+  c.p[k] = { at:res.at, lm:res.lm || 0, r:Math.round(res.r * 1000) / 1000, list:res.list.map(function(x){ return [x.n, x.a, x.r, x.la, x.lo, x.f, Math.round(x.d * 1e6) / 1e6]; }) };
+  return c;
+}
+function shCacheJson(c){ var p = {}; Object.keys(c.p).forEach(function(k){ var e = c.p[k]; p[k] = { at:e.at, lm:e.lm, r:e.r, list:e.list.map(function(x){ return Array.isArray(x) ? x : [x.n, x.a, x.r, x.la, x.lo, x.f, Math.round(x.d * 1e6) / 1e6]; }) }; }); return JSON.stringify({ v:1, o:c.o, p:p }); }
+function shDay(ms){ return ms ? jst(new Date(ms).toISOString()).slice(0, 10) : ""; }
+
+var API = { VER:VER, WORDS:LFL, SH_WORDS:SHL, SHK:SHK, SH_JA:SH_JA, SH_BASE:SH_BASE, SH_Z:SH_Z, SH_WANT:SH_WANT, SH_FIRST:SH_FIRST, SH_CAP:SH_CAP, SH_KEY:SH_KEY, SH_URLS:SH_URLS, shKind:shKind, shLayer:shLayer, shJaName:shJaName, shInJapan:shInJapan, shKm:shKm, shTile:shTile, shBox:shBox, shBoxKm:shBoxKm, shTiles:shTiles, shUrl:shUrl, shClean:shClean, shSort:shSort, shRadius:shRadius, shPick:shPick, shDist:shDist, shFlags:shFlags, shOrigin:shOrigin, shCacheRead:shCacheRead, shCachePut:shCachePut, shCacheJson:shCacheJson, shDay:shDay, URLS:URLS, TEL:TEL, ZKEY:ZKEY, NEAR:NEAR, lvl:lvl, shTxt:shTxt, jst:jst, dateOk:dateOk, dayNum:dayNum, today:today, daysLeft:daysLeft, monthsBefore:monthsBefore, zrInfo:zrInfo, zrRead:zrRead, clean:clean, filt:filt, tsLevel:tsLevel, fresh:fresh, recent:recent, jmaLang:jmaLang };
 if(typeof module !== "undefined" && module.exports){ module.exports = API; return; }
 
 // ---------- 画面 ----------
@@ -161,7 +365,7 @@ var css = ''
 + '.lfts{border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin:0 0 10px;background:var(--bg);font-size:13.5px;line-height:1.75;color:var(--ink);overflow-wrap:anywhere}'
 + '.lfts h3{margin:0 0 4px;font-size:14.5px;font-weight:800;color:var(--emd)}.lfts p{margin:0 0 6px}.lfts ul{margin:4px 0 6px;padding-inline-start:20px}'
 + '.lfts.on{border:2px solid #b84a00;background:#fff7ed;color:#3b1d00}.lfts.on h3{color:#8a3600}.lfts.w{border-color:#b71c1c;background:#fef2f2;color:#450a0a}.lfts.w h3{color:#991b1b}'
-+ '.lftm{white-space:nowrap}.lfl{display:block;text-align:match-parent}'
++ '.lftm{white-space:nowrap}.lfl{display:block;text-align:-webkit-match-parent;text-align:match-parent}'
 + '.lfts b.big{display:block;font-size:16px;font-weight:800;line-height:1.5}'
 + '.lfmore{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 12px;border:2px solid var(--emd);border-radius:14px;background:transparent;color:var(--emd);font-family:inherit;font-size:14px;font-weight:700;text-decoration:none;text-align:center;line-height:1.4;cursor:pointer;margin:8px 0 0;width:100%;box-sizing:border-box}'
 + '.lfsrc{font-size:12px;color:var(--sub);line-height:1.7;margin:10px 0 0;overflow-wrap:anywhere}.lfsrc a{color:inherit;display:inline-block;min-height:34px;line-height:34px}'
@@ -173,7 +377,15 @@ var css = ''
 + '.lfmsg{min-height:20px;font-size:13px;font-weight:700;color:var(--emd);line-height:1.6}.lfmsg.err{color:#b3261e}'
 + '.lfres{border:2px solid var(--emd);border-radius:14px;padding:11px 12px;margin:4px 0 10px;font-size:13.5px;line-height:1.75;color:var(--ink);overflow-wrap:anywhere}'
 + '.lfres b{display:block;font-size:18px;font-weight:800;color:var(--emd);line-height:1.5}.lfres.near{border-color:#b84a00}.lfres.near b{color:#b84a00}.lfres.over{border-color:#b71c1c}.lfres.over b{color:#b71c1c}.lfres p{margin:4px 0 0}'
-+ 'html[data-theme=dark] .lfchip[aria-pressed="true"],html[data-theme=dark] .lfbtn:not(.g),html[data-theme=dark] .lfqy{color:var(--bg)}';
++ '.lfsh{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}'
++ '.lfshd{flex:none;min-width:60px;padding:6px 6px;border-radius:10px;background:var(--emd);color:#fff;font-size:13.5px;font-weight:800;text-align:center;line-height:1.4;white-space:nowrap}'
++ '.lfja{text-align:-webkit-match-parent;text-align:match-parent}.lfshf,.lfshr{font-size:12.5px}.lfshr b{font-weight:700;color:var(--ink)}'
++ '.lfshmap{display:inline-flex;align-items:center;gap:5px;min-height:40px;margin-top:5px;padding:4px 13px;border:1px solid var(--emd);border-radius:999px;color:var(--emd);font-size:13.5px;font-weight:700;text-decoration:none;line-height:1.3}'
++ '.lfshfrom{margin:10px 0 4px}.lfshfrom .lflb{margin-bottom:7px;overflow-wrap:anywhere}.lfshfrom .lfrow{margin-bottom:2px}.lfshfrom .lfbtn{min-height:44px;padding:6px 14px;font-size:14px;overflow-wrap:anywhere}.lfshfrom .lfmsg{min-height:0}'
++ '.lfbtn.g[aria-pressed="true"]{border:2px solid var(--emd);color:var(--emd)}.lfbtn:disabled,.lfchip:disabled,.lfchip[aria-disabled="true"]{opacity:.6;cursor:default}'
++ '.lfshgo{display:block;width:100%;margin:8px 0 10px}.lfshcount{font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.5}'
++ '.lfshdel{display:block;min-height:40px;font-size:13px;padding:6px 12px;margin:10px 0 12px}'
++ 'html[data-theme=dark] .lfchip[aria-pressed="true"],html[data-theme=dark] .lfbtn:not(.g),html[data-theme=dark] .lfqy,html[data-theme=dark] .lfshd{color:var(--bg)}';
 var st = document.createElement("style"); st.id = "lfcss"; st.textContent = css; document.head.appendChild(st);
 
 var S = { st:0, d:null, got:0, f:"all", seq:0, all:false, msg:"", err:false };   // st: 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
@@ -244,12 +456,125 @@ function zrBody(){
   }
   return h + '<p class="lfp" id="lf_zrule">' + E(L("zrRule")) + '</p><p class="lfp" id="lf_ztop">' + E(L("zrTopNote")) + '</p>' + link("lf_zl1", URLS.renew, L("zrL1")) + link("lf_zl2", URLS.card, L("zrL2"));
 }
+// ---------- 近くの避難場所（画面） ----------
+// H.st: 0 まだ / 1 さがしている / 2 できた / 3 だめ / 4 データのない場所。H.gps は、この画面を開いている間だけ（どこにも、しまわない）
+var H = { k:"04", st:0, skey:"", want:null, seq:0, res:null, on:false, all:false, gps:null, gb:false, gseq:0, gmsg:"", kept:false, tiles:{}, order:[] };
+function LS(k){ var d = SHL[lang] || SHL.en; return d[k] != null ? d[k] : SHL.en[k]; }
+function shPlace(){ try { return prayerLoc && typeof prayerLoc.lat === "number" && typeof prayerLoc.lng === "number" && isFinite(prayerLoc.lat) && isFinite(prayerLoc.lng) ? { la:prayerLoc.lat, lo:prayerLoc.lng, name:String(prayerLocName() || "") } : null; } catch(e){ return null; } }
+function shFromNow(){ return H.gps ? { la:H.gps.la, lo:H.gps.lo, here:true } : shPlace(); }
+function shStore(){ try { return shCacheRead(localStorage.getItem(SH_KEY)); } catch(e){ return null; } }
+function shItem(x, i){
+  var fl = shFlags(x.f), h = '<div class="lfsh" id="lf_sh_' + i + '"><span class="lfshd" dir="ltr">' + E(shDist(x.d)) + '</span><div class="lfqx"><span class="lfqp lfja" lang="ja" dir="ltr">' + E(x.n) + '</span>';
+  if(x.a) h += '<span class="lfqm lfja" lang="ja" dir="ltr">' + E(x.a) + '</span>';
+  if(fl.length) h += '<span class="lfqm lfshf">' + E(LS("shFor")) + ' ' + fl.map(function(k){ return E(LS("k" + k)); }).join(" ・ ") + '</span>';
+  if(x.r) h += '<span class="lfqm lfshr"><b>' + E(LS("shMemo")) + '</b> <span lang="ja" dir="ltr">' + E(x.r) + '</span></span>';
+  return h + '<a class="lfshmap" id="lf_shm_' + i + '" href="' + SH_URLS.map + x.la + '%2C' + x.lo + '" target="_blank" rel="noopener noreferrer">' + E(LS("shMap")) + ' <span aria-hidden="true">↗</span><span class="lfsr">' + E(L("ext")) + '</span></a></div></div>';
+}
+function shBody(){
+  var o = shFromNow(), pl = shPlace(), key = o ? shOrigin(o.la, o.lo) : "", c = shStore(), saved = c && !H.gps && c.o === key ? c.p[H.k] : null;
+  var live = H.res && H.res.k === H.k && H.res.o === key ? H.res : null, res = live || saved || null, st = H.skey === key + "|" + H.k ? H.st : 0, busy = st === 1;
+  var h = '<div class="lfbar" id="lf_shk" role="group" aria-label="' + E(LS("hSh")) + '">' + SHK.map(function(k){ return '<button type="button" class="lfchip" id="lf_shk_' + k + '" aria-pressed="' + (H.k === k) + '" onclick="lfShKind(\'' + k + '\')">' + E(LS("k" + k)) + '</button>'; }).join("") + '</div>';
+  h += '<p class="lfgot" id="lf_shja">' + put(E(LS("shJa")), { n:'<b lang="ja">' + E(shJaName(H.k)) + '</b>' }) + '<span class="lfl" id="lf_shdef">' + E(LS(H.k === "sih" ? "shSihNote" : "shEvNote")) + '</span></p>';
+  // どこから
+  h += '<div class="lfshfrom">';
+  if(o) h += '<p class="lflb" id="lf_shfrom">' + (o.here ? E(LS("shFromHere")) : put(E(LS("shFrom")), { p:E(o.name) })) + '</p>';
+  else h += '<p class="lfp" id="lf_shnoplace">' + E(LS("shNoPlace")) + '</p>';
+  h += '<div class="lfrow"><button type="button" class="lfbtn g" id="lf_shhere" aria-pressed="' + !!H.gps + '" onclick="lfShHere()"' + (H.gb ? ' disabled' : '') + '>' + E(H.gb ? LS("shLoad") : LS("shUseHere")) + '</button>'
+    + (H.gps && pl ? '<button type="button" class="lfbtn g" id="lf_shback" onclick="lfShBack()">' + E(pl.name) + '</button>' : '')
+    + '<button type="button" class="lfbtn g" id="lf_shplace" onclick="lfShPlace()">' + E(LS(pl ? "shChange" : "shPick")) + '</button></div>';
+  h += '<div class="lfmsg err" id="lf_shgmsg" role="status">' + E(H.gmsg) + '</div></div>';
+  // さがす・ようす
+  if(o && !res && st !== 1 && st !== 3 && st !== 4) h += '<button type="button" class="lfbtn lfshgo" id="lf_shfind" onclick="lfShFind()">' + E(LS("shFind")) + '</button>';
+  if(busy) h += '<div class="lfst" id="lf_shst" role="status">' + E(LS("shLoad")) + '</div>';
+  if(st === 4) h += '<div class="lfst" id="lf_shnodata" role="status">' + E(LS("shNoData")) + '</div>';
+  if(st === 3) h += '<div class="lfst err" id="lf_sherr" role="status">' + E(LS("shErr")) + '</div>' + (res ? '' : '<button type="button" class="lfbtn" id="lf_shretry" onclick="lfShFind(1)">' + E(L("qkRetry")) + '</button>');
+  if(res){
+    if(!live || (st === 3 && !live.here)) h += '<p class="lfgot" id="lf_shsaved">' + put(E(LS("shSaved")), { t:tm(new Date(res.at).toISOString()) }) + '</p>';
+    var n = H.all ? res.list.length : Math.min(res.list.length, SH_FIRST), lm = shDay(res.lm);
+    h += '<div class="lfbar" id="lf_shbar"><span class="lfshcount" id="lf_shcount" role="status">' + (res.list.length ? put(E(LS("shCount")), { n:String(res.list.length) }) : '') + '</span><button type="button" class="lfchip lfref" id="lf_shref" onclick="lfShFind(1)"' + (busy ? ' aria-disabled="true"' : '') + '>' + E(L("qkRef")) + '</button></div>';
+    h += '<div id="lf_shlist">' + (res.list.length ? res.list.slice(0, n).map(shItem).join("") : '<div class="lfst" id="lf_shnone">' + put(E(LS("shNone")), { km:String(SH_CAP) }) + '</div>') + '</div>';
+    if(res.list.length > n) h += '<button type="button" class="lfmore" id="lf_shmore" onclick="lfShAll()">' + E(L("qkShow")) + '</button>';
+    if(lm) h += '<p class="lfgot" id="lf_shdata" style="margin-top:8px">' + put(E(LS("shData")), { d:'<span dir="ltr">' + E(lm) + '</span>' }) + '</p>';
+    if(live && st !== 3 && (live.here || H.kept)) h += '<p class="lfgot" id="lf_shkeep">' + E(LS(live.here ? "shNoKeep" : "shKept")) + '</p>';
+  }
+  if(c) h += '<button type="button" class="lfbtn g lfshdel" id="lf_shdel" onclick="lfShDel()">' + E(LS("shDel")) + '</button>';
+  h += '<div class="lfts" id="lf_shc"><h3>' + E(LS("shCH")) + '</h3><ul><li id="lf_shc1">' + E(LS("shC1")) + '</li><li id="lf_shc2">' + E(LS("shC2")) + '</li><li id="lf_shc3">' + put(E(LS("shC3")), { r:E(L("qkRef")) }) + '</li><li id="lf_shc4">' + E(LS("shC4")) + '</li></ul></div>';
+  h += '<p class="lfp" id="lf_shpriv">' + E(LS("shPriv")) + '</p>' + more("lf_shgsi", SH_URLS.about, LS("shGsi"));
+  h += '<p class="lfsrc" id="lf_shsrc">' + put(E(LS("shSrc")), { u:'<a href="' + SH_URLS.list + '" target="_blank" rel="noopener noreferrer" dir="ltr">' + SH_URLS.list + '</a>' }) + '</p>';
+  return h;
+}
+function shFocusId(focus){ var b = document.getElementById("lf_shbody"), cur = document.activeElement, inside = !!(b && cur && b.contains(cur)), lost = !cur || cur === document.body; return focus && (inside || lost) ? focus : inside && cur.id ? cur.id : ""; }
+// 描き直しても、フォーカス（キーボード・読み上げの位置）を、なくさない。押したボタンが なくなったら、「更新」→「もう一度」→「近くをさがす」の順で、あるものへ。ほかの所を さわっている人からは、うばわない
+function drawSh(focus){
+  var b = document.getElementById("lf_shbody"); if(!b) return;
+  var keep = shFocusId(focus); b.innerHTML = shBody(); if(!keep) return;
+  var ids = [keep, "lf_shref", "lf_shretry", "lf_shfind"];
+  for(var i = 0; i < ids.length; i++){ var el = document.getElementById(ids[i]); if(el && !el.disabled){ try { el.focus({ preventScroll:true }); } catch(e){ el.focus(); } return; } }
+}
+// 1つのタイルを読む（404 = その地域に、データがない）。同じタイルは、この画面を開いている間、おぼえておく（6こまで）
+function shGet(k, x, y){
+  var u = shUrl(k, x, y); if(H.tiles[u]) return Promise.resolve(H.tiles[u]);
+  var ctl = typeof AbortController === "function" ? new AbortController() : null, timer = setTimeout(function(){ if(ctl) ctl.abort(); }, 40000);
+  return fetch(u, { credentials:"omit", cache:"no-cache", signal:ctl ? ctl.signal : undefined }).then(function(r){
+    if(r.status === 404) return { lm:0, j:{ features:[] } };
+    if(!r.ok) throw new Error("status");
+    var lm = Date.parse(r.headers.get("last-modified") || ""); return r.json().then(function(j){ return { lm:isNaN(lm) ? 0 : lm, j:j }; });
+  }).then(function(v){
+    clearTimeout(timer); var a = shClean(v.j, k); if(!a) throw new Error("shape");
+    var tile = { lm:v.lm, a:a }; H.tiles[u] = tile; H.order.push(u); while(H.order.length > 6) delete H.tiles[H.order.shift()];
+    return tile;
+  }, function(e){ clearTimeout(timer); throw e; });
+}
+function shFind(focus, again){
+  var o = shFromNow(); if(!o) { drawSh(focus); return; }
+  if(again){ H.tiles = {}; H.order = []; }
+  var k = H.k, seq = ++H.seq, key = shOrigin(o.la, o.lo), foc = shFocusId(focus); H.on = true; H.all = false; H.skey = key + "|" + k;
+  if(!shInJapan(o.la, o.lo)){ H.st = 4; H.res = null; drawSh(foc); return; }
+  H.st = 1; drawSh(foc);
+  var t0 = shTile(o.la, o.lo);
+  shGet(k, t0[0], t0[1]).then(function(home){
+    var r = shRadius(shSort(home.a, o.la, o.lo)), rest = shTiles(o.la, o.lo, r).slice(1);
+    return Promise.all(rest.map(function(q){ return shGet(k, q[0], q[1]); })).then(function(more){
+      var all = home.a; more.forEach(function(m){ all = all.concat(m.a); });
+      var sorted = shSort(all, o.la, o.lo), r2 = Math.min(r, shRadius(sorted));
+      return { k:k, o:key, here:!!o.here, at:Date.now(), lm:home.lm, r:r2, list:shPick(sorted, r2) };
+    });
+  }).then(function(res){
+    if(seq !== H.seq) return;
+    H.res = res; H.st = 2; H.kept = false;
+    if(!res.here){ try { localStorage.setItem(SH_KEY, shCacheJson(shCachePut(shStore(), res.o, res.k, res))); H.kept = true; } catch(e){} }
+    drawSh(foc);
+  }, function(){ if(seq !== H.seq) return; H.st = 3; drawSh(foc); });
+}
+function shHere(){
+  if(H.gb) return;
+  if(typeof navigator === "undefined" || !navigator.geolocation){ H.gmsg = t("locFail"); drawSh("lf_shhere"); return; }
+  H.gb = true; H.gmsg = ""; drawSh(); var seq = ++H.gseq, done = false;
+  var end = function(pos, denied){
+    if(done || seq !== H.gseq) return; done = true; clearTimeout(guard); H.gb = false;
+    var la = pos && pos.coords ? Number(pos.coords.latitude) : NaN, lo = pos && pos.coords ? Number(pos.coords.longitude) : NaN;
+    if(isFinite(la) && isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180){ H.gps = { la:Math.round(la * 1e5) / 1e5, lo:Math.round(lo * 1e5) / 1e5 }; shFind("lf_shhere"); }
+    else { H.gmsg = t(denied ? "locDenied" : "locFail"); drawSh("lf_shhere"); }
+  };
+  var guard = setTimeout(function(){ end(null, false); }, 30000);
+  try { navigator.geolocation.getCurrentPosition(function(p){ end(p, false); }, function(e){ end(null, !!e && e.code === 1); }, { enableHighAccuracy:true, timeout:20000, maximumAge:60000 }); } catch(e){ end(null, false); }
+}
+root.lfShKind = function(k){ if(!shKind(k) || H.k === k) return; H.k = k; H.all = false; H.seq++; if(H.on && shFromNow()) shFind("lf_shk_" + k); else drawSh("lf_shk_" + k); };
+root.lfShFind = function(again){ var o = shFromNow(); if(o && H.st === 1 && H.skey === shOrigin(o.la, o.lo) + "|" + H.k) return; shFind("", !!again); };
+root.lfShAll = function(){ H.all = true; drawSh(); var el = document.getElementById("lf_sh_" + SH_FIRST); if(el){ el.setAttribute("tabindex", "-1"); el.focus(); } };
+root.lfShHere = shHere;
+root.lfShBack = function(){ H.gps = null; H.gseq++; H.gb = false; H.gmsg = ""; H.seq++; H.skey = ""; H.res = null; if(H.on && shFromNow()) shFind("lf_shplace"); else drawSh("lf_shplace"); };
+root.lfShPlace = function(){ H.gps = null; H.gseq++; H.gb = false; H.gmsg = ""; H.seq++; H.skey = ""; H.res = null; var o = shPlace(); H.want = o ? shOrigin(o.la, o.lo) : ""; placeOpen(); };
+root.lfShDel = function(){ try { localStorage.removeItem(SH_KEY); } catch(e){} H.kept = false; drawSh("lf_shplace"); };
+root.lifeShState = function(){ var o = shFromNow(); return { k:H.k, st:o && H.skey === shOrigin(o.la, o.lo) + "|" + H.k ? H.st : 0, on:H.on, all:H.all, gps:!!H.gps, n:H.res ? H.res.list.length : -1, r:H.res ? H.res.r : 0, here:!!(H.res && H.res.here), kept:H.kept, tiles:H.order.slice() }; };
 function page(){
+  if(H.want !== null){ var o = shPlace(), key = o ? shOrigin(o.la, o.lo) : ""; if(key !== H.want){ H.want = null; if(H.on && o) setTimeout(function(){ shFind(); }, 0); } }
   if(S.st === 0 || (S.st !== 1 && Date.now() - S.got > 60000)) setTimeout(function(){ if(S.st !== 1) load(); }, 0);
   var h = '<div class="hh" id="lifehead">' + E(pageText("life", "tabLife")) + '</div><p class="lfp" id="lf_lead" style="padding:0 4px">' + E(L("lead")) + '</p>';
   h += '<div class="card lfc" id="lf_em"><h2 class="lfh">' + E(L("hEm")) + '</h2>' + tel("lf_t110", TEL.police, L("em110")) + tel("lf_t119", TEL.fire, L("em119"))
     + tel("lf_thot", TEL.hot, L("emHotT"), L("emHotD"), 1) + tel("lf_t171", TEL.dial171, L("em171T"), L("em171D")) + link("lf_w171", URLS.web171, L("web171T"), L("web171D")) + '</div>';
   h += '<div class="card lfc" id="lf_qk"><h2 class="lfh">' + E(L("hQk")) + '</h2><p class="lfp" id="lf_qknote">' + E(L("qkNote")) + '</p><div id="lf_qkbody">' + qkBody() + '</div></div>';
+  h += '<div class="card lfc" id="lf_sh"><h2 class="lfh">' + E(LS("hSh")) + '</h2><p class="lfp" id="lf_shlead">' + E(LS("shLead")) + '</p><div id="lf_shbody">' + shBody() + '</div></div>';
   h += '<div class="card lfc" id="lf_zr"><h2 class="lfh">' + E(L("hZr")) + '</h2><p class="lfp" id="lf_zrlead">' + E(L("zrLead")) + '</p><div id="lf_zrbody">' + zrBody() + '</div></div>';
   h += '<div class="card lfc" id="lf_ask"><h2 class="lfh">' + E(L("hAsk")) + '</h2>' + tel("lf_tisa", TEL.isa, L("askIsaT"), L("askIsaD"), 1) + tel("lf_tfresc", TEL.fresc, L("askFrT"), L("askFrD"), 1) + '</div>';
   h += '<div class="card lfc" id="lf_gd"><h2 class="lfh">' + E(L("hGd")) + '</h2>' + link("lf_gbook", URLS.book, L("gdBookT"), L("gdBookD")) + link("lf_gportal", URLS.portal, L("gdPortalT")) + link("lf_gjma", URLS.jmaM + jmaLang(lang), L("gdJmaT"), L("gdJmaD")) + '</div>';
