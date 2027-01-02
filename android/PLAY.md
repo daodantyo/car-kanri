@@ -133,7 +133,7 @@ The foreground service runs only while the adhan is playing. It stays silent in 
 - **確かめ方**: `node tools/quran-test.js`（もとの文と、章ごとのファイルを、6,236節ぜんぶ、1文字ずつ比べる）。新しい版の本文に替えるときは、もとのファイルと `SHA` を替えて、`node tools/quran/build.js` → `node tools/quran-test.js` → `index.html` の `QTXT_VER` を1つ上げる。読む画面（`quran/app.js`）を直したら `QRX_VER`。
 - **文字**: Amiri Quran（`fonts/amiri-quran.woff2`。SIL Open Font License 1.1。`fonts/OFL-AmiriQuran.txt`）。
 - **データセーフティ**: 変わらない。しおり・最後に読んだ所・文字の大きさは、スマホの中だけ（`car-qbm-<利用者>`・`car-qlast-<利用者>`・`car-qfs`）。サーバーには送らない。何を読んだかは、記録しない。アカウントの削除で、しおりと最後に読んだ所も消える。新しい許可（permission）も、ない。
-- **まだ、ないもの**: 朗読の音声・ドゥアー。朗読は、Quran.com へのリンク。
+- **まだ、ないもの**（このとき）: 朗読の音声・ドゥアー。どちらも、あとで足した（下の「コーランの朗読」「ドゥアーのページ」）。
 
 ### コーランの朗読（2027-01 に足した）と、データセーフティ
 
@@ -238,3 +238,13 @@ Muslim Support Japan は、日本でくらすムスリムの方のためのア�
 利用規約 https://muslimsupportjapan.com/terms.html
 プライバシーポリシー https://muslimsupportjapan.com/privacy.html
 ```
+
+### ドゥアーのページ（2027-01 に足した）と、データセーフティ
+
+- **何を足したか**: 「イスラム生活」の中に、「ドゥアー」のページ。コーランの中にある祈りの言葉（42こ・71節）を、9つの話題に分けて出す。アラビア語の本文・訳（読む画面と同じ8つの言葉・脚注）・「朗読を聞く」（その節だけを流す）・「読む画面で開く」。コーランの一覧の上にも、入口がある。
+- **出どころ**: 新しく取り寄せたものは、ない。本文は、読む画面と同じ Tanzil Quran Text（`tools/quran/quran-uthmani.txt`）、訳は、同じ QuranEnc.com の訳（`tools/quran/tr/*.csv.gz`）。`tools/dua/build.js` が、使う節だけを、**まるごと、1文字も変えずに**、`/dua/q.js`（本文）と `/dua/t-<言葉>.js`（訳と脚注）に写す。節は、切らない（祈りの言葉が、節の一部だけのときも、節ぜんぶを出す）。著作権の知らせ（Tanzil）と、訳の知らせ・決まり（QuranEnc）は、各ファイルの頭に入っている。
+- **どの節をのせるか・どう分けるか**: このアプリが決めた（`quran/app.js` の `DUAS`）。ページにも「このアプリがえらびました」と書いてある。**ハディースの祈りの言葉（食事の前・旅・朝と夕など）は、まだ、ない**（使ってよい、確かめられた出どころを、さがしているところ）。AI が書いた祈りの言葉・AI が直した文は、1つもない。
+- **確かめ方**: `node tools/dua-test.js`（のせる節の本文・訳・脚注を、もとのファイルと、1文字ずつ比べる。`/dua/` のファイルが、道具が作るものと同じかも見る）。節を足したり変えたりしたら、`node tools/dua/build.js` → `node tools/dua-test.js` → `quran/app.js` の `DUA_VER` と `index.html` の `QRX_VER` を、1つ上げる。訳の版を上げたときも、`node tools/dua/build.js` を動かす。
+- **朗読**: 読む画面と同じ（Quran Foundation の EveryAyah から、▶ を押したときだけ、流す。写しは置かない。読み手の名前と Quran Foundation を書く）。
+- **データセーフティ**: 変わらない。新しく集めるもの・送るものは、ない。訳の言葉・文字の大きさ・読み手の えらびは、読む画面と同じもの（スマホの中だけ）。
+- **審査の人への説明（英語）**: "Duas page: shows supplications that are verses of the Qur'an, using the same verified Arabic text (Tanzil) and the same translations (QuranEnc.com) already in the app, unchanged and as whole verses. No text is written or altered by the app or by AI. Audio works as on the Quran page."

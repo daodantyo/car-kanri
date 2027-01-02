@@ -60,7 +60,7 @@ Object.keys(M.QRL).forEach(function(l){
 // つなぎ
 var app = read("quran/app.js"), idx = read("index.html"), sw = read("sw.js"), pv = read("privacy.html");
 ok("reader: credit line with the reciter and a link to everyayah.com", /id="qr_ausrc"><span id="qr_aur">' \+ esc\(T\("auSrc", \{ r:rcName\(rcFind\(rcNow\(\)\)\) \}\)\)/.test(app) && /<a href="' \+ AU_SITE \+ '"/.test(app));
-ok("reader: only two audio players (the one that plays, and one that fetches the next verse ahead)", (app.match(/new Audio\(/g) || []).length === 2);
+ok("only three audio players (reader: the one that plays, and one that fetches the next verse ahead; dua page: one)", (app.match(/new Audio\(/g) || []).length === 3);
 ok("reader: audio addresses are made in one place only", (app.match(/everyayah\.com/g) || []).length >= 3 && (app.match(/AU_BASE \+/g) || []).length === 1);
 ok("reader: the audio is never stored (no cache / storage call with an audio address)", !/caches\.[a-z]+\([^)]*au/i.test(app) && !/lsSet\([^)]*auUrl/.test(app) && !/fetch\([^)]*(auUrl|AU_BASE)/.test(app));
 ok("sw.js does not handle or keep files of other sites", /if \(u\.origin !== self\.location\.origin\) return;/.test(sw) && sw.indexOf("everyayah") < 0);
