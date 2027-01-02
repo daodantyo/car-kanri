@@ -1,0 +1,22 @@
+/*
+Translation Info:
+#---------------------------
+# Translation of the meanings of the Noble Qur'an
+# Language: Indonesian
+# Translation ID: indonesian_affairs
+# Source: https://quranenc.com
+# URL: https://quranenc.com/en/browse/indonesian_affairs
+# Last update: 2025-06-23 10:58:32 (v1.0.1-csv.1)
+# Check for updates: https://quranenc.com/check/indonesian_affairs/v1.0.1-csv.1
+# PLEASE DON'T REMOVE THIS IMPORTANT INFORMATION!
+#---------------------------
+
+Contents of the translations can be downloaded and re-published, with the following terms and conditions:
+1. No modification, addition, or deletion of the content.
+2. Clearly referring to the publisher and the source (QuranEnc.com).
+3. Mentioning the version number when re-publishing the translation.
+4. Notifying the source (QuranEnc.com) of any note on the translation.
+5. Updating the translation according to the latest version issued from the source (QuranEnc.com).
+*/
+// MUSLIM SUPPORT JAPAN: 上の訳（Indonesian Translation - Ministry of Religious Affairs。QuranEnc.com、版 1.0.1）の、第63章の訳（t）と脚注（f）を、そのまま並べたもの。tools/quran/tr-build.js が作る。手で直さない。
+(function(w){var q=w.__QT=w.__QT||{};(q["id"]=q["id"]||{})[63]={"v":"1.0.1","t":["Apabila orang-orang munafik datang kepadamu (Muhammad), mereka berkata, \"Kami mengakui, bahwa engkau adalah Rasul Allah.\" Dan Allah mengetahui bahwa engkau benar-benar Rasul-Nya; dan Allah menyaksikan bahwa orang-orang munafik itu benar-benar pendusta.","Mereka menjadikan sumpah-sumpah mereka sebagai perisai,[842] lalu mereka menghalang-halangi (manusia) dari jalan Allah. Sungguh, betapa buruknya apa yang telah mereka kerjakan.","Yang demikian itu karena sesungguhnya mereka telah beriman, kemudian menjadi kafir, maka hati mereka dikunci, sehingga mereka tidak dapat mengerti.","Dan apabila engkau melihat mereka, tubuh mereka mengagumkanmu. Dan jika mereka berkata, engkau mendengarkan tutur katanya. Mereka seakan-akan kayu yang tersandar.[843] Mereka mengira bahwa setiap teriakan ditujukan kepada mereka. Mereka itulah musuh (yang sebenarnya), maka waspadalah terhadap mereka; semoga Allah membinasakan mereka. Bagaimanakah mereka dapat dipalingkan (dari kebenaran)?","Dan apabila dikatakan kepada mereka, \"Marilah (beriman), agar Rasulullah memohonkan ampunan bagimu,\" mereka membuang muka dan engkau lihat mereka berpaling dengan menyombongkan diri.","Sama saja bagi mereka, engkau (Muhammad) mohonkan ampunan untuk mereka atau tidak engkau mohonkan ampunan bagi mereka, Allah tidak akan mengampuni mereka; sesungguhnya Allah tidak akan memberi petunjuk kepada orang-orang yang fasik.","Mereka yang berkata (kepada orang-orang Ansar), \"Janganlah kamu bersedekah kepada orang-orang (Muhajirin) yang ada di sisi Rasulullah sampai mereka bubar (meninggalkan Rasulullah).\" Padahal milik Allah lah perbendaharaan langit dan bumi, tetapi orang-orang munafik itu tidak memahami.","Mereka berkata, \"Sungguh, jika kita kembali ke Madinah (kembali dari perang Bani Mustalik), pastilah orang yang kuat akan mengusir orang-orang yang lemah dari sana.\" Padahal kekuatan itu hanyalah bagi Allah, Rasul-Nya dan bagi orang-orang mukmin, tetapi orang-orang munafik itu tidak mengetahui.","Wahai orang-orang yang beriman! Janganlah harta bendamu dan anak-anakmu melalaikan kamu dari mengingat Allah. Dan barangsiapa berbuat demikian, maka mereka itulah orang-orang yang rugi.","Dan infakkanlah sebagian dari apa yang telah Kami berikan kepadamu sebelum kematian datang kepada salah seorang di antara kamu; lalu dia berkata (menyesali), \"Ya Tuhanku, sekiranya Engkau berkenan menunda (kematian)ku sedikit waktu lagi, maka aku dapat bersedekah dan aku akan termasuk orang-orang yang saleh.\"","Dan Allah tidak akan menunda (kematian) seseorang apabila waktu kematiannya telah datang. Dan Allah Mahateliti terhadap apa yang kamu kerjakan."],"f":["","[842] Mereka bersumpah bahwa mereka beriman untuk menjaga harta dan diri mereka agar jangan dibunuh atau ditawan atau dirampas hartanya.","","[843] Mereka diumpamakan seperti kayu yang tersandar, maksudnya ialah untuk menyatakan sifat mereka yang jelek meskipun tubuh mereka bagus-bagus dan mereka pandai berbicara tetapi sebenarnya otak mereka adalah kosong tidak dapat memahami kebenaran.","","","","","","",""]};})(window);

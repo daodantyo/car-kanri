@@ -1,0 +1,22 @@
+/*
+Translation Info:
+#---------------------------
+# Translation of the meanings of the Noble Qur'an
+# Language: Japanese
+# Translation ID: japanese_saeedsato
+# Source: https://quranenc.com
+# URL: https://quranenc.com/en/browse/japanese_saeedsato
+# Last update: 2026-06-24 16:33:37 (v1.0.13-csv.1)
+# Check for updates: https://quranenc.com/check/japanese_saeedsato/v1.0.13-csv.1
+# PLEASE DON'T REMOVE THIS IMPORTANT INFORMATION!
+#---------------------------
+
+Contents of the translations can be downloaded and re-published, with the following terms and conditions:
+1. No modification, addition, or deletion of the content.
+2. Clearly referring to the publisher and the source (QuranEnc.com).
+3. Mentioning the version number when re-publishing the translation.
+4. Notifying the source (QuranEnc.com) of any note on the translation.
+5. Updating the translation according to the latest version issued from the source (QuranEnc.com).
+*/
+// MUSLIM SUPPORT JAPAN: 上の訳（Japanese Translation - Saeed Sato。QuranEnc.com、版 1.0.13）の、第87章の訳（t）と脚注（f）を、そのまま並べたもの。tools/quran/tr-build.js が作る。手で直さない。
+(function(w){var q=w.__QT=w.__QT||{};(q["ja"]=q["ja"]||{})[87]={"v":"1.0.13","t":["至高なる、あなたの主*の御名を称え*よ。","創造され、（創造物を完璧に）整えられたお方を。","また、（全てを）調整し給い、お導きになった[1]お方を。","また、（家畜に）食ませる（緑の牧）草をお出しになり、","そしてそれを、黒ずんだ枯れ草とされたお方を。","（使徒*よ、）われら*は、あなたに（ジブリール*を介して、クルアーン*を）読ませよう。そして、あなたは（それを）忘れない。","但し、アッラー*がお望みになったもの[1]は別だが。本当にかれは、露わなものも、隠されるものもご存知なのだから。","また、われら*はあなたに、（あらゆる物事における）容易さへと導いてやろう。","ならば（使徒*よ、あなたに啓示されたもので、民に）教訓を与えよ。もし、教訓が役立つならば（、だが）[1]。","（自らの主*を）恐れる者は教訓を受け、","最も不幸な者は、それを回避しよう、","至大なる業火に入って炙られる（者は）。","それから、彼はそこで（安らぐために）死ぬことも、（有益な生を）生きることもない。","自ら努めて清めた者[1]は、確かに成功したのである。","そして、自らの主*の御名を唱念し[1]、礼拝[2]した（者は）。","いや、（人々よ、）あなた方は（来世の安寧よりも）、現世の生活の方を愛している。","来世（の安寧）は（現世のそれ）より善く、より長く続くものなのに。","実にこれ[1]は、まさしく最初の書巻に（確証されて）あるのである。","イブラーヒーム*と、ムーサー*の書巻に。"],"f":["","","[1]　この「導かれた」については、ター・ハー章５０の訳注を参照。","","","","[1]　アッラー*が、かれがご存知になる利益ゆえ、それを忘れさせることが英知に敵（かな）うもののこと（ムヤッサル５９1頁参照）。雌牛章1０６の、アーヤ*の撤回についての訳注も参照。","","[1]　つまり、教訓に対して頑固で、それを受け入れないような者の教訓に勤（いそ）しむことはない、ということ（ムヤッサル５９1頁参照）。または、「教訓が役立ったならば」の後に「あるいは、役立たなくても」という文が省略されている、という説もある（アル＝バガウィー５：2４2参照）。","","","","","[1]　シルク*や不正*、悪い品性から自らを「清めた者」のこと（アッ＝サアディー９2０頁参照）。ター・ハー章７６の同語についての訳注も参照。","[1]　アッラー*を想起し、その唯一性*を信じ、かれに祈り、かれのご満悦に沿う行いを行うこと（ムヤッサル５９2頁参照）。 [2]　これは一説に、毎日五回の義務の礼拝のこと（イブン・カスィール８：３８1参照）。","","","[1]　この「これ」は、特にアーヤ*1４－1７を指すとされる（アッ＝タバリー1０：８５９７参照）。",""]};})(window);

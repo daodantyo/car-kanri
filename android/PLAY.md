@@ -133,7 +133,17 @@ The foreground service runs only while the adhan is playing. It stays silent in 
 - **確かめ方**: `node tools/quran-test.js`（もとの文と、章ごとのファイルを、6,236節ぜんぶ、1文字ずつ比べる）。新しい版の本文に替えるときは、もとのファイルと `SHA` を替えて、`node tools/quran/build.js` → `node tools/quran-test.js` → `index.html` の `QTXT_VER` を1つ上げる。読む画面（`quran/app.js`）を直したら `QRX_VER`。
 - **文字**: Amiri Quran（`fonts/amiri-quran.woff2`。SIL Open Font License 1.1。`fonts/OFL-AmiriQuran.txt`）。
 - **データセーフティ**: 変わらない。しおり・最後に読んだ所・文字の大きさは、スマホの中だけ（`car-qbm-<利用者>`・`car-qlast-<利用者>`・`car-qfs`）。サーバーには送らない。何を読んだかは、記録しない。アカウントの削除で、しおりと最後に読んだ所も消える。新しい許可（permission）も、ない。
-- **まだ、ないもの**: アプリの中の訳（多言語の翻訳）・朗読の音声・ドゥアー。訳と朗読は、Quran.com へのリンク。
+- **まだ、ないもの**: 朗読の音声・ドゥアー。朗読は、Quran.com へのリンク。
+
+### コーランの訳（2027-01 に足した）と、データセーフティ
+
+- **何を足したか**: 読む画面で、節の下に、訳（意味）を出す。上の「訳」の欄で、言葉をえらぶ（訳なし・日本語・English・Bahasa Indonesia・اردو・বাংলা・Türkçe・فارسی・Ўзбекча）。はじめは、アプリの言葉の訳（アラビア語・マレー語の人は、訳なし）。脚注は、「注」を押すと開く。
+- **訳の出どころ**: QuranEnc.com（https://quranenc.com）。8つの訳の名前と版は、`quran/app.js` の `TRS` と、`tools/quran/tr-build.js` の `TR`（同じでないと、試験が落ちる）。**マレー語の訳は、QuranEnc.com に、ない。ウズベク語の訳は、キリル文字**。
+- **決まり（QuranEnc.com）**: ① 訳を変えない・足さない・消さない ② 出した所と QuranEnc.com を書く ③ 版の番号を書く ④ 訳について気づいたことは、QuranEnc.com に知らせる ⑤ 新しい版が出たら、入れかえる。①〜③は、読む画面と、各ファイルのはじめの知らせで守っている。④は、読む画面の下に、QuranEnc.com へのリンクと、お願いの文。**⑤は、人がする**: ときどき `node tools/quran/tr-check.js` を動かす（QuranEnc.com の一覧を見て、新しい版があるかを言う）。あれば、`tools/quran/tr-build.js` のはじめに書いた手順で入れかえる。
+- **使っているのは、ダウンロードの CSV**（`tools/quran/tr/<名前>.csv.gz`。受け取ったものを、gzip でたたんだだけ）。QuranEnc.com の API（章ごとに返すもの）と比べると、空白の数が違う節が、少しある（調べた 3,040 節のうち 4 節。どれも、空白が2つか1つかの違いだけ）。このアプリは、CSV のほうを、そのまま出している。
+- **Tanzil の訳は、使っていない**（tanzil.net の訳は「商用でない使い方だけ」と書いてあるため）。
+- **確かめ方**: `node tools/quran-tr-test.js`（受け取ったファイルと、章ごとのファイルを、8つの言葉 × 6,236節、訳も脚注も、1文字ずつ比べる）。
+- **データセーフティ**: 変わらない。えらんだ訳は、スマホの中だけ（`car-qtr`）。訳のファイルは、自分のサイトから読む。QuranEnc.com には、アプリからは何も送らない（リンクを押したときだけ、そのサイトが開く）。
 
 ## 審査の人への説明（英語。Play Console の「アプリへのアクセス」）
 

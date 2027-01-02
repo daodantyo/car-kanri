@@ -1,0 +1,22 @@
+/*
+Translation Info:
+#---------------------------
+# Translation of the meanings of the Noble Qur'an
+# Language: Indonesian
+# Translation ID: indonesian_affairs
+# Source: https://quranenc.com
+# URL: https://quranenc.com/en/browse/indonesian_affairs
+# Last update: 2025-06-23 10:58:32 (v1.0.1-csv.1)
+# Check for updates: https://quranenc.com/check/indonesian_affairs/v1.0.1-csv.1
+# PLEASE DON'T REMOVE THIS IMPORTANT INFORMATION!
+#---------------------------
+
+Contents of the translations can be downloaded and re-published, with the following terms and conditions:
+1. No modification, addition, or deletion of the content.
+2. Clearly referring to the publisher and the source (QuranEnc.com).
+3. Mentioning the version number when re-publishing the translation.
+4. Notifying the source (QuranEnc.com) of any note on the translation.
+5. Updating the translation according to the latest version issued from the source (QuranEnc.com).
+*/
+// MUSLIM SUPPORT JAPAN: 上の訳（Indonesian Translation - Ministry of Religious Affairs。QuranEnc.com、版 1.0.1）の、第78章の訳（t）と脚注（f）を、そのまま並べたもの。tools/quran/tr-build.js が作る。手で直さない。
+(function(w){var q=w.__QT=w.__QT||{};(q["id"]=q["id"]||{})[78]={"v":"1.0.1","t":["Tentang apakah mereka saling bertanya-tanya?","Tentang berita yang besar (hari berbangkit),","yang dalam hal itu mereka berselisih.","Tidak![892] Kelak mereka akan mengetahui,","sekali lagi tidak! Kelak mereka akan mengetahui.","Bukankah Kami telah menjadikan bumi sebagai hamparan,","dan gunung-gunung sebagai pasak?","Dan Kami menciptakan kamu berpasang-pasangan,","dan Kami menjadikan tidurmu untuk istirahat,","dan Kami menjadikan malam sebagai pakaian,[893]","dan Kami menjadikan siang untuk mencari penghidupan,","dan Kami membangun di atas kamu tujuh (lapis langit) yang kokoh,","dan Kami menjadikan pelita yang terang-benderang (matahari),","dan Kami turunkan dari awan, air hujan yang tercurah dengan lebatnya,","untuk Kami tumbuhkan dengan air itu biji-bijian dan tanam-tanaman,","dan kebun-kebun yang rindang.","Sungguh, hari keputusan adalah suatu waktu yang telah ditetapkan,","(yaitu) pada hari (ketika) sangkakala ditiup, lalu kamu datang berbondong-bondong,","dan langit pun dibukalah, maka terdapatlah beberapa pintu,","dan gunung-gunungpun dijalankan sehingga menjadi fatamorgana.","Sungguh, (neraka) Jahanam itu (sebagai) tempat mengintai (bagi penjaga yang mengawasi isi neraka),","menjadi tempat kembali bagi orang-orang yang melampaui batas.","Mereka tinggal di sana dalam masa yang lama,","mereka tidak merasakan kesejukan di dalamnya dan tidak (pula mendapat) minuman,","selain air yang mendidih dan nanah,","sebagai pembalasan yang setimpal.","Sesungguhnya dahulu mereka tidak pernah mengharapkan perhitungan,","dan mereka benar-benar mendustakan ayat-ayat Kami.","Dan segala sesuatu telah Kami catat dalam suatu Kitab (buku catatan amalan manusia).","Maka karena itu rasakanlah! Maka tidak ada yang akan Kami tambahkan kepadamu selain azab.","Sungguh, orang-orang yang bertakwa mendapat kemenangan,","(yaitu) kebun-kebun dan buah anggur,","dan gadis-gadis belia yang sebaya,","dan gelas-gelas yang penuh (berisi minuman).","Di sana mereka tidak mendengar percakapan yang sia-sia maupun (perkataan) dusta.","Sebagai balasan dan pemberian yang cukup banyak dari Tuhanmu,","Tuhan (yang memelihara) langit dan bumi serta apa yang ada di antara keduanya; Yang Maha Pengasih, mereka tidak mampu berbicara dengan Dia.","Pada hari, ketika rūḥ[894] dan para malaikat berdiri bersaf-saf, mereka tidak berkata-kata, kecuali siapa yang telah diberi izin kepadanya oleh Tuhan Yang Maha Pengasih dan dia hanya mengatakan yang benar.","Itulah hari yang pasti terjadi. Maka barangsiapa menghendaki, niscaya dia menempuh jalan kembali kepada Tuhannya.","Sesungguhnya Kami telah memperingatkan kepadamu (orang kafir) azab yang dekat, pada hari manusia melihat apa yang telah diperbuat oleh kedua tangannya; dan orang kafir berkata, \"Alangkah baiknya seandainya dahulu aku jadi tanah.\""],"f":["","","","[892] Sanggahan terhadap pendapat orang-orang kafir Mekkah yang mengingkari hari berbangkit dan hari Kiamat.","","","","","","[893] Malam itu disebut sebagai \"pakaian\" karena malam itu gelap menutupi jagat sebagaimana pakaian menutupi tubuh manusia.","","","","","","","","","","","","","","","","","","","","","","","","","","","","[894] Para mufasir mempunyai pendapat yang berbeda tentang maksud \"rūḥ\" dalam ayat ini. Ada yang mengatakan \"Jibril\" ada yang mengatakan \"tentara Allah\" dan ada pula yang mengatakan \"roh manusia.\"","",""]};})(window);
