@@ -10,11 +10,14 @@
 //  5. 近くの避難場所（2027-01 に足した）: 国土地理院の「指定緊急避難場所」（災害の種類ごと）と「指定避難所」のデータを、スマホが、国土地理院から、じかに取る。
 //     近い順に並べるのは、スマホの中。名前・住所・市町村のメモは、日本語のまま（訳さない）。えらんだ場所の一覧だけ、スマホにおぼえる（car-shelter）。「今いる場所」は、しまわない。
 //     国土地理院の「ご利用上の注意」（最新は市町村に確かめる・2つの種類のちがい・データは新しくなる）を、かならず、いっしょに出す。
+//  6. 外国語で受診できる病院（2027-01 に足した）: 厚生労働省・観光庁の「外国人患者を受け入れる医療機関の情報を取りまとめたリスト」を、tools/hosp-build.py で
+//     /life/hosp-*.json に直したもの（位置は、厚生労働省「医療情報ネットのオープンデータ」から）。名前・住所・時間・診療科は、登録のまま（日本語）。
+//     利用者の場所は、送らない（近い順は、スマホの中で計算）。何も保存しない。国の一覧が新しくなったら、道具で作り直して、HP_VER を1つ上げる。
 //  4. 相談できるところ・国の公式ガイド: 出入国在留管理庁・気象庁のページへのリンクと、電話番号。
 // 決まり: 架空の情報を出さない。気象庁の文字を変えない。「安全です」と言わない。
 (function(root){
 "use strict";
-var VER = 2;
+var VER = 3;
 var LFL = {
 ja:{ lead:"日本でくらすときの、安全と手続きの情報です。国の公式の情報をもとにしています。", hEm:"緊急の電話", em110:"警察（事件・事故）", em119:"火事・救急車", emHotT:"Japan Visitor Hotline（日本政府観光局）", emHotD:"24時間・365日。英語・中国語・韓国語。病気、事故、災害のときに相談できます。", em171T:"災害用伝言ダイヤル", em171D:"大きな災害のとき、声の伝言を残したり、聞いたりできます。", web171T:"災害用伝言板（web171）", web171D:"インターネットで伝言を残せます（英語・中国語・韓国語・日本語）。",
  hQk:"地震・津波（気象庁の発表）", qkNote:"気象庁が発表した情報を、1〜2分おくれて、うつしています。このアプリは、予想や警報を出しません。避難するかどうかは、気象庁・テレビ・市区町村の情報で決めてください。", qkLoad:"読み込んでいます…", qkErr:"気象庁の情報を読み込めませんでした。下のボタンから、気象庁のページを見てください。", qkRetry:"もう一度", qkRef:"更新", qkGot:"取得: {t}（日本時間）", qkNone:"あてはまる地震の発表は、ありません。", qkAll:"すべて", qk3:"震度3以上", qkMine:"{p}でゆれた地震", qkMaxI:"最大震度", qkYou:"{p}: 震度 {i}", qkIHelp:"震度は、ゆれの強さです（気象庁の段階。0〜7。5と6は、弱と強があります）。M（マグニチュード）は、地震の大きさで、震度とは、ちがいます。時刻は、日本時間です。", qkShow:"もっと見る", qkSrc:"出典：気象庁ホームページ（{u}）を加工して作成。場所と情報の名前は、気象庁の日本語・英語のままです。", qkMore:"気象庁のページで見る（地震）", tsMore:"気象庁のページで見る（津波）",
@@ -335,7 +338,177 @@ function shCachePut(c, o, k, res){
 function shCacheJson(c){ var p = {}; Object.keys(c.p).forEach(function(k){ var e = c.p[k]; p[k] = { at:e.at, lm:e.lm, r:e.r, list:e.list.map(function(x){ return Array.isArray(x) ? x : [x.n, x.a, x.r, x.la, x.lo, x.f, Math.round(x.d * 1e6) / 1e6]; }) }; }); return JSON.stringify({ v:1, o:c.o, p:p }); }
 function shDay(ms){ return ms ? jst(new Date(ms).toISOString()).slice(0, 10) : ""; }
 
-var API = { VER:VER, WORDS:LFL, SH_WORDS:SHL, SHK:SHK, SH_JA:SH_JA, SH_BASE:SH_BASE, SH_Z:SH_Z, SH_WANT:SH_WANT, SH_FIRST:SH_FIRST, SH_CAP:SH_CAP, SH_KEY:SH_KEY, SH_URLS:SH_URLS, shKind:shKind, shLayer:shLayer, shJaName:shJaName, shInJapan:shInJapan, shKm:shKm, shTile:shTile, shBox:shBox, shBoxKm:shBoxKm, shTiles:shTiles, shUrl:shUrl, shClean:shClean, shSort:shSort, shRadius:shRadius, shPick:shPick, shDist:shDist, shFlags:shFlags, shOrigin:shOrigin, shCacheRead:shCacheRead, shCachePut:shCachePut, shCacheJson:shCacheJson, shDay:shDay, URLS:URLS, TEL:TEL, ZKEY:ZKEY, NEAR:NEAR, lvl:lvl, shTxt:shTxt, jst:jst, dateOk:dateOk, dayNum:dayNum, today:today, daysLeft:daysLeft, monthsBefore:monthsBefore, zrInfo:zrInfo, zrRead:zrRead, clean:clean, filt:filt, tsLevel:tsLevel, fresh:fresh, recent:recent, jmaLang:jmaLang };
+// ---- 外国語で受診できる病院（10の言葉）。出どころの名前（「 」の中の日本語）は、正式な名前なので、どの言葉でも、そのまま出す
+var HPL = {
+ja:{ hHp:"外国語で受診できる病院", hpLead:"国の一覧にのっている、外国人の患者を受け入れる病院・診療所・歯科です。行く前に、電話で確かめてください。", hpLang:"言葉でしぼる", hpAny:"すべての言葉", hpK0:"病院", hpK1:"診療所（クリニック）", hpK2:"歯科", hp24:"24時間・365日",
+ hpCount:"近い順に {n} か所", hpLangs:"言葉:", hpNoLang:"「くわしく」を見てください", hpHours:"受付:", hpCall:"電話する", hpWeb:"ホームページ", hpMore:"くわしく（登録のままの日本語）", hpDept:"診療科と、話せる言葉",
+ hpS0:"外国人の患者のための部署", hpS1:"外国人向けの医療コーディネーター", hpS2:"医療通訳者", hpS3:"電話・ビデオの通訳", hpS4:"そのほかの言葉のサポート", hpCards:"使えるカード:", hpPay:"そのほかの支払い方法:", hpEm:"救急:",
+ hpNoPos:"位置が分からないため、近い順に入れていないもの（この都道府県）", hpFarHint:"この言葉の所は、近くに少ないようです。「すべての言葉」や English でも、さがしてください。", hpNone:"見つかりませんでした。しぼりこみを、ゆるめてください。", hpOutJp:"日本の中の場所を、えらんでください。",
+ hpCH:"ご注意", hpC1:"国（厚生労働省・観光庁）の「外国人患者を受け入れる医療機関の情報を取りまとめたリスト」です。都道府県がえらんだ医療機関が、のっています。のっていない病院でも、受診できます。",
+ hpC2:"行く前に、かならず電話で、言葉・時間・予約を確かめてください。内容が古いことや、変わっていることがあります。", hpC3:"言葉は、通訳の機械や、電話の通訳のこともあります。名前・住所・時間・診療科は、登録のまま（日本語）出します。",
+ hpC4:"距離は、直線の距離です。「≈」は、町や市のまん中から はかった、おおよその距離です。", hpC5:"命にかかわる急な病気・大けがは、119（救急車）へ。",
+ hpPriv:"あなたの場所（緯度・経度）は、どこにも送りません。全国の一覧と、近くの都道府県のデータを、このアプリから取り、スマホの中で、近い順にならべます。",
+ hpSrc:"出典：「外国人患者を受け入れる医療機関の情報を取りまとめたリスト」（厚生労働省ホームページ）{u1}、位置は「医療情報ネットのオープンデータ」（厚生労働省ホームページ）{u2} を加工して作成。",
+ hpOfficial:"厚生労働省の元の一覧（日本語）", hpJnto:"日本政府観光局（JNTO）の医療機関さがし", hpData:"一覧の公開日: {d} ・ 位置のデータ: {o} 時点" },
+en:{ hHp:"Hospitals that accept foreign patients", hpLead:"Hospitals, clinics and dentists on Japan's official list of medical institutions that accept foreign patients. Please call before you go.", hpLang:"Filter by language", hpAny:"All languages", hpK0:"Hospital", hpK1:"Clinic", hpK2:"Dentist", hp24:"24 hours, 365 days",
+ hpCount:"{n} places, nearest first", hpLangs:"Languages:", hpNoLang:"see “Details”", hpHours:"Reception:", hpCall:"Call", hpWeb:"Website", hpMore:"Details (in Japanese, as registered)", hpDept:"Departments and languages",
+ hpS0:"Office for foreign patients", hpS1:"Medical coordinator for foreign patients", hpS2:"Medical interpreter", hpS3:"Phone / video interpreting", hpS4:"Other language support", hpCards:"Cards accepted:", hpPay:"Other ways to pay:", hpEm:"Emergency care:",
+ hpNoPos:"Not sorted by distance because the location is unknown (this prefecture)", hpFarHint:"There seem to be few places nearby for this language. Try “All languages” or English too.", hpNone:"Nothing found. Please loosen the filters.", hpOutJp:"Please choose a place in Japan.",
+ hpCH:"Please note", hpC1:"This is the “List of medical institutions that accept foreign patients” by Japan's Ministry of Health, Labour and Welfare and the Japan Tourism Agency. The institutions are chosen by each prefecture. You can also visit hospitals that are not on the list.",
+ hpC2:"Before you go, always call to check the language, the hours and whether you need an appointment. The information may be old or may have changed.", hpC3:"Language support may be by a translation device or a phone interpreter. Names, addresses, hours and departments are shown in Japanese, as registered.",
+ hpC4:"Distances are straight-line. “≈” means an approximate distance measured from the middle of the town or city.", hpC5:"For a life-threatening illness or a serious injury, call 119 (ambulance).",
+ hpPriv:"Your location (latitude and longitude) is not sent anywhere. The app loads the nationwide index and the data for nearby prefectures from this app's own server, and sorts them by distance on your phone.",
+ hpSrc:"Source: “外国人患者を受け入れる医療機関の情報を取りまとめたリスト” (Ministry of Health, Labour and Welfare website) {u1}; locations from “医療情報ネットのオープンデータ” (Ministry of Health, Labour and Welfare website) {u2}. Edited and processed by this app.",
+ hpOfficial:"The Ministry's original list (Japanese)", hpJnto:"JNTO search for medical institutions", hpData:"List published: {d} · Location data as of: {o}" },
+ar:{ hHp:"مستشفيات تستقبل المرضى الأجانب", hpLead:"مستشفيات وعيادات وأطباء أسنان مدرجون في القائمة الرسمية اليابانية للمؤسسات الطبية التي تستقبل المرضى الأجانب. يُرجى الاتصال هاتفيًا قبل الذهاب.", hpLang:"التصفية حسب اللغة", hpAny:"كل اللغات", hpK0:"مستشفى", hpK1:"عيادة", hpK2:"طب الأسنان", hp24:"24 ساعة، 365 يومًا",
+ hpCount:"{n} مكانًا، الأقرب أولًا", hpLangs:"اللغات:", hpNoLang:"انظر «التفاصيل»", hpHours:"الاستقبال:", hpCall:"اتصال", hpWeb:"الموقع الإلكتروني", hpMore:"التفاصيل (باليابانية كما هي مسجّلة)", hpDept:"الأقسام واللغات",
+ hpS0:"قسم خاص بالمرضى الأجانب", hpS1:"منسّق طبي للأجانب", hpS2:"مترجم طبي", hpS3:"ترجمة عبر الهاتف أو الفيديو", hpS4:"دعم لغوي آخر", hpCards:"البطاقات المقبولة:", hpPay:"طرق دفع أخرى:", hpEm:"الطوارئ:",
+ hpNoPos:"غير مرتّبة حسب المسافة لأن الموقع غير معروف (هذه المحافظة)", hpFarHint:"يبدو أن الأماكن القريبة لهذه اللغة قليلة. جرّب «كل اللغات» أو English أيضًا.", hpNone:"لم يُعثر على شيء. يُرجى تخفيف شروط التصفية.", hpOutJp:"يُرجى اختيار مكان داخل اليابان.",
+ hpCH:"تنبيه", hpC1:"هذه «قائمة المؤسسات الطبية التي تستقبل المرضى الأجانب» الصادرة عن وزارة الصحة والعمل والرعاية الاجتماعية ووكالة السياحة اليابانية. تختار كل محافظة المؤسسات المدرجة. يمكنك أيضًا زيارة مستشفيات غير مدرجة في القائمة.",
+ hpC2:"قبل الذهاب، اتصل دائمًا للتأكد من اللغة وأوقات العمل وهل يلزم حجز موعد. قد تكون المعلومات قديمة أو تغيّرت.", hpC3:"قد يكون الدعم اللغوي عبر جهاز ترجمة أو مترجم هاتفي. تُعرض الأسماء والعناوين والأوقات والأقسام باليابانية كما هي مسجّلة.",
+ hpC4:"المسافات بخط مستقيم. الرمز «≈» يعني مسافة تقريبية محسوبة من وسط الحي أو المدينة.", hpC5:"في حالات المرض أو الإصابة التي تهدد الحياة، اتصل بالرقم 119 (الإسعاف).",
+ hpPriv:"لا يُرسَل موقعك (خط العرض وخط الطول) إلى أي جهة. يحمّل التطبيق الفهرس الوطني وبيانات المحافظات القريبة من خادم هذا التطبيق، ثم يرتّبها حسب المسافة داخل هاتفك.",
+ hpSrc:"المصدر: «外国人患者を受け入れる医療機関の情報を取りまとめたリスト» (موقع وزارة الصحة والعمل والرعاية الاجتماعية) {u1}، والمواقع من «医療情報ネットのオープンデータ» (موقع الوزارة نفسها) {u2}. تم تحريرها ومعالجتها في هذا التطبيق.",
+ hpOfficial:"القائمة الأصلية من الوزارة (باليابانية)", hpJnto:"بحث JNTO عن المؤسسات الطبية", hpData:"تاريخ نشر القائمة: {d} · بيانات المواقع حتى: {o}" },
+ur:{ hHp:"غیر ملکی مریضوں کے لیے ہسپتال", hpLead:"ہسپتال، کلینک اور دانتوں کے ڈاکٹر جو جاپان کی سرکاری فہرست میں شامل ہیں اور غیر ملکی مریضوں کو دیکھتے ہیں۔ جانے سے پہلے فون کر کے تصدیق کریں۔", hpLang:"زبان کے لحاظ سے چھانٹیں", hpAny:"تمام زبانیں", hpK0:"ہسپتال", hpK1:"کلینک", hpK2:"دانتوں کا ڈاکٹر", hp24:"24 گھنٹے، 365 دن",
+ hpCount:"{n} جگہیں، قریب ترین پہلے", hpLangs:"زبانیں:", hpNoLang:"«تفصیل» دیکھیں", hpHours:"استقبالیہ:", hpCall:"فون کریں", hpWeb:"ویب سائٹ", hpMore:"تفصیل (جاپانی میں، جیسا درج ہے)", hpDept:"شعبے اور زبانیں",
+ hpS0:"غیر ملکی مریضوں کا شعبہ", hpS1:"غیر ملکیوں کے لیے طبی کوآرڈینیٹر", hpS2:"طبی مترجم", hpS3:"فون یا ویڈیو پر ترجمانی", hpS4:"زبان کی دیگر سہولت", hpCards:"قابلِ قبول کارڈ:", hpPay:"ادائیگی کے دیگر طریقے:", hpEm:"ایمرجنسی:",
+ hpNoPos:"مقام معلوم نہ ہونے کی وجہ سے فاصلے کی ترتیب میں شامل نہیں (یہ پریفیکچر)", hpFarHint:"لگتا ہے اس زبان کے لیے قریب میں کم جگہیں ہیں۔ «تمام زبانیں» یا English بھی آزمائیں۔", hpNone:"کچھ نہیں ملا۔ براہِ کرم فلٹر نرم کریں۔", hpOutJp:"براہِ کرم جاپان کے اندر کوئی جگہ منتخب کریں۔",
+ hpCH:"توجہ فرمائیں", hpC1:"یہ جاپان کی وزارتِ صحت، محنت و بہبود اور جاپان ٹورازم ایجنسی کی «غیر ملکی مریضوں کو قبول کرنے والے طبی اداروں کی فہرست» ہے۔ ادارے ہر پریفیکچر منتخب کرتا ہے۔ آپ فہرست سے باہر کے ہسپتالوں میں بھی جا سکتے ہیں۔",
+ hpC2:"جانے سے پہلے ہمیشہ فون کر کے زبان، اوقات اور اپائنٹمنٹ کی ضرورت کی تصدیق کریں۔ معلومات پرانی ہو سکتی ہیں یا بدل چکی ہو سکتی ہیں۔", hpC3:"زبان کی سہولت ترجمہ مشین یا فون مترجم کے ذریعے بھی ہو سکتی ہے۔ نام، پتے، اوقات اور شعبے جاپانی میں ویسے ہی دکھائے جاتے ہیں جیسے درج ہیں۔",
+ hpC4:"فاصلے سیدھی لکیر کے ہیں۔ «≈» کا مطلب ہے قصبے یا شہر کے وسط سے ناپا گیا اندازاً فاصلہ۔", hpC5:"جان لیوا بیماری یا شدید چوٹ کی صورت میں 119 (ایمبولینس) پر کال کریں۔",
+ hpPriv:"آپ کا مقام (عرض بلد اور طول بلد) کہیں نہیں بھیجا جاتا۔ ایپ پورے ملک کی فہرست اور قریبی پریفیکچرز کا ڈیٹا اسی ایپ کے سرور سے لیتی ہے اور آپ کے فون کے اندر فاصلے کے لحاظ سے ترتیب دیتی ہے۔",
+ hpSrc:"ماخذ: «外国人患者を受け入れる医療機関の情報を取りまとめたリスト» (وزارتِ صحت، محنت و بہبود کی ویب سائٹ) {u1}، اور مقامات «医療情報ネットのオープンデータ» (اسی وزارت کی ویب سائٹ) {u2} سے۔ اس ایپ نے ترمیم اور پروسیسنگ کی ہے۔",
+ hpOfficial:"وزارت کی اصل فہرست (جاپانی)", hpJnto:"JNTO کی طبی اداروں کی تلاش", hpData:"فہرست کی اشاعت: {d} · مقام کا ڈیٹا: {o} تک" },
+id:{ hHp:"Rumah sakit yang menerima pasien asing", hpLead:"Rumah sakit, klinik, dan dokter gigi yang ada di daftar resmi Jepang tentang institusi medis yang menerima pasien asing. Harap telepon dulu sebelum datang.", hpLang:"Saring menurut bahasa", hpAny:"Semua bahasa", hpK0:"Rumah sakit", hpK1:"Klinik", hpK2:"Dokter gigi", hp24:"24 jam, 365 hari",
+ hpCount:"{n} tempat, terdekat dulu", hpLangs:"Bahasa:", hpNoLang:"lihat “Rincian”", hpHours:"Pendaftaran:", hpCall:"Telepon", hpWeb:"Situs web", hpMore:"Rincian (dalam bahasa Jepang, sesuai yang terdaftar)", hpDept:"Poli dan bahasa",
+ hpS0:"Bagian khusus pasien asing", hpS1:"Koordinator medis untuk orang asing", hpS2:"Penerjemah medis", hpS3:"Penerjemahan lewat telepon/video", hpS4:"Dukungan bahasa lainnya", hpCards:"Kartu yang diterima:", hpPay:"Cara bayar lainnya:", hpEm:"Gawat darurat:",
+ hpNoPos:"Tidak diurutkan menurut jarak karena lokasinya tidak diketahui (prefektur ini)", hpFarHint:"Sepertinya hanya sedikit tempat di dekat Anda untuk bahasa ini. Coba juga “Semua bahasa” atau English.", hpNone:"Tidak ditemukan. Harap longgarkan saringan.", hpOutJp:"Harap pilih tempat di dalam Jepang.",
+ hpCH:"Harap diperhatikan", hpC1:"Ini adalah “Daftar institusi medis yang menerima pasien asing” dari Kementerian Kesehatan, Tenaga Kerja, dan Kesejahteraan Jepang serta Badan Pariwisata Jepang. Institusinya dipilih oleh tiap prefektur. Anda juga boleh berobat ke rumah sakit yang tidak ada di daftar.",
+ hpC2:"Sebelum datang, selalu telepon untuk memastikan bahasa, jam buka, dan perlu tidaknya janji temu. Informasinya bisa sudah lama atau sudah berubah.", hpC3:"Dukungan bahasa bisa berupa alat penerjemah atau penerjemah lewat telepon. Nama, alamat, jam, dan poli ditampilkan dalam bahasa Jepang sesuai yang terdaftar.",
+ hpC4:"Jarak adalah jarak garis lurus. “≈” berarti jarak perkiraan yang diukur dari tengah kota atau kelurahan.", hpC5:"Untuk penyakit atau cedera yang mengancam nyawa, telepon 119 (ambulans).",
+ hpPriv:"Lokasi Anda (lintang dan bujur) tidak dikirim ke mana pun. Aplikasi mengambil indeks seluruh Jepang dan data prefektur terdekat dari server aplikasi ini, lalu mengurutkannya menurut jarak di dalam ponsel Anda.",
+ hpSrc:"Sumber: “外国人患者を受け入れる医療機関の情報を取りまとめたリスト” (situs Kementerian Kesehatan, Tenaga Kerja, dan Kesejahteraan) {u1}; lokasi dari “医療情報ネットのオープンデータ” (situs kementerian yang sama) {u2}. Telah disunting dan diolah oleh aplikasi ini.",
+ hpOfficial:"Daftar asli dari Kementerian (bahasa Jepang)", hpJnto:"Pencarian institusi medis JNTO", hpData:"Daftar diterbitkan: {d} · Data lokasi per: {o}" },
+bn:{ hHp:"বিদেশি রোগী গ্রহণকারী হাসপাতাল", hpLead:"জাপানের সরকারি তালিকায় থাকা হাসপাতাল, ক্লিনিক ও দন্তচিকিৎসক, যারা বিদেশি রোগী গ্রহণ করে। যাওয়ার আগে অনুগ্রহ করে ফোন করে নিশ্চিত হোন।", hpLang:"ভাষা অনুযায়ী বাছাই", hpAny:"সব ভাষা", hpK0:"হাসপাতাল", hpK1:"ক্লিনিক", hpK2:"দন্তচিকিৎসক", hp24:"২৪ ঘণ্টা, ৩৬৫ দিন",
+ hpCount:"{n}টি জায়গা, কাছেরটি আগে", hpLangs:"ভাষা:", hpNoLang:"«বিস্তারিত» দেখুন", hpHours:"অভ্যর্থনা:", hpCall:"ফোন করুন", hpWeb:"ওয়েবসাইট", hpMore:"বিস্তারিত (জাপানি ভাষায়, যেমন নিবন্ধিত)", hpDept:"বিভাগ ও ভাষা",
+ hpS0:"বিদেশি রোগীদের জন্য বিভাগ", hpS1:"বিদেশিদের জন্য মেডিকেল কোঅর্ডিনেটর", hpS2:"মেডিকেল দোভাষী", hpS3:"ফোন/ভিডিওতে দোভাষী", hpS4:"অন্যান্য ভাষা সহায়তা", hpCards:"গ্রহণযোগ্য কার্ড:", hpPay:"অন্যান্য পেমেন্ট পদ্ধতি:", hpEm:"জরুরি সেবা:",
+ hpNoPos:"অবস্থান জানা না থাকায় দূরত্ব অনুযায়ী সাজানো হয়নি (এই প্রিফেকচার)", hpFarHint:"এই ভাষার জন্য কাছাকাছি জায়গা কম বলে মনে হচ্ছে। «সব ভাষা» বা English দিয়েও খুঁজে দেখুন।", hpNone:"কিছু পাওয়া যায়নি। অনুগ্রহ করে বাছাই শিথিল করুন।", hpOutJp:"অনুগ্রহ করে জাপানের ভেতরের একটি জায়গা বেছে নিন।",
+ hpCH:"লক্ষ্য করুন", hpC1:"এটি জাপানের স্বাস্থ্য, শ্রম ও কল্যাণ মন্ত্রণালয় এবং জাপান পর্যটন সংস্থার «বিদেশি রোগী গ্রহণকারী চিকিৎসা প্রতিষ্ঠানের তালিকা»। প্রতিষ্ঠানগুলো প্রতিটি প্রিফেকচার বাছাই করে। তালিকায় নেই এমন হাসপাতালেও আপনি যেতে পারেন।",
+ hpC2:"যাওয়ার আগে সবসময় ফোন করে ভাষা, সময় ও অ্যাপয়েন্টমেন্ট লাগবে কি না জেনে নিন। তথ্য পুরোনো হতে পারে বা বদলে যেতে পারে।", hpC3:"ভাষা সহায়তা অনুবাদ যন্ত্র বা ফোনের দোভাষীর মাধ্যমেও হতে পারে। নাম, ঠিকানা, সময় ও বিভাগ জাপানি ভাষায় যেমন নিবন্ধিত তেমনই দেখানো হয়।",
+ hpC4:"দূরত্ব সরলরেখার। «≈» মানে শহর বা এলাকার মাঝখান থেকে মাপা আনুমানিক দূরত্ব।", hpC5:"জীবন-সংকটাপন্ন অসুস্থতা বা গুরুতর আঘাতে 119 (অ্যাম্বুলেন্স)-এ ফোন করুন।",
+ hpPriv:"আপনার অবস্থান (অক্ষাংশ ও দ্রাঘিমাংশ) কোথাও পাঠানো হয় না। অ্যাপটি সারা দেশের সূচি এবং কাছের প্রিফেকচারগুলোর ডেটা এই অ্যাপের সার্ভার থেকে নেয় এবং আপনার ফোনের ভেতরেই দূরত্ব অনুযায়ী সাজায়।",
+ hpSrc:"সূত্র: «外国人患者を受け入れる医療機関の情報を取りまとめたリスト» (স্বাস্থ্য, শ্রম ও কল্যাণ মন্ত্রণালয়ের ওয়েবসাইট) {u1}; অবস্থান «医療情報ネットのオープンデータ» (একই মন্ত্রণালয়ের ওয়েবসাইট) {u2} থেকে। এই অ্যাপ সম্পাদনা ও প্রক্রিয়া করেছে।",
+ hpOfficial:"মন্ত্রণালয়ের মূল তালিকা (জাপানি)", hpJnto:"JNTO-র চিকিৎসা প্রতিষ্ঠান অনুসন্ধান", hpData:"তালিকা প্রকাশ: {d} · অবস্থানের ডেটা: {o} পর্যন্ত" },
+ms:{ hHp:"Hospital yang menerima pesakit asing", hpLead:"Hospital, klinik dan doktor gigi dalam senarai rasmi Jepun bagi institusi perubatan yang menerima pesakit asing. Sila telefon dahulu sebelum pergi.", hpLang:"Tapis mengikut bahasa", hpAny:"Semua bahasa", hpK0:"Hospital", hpK1:"Klinik", hpK2:"Doktor gigi", hp24:"24 jam, 365 hari",
+ hpCount:"{n} tempat, paling dekat dahulu", hpLangs:"Bahasa:", hpNoLang:"lihat “Butiran”", hpHours:"Pendaftaran:", hpCall:"Telefon", hpWeb:"Laman web", hpMore:"Butiran (dalam bahasa Jepun, seperti yang didaftarkan)", hpDept:"Jabatan dan bahasa",
+ hpS0:"Bahagian khas pesakit asing", hpS1:"Penyelaras perubatan untuk warga asing", hpS2:"Jurubahasa perubatan", hpS3:"Jurubahasa melalui telefon/video", hpS4:"Sokongan bahasa lain", hpCards:"Kad yang diterima:", hpPay:"Cara bayaran lain:", hpEm:"Kecemasan:",
+ hpNoPos:"Tidak disusun mengikut jarak kerana lokasinya tidak diketahui (wilayah ini)", hpFarHint:"Nampaknya tidak banyak tempat berdekatan untuk bahasa ini. Cuba juga “Semua bahasa” atau English.", hpNone:"Tiada yang ditemui. Sila longgarkan tapisan.", hpOutJp:"Sila pilih tempat di dalam Jepun.",
+ hpCH:"Sila ambil perhatian", hpC1:"Ini ialah “Senarai institusi perubatan yang menerima pesakit asing” oleh Kementerian Kesihatan, Buruh dan Kebajikan Jepun serta Agensi Pelancongan Jepun. Institusi dipilih oleh setiap wilayah. Anda juga boleh pergi ke hospital yang tiada dalam senarai.",
+ hpC2:"Sebelum pergi, sentiasa telefon untuk memastikan bahasa, waktu operasi dan sama ada perlu temu janji. Maklumat mungkin sudah lama atau telah berubah.", hpC3:"Sokongan bahasa mungkin melalui alat terjemahan atau jurubahasa telefon. Nama, alamat, waktu dan jabatan dipaparkan dalam bahasa Jepun seperti yang didaftarkan.",
+ hpC4:"Jarak ialah jarak garis lurus. “≈” bermaksud jarak anggaran yang diukur dari tengah bandar atau pekan.", hpC5:"Untuk penyakit atau kecederaan yang mengancam nyawa, telefon 119 (ambulans).",
+ hpPriv:"Lokasi anda (latitud dan longitud) tidak dihantar ke mana-mana. Aplikasi memuat indeks seluruh Jepun dan data wilayah berdekatan dari pelayan aplikasi ini, lalu menyusunnya mengikut jarak di dalam telefon anda.",
+ hpSrc:"Sumber: “外国人患者を受け入れる医療機関の情報を取りまとめたリスト” (laman web Kementerian Kesihatan, Buruh dan Kebajikan) {u1}; lokasi daripada “医療情報ネットのオープンデータ” (laman web kementerian yang sama) {u2}. Disunting dan diproses oleh aplikasi ini.",
+ hpOfficial:"Senarai asal Kementerian (bahasa Jepun)", hpJnto:"Carian institusi perubatan JNTO", hpData:"Senarai diterbitkan: {d} · Data lokasi setakat: {o}" },
+tr:{ hHp:"Yabancı hasta kabul eden hastaneler", hpLead:"Japonya'nın yabancı hasta kabul eden sağlık kuruluşları resmî listesinde yer alan hastaneler, klinikler ve diş hekimleri. Gitmeden önce lütfen telefonla arayın.", hpLang:"Dile göre süz", hpAny:"Tüm diller", hpK0:"Hastane", hpK1:"Klinik", hpK2:"Diş hekimi", hp24:"24 saat, 365 gün",
+ hpCount:"{n} yer, en yakın önce", hpLangs:"Diller:", hpNoLang:"“Ayrıntılar”a bakın", hpHours:"Kabul saatleri:", hpCall:"Ara", hpWeb:"Web sitesi", hpMore:"Ayrıntılar (Japonca, kayıtlı olduğu gibi)", hpDept:"Bölümler ve diller",
+ hpS0:"Yabancı hastalar birimi", hpS1:"Yabancılar için tıbbi koordinatör", hpS2:"Tıbbi tercüman", hpS3:"Telefon/görüntülü tercümanlık", hpS4:"Diğer dil desteği", hpCards:"Geçerli kartlar:", hpPay:"Diğer ödeme yolları:", hpEm:"Acil servis:",
+ hpNoPos:"Konumu bilinmediği için uzaklığa göre sıralanmayanlar (bu il)", hpFarHint:"Bu dil için yakınlarda az yer var gibi görünüyor. “Tüm diller” veya English ile de arayın.", hpNone:"Bulunamadı. Lütfen süzgeçleri gevşetin.", hpOutJp:"Lütfen Japonya içinde bir yer seçin.",
+ hpCH:"Lütfen dikkat", hpC1:"Bu, Japonya Sağlık, Çalışma ve Refah Bakanlığı ile Japonya Turizm Ajansı'nın “Yabancı hasta kabul eden sağlık kuruluşları listesi”dir. Kuruluşları her il seçer. Listede olmayan hastanelere de gidebilirsiniz.",
+ hpC2:"Gitmeden önce mutlaka arayıp dili, saatleri ve randevu gerekip gerekmediğini öğrenin. Bilgiler eski olabilir veya değişmiş olabilir.", hpC3:"Dil desteği çeviri cihazı veya telefonla tercüman yoluyla olabilir. Adlar, adresler, saatler ve bölümler Japonca olarak, kayıtlı olduğu gibi gösterilir.",
+ hpC4:"Uzaklıklar kuş uçuşudur. “≈”, ilçe veya şehrin ortasından ölçülen yaklaşık uzaklık demektir.", hpC5:"Hayatı tehdit eden hastalık veya ağır yaralanmada 119'u (ambulans) arayın.",
+ hpPriv:"Konumunuz (enlem ve boylam) hiçbir yere gönderilmez. Uygulama, ülke geneli dizini ve yakındaki illerin verisini bu uygulamanın sunucusundan yükler ve telefonunuzun içinde uzaklığa göre sıralar.",
+ hpSrc:"Kaynak: “外国人患者を受け入れる医療機関の情報を取りまとめたリスト” (Sağlık, Çalışma ve Refah Bakanlığı web sitesi) {u1}; konumlar “医療情報ネットのオープンデータ” (aynı bakanlığın web sitesi) {u2}. Bu uygulama tarafından düzenlenip işlenmiştir.",
+ hpOfficial:"Bakanlığın özgün listesi (Japonca)", hpJnto:"JNTO sağlık kuruluşu arama", hpData:"Liste yayın tarihi: {d} · Konum verisi: {o} itibarıyla" },
+fa:{ hHp:"بیمارستان‌های پذیرای بیماران خارجی", hpLead:"بیمارستان‌ها، درمانگاه‌ها و دندان‌پزشکانی که در فهرست رسمی ژاپن برای مراکز درمانی پذیرای بیماران خارجی آمده‌اند. لطفاً پیش از رفتن تلفنی تماس بگیرید.", hpLang:"پالایش بر اساس زبان", hpAny:"همهٔ زبان‌ها", hpK0:"بیمارستان", hpK1:"درمانگاه", hpK2:"دندان‌پزشکی", hp24:"۲۴ ساعته، ۳۶۵ روز",
+ hpCount:"{n} مکان، نزدیک‌ترین اول", hpLangs:"زبان‌ها:", hpNoLang:"«جزئیات» را ببینید", hpHours:"پذیرش:", hpCall:"تماس", hpWeb:"وب‌سایت", hpMore:"جزئیات (به ژاپنی، همان‌گونه که ثبت شده)", hpDept:"بخش‌ها و زبان‌ها",
+ hpS0:"واحد ویژهٔ بیماران خارجی", hpS1:"هماهنگ‌کنندهٔ پزشکی برای خارجیان", hpS2:"مترجم پزشکی", hpS3:"ترجمهٔ تلفنی یا تصویری", hpS4:"پشتیبانی زبانی دیگر", hpCards:"کارت‌های قابل‌قبول:", hpPay:"روش‌های دیگر پرداخت:", hpEm:"اورژانس:",
+ hpNoPos:"به‌دلیل نامعلوم‌بودن مکان، بر اساس فاصله مرتب نشده‌اند (این استان)", hpFarHint:"به نظر می‌رسد برای این زبان، مکان‌های نزدیک کم است. «همهٔ زبان‌ها» یا English را هم امتحان کنید.", hpNone:"چیزی پیدا نشد. لطفاً شرط‌های پالایش را کمتر کنید.", hpOutJp:"لطفاً مکانی در داخل ژاپن انتخاب کنید.",
+ hpCH:"توجه", hpC1:"این «فهرست مراکز درمانی پذیرای بیماران خارجی» از وزارت بهداشت، کار و رفاه ژاپن و سازمان گردشگری ژاپن است. مراکز را هر استان انتخاب می‌کند. به بیمارستان‌هایی که در فهرست نیستند هم می‌توانید بروید.",
+ hpC2:"پیش از رفتن، حتماً تماس بگیرید و زبان، ساعت کار و نیاز به نوبت قبلی را بپرسید. ممکن است اطلاعات قدیمی باشد یا تغییر کرده باشد.", hpC3:"پشتیبانی زبانی ممکن است با دستگاه ترجمه یا مترجم تلفنی باشد. نام‌ها، نشانی‌ها، ساعت‌ها و بخش‌ها به ژاپنی و همان‌گونه که ثبت شده نشان داده می‌شوند.",
+ hpC4:"فاصله‌ها به خط مستقیم است. «≈» یعنی فاصلهٔ تقریبی که از میانهٔ شهر یا محله اندازه‌گیری شده است.", hpC5:"در بیماری یا آسیب تهدیدکنندهٔ جان، با 119 (آمبولانس) تماس بگیرید.",
+ hpPriv:"مکان شما (عرض و طول جغرافیایی) به هیچ‌جا فرستاده نمی‌شود. برنامه فهرست سراسری و دادهٔ استان‌های نزدیک را از سرور همین برنامه بارگیری می‌کند و درون گوشی شما بر اساس فاصله مرتب می‌کند.",
+ hpSrc:"منبع: «外国人患者を受け入れる医療機関の情報を取りまとめたリスト» (وب‌سایت وزارت بهداشت، کار و رفاه) {u1}؛ مکان‌ها از «医療情報ネットのオープンデータ» (وب‌سایت همان وزارت) {u2}. در این برنامه ویرایش و پردازش شده است.",
+ hpOfficial:"فهرست اصلی وزارت (ژاپنی)", hpJnto:"جست‌وجوی مراکز درمانی JNTO", hpData:"تاریخ انتشار فهرست: {d} · دادهٔ مکان تا: {o}" },
+uz:{ hHp:"Chet ellik bemorlarni qabul qiladigan shifoxonalar", hpLead:"Yaponiyaning chet ellik bemorlarni qabul qiladigan tibbiyot muassasalari rasmiy ro'yxatidagi shifoxonalar, klinikalar va stomatologlar. Borishdan oldin, iltimos, telefon qiling.", hpLang:"Til bo'yicha saralash", hpAny:"Barcha tillar", hpK0:"Shifoxona", hpK1:"Klinika", hpK2:"Stomatolog", hp24:"24 soat, 365 kun",
+ hpCount:"{n} ta joy, eng yaqini birinchi", hpLangs:"Tillar:", hpNoLang:"“Batafsil”ga qarang", hpHours:"Qabul vaqti:", hpCall:"Qo'ng'iroq qilish", hpWeb:"Veb-sayt", hpMore:"Batafsil (yapon tilida, ro'yxatdagidek)", hpDept:"Bo'limlar va tillar",
+ hpS0:"Chet ellik bemorlar bo'limi", hpS1:"Chet elliklar uchun tibbiy koordinator", hpS2:"Tibbiy tarjimon", hpS3:"Telefon/video orqali tarjima", hpS4:"Boshqa til yordami", hpCards:"Qabul qilinadigan kartalar:", hpPay:"Boshqa to'lov usullari:", hpEm:"Tez yordam:",
+ hpNoPos:"Joylashuvi noma'lum bo'lgani uchun masofa bo'yicha tartiblanmagan (shu prefektura)", hpFarHint:"Bu til uchun yaqin atrofda joy kam ko'rinadi. “Barcha tillar” yoki English bilan ham qidirib ko'ring.", hpNone:"Hech narsa topilmadi. Iltimos, saralashni yumshating.", hpOutJp:"Iltimos, Yaponiya ichidagi joyni tanlang.",
+ hpCH:"E'tibor bering", hpC1:"Bu Yaponiya Sog'liqni saqlash, mehnat va farovonlik vazirligi hamda Yaponiya turizm agentligining “Chet ellik bemorlarni qabul qiladigan tibbiyot muassasalari ro'yxati”dir. Muassasalarni har bir prefektura tanlaydi. Ro'yxatda yo'q shifoxonalarga ham borishingiz mumkin.",
+ hpC2:"Borishdan oldin har doim telefon qilib, til, ish vaqti va oldindan yozilish kerakligini aniqlang. Ma'lumot eskirgan yoki o'zgargan bo'lishi mumkin.", hpC3:"Til yordami tarjima qurilmasi yoki telefon tarjimoni orqali bo'lishi mumkin. Nomlar, manzillar, vaqtlar va bo'limlar yapon tilida, ro'yxatdagidek ko'rsatiladi.",
+ hpC4:"Masofalar to'g'ri chiziq bo'yicha. “≈” shahar yoki mahalla o'rtasidan o'lchangan taxminiy masofani bildiradi.", hpC5:"Hayotga xavf soladigan kasallik yoki og'ir jarohatda 119 (tez yordam)ga qo'ng'iroq qiling.",
+ hpPriv:"Joylashuvingiz (kenglik va uzunlik) hech qayerga yuborilmaydi. Ilova butun mamlakat ro'yxati va yaqin prefekturalar ma'lumotini shu ilova serveridan yuklaydi hamda telefoningiz ichida masofa bo'yicha tartiblaydi.",
+ hpSrc:"Manba: “外国人患者を受け入れる医療機関の情報を取りまとめたリスト” (Sog'liqni saqlash, mehnat va farovonlik vazirligi veb-sayti) {u1}; joylashuvlar “医療情報ネットのオープンデータ” (shu vazirlik veb-sayti) {u2}dan. Ushbu ilova tomonidan tahrirlangan va qayta ishlangan.",
+ hpOfficial:"Vazirlikning asl ro'yxati (yapon tilida)", hpJnto:"JNTO tibbiyot muassasalari qidiruvi", hpData:"Ro'yxat e'lon qilingan: {d} · Joylashuv ma'lumoti: {o} holatiga" }
+};
+
+// ---- 外国語で受診できる病院（画面がなくても、動く部分）。データの作り方は tools/hosp-build.py ----
+var HP_VER = 1, HP_BASE = "/life/hosp-", HP_WANT = 20, HP_FIRST = 5, HP_FAR = 50;
+var HP_URLS = { list:"https://www.mhlw.go.jp/stf/newpage_05774.html", open:"https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/newpage_43373.html", jnto:"https://www.jnto.go.jp/emergency/jpn/mi_guide.html", map:"https://www.google.com/maps/search/?api=1&query=" };
+// 言葉の記号（ISO 639-1）と、その言葉での名前。はじめの9つは、このアプリの言葉
+var HP_LANGS = [["EN","English"],["AR","العربية"],["UR","اردو"],["ID","Bahasa Indonesia"],["BN","বাংলা"],["MS","Bahasa Melayu"],["TR","Türkçe"],["FA","فارسی"],["UZ","O'zbekcha"],["ZH","中文"],["KO","한국어"],["PT","Português"],["ES","Español"],["VI","Tiếng Việt"],["FR","Français"],["RU","Русский"],["TH","ไทย"],["TL","Tagalog"],["NE","नेपाली"],["DE","Deutsch"],["IT","Italiano"],["HI","हिन्दी"],["KM","ខ្មែរ"],["MN","Монгол"],["MY","မြန်မာ"],["SI","සිංහල"],["UK","Українська"],["LO","ລາວ"],["TA","தமிழ்"]];
+var HP_NAME = {}; HP_LANGS.forEach(function(x){ HP_NAME[x[0]] = x[1]; });
+function hpLang(c){ return typeof c === "string" && Object.prototype.hasOwnProperty.call(HP_NAME, c) ? c : ""; }
+function hpLangName(c){ return hpLang(c) ? HP_NAME[c] : ""; }
+function hpCodes(g){ var out = [], s = typeof g === "string" ? g : ""; for(var i = 0; i + 2 <= s.length && i < 120; i += 2){ var c = hpLang(s.slice(i, i + 2)); if(c && out.indexOf(c) < 0) out.push(c); } return out; }
+function hpDay(s){ return typeof s === "string" && dateOk(s) ? s : ""; }
+// 文は、書きかえない（全角の空白も、そのまま）。見えない記号（向きを変える記号など）だけ取る。hpT は、改行をのこす。hpT1 は、改行を空白にする
+function hpT(v, n){ return typeof v === "string" ? v.replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u2028\u2029\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, "").slice(0, n) : ""; }
+function hpT1(v, n){ return hpT(v, n).replace(/\n+/g, " "); }
+function hpUrl(u){ u = typeof u === "string" ? u.trim() : ""; return u.length <= 300 && /^https?:\/\/[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)+(:\d+)?([\/?#][A-Za-z0-9._~:\/?#\[\]@!$&'*+,;=%\-]*)?$/.test(u) ? u : ""; }
+// 電話のボタン用: 文の中の、はじめの電話番号（0 で始まる 10〜11けた、または +81 で始まる番号）。読み取れなければ ""（ボタンにしない。番号は、推しはからない）
+function hpTel(t){
+  var s = (typeof t === "string" ? t : "").replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[‐‑‒–—―−－ーｰ]/g, "-").replace(/（/g, "(").replace(/）/g, ")").replace(/＋/g, "+").replace(/[ \u3000]*-[ \u3000]*/g, "-");
+  var re = /(?:^|[^\d+])(0\d{1,4}[-( ]?\d{1,4}[-) ]?\d{3,4})(?!\d)|\+81[- ]?\(?0?\)?[- ]?(\d{1,4}[- ]?\d{1,4}[- ]?\d{3,4})(?!\d)/g, m;
+  while((m = re.exec(s))){
+    if(m[1]){ var d = m[1].replace(/\D/g, ""); if(d.length === 10 || d.length === 11) return d; }
+    else { var e = m[2].replace(/\D/g, ""); if(e.length === 9 || e.length === 10) return "+81" + e; }
+  }
+  return "";
+}
+// b = 「同じ回に作ったデータ」の印。全国の一覧と、都道府県のファイルで、同じでないと、使わない（古いファイルを、まぜない）
+function hpStamp(b){ return typeof b === "string" && /^[0-9a-f]{12}$/.test(b); }
+function hpIndex(j){
+  if(!j || typeof j !== "object" || j.v !== 1 || !hpStamp(j.b) || !Array.isArray(j.cnt) || j.cnt.length !== 47 || !Array.isArray(j.list)) return null;
+  var off = [0], n = 0, i;
+  for(i = 0; i < 47; i++){ var c = j.cnt[i]; if(typeof c !== "number" || !(c >= 0 && c <= 5000) || c !== Math.floor(c)) return null; n += c; off.push(n); }
+  if(n !== j.list.length || n > 30000) return null;
+  var list = [];
+  for(i = 0; i < n; i++){
+    var e = j.list[i]; if(!Array.isArray(e) || e.length < 6) return null;
+    var ap = e[2] === 0 || e[2] === 1 || e[2] === 2 ? e[2] : 3, la = e[0], lo = e[1];
+    if(ap < 3 && !shInJapan(la, lo)) ap = 3;
+    list.push({ la:ap < 3 ? la : 0, lo:ap < 3 ? lo : 0, ap:ap, k:e[3] === 0 || e[3] === 1 || e[3] === 2 ? e[3] : 9, h:e[4] === 1 ? 1 : 0, g:hpCodes(e[5]) });
+  }
+  return { b:j.b, pub:hpDay(j.pub), od:hpDay(j.od), cnt:j.cnt.slice(), off:off, list:list };
+}
+function hpWhere(ix, i){ if(i >= 0 && i === Math.floor(i)) for(var p = 0; p < 47; p++) if(i < ix.off[p + 1]) return [p + 1, i - ix.off[p]]; return [0, -1]; }
+function hpMatch(e, f){ return (!f.lg || e.g.indexOf(f.lg) >= 0) && (!(f.kd >= 0) || e.k === f.kd) && (!f.h24 || e.h === 1); }
+// 近い順（位置が分かるもの）と、位置が分からないもの
+function hpNear(ix, la, lo, f){
+  var near = [], nopos = [];
+  ix.list.forEach(function(e, i){ if(!hpMatch(e, f)) return; if(e.ap === 3){ nopos.push(i); return; } near.push({ i:i, d:hpApprox(shKm(la, lo, e.la, e.lo), e.ap), ap:e.ap }); });
+  near.sort(function(a, b){ return a.d - b.d || a.i - b.i; });
+  return { near:near.slice(0, HP_WANT), nopos:nopos, total:near.length };
+}
+function hpPref(j, p, want, b){
+  if(!j || typeof j !== "object" || j.v !== 1 || j.p !== p || !hpStamp(b) || j.b !== b || !Array.isArray(j.list) || j.list.length !== want) return null;
+  return j.list.map(function(r){
+    r = r && typeof r === "object" ? r : {};
+    var w = Array.isArray(r.w) ? r.w : [], s = Array.isArray(r.s) ? r.s : [], c = Array.isArray(r.c) ? r.c : [];
+    return { n:hpT1(r.n, 200), e:hpT1(r.e, 300), a:hpT1(r.a, 300), b:hpT1(r.b, 400), t:hpT1(r.t, 200), o:hpT(r.o, 1000), w:[hpUrl(w[0]), hpUrl(w[1]), hpUrl(w[2])], d:hpT(r.d, 6000),
+      c:c.slice(0, 6).map(function(x){ return hpT1(x, 20); }).filter(Boolean), cx:hpT1(r.cx, 200), q:hpT1(r.q, 600), h:r.h === 1 ? 1 : 0, hx:hpT(r.hx, 600), k:r.k === 0 || r.k === 1 || r.k === 2 ? r.k : 9, em:hpT1(r.em, 120), g:hpCodes(r.g).join(""),
+      s:s.slice(0, 5).filter(function(x){ return Array.isArray(x) && (x[0] === 0 || x[0] === 1 || x[0] === 2 || x[0] === 3 || x[0] === 4); }).map(function(x){ return [x[0], hpT(x[1], 1500)]; }) };
+  });
+}
+function hpWeb(r, isJa){ var w = r && Array.isArray(r.w) ? r.w : []; return isJa ? (w[0] || w[1] || w[2] || "") : (w[1] || w[0] || w[2] || ""); }
+function hpMapUrl(r){ return HP_URLS.map + encodeURIComponent((r.n + " " + r.a).slice(0, 200)); }
+// おおよその位置（町・市のまん中）は、距離を切り上げる（町 = 0.5km きざみ、市 = 1km きざみ）。近い順も、その数で並べる（画面の数字と、順番が、くいちがわないように）
+function hpApprox(d, ap){ return ap === 1 && d < 10 ? Math.max(0.5, Math.ceil(d * 2) / 2) : ap ? Math.max(1, Math.ceil(d)) : d; }
+function hpDistText(d, ap){ return ap ? "≈ " + (d % 1 ? d.toFixed(1) : String(d)) + " km" : shDist(d); }
+function hpCard(x){ return x === "GINREI" ? "UnionPay（銀聯）" : x === "MASTER" ? "Mastercard" : x; }
+
+var API = { VER:VER, HP_WORDS:HPL, HP_VER:HP_VER, HP_BASE:HP_BASE, HP_WANT:HP_WANT, HP_FIRST:HP_FIRST, HP_FAR:HP_FAR, HP_URLS:HP_URLS, HP_LANGS:HP_LANGS, hpLang:hpLang, hpLangName:hpLangName, hpCodes:hpCodes, hpDay:hpDay, hpT:hpT, hpT1:hpT1, hpUrl:hpUrl, hpTel:hpTel, hpIndex:hpIndex, hpStamp:hpStamp, hpWhere:hpWhere, hpMatch:hpMatch, hpNear:hpNear, hpPref:hpPref, hpWeb:hpWeb, hpMapUrl:hpMapUrl, hpDistText:hpDistText, hpApprox:hpApprox, hpCard:hpCard, WORDS:LFL, SH_WORDS:SHL, SHK:SHK, SH_JA:SH_JA, SH_BASE:SH_BASE, SH_Z:SH_Z, SH_WANT:SH_WANT, SH_FIRST:SH_FIRST, SH_CAP:SH_CAP, SH_KEY:SH_KEY, SH_URLS:SH_URLS, shKind:shKind, shLayer:shLayer, shJaName:shJaName, shInJapan:shInJapan, shKm:shKm, shTile:shTile, shBox:shBox, shBoxKm:shBoxKm, shTiles:shTiles, shUrl:shUrl, shClean:shClean, shSort:shSort, shRadius:shRadius, shPick:shPick, shDist:shDist, shFlags:shFlags, shOrigin:shOrigin, shCacheRead:shCacheRead, shCachePut:shCachePut, shCacheJson:shCacheJson, shDay:shDay, URLS:URLS, TEL:TEL, ZKEY:ZKEY, NEAR:NEAR, lvl:lvl, shTxt:shTxt, jst:jst, dateOk:dateOk, dayNum:dayNum, today:today, daysLeft:daysLeft, monthsBefore:monthsBefore, zrInfo:zrInfo, zrRead:zrRead, clean:clean, filt:filt, tsLevel:tsLevel, fresh:fresh, recent:recent, jmaLang:jmaLang };
 if(typeof module !== "undefined" && module.exports){ module.exports = API; return; }
 
 // ---------- 画面 ----------
@@ -385,6 +558,14 @@ var css = ''
 + '.lfbtn.g[aria-pressed="true"]{border:2px solid var(--emd);color:var(--emd)}.lfbtn:disabled,.lfchip:disabled,.lfchip[aria-disabled="true"]{opacity:.6;cursor:default}'
 + '.lfshgo{display:block;width:100%;margin:8px 0 10px}.lfshcount{font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.5}'
 + '.lfshdel{display:block;min-height:40px;font-size:13px;padding:6px 12px;margin:10px 0 12px}'
++ '.lfhp .lfshd{min-width:64px}.lfshd.np{background:transparent;color:var(--sub);border:1px solid var(--line)}'
++ '.lfhptags{margin:3px 0 2px}.lfhptag{display:inline-block;margin-inline-end:6px;padding:1px 9px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.7}.lfhptag.on{border-color:var(--emd);color:var(--emd)}'
++ '.lfhplg b,.lfhp .lfqm>b{font-weight:700;color:var(--ink)}.lfhppre{white-space:pre-line;white-space:break-spaces;overflow-wrap:anywhere}'
++ '.lfhpbtn{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:2px}.lfhpcall{background:var(--emd);color:#fff}'
++ '.lfhpd{margin-top:6px}.lfhpd summary{display:flex;align-items:center;gap:6px;min-height:44px;list-style:none;cursor:pointer;color:var(--emd);font-size:13.5px;font-weight:700;line-height:1.4}.lfhpd summary::-webkit-details-marker{display:none}'
++ '.lfhpd summary::before{content:"＋";flex:none;font-weight:800}.lfhpd[open] summary::before{content:"－"}'
++ '.lfhpd p{margin:0 0 8px;font-size:13px;line-height:1.7;color:var(--ink);overflow-wrap:anywhere}.lfhpd p b{display:block;font-size:12.5px;color:var(--sub)}.lfhpd .lfhppre{display:block;text-align:-webkit-match-parent;text-align:match-parent}'
++ 'html[data-theme=dark] .lfhpcall{color:var(--bg)}html[data-theme=dark] .lfshd.np{color:var(--sub)}'
 + 'html[data-theme=dark] .lfchip[aria-pressed="true"],html[data-theme=dark] .lfbtn:not(.g),html[data-theme=dark] .lfqy,html[data-theme=dark] .lfshd{color:var(--bg)}';
 var st = document.createElement("style"); st.id = "lfcss"; st.textContent = css; document.head.appendChild(st);
 
@@ -458,7 +639,7 @@ function zrBody(){
 }
 // ---------- 近くの避難場所（画面） ----------
 // H.st: 0 まだ / 1 さがしている / 2 できた / 3 だめ / 4 データのない場所。H.gps は、この画面を開いている間だけ（どこにも、しまわない）
-var H = { k:"04", st:0, skey:"", want:null, seq:0, res:null, on:false, all:false, gps:null, gb:false, gseq:0, gmsg:"", kept:false, tiles:{}, order:[] };
+var H = { k:"04", st:0, skey:"", want:null, who:"", seq:0, res:null, on:false, all:false, gps:null, gb:false, gseq:0, gmsg:"", gwho:"", kept:false, tiles:{}, order:[] };   // who・gwho: "hp" = 病院のカードから
 function LS(k){ var d = SHL[lang] || SHL.en; return d[k] != null ? d[k] : SHL.en[k]; }
 function shPlace(){ try { return prayerLoc && typeof prayerLoc.lat === "number" && typeof prayerLoc.lng === "number" && isFinite(prayerLoc.lat) && isFinite(prayerLoc.lng) ? { la:prayerLoc.lat, lo:prayerLoc.lng, name:String(prayerLocName() || "") } : null; } catch(e){ return null; } }
 function shFromNow(){ return H.gps ? { la:H.gps.la, lo:H.gps.lo, here:true } : shPlace(); }
@@ -482,7 +663,7 @@ function shBody(){
   h += '<div class="lfrow"><button type="button" class="lfbtn g" id="lf_shhere" aria-pressed="' + !!H.gps + '" onclick="lfShHere()"' + (H.gb ? ' disabled' : '') + '>' + E(H.gb ? LS("shLoad") : LS("shUseHere")) + '</button>'
     + (H.gps && pl ? '<button type="button" class="lfbtn g" id="lf_shback" onclick="lfShBack()">' + E(pl.name) + '</button>' : '')
     + '<button type="button" class="lfbtn g" id="lf_shplace" onclick="lfShPlace()">' + E(LS(pl ? "shChange" : "shPick")) + '</button></div>';
-  h += '<div class="lfmsg err" id="lf_shgmsg" role="status">' + E(H.gmsg) + '</div></div>';
+  h += '<div class="lfmsg err" id="lf_shgmsg" role="status">' + E(H.gwho === "hp" ? "" : H.gmsg) + '</div></div>';
   // さがす・ようす
   if(o && !res && st !== 1 && st !== 3 && st !== 4) h += '<button type="button" class="lfbtn lfshgo" id="lf_shfind" onclick="lfShFind()">' + E(LS("shFind")) + '</button>';
   if(busy) h += '<div class="lfst" id="lf_shst" role="status">' + E(LS("shLoad")) + '</div>';
@@ -546,35 +727,162 @@ function shFind(focus, again){
     drawSh(foc);
   }, function(){ if(seq !== H.seq) return; H.st = 3; drawSh(foc); });
 }
-function shHere(){
+// 「今いる場所」「場所を変える」は、2つのカード（避難場所・病院）で同じ場所を使う。who = "hp" は、病院のカードから押したとき。
+// 病院のカードから場所を変えたときは、国土地理院へは、何も取りに行かない（避難場所は、そのカードのボタンを押したときだけ さがす）。
+function both(who, id){ if(who === "hp"){ drawSh(); drawHp(id); } else { drawHp(); drawSh(id); } }
+function fromGo(who, fs, fh){
+  if(who === "hp"){ drawSh(); if(shFromNow()) hpFind(fh); else drawHp(fh); return; }
+  if(P.on && shFromNow()) hpFind(""); else drawHp();
+  if(fs === "lf_shhere" || (H.on && shFromNow())) shFind(fs); else drawSh(fs);
+}
+function shHere(who){
+  who = who === "hp" ? "hp" : ""; var id = who ? "lf_hphere" : "lf_shhere";
   if(H.gb) return;
-  if(typeof navigator === "undefined" || !navigator.geolocation){ H.gmsg = t("locFail"); drawSh("lf_shhere"); return; }
-  H.gb = true; H.gmsg = ""; drawSh(); var seq = ++H.gseq, done = false;
+  H.gwho = who;
+  if(typeof navigator === "undefined" || !navigator.geolocation){ H.gmsg = t("locFail"); both(who, id); return; }
+  H.gb = true; H.gmsg = ""; both(who); var seq = ++H.gseq, done = false;
   var end = function(pos, denied){
     if(done || seq !== H.gseq) return; done = true; clearTimeout(guard); H.gb = false;
     var la = pos && pos.coords ? Number(pos.coords.latitude) : NaN, lo = pos && pos.coords ? Number(pos.coords.longitude) : NaN;
-    if(isFinite(la) && isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180){ H.gps = { la:Math.round(la * 1e5) / 1e5, lo:Math.round(lo * 1e5) / 1e5 }; shFind("lf_shhere"); }
-    else { H.gmsg = t(denied ? "locDenied" : "locFail"); drawSh("lf_shhere"); }
+    if(isFinite(la) && isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180){ H.gps = { la:Math.round(la * 1e5) / 1e5, lo:Math.round(lo * 1e5) / 1e5 }; H.seq++; P.seq++; fromGo(who, id, id); }
+    else { H.gmsg = t(denied ? "locDenied" : "locFail"); both(who, id); }
   };
   var guard = setTimeout(function(){ end(null, false); }, 30000);
   try { navigator.geolocation.getCurrentPosition(function(p){ end(p, false); }, function(e){ end(null, !!e && e.code === 1); }, { enableHighAccuracy:true, timeout:20000, maximumAge:60000 }); } catch(e){ end(null, false); }
 }
+function fromReset(){ H.gps = null; H.gseq++; H.gb = false; H.gmsg = ""; H.seq++; H.skey = ""; H.res = null; P.seq++; }
+function backGo(who){ who = who === "hp" ? "hp" : ""; fromReset(); fromGo(who, "lf_shplace", "lf_hpplace"); }
+function placeGo(who){ fromReset(); var o = shPlace(); H.want = o ? shOrigin(o.la, o.lo) : ""; H.who = who === "hp" ? "hp" : ""; placeOpen(); }
 root.lfShKind = function(k){ if(!shKind(k) || H.k === k) return; H.k = k; H.all = false; H.seq++; if(H.on && shFromNow()) shFind("lf_shk_" + k); else drawSh("lf_shk_" + k); };
 root.lfShFind = function(again){ var o = shFromNow(); if(o && H.st === 1 && H.skey === shOrigin(o.la, o.lo) + "|" + H.k) return; shFind("", !!again); };
 root.lfShAll = function(){ H.all = true; drawSh(); var el = document.getElementById("lf_sh_" + SH_FIRST); if(el){ el.setAttribute("tabindex", "-1"); el.focus(); } };
-root.lfShHere = shHere;
-root.lfShBack = function(){ H.gps = null; H.gseq++; H.gb = false; H.gmsg = ""; H.seq++; H.skey = ""; H.res = null; if(H.on && shFromNow()) shFind("lf_shplace"); else drawSh("lf_shplace"); };
-root.lfShPlace = function(){ H.gps = null; H.gseq++; H.gb = false; H.gmsg = ""; H.seq++; H.skey = ""; H.res = null; var o = shPlace(); H.want = o ? shOrigin(o.la, o.lo) : ""; placeOpen(); };
+root.lfShHere = function(){ shHere(""); };
+root.lfShBack = function(){ backGo(""); };
+root.lfShPlace = function(){ placeGo(""); };
 root.lfShDel = function(){ try { localStorage.removeItem(SH_KEY); } catch(e){} H.kept = false; drawSh("lf_shplace"); };
 root.lifeShState = function(){ var o = shFromNow(); return { k:H.k, st:o && H.skey === shOrigin(o.la, o.lo) + "|" + H.k ? H.st : 0, on:H.on, all:H.all, gps:!!H.gps, n:H.res ? H.res.list.length : -1, r:H.res ? H.res.r : 0, here:!!(H.res && H.res.here), kept:H.kept, tiles:H.order.slice() }; };
+// ---------- 外国語で受診できる病院 ----------
+// データは、このアプリの /life/hosp-index.json（全国の位置と、しぼりこみ用の印）と /life/hosp-NN.json（都道府県ごとの中身）。
+// 利用者の場所は、どこにも送らない（近い順は、スマホの中で計算する）。場所は、「近くの避難場所」と同じもの（礼拝の場所か、1回だけの「今いる場所」）。何も保存しない。
+var P = { on:false, st:0, seq:0, key:"", lg:"", kd:-1, h24:false, all:false, res:null, ix:null, ixp:null, pf:{}, pfp:{} };   // st: 0 まだ / 1 さがしている / 2 できた / 3 だめ / 4 日本の外
+function LP(k){ var d = HPL[lang] || HPL.en; return d[k] != null ? d[k] : HPL.en[k]; }
+function hpKey(o){ return shOrigin(o.la, o.lo) + "|" + P.lg + "|" + P.kd + "|" + (P.h24 ? 1 : 0); }
+function hpMyPref(){ try { var j = !H.gps && prayerLoc && prayerLoc.jc, n = j ? Number(j[0]) : 0; return n >= 1 && n <= 47 && n === Math.floor(n) ? n : 0; } catch(e){ return 0; } }
+function hpJson(u){
+  var ctl = typeof AbortController === "function" ? new AbortController() : null, timer = setTimeout(function(){ if(ctl) ctl.abort(); }, 25000);
+  return fetch(u, { signal:ctl ? ctl.signal : undefined }).then(function(r){ if(!r.ok) throw new Error("status"); return r.json(); }).then(function(j){ clearTimeout(timer); return j; }, function(e){ clearTimeout(timer); throw e; });
+}
+function hpLoadIx(){
+  if(P.ix) return Promise.resolve(P.ix);
+  if(!P.ixp) P.ixp = hpJson(HP_BASE + "index.json?v=" + HP_VER).then(function(j){ var ix = hpIndex(j); if(!ix) throw new Error("shape"); P.ix = ix; return ix; }).catch(function(e){ P.ixp = null; throw e; });
+  return P.ixp;
+}
+function hpLoadPref(ix, p){
+  if(P.pf[p]) return Promise.resolve(P.pf[p]);
+  if(!P.pfp[p]) P.pfp[p] = hpJson(HP_BASE + pad(p) + ".json?v=" + HP_VER).then(function(j){ var l = hpPref(j, p, ix.cnt[p - 1], ix.b); if(!l){ if(P.ix === ix){ P.ix = null; P.ixp = null; P.pf = {}; P.pfp = {}; } throw new Error("shape"); } if(P.ix === ix) P.pf[p] = l; return l; }).catch(function(e){ P.pfp[p] = null; throw e; });
+  return P.pfp[p];
+}
+function hpFind(focus){
+  var o = shFromNow(); if(!o){ drawHp(focus); return; }
+  var seq = ++P.seq, key = hpKey(o), foc = hpFocusId(focus); P.on = true; P.all = false; P.key = key;
+  if(!shInJapan(o.la, o.lo)){ P.st = 4; P.res = null; drawHp(foc); return; }
+  P.st = 1; drawHp(foc);
+  var f = { lg:P.lg, kd:P.kd, h24:P.h24 }, me = hpMyPref();
+  hpLoadIx().then(function(ix){
+    var r = hpNear(ix, o.la, o.lo, f), need = {}, extra = me ? r.nopos.filter(function(i){ return hpWhere(ix, i)[0] === me; }) : [];
+    r.near.forEach(function(x){ need[hpWhere(ix, x.i)[0]] = 1; }); extra.forEach(function(i){ need[hpWhere(ix, i)[0]] = 1; });
+    var ps = Object.keys(need).map(Number);
+    return Promise.all(ps.map(function(q){ return hpLoadPref(ix, q); })).then(function(ls){
+      var by = {}; ps.forEach(function(q, k){ by[q] = ls[k]; });
+      var get = function(i){ var w = hpWhere(ix, i); return (by[w[0]] || [])[w[1]] || null; };
+      return { key:key, pub:ix.pub, od:ix.od, list:r.near.map(function(x){ return { r:get(x.i), d:x.d, ap:x.ap }; }).filter(function(x){ return x.r; }), nopos:extra.map(get).filter(Boolean) };
+    });
+  }).then(function(res){ if(seq !== P.seq) return; P.res = res; P.st = 2; drawHp(foc); }, function(){ if(seq !== P.seq) return; P.st = 3; drawHp(foc); });
+}
+function hpItem(x, i, np){
+  var r = x.r, tel = hpTel(r.t), web = hpWeb(r, ja()), lg = hpCodes(r.g), ext = ' <span aria-hidden="true">↗</span><span class="lfsr">' + E(L("ext")) + '</span>', jp = function(s, pre){ return '<span' + (pre ? ' class="lfhppre"' : '') + ' lang="ja" dir="ltr">' + E(s) + '</span>'; };
+  var h = '<div class="lfsh lfhp" id="' + (np ? "lf_hpn_" : "lf_hp_") + i + '"><span class="lfshd' + (np ? ' np' : '') + '" dir="ltr">' + (np ? '—' : E(hpDistText(x.d, x.ap))) + '</span><div class="lfqx"><span class="lfqp lfja" lang="ja" dir="ltr">' + E(r.n) + '</span>';
+  if(r.e) h += '<span class="lfqm lfja lfhpe" lang="en" dir="ltr">' + E(r.e) + '</span>';
+  h += '<span class="lfqm lfhptags">' + (r.k <= 2 ? '<span class="lfhptag">' + E(LP("hpK" + r.k)) + '</span>' : '') + (r.h ? '<span class="lfhptag on">' + E(LP("hp24")) + '</span>' : '') + '</span>';
+  h += '<span class="lfqm lfhplg"><b>' + E(LP("hpLangs")) + '</b> ' + (lg.length ? lg.map(function(c){ return '<span lang="' + c.toLowerCase() + '">' + E(hpLangName(c)) + '</span>'; }).join(" ・ ") : E(LP("hpNoLang"))) + '</span>';
+  if(r.a) h += '<span class="lfqm lfja lfhpa" lang="ja" dir="ltr">' + E(r.a) + '</span>';
+  if(r.b && !ja()) h += '<span class="lfqm lfja lfhpb" lang="en" dir="ltr">' + E(r.b) + '</span>';
+  if(r.o) h += '<span class="lfqm lfhpo"><b>' + E(LP("hpHours")) + '</b> ' + jp(r.o, 1) + '</span>';
+  h += '<div class="lfhpbtn">';
+  if(tel) h += '<a class="lfshmap lfhpcall" id="' + (np ? "lf_hpnt_" : "lf_hpt_") + i + '" href="tel:' + tel + '" aria-label="' + E(LP("hpCall") + " " + r.t) + '"><span aria-hidden="true">☎</span> <span dir="ltr">' + E(r.t) + '</span></a>';
+  else if(r.t) h += '<span class="lfqm lfhpt" dir="ltr">☎ ' + E(r.t) + '</span>';
+  h += '<a class="lfshmap" id="' + (np ? "lf_hpnm_" : "lf_hpm_") + i + '" href="' + E(hpMapUrl(r)) + '" target="_blank" rel="noopener noreferrer">' + E(LS("shMap")) + ext + '</a>';
+  if(web) h += '<a class="lfshmap" id="' + (np ? "lf_hpnw_" : "lf_hpw_") + i + '" href="' + E(web) + '" target="_blank" rel="noopener noreferrer">' + E(LP("hpWeb")) + ext + '</a>';
+  h += '</div>';
+  var d = '', cards = r.c.map(hpCard); if(r.cx && r.cx !== "○") cards.push(r.cx);
+  if(r.hx) d += '<p><b>' + E(LP("hp24")) + '</b>' + jp(r.hx, 1) + '</p>';
+  if(r.d) d += '<p><b>' + E(LP("hpDept")) + '</b>' + jp(r.d, 1) + '</p>';
+  r.s.forEach(function(s){ d += '<p><b>' + E(LP("hpS" + s[0])) + '</b>' + (s[1] ? jp(s[1], 1) : '') + '</p>'; });
+  if(r.em) d += '<p><b>' + E(LP("hpEm")) + '</b>' + jp(r.em, 1) + '</p>';
+  if(cards.length) d += '<p><b>' + E(LP("hpCards")) + '</b>' + jp(cards.join(" ・ "), 1) + '</p>';
+  if(r.q) d += '<p><b>' + E(LP("hpPay")) + '</b>' + jp(r.q, 1) + '</p>';
+  if(d) h += '<details class="lfhpd" id="' + (np ? "lf_hpnd_" : "lf_hpd_") + i + '"><summary>' + E(LP("hpMore")) + '</summary>' + d + '</details>';
+  return h + '</div></div>';
+}
+function hpBody(){
+  var o = shFromNow(), pl = shPlace(), key = o ? hpKey(o) : "", res = P.res && P.res.key === key ? P.res : null, st = o && P.key === key ? P.st : 0;
+  var h = '<label class="lflb" for="lf_hplg">' + E(LP("hpLang")) + '</label><div class="lfrow"><select class="lfin" id="lf_hplg" onchange="lfHpLang(this.value)"><option value="">' + E(LP("hpAny")) + '</option>'
+    + HP_LANGS.map(function(x){ return '<option value="' + x[0] + '" lang="' + x[0].toLowerCase() + '"' + (P.lg === x[0] ? ' selected' : '') + '>' + E(x[1]) + '</option>'; }).join("") + '</select></div>';
+  var chip = function(id, on, call, text){ return '<button type="button" class="lfchip" id="' + id + '" aria-pressed="' + on + '" onclick="' + call + '">' + E(text) + '</button>'; };
+  h += '<div class="lfbar" id="lf_hpk" role="group" aria-label="' + E(LP("hHp")) + '">' + chip("lf_hpk_a", P.kd < 0, "lfHpKind(-1)", L("qkAll")) + chip("lf_hpk_0", P.kd === 0, "lfHpKind(0)", LP("hpK0")) + chip("lf_hpk_1", P.kd === 1, "lfHpKind(1)", LP("hpK1")) + chip("lf_hpk_2", P.kd === 2, "lfHpKind(2)", LP("hpK2")) + chip("lf_hp24", P.h24, "lfHp24()", LP("hp24")) + '</div>';
+  // どこから（「近くの避難場所」と、同じ場所）
+  h += '<div class="lfshfrom">';
+  if(o) h += '<p class="lflb" id="lf_hpfrom">' + (o.here ? E(LS("shFromHere")) : put(E(LS("shFrom")), { p:E(o.name) })) + '</p>';
+  else h += '<p class="lfp" id="lf_hpnoplace">' + E(LS("shNoPlace")) + '</p>';
+  h += '<div class="lfrow"><button type="button" class="lfbtn g" id="lf_hphere" aria-pressed="' + !!H.gps + '" onclick="lfHpHere()"' + (H.gb ? ' disabled' : '') + '>' + E(H.gb ? LS("shLoad") : LS("shUseHere")) + '</button>'
+    + (H.gps && pl ? '<button type="button" class="lfbtn g" id="lf_hpback" onclick="lfHpBack()">' + E(pl.name) + '</button>' : '')
+    + '<button type="button" class="lfbtn g" id="lf_hpplace" onclick="lfHpPlace()">' + E(LS(pl ? "shChange" : "shPick")) + '</button></div>';
+  h += '<div class="lfmsg err" id="lf_hpgmsg" role="status">' + E(H.gwho === "hp" ? H.gmsg : "") + '</div></div>';
+  if(o && st === 0) h += '<button type="button" class="lfbtn lfshgo" id="lf_hpfind" onclick="lfHpFind()">' + E(LS("shFind")) + '</button>';
+  if(st === 1) h += '<div class="lfst" id="lf_hpst" role="status">' + E(LS("shLoad")) + '</div>';
+  if(st === 4) h += '<div class="lfst" id="lf_hpout" role="status" tabindex="-1">' + E(LP("hpOutJp")) + '</div>';
+  if(st === 3) h += '<div class="lfst err" id="lf_hperr" role="status">' + E(LS("shErr")) + '</div><button type="button" class="lfbtn" id="lf_hpretry" onclick="lfHpFind()">' + E(L("qkRetry")) + '</button>';
+  if(st === 2 && res){
+    var n = P.all ? res.list.length : Math.min(res.list.length, HP_FIRST);
+    h += '<div class="lfbar" id="lf_hpbar"><span class="lfshcount" id="lf_hpcount" role="status" tabindex="-1">' + (res.list.length ? put(E(LP("hpCount")), { n:String(res.list.length) }) : '') + '</span></div>';
+    if(P.lg && (!res.list.length || res.list[0].d > HP_FAR)) h += '<p class="lfgot" id="lf_hphint">' + E(LP("hpFarHint")) + '</p>';
+    h += '<div id="lf_hplist">' + (res.list.length ? res.list.slice(0, n).map(function(x, i){ return hpItem(x, i, false); }).join("") : '<div class="lfst" id="lf_hpnone" tabindex="-1">' + E(LP("hpNone")) + '</div>') + '</div>';
+    if(res.list.length > n) h += '<button type="button" class="lfmore" id="lf_hpmore" onclick="lfHpAll()">' + E(L("qkShow")) + '</button>';
+    if(res.nopos.length) h += '<p class="lflb" id="lf_hpnp" style="margin-top:14px">' + E(LP("hpNoPos")) + '</p><div id="lf_hpnplist">' + res.nopos.map(function(r, i){ return hpItem({ r:r }, i, true); }).join("") + '</div>';
+    if(res.pub && res.od) h += '<p class="lfgot" id="lf_hpdata" style="margin-top:8px">' + put(E(LP("hpData")), { d:'<span dir="ltr">' + E(res.pub) + '</span>', o:'<span dir="ltr">' + E(res.od) + '</span>' }) + '</p>';
+  }
+  h += '<div class="lfts" id="lf_hpc"><h3>' + E(LP("hpCH")) + '</h3><ul>' + [1, 2, 3, 4, 5].map(function(i){ return '<li id="lf_hpc' + i + '">' + E(LP("hpC" + i)) + '</li>'; }).join("") + '</ul></div>';
+  h += '<p class="lfp" id="lf_hppriv">' + E(LP("hpPriv")) + '</p>' + more("lf_hpgo", HP_URLS.list, LP("hpOfficial")) + more("lf_hpjnto", HP_URLS.jnto, LP("hpJnto"));
+  var a = function(u){ return '<a href="' + u + '" target="_blank" rel="noopener noreferrer" dir="ltr">' + u + '</a>'; };
+  return h + '<p class="lfsrc" id="lf_hpsrc">' + put(E(LP("hpSrc")), { u1:a(HP_URLS.list), u2:a(HP_URLS.open) }) + '</p>';
+}
+function hpFocusId(focus){ var b = document.getElementById("lf_hpbody"), cur = document.activeElement, inside = !!(b && cur && b.contains(cur)), lost = !cur || cur === document.body; return focus && (inside || lost) ? focus : inside && cur.id ? cur.id : ""; }
+// 描き直しても、フォーカスを、なくさない（「近くの避難場所」と同じ考え方）。ほかの所を さわっている人からは、うばわない
+function drawHp(focus){
+  var b = document.getElementById("lf_hpbody"); if(!b) return;
+  var keep = hpFocusId(focus); b.innerHTML = hpBody(); if(!keep) return;
+  var ids = [keep, "lf_hpretry", "lf_hpfind"].concat(P.res && P.res.list.length ? ["lf_hpcount"] : ["lf_hpnone", "lf_hpout"], ["lf_hplg"]);
+  for(var i = 0; i < ids.length; i++){ var el = document.getElementById(ids[i]); if(el && !el.disabled){ try { el.focus({ preventScroll:true }); } catch(e){ el.focus(); } return; } }
+}
+function hpAgain(focus){ P.seq++; P.all = false; if(P.on && shFromNow()) hpFind(focus); else drawHp(focus); }
+root.lfHpFind = function(){ var o = shFromNow(); if(o && P.st === 1 && P.key === hpKey(o)) return; hpFind(""); };
+root.lfHpLang = function(v){ v = hpLang(String(v == null ? "" : v)); if(P.lg === v) return; P.lg = v; hpAgain("lf_hplg"); };
+root.lfHpKind = function(k){ k = k === 0 || k === 1 || k === 2 ? k : -1; if(P.kd === k) return; P.kd = k; hpAgain("lf_hpk_" + (k < 0 ? "a" : k)); };
+root.lfHp24 = function(){ P.h24 = !P.h24; hpAgain("lf_hp24"); };
+root.lfHpAll = function(){ P.all = true; drawHp(); var el = document.getElementById("lf_hp_" + HP_FIRST); if(el){ el.setAttribute("tabindex", "-1"); el.focus(); } };
+root.lfHpHere = function(){ shHere("hp"); };
+root.lfHpBack = function(){ backGo("hp"); };
+root.lfHpPlace = function(){ placeGo("hp"); };
+root.lifeHpState = function(){ var o = shFromNow(); return { st:o && P.key === hpKey(o) ? P.st : 0, on:P.on, lg:P.lg, kd:P.kd, h24:P.h24, all:P.all, n:P.res ? P.res.list.length : -1, np:P.res ? P.res.nopos.length : -1, ix:!!P.ix, pf:Object.keys(P.pf).map(Number).sort(function(a, b){ return a - b; }) }; };
 function page(){
-  if(H.want !== null){ var o = shPlace(), key = o ? shOrigin(o.la, o.lo) : ""; if(key !== H.want){ H.want = null; if(H.on && o) setTimeout(function(){ shFind(); }, 0); } }
+  if(H.want !== null){ var o = shPlace(), key = o ? shOrigin(o.la, o.lo) : ""; if(key !== H.want){ var who = H.who; H.want = null; H.who = ""; if(o){ if(H.on && who !== "hp") setTimeout(function(){ shFind(); }, 0); if(P.on) setTimeout(function(){ hpFind(); }, 0); } } }
   if(S.st === 0 || (S.st !== 1 && Date.now() - S.got > 60000)) setTimeout(function(){ if(S.st !== 1) load(); }, 0);
   var h = '<div class="hh" id="lifehead">' + E(pageText("life", "tabLife")) + '</div><p class="lfp" id="lf_lead" style="padding:0 4px">' + E(L("lead")) + '</p>';
   h += '<div class="card lfc" id="lf_em"><h2 class="lfh">' + E(L("hEm")) + '</h2>' + tel("lf_t110", TEL.police, L("em110")) + tel("lf_t119", TEL.fire, L("em119"))
     + tel("lf_thot", TEL.hot, L("emHotT"), L("emHotD"), 1) + tel("lf_t171", TEL.dial171, L("em171T"), L("em171D")) + link("lf_w171", URLS.web171, L("web171T"), L("web171D")) + '</div>';
   h += '<div class="card lfc" id="lf_qk"><h2 class="lfh">' + E(L("hQk")) + '</h2><p class="lfp" id="lf_qknote">' + E(L("qkNote")) + '</p><div id="lf_qkbody">' + qkBody() + '</div></div>';
   h += '<div class="card lfc" id="lf_sh"><h2 class="lfh">' + E(LS("hSh")) + '</h2><p class="lfp" id="lf_shlead">' + E(LS("shLead")) + '</p><div id="lf_shbody">' + shBody() + '</div></div>';
+  h += '<div class="card lfc" id="lf_hp"><h2 class="lfh">' + E(LP("hHp")) + '</h2><p class="lfp" id="lf_hplead">' + E(LP("hpLead")) + '</p><div id="lf_hpbody">' + hpBody() + '</div></div>';
   h += '<div class="card lfc" id="lf_zr"><h2 class="lfh">' + E(L("hZr")) + '</h2><p class="lfp" id="lf_zrlead">' + E(L("zrLead")) + '</p><div id="lf_zrbody">' + zrBody() + '</div></div>';
   h += '<div class="card lfc" id="lf_ask"><h2 class="lfh">' + E(L("hAsk")) + '</h2>' + tel("lf_tisa", TEL.isa, L("askIsaT"), L("askIsaD"), 1) + tel("lf_tfresc", TEL.fresc, L("askFrT"), L("askFrD"), 1) + '</div>';
   h += '<div class="card lfc" id="lf_gd"><h2 class="lfh">' + E(L("hGd")) + '</h2>' + link("lf_gbook", URLS.book, L("gdBookT"), L("gdBookD")) + link("lf_gportal", URLS.portal, L("gdPortalT")) + link("lf_gjma", URLS.jmaM + jmaLang(lang), L("gdJmaT"), L("gdJmaD")) + '</div>';

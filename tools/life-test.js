@@ -247,8 +247,8 @@ async function call(method, url){
   // プログラムの決まり: 場所を、どこにも送らない・「今いる場所」を、しまわない
   const app = read("life/app.js"), html = read("index.html");
   ok("shelter: the tile address is made only from the kind and the tile numbers", app.indexOf('function shUrl(k, x, y){ return SH_BASE + shLayer(k) + "/" + SH_Z + "/" + x + "/" + y + ".geojson"; }') > 0);
-  ok("shelter: two fetches only (our quake list, and the GSI tile), no cookies to GSI", (app.match(/fetch\(/g) || []).length === 2 && app.indexOf('fetch("/api/quake", { cache:"no-store"') > 0 && app.indexOf('fetch(u, { credentials:"omit", cache:"no-cache"') > 0 && !/XMLHttpRequest|sendBeacon|new Image|WebSocket/.test(app));
-  ok("shelter: location is read once, on a tap, and never watched", (app.match(/getCurrentPosition/g) || []).length === 1 && !/watchPosition/.test(app) && app.indexOf('root.lfShHere = shHere;') > 0 && app.indexOf('onclick="lfShHere()"') > 0);
+  ok("shelter: the GSI tile is fetched without cookies (the other two requests go to our own site)", (app.match(/fetch\(/g) || []).length === 3 && app.indexOf('fetch("/api/quake", { cache:"no-store"') > 0 && app.indexOf('fetch(u, { credentials:"omit", cache:"no-cache"') > 0 && !/XMLHttpRequest|sendBeacon|new Image|WebSocket/.test(app));
+  ok("shelter: location is read once, on a tap, and never watched", (app.match(/getCurrentPosition/g) || []).length === 1 && !/watchPosition/.test(app) && app.indexOf('root.lfShHere = function(){ shHere(""); };') > 0 && app.indexOf('onclick="lfShHere()"') > 0);
   ok("shelter: only the chosen place's list is saved", (app.match(/localStorage\.setItem\(SH_KEY/g) || []).length === 1 && app.indexOf('if(!res.here){ try { localStorage.setItem(SH_KEY') > 0 && !/setItem\([^)]*gps/.test(app) && !/prayerLoc\s*=/.test(app) && !/savePrayerLoc/.test(app));
 ok("shelter: Japanese names read left-to-right and align with the page (both spellings of the rule)", /\.lfja\{text-align:-webkit-match-parent;text-align:match-parent\}/.test(app) && /class="lfqp lfja" lang="ja" dir="ltr"/.test(app) && /class="lfqm lfja" lang="ja" dir="ltr"/.test(app));
   ok("shelter: names are escaped on screen", app.indexOf('lang="ja" dir="ltr">\' + E(x.n) + \'</span>') > 0 && app.indexOf("E(x.a)") > 0 && app.indexOf("E(x.r)") > 0 && app.indexOf("E(shDist(x.d))") > 0);
@@ -257,6 +257,163 @@ ok("shelter: Japanese names read left-to-right and align with the page (both spe
   const pv = read("privacy.html"), play = read("android/PLAY.md");
   ok("shelter: privacy page", /Nearby evacuation sites/.test(pv) && (pv.match(/cyberjapandata\.gsi\.go\.jp/g) || []).length === 2 && /近くの避難場所/.test(pv) && /أماكن الإخلاء القريبة/.test(pv) && /Geospatial Information Authority of Japan/.test(pv));
   ok("shelter: store notes", /近くの避難場所/.test(play) && /ご利用上の注意/.test(play) && /ichiran\.html/.test(play));
+})();
+
+// ---------- 外国語で受診できる病院（言葉・決まり・データ・近い順） ----------
+(function(){
+  const HW = A.HP_WORDS, hk = Object.keys(HW.ja), app = read("life/app.js"), html = read("index.html");
+  eq("hospital: 10 languages", Object.keys(HW).sort(), LANGS.slice().sort());
+  LANGS.forEach(function(l){
+    eq("hospital: same keys " + l, Object.keys(HW[l]).sort(), hk.slice().sort());
+    hk.forEach(function(k){
+      const a = (HW.ja[k].match(/\{[a-z0-9]+\}/g) || []).sort().join(), b = (String(HW[l][k]).match(/\{[a-z0-9]+\}/g) || []).sort().join();
+      ok("hospital: placeholders " + l + "." + k, a === b, [a, b]);
+      ok("hospital: not empty " + l + "." + k, String(HW[l][k]).trim().length > 0);
+      ok("hospital: no html " + l + "." + k, !/[<>]/.test(HW[l][k]));
+    });
+    ok("hospital: 119 for emergencies, and no other phone number in the words " + l, /119/.test(HW[l].hpC5) && !hk.some(function(k){ return k !== "hpC5" && /\b11[09]\b|0570|050-/.test(HW[l][k]); }));
+    ok("hospital: explains the ≈ mark " + l, HW[l].hpC4.indexOf("≈") >= 0);
+    ok("hospital: both sources by their official names " + l, HW[l].hpSrc.indexOf("外国人患者を受け入れる医療機関の情報を取りまとめたリスト") >= 0 && HW[l].hpSrc.indexOf("医療情報ネットのオープンデータ") >= 0 && HW[l].hpSrc.indexOf("{u1}") >= 0 && HW[l].hpSrc.indexOf("{u2}") >= 0);
+    ok("hospital: 24 hours 365 days " + l, /24|۲۴|২৪/.test(HW[l].hp24) && /365|۳۶۵|৩৬৫/.test(HW[l].hp24), HW[l].hp24);
+  });
+  ok("hospital: credit follows the ministry's terms (source, and that it was edited)", /^出典：/.test(HW.ja.hpSrc) && (HW.ja.hpSrc.match(/厚生労働省ホームページ/g) || []).length === 2 && /を加工して作成/.test(HW.ja.hpSrc) && /Edited and processed by this app/.test(HW.en.hpSrc));
+  ok("hospital: unlisted hospitals can be visited too", /のっていない病院でも、受診できます/.test(HW.ja.hpC1) && /You can also visit hospitals that are not on the list/.test(HW.en.hpC1));
+  ok("hospital: call before you go", /電話/.test(HW.ja.hpLead) && /電話/.test(HW.ja.hpC2) && /call/.test(HW.en.hpLead) && /call/.test(HW.en.hpC2));
+  ok("hospital: says exactly what is loaded and that the place is not sent", /どこにも送りません/.test(HW.ja.hpPriv) && /全国の一覧と、近くの都道府県のデータ/.test(HW.ja.hpPriv) && /not sent anywhere/.test(HW.en.hpPriv) && /nearby prefectures/.test(HW.en.hpPriv));
+  eq("hospital: official links", A.HP_URLS, { list:"https://www.mhlw.go.jp/stf/newpage_05774.html", open:"https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/newpage_43373.html", jnto:"https://www.jnto.go.jp/emergency/jpn/mi_guide.html", map:"https://www.google.com/maps/search/?api=1&query=" });
+  // 言葉の表
+  const codes = A.HP_LANGS.map(function(x){ return x[0]; });
+  ok("hospital: 29 languages, each once, with its own name", codes.length === 29 && new Set(codes).size === 29 && A.HP_LANGS.every(function(x){ return /^[A-Z]{2}$/.test(x[0]) && x[1].trim().length > 0 && !/[<>"]/.test(x[1]); }));
+  eq("hospital: the app's own languages come first", codes.slice(0, 9), ["EN", "AR", "UR", "ID", "BN", "MS", "TR", "FA", "UZ"]);
+  eq("hospital: language code", [A.hpLang("EN"), A.hpLang("en"), A.hpLang("XX"), A.hpLang("__proto__"), A.hpLang("constructor"), A.hpLang(null), A.hpLang(5)], ["EN", "", "", "", "", "", ""]);
+  eq("hospital: language name", [A.hpLangName("KO"), A.hpLangName("toString"), A.hpLangName("")], ["한국어", "", ""]);
+  eq("hospital: codes from the data", [A.hpCodes("ENZHKO"), A.hpCodes("ENxxENZH"), A.hpCodes("E"), A.hpCodes(""), A.hpCodes(null), A.hpCodes(["EN"])], [["EN", "ZH", "KO"], ["EN", "ZH"], [], [], [], []]);
+  // 文は、変えない（見えない記号だけ取る）
+  eq("hospital: text is kept as it is", [A.hpT("医療法人　森歯科\n2行目  ", 50), A.hpT1("a\nb\n\nc　d", 50), A.hpT("abcdef", 3), A.hpT(null, 5), A.hpT(12, 5)], ["医療法人　森歯科\n2行目  ", "a b c　d", "abc", "", ""]);
+  eq("hospital: direction-changing and hidden marks are removed", A.hpT("a\u202eb\u2066c\u200fd\u200be\u0000f\ufeffg\u2028h", 50), "abcdefgh");
+  eq("hospital: web address", [A.hpUrl("https://www.example.jp/a/b?c=1#d"), A.hpUrl("http://example.jp"), A.hpUrl("javascript:alert(1)"), A.hpUrl("https://localhost/x"), A.hpUrl("https://a.jp/\"onclick=x"), A.hpUrl("https://a.jp/ b"), A.hpUrl("//a.jp/x"), A.hpUrl("https://a.jp/<b>"), A.hpUrl("https://a.jp/" + "x".repeat(300)), A.hpUrl(null), A.hpUrl(" https://a.jp/ ")],
+    ["https://www.example.jp/a/b?c=1#d", "http://example.jp", "", "", "", "", "", "", "", "", "https://a.jp/"]);
+  eq("hospital: phone number for the call button",
+    ["011-681-8111", "０３－３５４１－５１５１（代表）", "03(3541)5151", "代表 0120 123 456", "0297-39 -2011", "03- 5734-8000", "075ｰ352-2100", "06-6777-3663（代表）090-8538-5583", "①　月～金（祝日及び12/29～1/3を除く）0166-65-2111 ②　①以外0166-66-9901", "+81 3 5372 6686　英語", "+81-(0)3-1234-5678", "047-712-8570　+81-80-6856-2717"].map(A.hpTel),
+    ["0116818111", "0335415151", "0335415151", "0120123456", "0297392011", "0357348000", "0753522100", "0667773663", "0166652111", "+81353726686", "+81312345678", "0477128570"]);
+  eq("hospital: a number that cannot be read is not guessed", ["O238-85-2422", "5806-3077", "81-3-6912-1565", "3795ｰ9005", "359253855", "055-68-5599", "057/29-6507", "06-6480-836", "内線 1234", "", null, "00000000000000"].map(A.hpTel), ["", "", "", "", "", "", "", "", "", "", "", ""]);
+  eq("hospital: approximate distances are rounded up (town 0.5 km steps, city 1 km steps)", [[0.1, 1], [0.5, 1], [0.51, 1], [1.2, 1], [9.9, 1], [10.2, 1], [0.1, 2], [1.2, 2], [7.01, 2], [0.21, 0]].map(function(x){ return A.hpDistText(A.hpApprox(x[0], x[1]), x[1]); }),
+    ["≈ 0.5 km", "≈ 0.5 km", "≈ 1 km", "≈ 1.5 km", "≈ 10 km", "≈ 11 km", "≈ 1 km", "≈ 2 km", "≈ 8 km", "210 m"]);
+  eq("hospital: card names", ["VISA", "MASTER", "GINREI", "JCB"].map(A.hpCard), ["VISA", "Mastercard", "UnionPay（銀聯）", "JCB"]);
+  eq("hospital: website by language", [A.hpWeb({ w:["https://a.jp/ja", "https://a.jp/en", ""] }, true), A.hpWeb({ w:["https://a.jp/ja", "https://a.jp/en", ""] }, false), A.hpWeb({ w:["https://a.jp/ja", "", ""] }, false), A.hpWeb({ w:["", "", "https://a.jp/o"] }, true), A.hpWeb({ w:["", "", ""] }, false), A.hpWeb({}, true)], ["https://a.jp/ja", "https://a.jp/en", "https://a.jp/ja", "https://a.jp/o", "", ""]);
+  eq("hospital: the map opens by name and address, never by a position", A.hpMapUrl({ n:"あ&い病院", a:"東京都 新宿区1-2" }), "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("あ&い病院 東京都 新宿区1-2"));
+  // 全国の一覧の形
+  const cnt0 = function(){ const c = []; for(let i = 0; i < 47; i++) c.push(0); return c; };
+  const B1 = "0123456789ab", mk = function(c, list){ return { v:1, b:B1, pub:"2026-12-24", od:"2026-12-01", cnt:c, list:list }; };
+  const c2 = cnt0(); c2[0] = 2; c2[12] = 3;
+  const L5 = [[43.06, 141.35, 0, 0, 1, "ENZH"], [43.07, 141.36, 1, 1, 0, "EN"], [35.69, 139.70, 0, 2, 0, "ENUR"], [35.70, 139.71, 2, 1, 0, ""], [0, 0, 3, 0, 1, "ENKO"]];
+  const ix = A.hpIndex(mk(c2, L5));
+  ok("hospital: index is read", !!ix && ix.b === B1 && ix.list.length === 5 && ix.pub === "2026-12-24" && ix.od === "2026-12-01" && ix.off[1] === 2 && ix.off[13] === 5 && ix.off[47] === 5);
+  eq("hospital: which prefecture an entry belongs to", [A.hpWhere(ix, 0), A.hpWhere(ix, 1), A.hpWhere(ix, 2), A.hpWhere(ix, 4), A.hpWhere(ix, 5), A.hpWhere(ix, -1), A.hpWhere(ix, 1.5)], [[1, 0], [1, 1], [13, 0], [13, 2], [0, -1], [0, -1], [0, -1]]);
+  const badCnt = cnt0(); badCnt[0] = 1.5;
+  eq("hospital: a broken index is refused", [null, "x", { v:2, b:B1, cnt:c2, list:L5 }, { v:1, cnt:c2, list:L5 }, { v:1, b:"0123456789AB", cnt:c2, list:L5 }, { v:1, b:"<b>", cnt:c2, list:L5 }, mk(c2.slice(0, 46), L5), mk(c2, L5.slice(0, 4)), mk(badCnt, [L5[0]]), mk(c2, [L5[0], L5[1], L5[2], L5[3], "x"]), mk(c2, [L5[0], L5[1], L5[2], L5[3], [1, 2, 3]]), { v:1, b:B1, cnt:c2 }].map(function(j){ return A.hpIndex(j); }), [null, null, null, null, null, null, null, null, null, null, null, null]);
+  const odd = A.hpIndex(mk(c2, [[99, 999, 0, 7, "1", 5], ["a", "b", 1, 0, 1, "EN"], [35, 139, 9, 0, 0, "EN"], [35, 139, 0, 0, 0, "ENXX"], [35, 139, 0, 0, 0, "EN"]]));
+  eq("hospital: odd entries are made safe (no position outside Japan, no unknown codes)", odd.list.map(function(e){ return [e.la, e.lo, e.ap, e.k, e.h, e.g.join("")]; }), [[0, 0, 3, 9, 0, ""], [0, 0, 3, 0, 1, "EN"], [0, 0, 3, 0, 0, "EN"], [35, 139, 0, 0, 0, "EN"], [35, 139, 0, 0, 0, "EN"]]);
+  ok("hospital: bad dates are dropped", A.hpIndex(mk(c2, L5.map(function(x){ return x; }))).pub === "2026-12-24" && A.hpIndex({ v:1, b:B1, pub:"<b>", od:5, cnt:c2, list:L5 }).pub === "" && A.hpIndex({ v:1, b:B1, pub:"<b>", od:5, cnt:c2, list:L5 }).od === "");
+  // しぼりこみ
+  const e0 = ix.list[0], e2 = ix.list[2];
+  eq("hospital: filters", [A.hpMatch(e0, {}), A.hpMatch(e0, { lg:"ZH" }), A.hpMatch(e0, { lg:"UR" }), A.hpMatch(e2, { lg:"UR", kd:2 }), A.hpMatch(e2, { kd:0 }), A.hpMatch(e0, { kd:0, h24:true }), A.hpMatch(e2, { h24:true }), A.hpMatch(e0, { kd:-1 })], [true, true, false, true, false, true, false, true]);
+  // 近い順（別の計算で、答えを出して、くらべる）
+  const R = 6371.0088, rad = Math.PI / 180;
+  const km = function(a, b, c, d){ const x = Math.sin((c - a) * rad / 2), y = Math.sin((d - b) * rad / 2); return 2 * R * Math.asin(Math.sqrt(x * x + Math.cos(a * rad) * Math.cos(c * rad) * y * y)); };
+  const near5 = A.hpNear(ix, 35.6938, 139.7036, {});
+  eq("hospital: nearest first, approximate ones rounded up, unknown positions apart", [near5.near.map(function(x){ return x.i; }), near5.nopos, near5.total, near5.near[1].d], [[2, 3, 0, 1], [4], 4, 1]);
+  eq("hospital: the filter is applied before the search", [A.hpNear(ix, 35.6938, 139.7036, { lg:"ZH" }).near.map(function(x){ return x.i; }), A.hpNear(ix, 35.6938, 139.7036, { lg:"KO" }).nopos, A.hpNear(ix, 35.6938, 139.7036, { kd:1 }).near.map(function(x){ return x.i; }), A.hpNear(ix, 35.6938, 139.7036, { h24:true }).near.map(function(x){ return x.i; })], [[0], [4], [3, 1], [0]]);
+  // 都道府県のファイルの形
+  const rec = { n:"あ病院", e:"A Hospital", z:"100-0001", a:"東京都千代田区1-1", b:"1-1 Chiyoda", t:"03-1111-2222", o:"月-金\n9:00-17:00", w:["https://a.jp/", "", "javascript:x"], d:"内科：EN", c:["VISA", "JCB"], cx:"○", q:"", h:0, hx:"1（救急搬送のみ）", dp:0, jm:0, ji:0, ct:"", k:0, em:"", r:"区中央部", s:[[0, "英語"], [9, "x"], "y", [3, "電話通訳"]], g:"ENZHXX", la:35.68, lo:139.76, ap:0 };
+  const pf = A.hpPref({ v:1, p:13, b:B1, pub:"2026-12-24", list:[rec, null, { n:5, w:"x", s:"y", c:"z", h:"1", k:7 }] }, 13, 3, B1);
+  ok("hospital: a prefecture file is read", !!pf && pf.length === 3);
+  eq("hospital: record, cleaned", pf[0], { n:"あ病院", e:"A Hospital", a:"東京都千代田区1-1", b:"1-1 Chiyoda", t:"03-1111-2222", o:"月-金\n9:00-17:00", w:["https://a.jp/", "", ""], d:"内科：EN", c:["VISA", "JCB"], cx:"○", q:"", h:0, hx:"1（救急搬送のみ）", k:0, em:"", g:"ENZH", s:[[0, "英語"], [3, "電話通訳"]] });
+  eq("hospital: an odd record becomes an empty one, not an error", pf[2], { n:"", e:"", a:"", b:"", t:"", o:"", w:["", "", ""], d:"", c:[], cx:"", q:"", h:0, hx:"", k:9, em:"", g:"", s:[] });
+  eq("hospital: a broken prefecture file is refused", [A.hpPref(null, 13, 0, B1), A.hpPref({ v:1, b:B1, p:12, list:[] }, 13, 0, B1), A.hpPref({ v:1, b:B1, p:13, list:[rec] }, 13, 2, B1), A.hpPref({ v:2, b:B1, p:13, list:[] }, 13, 0, B1), A.hpPref({ v:1, b:B1, p:13 }, 13, 0, B1)], [null, null, null, null, null]);
+  eq("hospital: a prefecture file from another build is never mixed in", [A.hpPref({ v:1, b:"ba9876543210", p:13, list:[rec] }, 13, 1, B1), A.hpPref({ v:1, p:13, list:[rec] }, 13, 1, B1), A.hpPref({ v:1, b:B1, p:13, list:[rec] }, 13, 1, ""), A.hpPref({ v:1, b:B1, p:13, list:[rec] }, 13, 1), !!A.hpPref({ v:1, b:B1, p:13, list:[rec] }, 13, 1, B1)], [null, null, null, null, true]);
+
+  // ---- 本物のデータ（life/hosp-*.json）: 全件が、画面の決まりに入る ----
+  const J = function(f){ return JSON.parse(read("life/" + f)); };
+  const files = fs.readdirSync(path.join(ROOT, "life")).filter(function(f){ return /^hosp-/.test(f); }).sort();
+  const want = ["hosp-index.json", "hosp-meta.json"]; for(let p = 1; p <= 47; p++) want.push("hosp-" + (p < 10 ? "0" : "") + p + ".json");
+  eq("data: exactly the 49 files", files, want.sort());
+  const meta = J("hosp-meta.json"), rawIx = J("hosp-index.json"), IX = A.hpIndex(rawIx);
+  ok("data: index is accepted by the app", !!IX);
+  ok("data: 2,681 institutions, as in the ministry's list", meta.n === 2681 && IX.list.length === 2681 && rawIx.cnt.reduce(function(a, b){ return a + b; }, 0) === 2681 && JSON.stringify(meta.cnt) === JSON.stringify(rawIx.cnt));
+  ok("data: dates and the source file are recorded", meta.pub === "2026-12-24" && meta.od === "2026-12-01" && IX.pub === "2026-12-24" && IX.od === "2026-12-01" && meta.src.list.sha256 === "ef5388f359480988bec38ad0a50495d1bc159f473866b9f8b3acfaf1d66d09d0" && meta.src.list.bytes === 1938179 && meta.src.open.length === 3);
+  let total = 0, big = 0; files.forEach(function(f){ const n = fs.statSync(path.join(ROOT, "life", f)).size; total += n; big = Math.max(big, n); });
+  ok("data: small enough for a phone (each file under 400 KB, all under 3 MB)", big < 400000 && total < 3000000, [big, total]);
+  let n = 0, changed = 0, mism = 0, noName = 0, noAddr = 0, outJp = 0, badUrl = 0, noTel = 0, noLang = 0, unk = 0, kinds = [0, 0, 0], aps = [0, 0, 0, 0], h24 = 0, notes = 0, both = 0, urls = 0; const lc = {}, perPref = [];
+  for(let p = 1; p <= 47; p++){
+    const raw = J("hosp-" + (p < 10 ? "0" : "") + p + ".json"), cl = A.hpPref(raw, p, IX.cnt[p - 1], IX.b);
+    if(!cl){ ok("data: prefecture file " + p + " is accepted by the app", false); continue; }
+    perPref.push(cl.length);
+    ok("data: prefecture file " + p + " carries the date and the same build stamp as the index", raw.pub === "2026-12-24" && raw.p === p && raw.b === rawIx.b && raw.b === meta.b && A.hpStamp(raw.b));
+    raw.list.forEach(function(r, i){
+      const c = cl[i], e = rawIx.list[IX.off[p - 1] + i]; n++;
+      if(["n", "e", "a", "b", "t", "o", "d", "cx", "q", "em", "g", "hx"].some(function(k){ return (c[k] || "") !== (r[k] || ""); }) || JSON.stringify(c.w) !== JSON.stringify(r.w) || JSON.stringify(c.s) !== JSON.stringify(r.s) || JSON.stringify(c.c) !== JSON.stringify(r.c) || c.h !== r.h || c.k !== r.k) changed++;
+      // 全国の一覧と、都道府県のファイルが、同じことを言っている
+      const la = r.ap < 3 ? r.la : 0, lo = r.ap < 3 ? r.lo : 0;
+      if(e[0] !== la || e[1] !== lo || e[2] !== r.ap || e[3] !== r.k || e[4] !== r.h || e[5] !== r.g) mism++;
+      if(!r.n) noName++; if(!r.a) noAddr++;
+      if(r.ap < 3 && !A.shInJapan(r.la, r.lo)) outJp++; if(r.ap === 3 && (r.la !== undefined || r.lo !== undefined)) outJp++;
+      r.w.forEach(function(u){ if(u && !A.hpUrl(u)) badUrl++; });
+      if(!A.hpTel(r.t)) noTel++;
+      const g = A.hpCodes(r.g); if(!g.length) noLang++; if(g.join("") !== r.g) unk++; g.forEach(function(x){ lc[x] = (lc[x] || 0) + 1; });
+      kinds[r.k]++; aps[r.ap]++; h24 += r.h; if(r.hx){ notes++; if(r.h) both++; } r.w.forEach(function(u){ if(u) urls++; });
+    });
+  }
+  ok("data: every record was read", n === 2681 && JSON.stringify(perPref) === JSON.stringify(rawIx.cnt), n);
+  ok("data: the screen changes no text of any record", changed === 0, changed);
+  ok("data: index and prefecture files agree for every record", mism === 0, mism);
+  ok("data: every record has a name and an address", noName === 0 && noAddr === 0, [noName, noAddr]);
+  ok("data: every position is inside Japan, and records without one carry none", outJp === 0, outJp);
+  ok("data: every web address is a plain http(s) address", badUrl === 0, badUrl);
+  ok("data: only known language codes", unk === 0, unk);
+  eq("data: kinds (hospital / clinic / dentist), as counted in the ministry's list", kinds, [1005, 1103, 573]);
+  eq("data: how exact the positions are (facility / town / city / none)", aps, [2343, 239, 89, 10]);
+  ok("data: positions add up with the record of how they were found", aps[0] === meta.how.name + meta.how.web + meta.how["name~"] + meta.how.addr + meta.how["name+town"] && aps[1] === meta.how.town && aps[2] === meta.how.city && aps[3] === meta.how.none, meta.how);
+  eq("data: numbers written in the store notes (no call button / no language read)", [noTel, noLang], [11, 117]);
+  // ホームページ: そのまま 1,306・ととのえた 979・ホスト名だけ 8・こわれていてトップだけ（確かめた）332 ／ 出さない: こわれていて確かめられない 154・アドレスでない 14
+  eq("data: how the website addresses were read, as written in the store notes", meta.web, { same:1306, tidy:979, "cut-drop":154, cut:332, bare:8, drop:14 });
+  ok("data: every website link on the screen is one of those that were kept", urls === meta.web.same + meta.web.tidy + meta.web.cut + meta.web.bare, urls);
+  // 「24時間365日」の列に、丸印でなく文が書いてあるもの（「救急搬送のみ」など）は、「24時間」の印にしないで、文のまま出す
+  eq("data: notes in the 24-hour column are kept as text and never counted as 24 hours", [notes, both, meta.odd["24h"], meta.odd.support], [31, 0, 31, 19]);
+  eq("data: the languages found equal the record made by the tool", Object.keys(lc).sort(), meta.langs.slice().sort());
+  eq("data: every language in the data can be chosen, and every choice exists in the data", Object.keys(lc).sort(), codes.slice().sort());
+  eq("data: how many institutions list each of the app's languages", ["EN", "AR", "UR", "ID", "BN", "MS", "TR", "FA", "UZ"].map(function(c){ return lc[c]; }), [2515, 95, 114, 352, 123, 234, 96, 107, 7]);
+  // 近い順: 本物のデータで、別の計算とくらべる（東京・大阪・稚内・石垣・飛騨 × しぼりこみ）
+  [[35.6938, 139.7036], [34.6937, 135.5023], [45.4156, 141.6731], [24.3448, 124.1572], [36.2381, 137.1862]].forEach(function(o){
+    [{}, { lg:"UR" }, { lg:"ID", kd:0 }, { kd:2 }, { h24:true }, { lg:"UZ" }].forEach(function(f){
+      const all = [];
+      IX.list.forEach(function(e, i){ if(f.lg && e.g.indexOf(f.lg) < 0) return; if(f.kd >= 0 && e.k !== f.kd) return; if(f.h24 && !e.h) return; if(e.ap === 3) return;
+        let d = km(o[0], o[1], e.la, e.lo); if(e.ap === 1) d = d < 10 ? Math.max(0.5, Math.ceil(d * 2) / 2) : Math.ceil(d); else if(e.ap === 2) d = Math.max(1, Math.ceil(d)); all.push([d, i]); });
+      all.sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; });
+      const got = A.hpNear(IX, o[0], o[1], f);
+      ok("near: same as an independent calculation " + o.join(",") + " " + JSON.stringify(f), JSON.stringify(got.near.map(function(x){ return x.i; })) === JSON.stringify(all.slice(0, 20).map(function(x){ return x[1]; })) && got.total === all.length && got.near.every(function(x, j){ return Math.abs(x.d - all[j][0]) < 0.02; }), [got.near.length, all.length]);
+    });
+  });
+  // プログラムの決まり
+  ok("hospital: the only requests are our own quake list, the GSI tile, and our own hospital files", (app.match(/fetch\(/g) || []).length === 3 && app.indexOf('return fetch(u, { signal:ctl ? ctl.signal : undefined }).then(function(r){ if(!r.ok) throw new Error("status"); return r.json(); })') > 0);
+  ok("hospital: file addresses are made only from the prefecture number and the version (no place, no filter)", (app.match(/hpJson\(/g) || []).length === 3 && app.indexOf('hpJson(HP_BASE + "index.json?v=" + HP_VER)') > 0 && app.indexOf('hpJson(HP_BASE + pad(p) + ".json?v=" + HP_VER)') > 0 && A.HP_BASE === "/life/hosp-");
+  ok("hospital: nothing is loaded before a tap", (app.match(/hpLoadIx\(\)/g) || []).length === 2 && app.indexOf('onclick="lfHpFind()"') > 0 && !/function page\(\)\{[^\n]*\n[^\n]*hpLoadIx\(/.test(app));
+  const hpCode = app.slice(app.indexOf("// ---------- 外国語で受診できる病院 ----------"), app.indexOf("function page(){"));
+  ok("hospital: nothing is saved on the device", hpCode.length > 3000 && !/localStorage|sessionStorage|indexedDB|document\.cookie/.test(hpCode));
+  ok("hospital: a place change from this card never asks GSI", app.indexOf('if(who === "hp"){ drawSh(); if(shFromNow()) hpFind(fh); else drawHp(fh); return; }') > 0 && app.indexOf('if(H.on && who !== "hp") setTimeout(function(){ shFind(); }, 0);') > 0 && !/shFind\(|shGet\(|cyberjapandata|SH_BASE/.test(hpCode));
+  ok("hospital: every text from the data is escaped on screen", ["E(r.n)", "E(r.e)", "E(r.a)", "E(r.b)", "E(r.t)", "E(hpMapUrl(r))", "E(web)", "E(hpLangName(c))", "E(hpDistText(x.d, x.ap))", "jp(r.hx, 1)", "jp(r.d, 1)", "jp(r.o, 1)", "jp(r.q, 1)", "jp(r.em, 1)", "jp(s[1], 1)"].every(function(s){ return hpCode.indexOf(s) > 0; }) && hpCode.indexOf("return '<span' + (pre ? ' class=\"lfhppre\"' : '') + ' lang=\"ja\" dir=\"ltr\">' + E(s) + '</span>';") > 0 && !/\+ r\.[a-z]+ \+/.test(hpCode));
+  ok("hospital: the call link holds digits only", hpCode.indexOf("href=\"tel:' + tel + '\"") > 0 && /^\+?\d+$/.test(A.hpTel("011-681-8111")) && /^\+\d+$/.test(A.hpTel("+81 3 5372 6686")));
+  ok("hospital: Japanese text reads left-to-right and aligns with the page", hpCode.indexOf('class="lfqp lfja" lang="ja" dir="ltr"') > 0 && /\.lfhpd \.lfhppre\{display:block;text-align:-webkit-match-parent;text-align:match-parent\}/.test(app));
+  ok("hospital: the place buttons are shared with the shelter card", app.indexOf('root.lfHpHere = function(){ shHere("hp"); };') > 0 && app.indexOf('root.lfHpBack = function(){ backGo("hp"); };') > 0 && app.indexOf('root.lfHpPlace = function(){ placeGo("hp"); };') > 0);
+  ok("hospital: version numbers", A.VER === 3 && A.HP_VER === 1 && /var LIFE_VER = 3,/.test(html));
+  const LL = JSON.parse(/var LIFEL = (\{.*\});\n/.exec(html)[1]);
+  ok("hospital: the home card says hospitals, in every language", /病院/.test(LL.ja.sub) && /hospitals/.test(LL.en.sub) && /المستشفيات/.test(LL.ar.sub) && /ہسپتال/.test(LL.ur.sub) && /rumah sakit/.test(LL.id.sub) && /হাসপাতাল/.test(LL.bn.sub) && /hospital/.test(LL.ms.sub) && /hastaneler/.test(LL.tr.sub) && /بیمارستان/.test(LL.fa.sub) && /shifoxonalar/.test(LL.uz.sub));
+  const pv = read("privacy.html"), play = read("android/PLAY.md"), tool = read("tools/hosp-build.py");
+  ok("hospital: privacy page", /Hospitals that accept foreign patients \(in the Safety &amp; Living page\)/.test(pv) && /外国語で受診できる病院（「安全・くらし」のページの中）/.test(pv) && /مستشفيات تستقبل المرضى الأجانب/.test(pv) && /Ministry of Health, Labour and Welfare/.test(pv));
+  ok("hospital: store notes (sources, terms, how to rebuild, limits)", /外国語で受診できる病院/.test(play) && /newpage_05774\.html/.test(play) && /newpage_43373\.html/.test(play) && /chosakuken/.test(play) && /tools\/hosp-build\.py/.test(play) && /ef5388f359480988bec38ad0a50495d1bc159f473866b9f8b3acfaf1d66d09d0/.test(play) && /2,343件/.test(play) && /117件/.test(play) && /11件/.test(play));
+  ok("hospital: the notes say what is kept for offline use and how old files are kept apart", play.indexOf("同じ回に作ったデータの印") > 0 && play.indexOf("1回さがした地域は、電波がなくても出る") > 0);
+  ok("hospital: after a file from another build, the index is loaded again", app.indexOf('if(!l){ if(P.ix === ix){ P.ix = null; P.ixp = null; P.pf = {}; P.pfp = {}; } throw new Error("shape"); }') > 0);
+  ok("hospital: the building tool never goes online and never cuts a text", !/urllib|requests|http\.client|socket|subprocess|os\.system/.test(tool) && (tool.match(/never cut the text/g) || []).length === 2 && !/\)\[:cap\]/.test(tool) && /if why == "cut" and host\(u\) not in hosts: rec\["w"\]\[k\] = ""/.test(tool));
 })();
 
 (async function(){
@@ -308,7 +465,7 @@ ok("shelter: Japanese names read left-to-right and align with the page (both spe
   if(LL) LANGS.forEach(function(l){ eq("LIFEL keys " + l, Object.keys(LL[l] || {}).sort(), ["see", "sub", "tab", "top", "topOver", "topToday"]); ok("LIFEL {n} " + l, LL[l] && LL[l].top.indexOf("{n}") >= 0 && LL[l].topOver.indexOf("{") < 0 && LL[l].topToday.indexOf("{") < 0); });
   ok("same storage key in index.html", html.indexOf('localStorage.getItem("car-zairyu")') > 0);
   ok("sw keeps /life/", (function(){ var K = new RegExp(/var KEEP = (\/.*\/);/.exec(sw)[1].slice(1, -1)); return K.test("/life/app.js") && !K.test("/life/x/y.js") && !K.test("/api/quake"); })());
-  ok("the page never sends the date or the place", !/car-zairyu[^\n]{0,200}fetch\(/.test(app) && (app.match(/fetch\(/g) || []).length === 2 && app.indexOf('fetch("/api/quake", { cache:"no-store"') > 0);   // もう1つは、国土地理院のタイル（上の「近くの避難場所」で見る）
+  ok("the page never sends the date or the place", !/car-zairyu[^\n]{0,200}fetch\(/.test(app) && (app.match(/fetch\(/g) || []).length === 3 && app.indexOf('fetch("/api/quake", { cache:"no-store"') > 0);   // あとの2つは、国土地理院のタイル（「近くの避難場所」）と、このアプリの病院のファイル（「外国語で受診できる病院」）
   ok("geolocation only in the evacuation-site search", (app.match(/navigator\.geolocation/g) || []).length === 2 && (app.match(/getCurrentPosition/g) || []).length === 1);
   ok("tel links", app.indexOf('href="tel:\' + num.replace(/-/g, "")') > 0 && Object.keys(A.TEL).every(function(k){ return /^[0-9-]+$/.test(A.TEL[k]); }));
   ok("outside links open safely", (app.match(/target="_blank"/g) || []).length === (app.match(/rel="noopener noreferrer"/g) || []).length);
