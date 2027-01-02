@@ -4090,6 +4090,10 @@ function curatedHtml(kind){
     list.forEach(function(it){ h += curCardHtml(kind, it); });
     return h;
   }
+  // 2027-01: 求人・賃貸は、新しい部品（/work/app.js。しぼりこみ・お気に入り・確認の印）で描く。読めなかったときは、下の、前からの画面
+  if(workSt===2 && window.workPage) return window.workPage(kind);
+  if(workSt===0){ workSt = 1; carxLoad("/work/app.js?v="+WORK_VER, function(ok){ workSt = (ok && window.workPage) ? 2 : 3; if(ui.tab==="jobs" || ui.tab==="rent") render(); }); }
+  if(workSt===1) return '<div class="empty" id="work_wait">'+esc(t("loading"))+'</div>';
   let h = '<div class="listhead">'+esc(curTitleFor(kind))+'</div>';
   // 求人: 「仕事の紹介（あっせん）は、していません」のことわり書きを、目立つ色で出す（2026-12-19）
   h += '<div class="card advlead">'+esc(curLeadFor(kind))+(kind==="jobs" ? '<div class="free noref" id="cur_noref">'+esc(t("curJobsNote"))+'</div>' : '<div class="free">'+esc(t("curDisclaimer"))+'</div>')+'</div>';
@@ -4130,7 +4134,9 @@ async function curApi(method, query, body, needLogin){
   } catch(e){ return { status:-1, data:null }; }
 }
 function curOpen(){ curLoadPublic(); curLoadMine(); if(isAdminUser()) curLoadPending(0); }
+var WORK_VER = 1, workSt = 0;   // workSt: 0 まだ / 1 読み込み中 / 2 できた / 3 だめ（前からの画面を使う）
 function curRefresh(){
+  if(workSt===2 && window.WorkX && window.WorkX.refresh && window.WorkX.refresh()) return;   // 新しい部品が、自分で描き直す
   ["jobs","rent"].forEach(function(k){
     const a = document.getElementById("cur_list_"+k); if(a) a.innerHTML = curListHtml(k);
     const b = document.getElementById("cur_mine_"+k); if(b) b.innerHTML = curMineHtml(k);

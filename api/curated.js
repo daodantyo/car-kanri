@@ -17,6 +17,16 @@
 //   POST   /api/curated?reject=1           管理者だけ: 1件を、出さずに消す（body: { uid, sid }）
 //   DELETE /api/curated?approved=…         管理者だけ: 出している1件を、取り下げる
 //
+//   POST   /api/curated?verify=1          管理者だけ: 出している1件に「運営が、法人番号（求人）・免許番号（賃貸）を確かめた」の印を付ける・外す（body: { sid, on }）
+//
+// 2027-01 に足した項目（どれも、なくてもよい。前の投稿は、そのまま読める）:
+//   求人: pref（都道府県）・emp（雇用の形）・jp（いる日本語のレベル）・payType / payMin / payMax（給与）・corp（法人番号 13けた）
+//   賃貸: pref・rentYen（月の家賃）・initYen（初期費用のめやす）・layout（間取り）・st / stMin（駅と、歩く分）・mosqueKm / halalKm（投稿した人の申告）
+//         poster（不動産会社・大家さん本人・そのほか）・lic（宅地建物取引業の免許番号。不動産会社は、かならず）
+//   vf: 運営が、法人番号・免許番号を、国の検索で確かめた月（YYYY-MM）。投稿した人は、付けられない
+//
+// このアプリは、仕事の紹介（あっせん）も、部屋の仲介も、しない。求職者の情報も、集めない（応募フォームは、ない。連絡は、会社に直接）。
+//
 // 管理者 = _admin.js のメールアドレス（メールの確認がすんでいる人）。index.html の ADMIN_EMAILS と同じにする。
 // 記録（ログ）には、投稿の中身を、書かない。
 //
@@ -30,9 +40,16 @@ const { verifyIdToken } = require("./_fbauth");
 const ADMIN_EMAILS = require("./_admin");
 
 const KINDS = ["jobs", "rent"];
-const PERKS = ["prayer", "hijab", "ramadan", "foreign", "muslim"];   // index.html の CUR_PERKS と同じ
+const PERKS = ["prayer", "hijab", "ramadan", "foreign", "muslim"];   // index.html の CUR_PERKS と同じ（求人・賃貸の両方）
+// 2027-01 に足した印（work/app.js の PERKS と、同じにする）
+const PERKS_MORE = { jobs: ["nonexp", "dorm", "meal", "visa", "student"], rent: ["noguar", "nodeposit", "furnished", "family", "student", "multi"] };
+function perksOf(kind) { return PERKS.concat(PERKS_MORE[kind] || []); }
+const OPTS = { emp: ["full", "part", "contract", "other"], jp: ["none", "n5", "n4", "n3", "n2", "n1"], payType: ["hour", "day", "month", "year"], poster: ["agent", "owner", "other"] };
+const PREFS = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];   // index.html の PREF_EN と同じ
+const PAY_MAX = 100000000, RENT_MAX = 10000000, WALK_MAX = 120, KM_MAX = 99.9;
+const LIC_RE = /[（(]\s*\d{1,2}\s*[)）]\s*第?\s*\d{1,7}\s*号/;   // 宅地建物取引業の免許番号の形（例: 東京都知事（3）第12345号）
 // index.html の CUR_FORM_MAX・CUR_FORM_MIN と、同じにする
-const MAX = { title: 60, company: 60, place: 80, work: 300, rent: 60, note: 300, msg: 300, url: 200, tel: 16 };
+const MAX = { title: 60, company: 60, place: 80, work: 300, rent: 60, note: 300, msg: 300, url: 200, tel: 16, layout: 20, st: 40, lic: 50 };
 const MIN = { title: 2, place: 2, work: 2, rent: 2 };
 const BODY_MAX = 8192;
 const PENDING_PER_USER = 5;
@@ -94,6 +111,56 @@ async function readBody(req) {
   });
 }
 
+// 法人番号（13けた）の、検査用の数字を確かめる。先頭の1けた ＝ 9 −（のこり12けたを、右から 1・2・1・2… を掛けて足したものを、9で割った余り）
+function corpOk(v) {
+  const s = String(v || "");
+  if (!/^[1-9]\d{12}$/.test(s)) return false;
+  let sum = 0;
+  for (let i = 0; i < 12; i++) sum += Number(s[12 - i]) * (i % 2 === 0 ? 1 : 2);
+  return 9 - (sum % 9) === Number(s[0]);
+}
+// 数（整数）。空は null、おかしい・はんいの外は undefined
+function intIn(v, min, max) {
+  if (v === null || v === undefined || v === "") return null;
+  const n = typeof v === "number" ? v : (/^\d{1,12}$/.test(String(v).trim()) ? Number(String(v).trim()) : NaN);
+  return Number.isInteger(n) && n >= min && n <= max ? n : undefined;
+}
+// 数（小数1けたまで）。空は null、おかしい・はんいの外は undefined
+function numIn(v, max) {
+  if (v === null || v === undefined || v === "") return null;
+  const n = typeof v === "number" ? v : (/^\d{1,3}(\.\d)?$/.test(String(v).trim()) ? Number(String(v).trim()) : NaN);
+  return Number.isFinite(n) && n >= 0 && n <= max ? Math.round(n * 10) / 10 : undefined;
+}
+function optIn(v, list) { const s = String(v == null ? "" : v); return s === "" ? "" : (list.indexOf(s) >= 0 ? s : undefined); }
+// 2027-01 に足した項目を、読む。strict: 送られてきたとき（おかしいものが1つでもあれば null）。strict でないとき（しまってあるものを出すとき）は、おかしい項目だけ落とす
+function extraOf(o, kind, strict) {
+  const out = {}; let bad = false;
+  const put = function (k, v) { if (v === undefined) { bad = true; return; } if (v !== null && v !== "") out[k] = v; };
+  put("pref", optIn(o.pref, PREFS));
+  if (kind === "jobs") {
+    put("emp", optIn(o.emp, OPTS.emp)); put("jp", optIn(o.jp, OPTS.jp));
+    const pt = optIn(o.payType, OPTS.payType), lo = intIn(o.payMin, 1, PAY_MAX), hi = intIn(o.payMax, 1, PAY_MAX);
+    if (pt === undefined || lo === undefined || hi === undefined) bad = true;
+    else if (pt) {   // 給与は、種類と、下の金額の、2つがそろったときだけ
+      if (lo === null || (hi !== null && hi < lo)) bad = true;
+      else { out.payType = pt; out.payMin = lo; if (hi !== null && hi > lo) out.payMax = hi; }
+    } else if (lo !== null || hi !== null) bad = true;
+    const corp = String(o.corp == null ? "" : o.corp).replace(/[\s-]/g, "");
+    if (corp) { if (corpOk(corp)) out.corp = corp; else bad = true; }
+  } else if (kind === "rent") {
+    put("rentYen", intIn(o.rentYen, 1, RENT_MAX)); put("initYen", intIn(o.initYen, 0, RENT_MAX * 10));
+    const layout = clean(o.layout, MAX.layout), st = clean(o.st, MAX.st);
+    if (layout) out.layout = layout;
+    if (st) out.st = st;
+    put("stMin", intIn(o.stMin, 0, WALK_MAX)); put("mosqueKm", numIn(o.mosqueKm, KM_MAX)); put("halalKm", numIn(o.halalKm, KM_MAX));
+    const poster = optIn(o.poster, OPTS.poster), lic = clean(o.lic, MAX.lic);
+    if (poster === undefined) bad = true; else if (poster) out.poster = poster;
+    if (lic) { if (LIC_RE.test(lic)) out.lic = lic; else bad = true; }
+    if (poster === "agent" && !out.lic) bad = true;   // 不動産会社は、免許番号が、かならず いる
+  }
+  return (bad && strict) ? null : out;
+}
+
 // 送られてきた投稿を、きれいにして、しまう形にする。足りない・おかしいときは null
 function makeItem(input, kind) {
   if (!input || typeof input !== "object" || Array.isArray(input) || KINDS.indexOf(kind) < 0) return null;
@@ -104,9 +171,12 @@ function makeItem(input, kind) {
   if (url && !URL_RE.test(url)) return null;                 // ホームページは、https:// で始まるものだけ
   if (tel && !TEL_RE.test(tel)) return null;                 // 電話は、数字（と、先頭の +）だけ
   if (!url && !tel) return null;                             // 連絡先は、電話かホームページのどちらか、いる
-  const perks = Array.isArray(input.perks) ? input.perks.filter(function (p) { return PERKS.indexOf(p) >= 0; }) : [];
-  const item = { kind: kind, title: title, place: place, url: url, tel: tel,
-                 perks: Array.from(new Set(perks)), msg: clean(input.msg, MAX.msg) };
+  const okPerks = perksOf(kind);
+  const perks = Array.isArray(input.perks) ? input.perks.filter(function (p) { return okPerks.indexOf(p) >= 0; }) : [];
+  const extra = extraOf(input, kind, true);
+  if (!extra) return null;                                   // 2027-01 に足した項目に、おかしいものがある
+  const item = Object.assign({ kind: kind, title: title, place: place, url: url, tel: tel,
+                 perks: Array.from(new Set(perks)), msg: clean(input.msg, MAX.msg) }, extra);
   if (kind === "jobs") {
     item.company = clean(input.company, MAX.company);
     item.work = clean(input.work, MAX.work);
@@ -121,10 +191,11 @@ function makeItem(input, kind) {
 }
 // 出してよい形だけを取り出す（知らない項目は、落とす）。msg と、入れた人の番号は、入れない
 function pick(o) {
-  const out = { kind: String(o.kind || ""), title: clean(o.title, MAX.title), place: clean(o.place, MAX.place),
+  const kind = String(o.kind || ""), okPerks = perksOf(kind);
+  const out = Object.assign({ kind: kind, title: clean(o.title, MAX.title), place: clean(o.place, MAX.place),
                 url: clean(o.url, MAX.url), tel: String(o.tel || "").slice(0, MAX.tel),
-                perks: Array.isArray(o.perks) ? o.perks.filter(function (p) { return PERKS.indexOf(p) >= 0; }) : [],
-                note: clean(o.note, MAX.note) };
+                perks: Array.isArray(o.perks) ? o.perks.filter(function (p) { return okPerks.indexOf(p) >= 0; }) : [],
+                note: clean(o.note, MAX.note) }, extraOf(o, kind, false));
   if (out.kind === "jobs") { out.company = clean(o.company, MAX.company); out.work = clean(o.work, MAX.work); }
   else { out.rent = clean(o.rent, MAX.rent); }
   return out;
@@ -185,7 +256,7 @@ module.exports = async function (req, res) {
     const admin = who.emailVerified === true && !!who.email && ADMIN_EMAILS.indexOf(who.email) >= 0;
 
     // 3. 管理者だけの入口
-    if (q.has("pending") || q.has("approve") || q.has("reject") || q.has("approved")) {
+    if (q.has("pending") || q.has("approve") || q.has("reject") || q.has("approved") || q.has("verify")) {
       if (!admin) return send(res, 403, { error: "admin" });
       if (method === "GET" && q.has("pending")) {
         if (!allow("adminRead", LIMITS.adminRead, now)) return send(res, 429, { error: "wait" });
@@ -214,10 +285,24 @@ module.exports = async function (req, res) {
           const approved = await readApproved(now, true);
           if (approved.length >= APPROVED_MAX) return send(res, 409, { error: "full" });
           const rec = Object.assign(pick(found), { sid: sid, checked: jstMonth(now), ts: now, by: uid });
+          if (body.vf === true && (rec.corp || rec.lic)) rec.vf = jstMonth(now);   // 運営が、法人番号・免許番号を、国の検索で確かめた
           await writeApproved(approved.concat([rec]));
         }
         await writePending(uid, pend.filter(function (x) { return x.sid !== sid; }));
         return send(res, 200, { ok: true });
+      }
+      if (method === "POST" && q.has("verify")) {   // 出している1件に、確かめの印を付ける・外す
+        const body = await readBody(req);
+        const sid = body && String(body.sid || "");
+        if (!SID_RE.test(sid) || typeof body.on !== "boolean") return send(res, 400, { error: "body" });
+        if (!allow("adminWrite", LIMITS.adminWrite, now)) return send(res, 429, { error: "wait" });
+        const approved = await readApproved(now, true);
+        const rec = approved.find(function (x) { return x && x.sid === sid; });
+        if (!rec) return send(res, 404, { error: "gone" });
+        if (body.on && !(rec.corp || rec.lic)) return send(res, 400, { error: "nonumber" });   // 番号のない投稿には、付けられない
+        if (body.on) rec.vf = jstMonth(now); else delete rec.vf;
+        await writeApproved(approved);
+        return send(res, 200, { ok: true, vf: rec.vf || "" });
       }
       if (method === "DELETE" && q.has("approved")) {
         const sid = String(q.get("approved") || "");
@@ -266,4 +351,5 @@ module.exports = async function (req, res) {
   }
 };
 // 試験用（数えたもの・おぼえたものを、空にする）
-module.exports._test = { reset: function () { marks.clear(); approvedMemo = null; }, LIMITS: LIMITS, PENDING_PER_USER: PENDING_PER_USER, APPROVED_MAX: APPROVED_MAX };
+module.exports._test = { reset: function () { marks.clear(); approvedMemo = null; }, LIMITS: LIMITS, PENDING_PER_USER: PENDING_PER_USER, APPROVED_MAX: APPROVED_MAX,
+  makeItem: makeItem, pick: pick, extraOf: extraOf, corpOk: corpOk, perksOf: perksOf, PREFS: PREFS, OPTS: OPTS, LIC_RE: LIC_RE };
