@@ -83,7 +83,7 @@
   .card { background:#fff; border-radius:16px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
   /* 開いたメニューは、ページに重ねず、下へずらす（TOP のサポートメニューと同じ。2026-12-17） */
      /* 数が奇数のとき、最後の1つは、横いっぱい */
-  /* メニュー（☰）の中の8つ: TOP の一覧と同じ絵（アーチ形の絵。/ico/m-<名前>.webp）の下に、名前 */
+  /* メニュー（☰）の中の8つ: TOP の一覧と同じ絵（アーチ形の絵。/ico/n-<名前>.webp）の下に、名前 */
   /* サポートメニュー（TOPページ。言語ボタンの左のボタンを押すと、下に一覧が開く） */
   /* 2026-12-18: 開いたメニューは、TOP の上に重ねない。ふつうの並びに入って、TOP の内容が下へずれる（重なると、後ろのページが透けて見えて、見にくかった） */
      /* メニューのまとまりの名前 */
@@ -773,8 +773,8 @@
   .hh.sub { font-size:14px; margin-top:14px; } .hh.in { margin:2px 2px 8px; } .hh small { margin-inline-start:auto; font-size:12.5px; font-weight:600; color:var(--sub); } .nt.jclead { font-size:14px; line-height:1.6; color:var(--sub); margin:0 2px 4px; }
   .wxi { width:1.55em; height:1.55em; flex:none; vertical-align:-.4em; } .we .wxi { width:26px; height:26px; vertical-align:middle; } .wkex .ic { width:11px; height:11px; vertical-align:-1.5px; stroke-width:2.2; margin-inline-end:1px; }
   .infobar.wkcard { display:block; background:var(--card); color:var(--ink); padding:12px 10px; border:1px solid var(--line); border-radius:18px; box-shadow:0 2px 8px rgba(6,53,33,.06); }
-  .arch { display:flex; align-items:center; justify-content:center; width:62px; height:62px; background:url("/ico/arch.svg?v=1") center/contain no-repeat; } .qb .arch img { width:36px; height:36px; margin-top:7px; object-fit:contain; } .qb .supimg { width:62px; height:62px; }
-  .qgrid.sm .arch { width:52px; height:52px; } .qgrid.sm .qb .arch img { width:30px; height:30px; margin-top:6px; }
+  .qb .supimg { width:62px; height:62px; }
+  .qgrid.sm .qb .supimg { width:52px; height:52px; }
   .carbar.scr { display:flex; overflow-x:auto; gap:6px; scrollbar-width:none; } .carbar.scr::-webkit-scrollbar { display:none; } .carbar.scr .cartab { flex:1 0 auto; padding:0 12px; white-space:nowrap; }
   .qbacc { font-size:13.5px; line-height:1.6; margin:0 0 10px; text-align:center; color:#4b5d55; } .qbacc.bad { color:#b45309; font-weight:700; } .qbacc[hidden] { display:none; }
   .heropad { display:none; } .jcfull .nv { min-height:22px; font-size:14px; line-height:1.5; color:#b45309; margin-top:8px; text-align:center; }
@@ -3453,10 +3453,12 @@ Object.keys(MENUL).forEach(function(k){ if(L[k]){ L[k].menuLabel = MENUL[k].menu
 // 「TOPページへ戻る」。TOP は、アプリを開いたときの最初のページ（イスラム生活: 見出し・6つのボタン・お祈りの時間。メモ帳は、サポートメニューの中）。
 // 「お祈り」のページ（PRAY_TAB = "salah"）には、お祈りの時間・場所に加えて、ラマダンの枠も出る。モスクは、別の「モスク」のページ（"mosque"）。
 var HOME_TAB = "prayer", PRAY_TAB = "salah";
-// 8つの絵は /ico/m-<名前>.webp（168×168、まわりは透明）。2026-12-17 に、絵文字から変えた。絵を差しかえたら、SUP_ICO_VER を1つ上げる
-// イスラム生活＝金の丸屋根のモスク、ハラールの店＝料理の皿、マーケット＝スマホどうしの売り買いと握手、予定＝三日月の暦、経費＝電卓と円の伝票と金貨、自動車＝白い車、法人・税務・ビザ＝書類とかばん、日本留学＝角帽と本（マーケットと経費は 2026-12-17 に差しかえ。SUP_ICO_VER = 2）
-var SUP_ICO = { pray:1, halal:1, market:1, schedule:1, money:1, car:1, advisors:1, japan:1, jobs:1, rent:1, talk:1 }, SUP_ICO_VER = 2;
-function supIco(k){ return SUP_ICO[k] ? '<img class="supimg" src="/ico/m-'+k+'.webp?v='+SUP_ICO_VER+'" alt="" draggable="false">' : ""; }
+// アーチ形の絵（18個）は /ico/n-<名前>.webp（192×192、まわりは透明）。2027-01 に、持ち主が用意した新しい絵に変えた（前は m-<名前>.webp と、緑のアーチの枠＋中の絵。古いファイルは、前の画面を開いたままの人のために、しばらく残してある）。
+// /ico/ の絵は、ブラウザが30日おぼえる（vercel.json）。絵を差しかえたら、SUP_ICO_VER を1つ上げる。絵の切り出し方は tools/icon-cut.py
+// ホームの9つ: お祈り＝礼拝の敷物と時計、キブラ＝カアバと方位、モスク＝金の丸屋根、ハラールの店＝料理の皿、食品チェック＝袋のバーコードと虫めがね、日本語カード＝日の丸の吹き出し、コーラン＝書見台の聖典、タスビーフ＝緑の玉、イスラム暦＝三日月の暦
+// ほかの9つ: 求人＝かばんと履歴書、賃貸＝集合住宅、日本留学＝角帽と本、マーケット＝箱と矢印、予定＝暦とチェック、経費＝電卓と金貨、自動車＝白い車、法人・税務・ビザ＝てんびん、相談＝ヘッドセット
+var SUP_ICO = { salah:1, qibla:1, mosque:1, halal:1, food:1, card:1, quran:1, tasbih:1, hcal:1, jobs:1, rent:1, japan:1, market:1, schedule:1, money:1, car:1, advisors:1, talk:1 }, SUP_ICO_VER = 3;
+function supIco(k){ return SUP_ICO[k] ? '<img class="supimg" src="/ico/n-'+k+'.webp?v='+SUP_ICO_VER+'" alt="" draggable="false">' : ""; }
 function supSub(key){
   var sep = (lang==="ja") ? "・" : " · ";
   function w(T, k){ var o = T[lang] || T.en; return (o && o[k]) ? o[k] : ((T.en && T.en[k]) || ""); }
@@ -3537,9 +3539,6 @@ function langOptsHtml(){ return LANGS.map(function(a){ return '<option value="'+
 function pageHeadHtml(){ return '<div class="phead"><div class="hbar"><button type="button" class="hbtn" id="headhome" onclick="goHome()" aria-label="'+esc(t("appTitle")+" – "+px("navHome"))+'"><span class="logo">'+APP_ICON_HTML+'</span><h1>'+appNameHtml()+'</h1></button>'+langBtnHtml()+'</div></div>'; }
 
 // ====== ホーム ======
-// 緑のアーチの絵: 枠は /ico/arch.svg。中の絵は、もとからある絵と、新しい2つ（a-ingr・a-card）
-function archIco(f){ return '<span class="arch"><img src="/ico/'+f+'" alt="" draggable="false" decoding="async"></span>'; }
-function pgIco(k){ return archIco(PAGE_ICO[k] ? k+'.webp?v='+PAGE_ICO_VER : 'a-'+k+'.svg?v=1'); }
 function dateText(now){
   var d = prayerLoc ? prayDay(prayerLoc, now) : new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
   return lang==="ja" ? d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日（"+wkName(d)+"）" : (fmtDay(d, false, true) || d.toDateString());
@@ -3570,8 +3569,8 @@ var QUICK = [["salah","salah","qSalah"],["qibla","qibla","qQibla"],["mosque","mo
 function lazyImg(h){ return String(h).replace("<img ", '<img loading="lazy" '); }   // ホームの下のほうの絵: 近づいてから読む（はじめの読み込みを軽くする）
 function qBtn(id, tab, ico, name){ return '<button type="button" class="qb" id="q_'+id+'" onclick="navTo(\''+tab+'\')">'+ico+'<span>'+esc(name)+'</span></button>'; }
 function navTo(k){ setTab(k, 1); try{ window.scrollTo(0, 0); }catch(_){} }
-function quickHtml(){ return '<div class="hh" id="quickhead">'+esc(px("quick"))+'</div><div class="qgrid" id="quick">' + QUICK.map(function(q){ return qBtn(q[0], q[1], q[0]==="halal" ? supIco("halal") : pgIco(q[0]), q[0]==="food" ? fdl("tab") : px(q[2])); }).join("") + '</div>'; }
-function islRowHtml(){ return '<div class="hh" id="topislhead">'+esc(menuText("pray"))+'</div><div class="qgrid sm" id="islrow">' + [["quran","tabQuran"],["tasbih","tabTasbih"],["hcal","tabHcal"]].map(function(q){ return qBtn(q[0], q[0], lazyImg(pgIco(q[0])), pageText(q[0], q[1])); }).join("") + '</div>'; }
+function quickHtml(){ return '<div class="hh" id="quickhead">'+esc(px("quick"))+'</div><div class="qgrid" id="quick">' + QUICK.map(function(q){ return qBtn(q[0], q[1], supIco(q[0]), q[0]==="food" ? fdl("tab") : px(q[2])); }).join("") + '</div>'; }
+function islRowHtml(){ return '<div class="hh" id="topislhead">'+esc(menuText("pray"))+'</div><div class="qgrid sm" id="islrow">' + [["quran","tabQuran"],["tasbih","tabTasbih"],["hcal","tabHcal"]].map(function(q){ return qBtn(q[0], q[0], lazyImg(supIco(q[0])), pageText(q[0], q[1])); }).join("") + '</div>'; }
 var LIV_CARDS = [["jobs","jobs","jobs"],["rent","rent","rent"],["study","japan","study"],["market","market","market"]];
 function livHtml(){
   return '<div class="hh" id="livhead">'+esc(hmx("liv"))+'</div><div class="livbox" id="livbox" role="group" aria-label="'+esc(hmx("liv"))+'">' + '<button type="button" class="livcard wide" id="liv_life" onclick="navTo(\'life\')"><span class="supico lfico" aria-hidden="true">'+ic("shield")+'</span><span class="livtxt"><b>'+esc((LIFEL[lang] || LIFEL.en).tab)+'</b><small>'+esc((LIFEL[lang] || LIFEL.en).sub)+'</small></span></button>' + LIV_CARDS.map(function(c){ var m = c[0]==="market";

@@ -324,3 +324,17 @@ Muslim Support Japan は、日本でくらすムスリムの方のためのア�
 - **まだ、していないこと**: 10の言葉の文の、その言葉を話す人による見直し。本物のスマホでの確かめ（マイナンバーカードのサイトのリンクも）。
 - **確かめ方**: `node tools/life-test.js`（言葉・数字・出どころの文・リンク・保存も通信もしないこと）、`tools/guide-check.py`（上のとおり）。
 - **審査の人への説明（英語）**: "Everyday procedures: a short, read-only summary of city-office, bank-account and mobile-phone procedures, reworded by us from the official 'Guidebook on Living and Working' (8th edition) of the Immigration Services Agency of Japan, with credit and links to the official pages. It collects nothing, stores nothing and sends nothing."
+
+### アーチ形のアイコン（2027-01 に、新しい絵に変えた）
+
+- **何を変えたか**: 持ち主が用意した2まいの絵（アーチ形の絵が 3×3 に並んだもの。9個ずつ）から、18個を切り出して、アプリの絵を入れかえた。ファイルは `/ico/n-<名前>.webp`（192×192・まわりは透明・18個で約226KB）。
+  - 1まい目（ホームの9つ）: `salah`（礼拝の時間）・`qibla`（キブラ）・`mosque`（近くのモスク）・`halal`（ハラール飲食店）・`food`（食品チェック）・`card`（日本語カード）・`quran`（コーラン）・`tasbih`（タスビーフ）・`hcal`（イスラム暦）。
+  - 2まい目（ほかの9つ）: `jobs`（求人）・`rent`（賃貸）・`japan`（留学）・`market`（マーケット）・`schedule`（予定）・`money`（経費・仕入れ・見積）・`car`（自動車）・`advisors`（法人・税務・ビザ）・`talk`（お問い合わせ・掲示板）。
+- **変わる画面**: ホーム（「すぐに使える」の6つ・「生活支援」の4つ・「イスラム生活」の3つ）、マイページの一覧、読みもの（`/guide/`）の一覧。大きさ・並び・押したときの動きは、前と同じ。
+- **変えていないもの**: ページの上の小さい絵（キブラ・タスビーフ・イスラム暦・モスク・コーラン）と、キブラの針の先のカアバの絵（`/ico/salah.webp` など。背景が透明の絵）。「安全・くらし」の盾の絵。アプリそのもののアイコン（`/icon-192.png` など）・Google Play の絵。
+- **名前を新しくした理由**: `/ico/` の絵は、ブラウザが30日おぼえる（`vercel.json`）。同じ名前で上書きすると、前の絵が残る。絵を差しかえるときは、`index.html` の `SUP_ICO_VER` を1つ上げる（今は 3）。
+- **前の絵（`/ico/m-*.webp`・`arch.svg`・`a-*.svg`）**: もう、どこからも使っていない。前の画面を開いたままの人のために、ファイルは、しばらく残してある（消してよい）。
+- **切り出し方**: `python3 -I -B tools/icon-cut.py <絵.png> <出す所> 名前1 … 名前9`（ますの真ん中から、つながっている所だけを取る。まわりに散ったごみ・となりの絵を入れない）。もとの2まいの絵（約2MBずつ）は、リポジトリには入れていない。
+- **確かめ方**: `node tools/icon-test.js`（18個がある・192×192・透明・ホームとマイページの決まり・電波なしの一覧・読みものの絵）。読みものは `node tools/guide/build.js` で作りなおす（絵の名前は `tools/guide/text1.js`・`text2.js` の `ico`）。
+- **データセーフティ**: 変わらない（絵だけ）。
+- **Google Play のお店のページの写真**: 前のアイコンが写っている。新しい写真にするかは、持ち主が決める。

@@ -1,7 +1,7 @@
 // くらしの読みもの: 本文（1/2）。食べもの・お祈り・メッカの方角・ラマダン。
 // 書き方: [日本語, English]。D は build.js が渡す道具（表や計算）。事実を直すときは、下の「参考」のページで確かめる。
 module.exports = [
-{ slug:"food-labels", ico:"m-halal", src:["caaAllergy","caaAdditive"],
+{ slug:"food-labels", ico:"n-halal", src:["caaAllergy","caaAdditive"],
   t:["日本の食品の袋の見方：豚・お酒・動物の言葉 29","How to read Japanese food labels: 29 words for pork, alcohol and animal ingredients"],
   s:["日本の食品の袋の見方","Reading Japanese food labels"], k:["豚・お酒・動物の言葉 29","29 words: pork, alcohol, animal"], c:["食べもの","Food"],
   d:["日本のスーパーやコンビニの食品の袋で、豚・お酒・動物から作る原材料を見つける方法。言葉29の一覧と、お店で聞くときの日本語。","Find pork, alcohol and animal ingredients on Japanese supermarket and convenience-store labels: 29 words with readings, and what to say to shop staff."],
@@ -37,7 +37,7 @@ ${D.table(["Japanese","How to say it","Meaning"],[["これに、豚は入って�
 <h2>7. Search with the app</h2><p>Our app has a page where you can paste the text of a label and it looks for all the words above (“Halal food” → “Ingredient words”). It works in 10 languages.</p>
 <div class="note">⚠️ This list is only a guide. This site does not decide whether something is halal. If you are not sure, ask the maker or look for a halal certification mark.</div>`] },
 
-{ slug:"prayer-times", ico:"salah", src:[],
+{ slug:"prayer-times", ico:"n-salah", src:[],
   t:["日本のお祈りの時間 2027年：8つの都市の月ごとの表","Prayer times in Japan 2027: monthly tables for 8 cities"],
   s:["日本のお祈りの時間","Prayer times in Japan"], k:["2027年。8つの都市の、月ごとの表","2027 tables for 8 cities"], c:["お祈り","Prayer"],
   d:["札幌・仙台・東京・名古屋・大阪・広島・福岡・那覇の、2027年のお祈りの時間（ファジュル・ズフル・アスル・マグリブ・イシャー）を、月ごとの表にしました。","Fajr, Dhuhr, Asr, Maghrib and Isha times for Sapporo, Sendai, Tokyo, Nagoya, Osaka, Hiroshima, Fukuoka and Naha in 2027, month by month."],
@@ -57,7 +57,7 @@ ${D.cities.map(c=>`<h2>${c.en}</h2>${D.pray(c)}`).join("")}
 <p>To ask for a place at work or school, you can say: <b lang="ja">「5分だけ、静かな場所を借りてもいいですか？ お祈りをします。」</b> (<i>Gofun dake, shizuka na basho o karite mo ii desu ka? Oinori o shimasu.</i> — “May I use a quiet place for just five minutes? I would like to pray.”) Some airports, large stations and shopping centres have a prayer room, <span lang="ja">祈祷室</span> (<i>kitōshitsu</i>).</p>
 <div class="note">For today’s times in your own city, open “Prayer” in the app. It can also send a notification when the time comes.</div>`] },
 
-{ slug:"qibla", ico:"qibla", src:[],
+{ slug:"qibla", ico:"n-qibla", src:[],
   t:["日本からメッカの方角（キブラ）：都市ごとの角度と、3つの調べ方","Qibla direction from Japan: angles for 8 cities and 3 ways to find it"],
   s:["日本からメッカの方角","Qibla direction from Japan"], k:["都市ごとの角度と、3つの調べ方","Angles by city, 3 ways to find it"], c:["お祈り","Prayer"],
   d:["日本からメッカは、西北西の方角です。札幌から那覇まで、8つの都市の角度と距離。方位磁石・太陽・アプリで調べる方法。","From Japan, Mecca is to the west-northwest. Angles and distances for 8 cities, and how to find the qibla with a compass, the sun or an app."],
@@ -79,7 +79,7 @@ ${D.cities.map(c=>`<h2>${c.en}</h2>${D.pray(c)}`).join("")}
 <h2>Remember it for your room</h2><p>When you move, check once carefully and then use a window or a bookshelf as your landmark. In a map app with north at the top you can see which way your windows face. In a hotel, you can ask the front desk <b lang="ja">「西は、どちらですか？」</b> (<i>Nishi wa, dochira desu ka?</i> — “Which way is west?”).</p>
 <div class="note">Angles and distances are guides calculated on a spherical Earth. In a mosque, follow the direction used there.</div>`] },
 
-{ slug:"ramadan-eid", ico:"hcal", src:["mhlwLeave"],
+{ slug:"ramadan-eid", ico:"n-hcal", src:["mhlwLeave"],
   t:["2027年のラマダンとイード：日本での予定と、すごし方","Ramadan and Eid 2027 in Japan: dates, fasting hours and daily life"],
   s:["ラマダンとイードの予定","Ramadan and Eid in Japan"], k:["2027年。日本でのすごし方","2027 dates and daily life"], c:["お祈り","Prayer"],
   d:["2027年のラマダン・イードの日にちの見込みと、東京での断食の時間。職場や学校での伝え方、イードの礼拝の準備。","Expected dates for Ramadan and Eid in 2027, fasting hours in Tokyo, how to tell your workplace or school, and getting ready for Eid prayer."],

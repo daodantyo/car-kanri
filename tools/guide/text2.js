@@ -1,6 +1,6 @@
 // くらしの読みもの: 本文（2/2）。モスク・部屋・車・仕事・このサイトについて。
 module.exports = [
-{ slug:"mosque-visit", ico:"mosque", src:[],
+{ slug:"mosque-visit", ico:"n-mosque", src:[],
   t:["日本のモスクに行くとき：服・くつ・金曜礼拝・近所への気づかい","Visiting a mosque in Japan: clothes, shoes, Friday prayer and neighbours"],
   s:["モスクに行くとき","Visiting a mosque"], k:["服・くつ・金曜礼拝・近所への気づかい","Clothes, shoes, Friday prayer, neighbours"], c:["お祈り","Prayer"],
   d:["はじめて日本のモスクに行く人のために、服装、くつの置き方、金曜礼拝、車の止め方、見学のマナーをまとめました。","For your first visit to a mosque in Japan: what to wear, where to leave your shoes, Friday prayer, parking, and manners for visitors."],
@@ -22,7 +22,7 @@ module.exports = [
 <h2>If you are not Muslim</h2><p>Some mosques welcome visitors. Call or e-mail first. During prayer, wait quietly at the back. The clothing advice above applies to you too. Feel free to ask questions.</p>
 <div class="note">“Mosques” in the app helps you find a mosque near you on the map. Always confirm times and rules with the mosque itself.</div>`] },
 
-{ slug:"renting", ico:"m-rent", src:["mlitRoom","mojRights","isaAddress"],
+{ slug:"renting", ico:"n-rent", src:["mlitRoom","mojRights","isaAddress"],
   t:["日本で部屋を借りるときの日本語 18：敷金・礼金・保証会社の意味","Renting a room in Japan: 18 words you will meet, from shikikin to hoshō-gaisha"],
   s:["部屋を借りるときの日本語","Renting a room in Japan"], k:["敷金・礼金・保証会社など 18の言葉","18 key words and the steps"], c:["くらし","Living"],
   d:["日本で部屋を借りるときに出てくる言葉18の意味と、申し込みから引っ越しまでの流れ。断られたときの相談先も。","The meaning of 18 words used when renting in Japan, the steps from application to moving in, and where to get help if you are refused."],
@@ -46,7 +46,7 @@ module.exports = [
 <h2>If you are refused because you are a foreigner</h2><p>Call the Ministry of Justice’s <b>Foreign-language Human Rights Hotline, 0570-090911</b> (weekdays 9:00–17:00). The Ministry of Land, Infrastructure, Transport and Tourism also publishes a free “Apartment Search Guidebook” in many languages; see the links below.</p>
 <div class="note">This page explains words only. Every contract is different. Confirm the details with the agent before you sign.</div>`] },
 
-{ slug:"car-papers", ico:"m-car", src:["mlitTransfer","mlitShaken","mlitJibai","taxChiba","police"],
+{ slug:"car-papers", ico:"n-car", src:["mlitTransfer","mlitShaken","mlitJibai","taxChiba","police"],
   t:["車の書類の日本語：車検証・名義変更・保険の言葉","Car papers in Japan: words for registration, inspection and insurance"],
   s:["車の書類の日本語","Car papers in Japan"], k:["車検証・名義変更・保険・税金","Registration, inspection, insurance, tax"], c:["車","Cars"],
   d:["日本で車を買う・売る・乗るときに出てくる書類と手続きの言葉。名義変更は15日以内、車検は新車3年・そのあと2年ごと。","The papers and procedures you meet when buying, selling or driving a car in Japan: ownership transfer within 15 days, inspection, insurance and tax."],
@@ -68,7 +68,7 @@ module.exports = [
 <h2>6. When you leave Japan</h2><p>Decide early what to do with the car. Giving it to someone also requires a transfer of ownership. To ship it abroad you need an export deregistration (<span lang="ja">輸出抹消仮登録</span>). Leaving a car behind in a car park can cost you a lot of money later.</p>
 <div class="note">“Cars” in the app has a page of ${D.carN} car words in 10 languages and reminders for inspection and insurance dates. The papers you need depend on the case. Check with the Transport Branch Office or, for light (kei) cars, the Light Motor Vehicle Inspection Organization.</div>`] },
 
-{ slug:"work-words", ico:"m-jobs", src:["mhlwTel","mhlwOver","mhlwBreak","mhlwLeave","mhlwMin","isaPermit","mhlwGuide"],
+{ slug:"work-words", ico:"n-jobs", src:["mhlwTel","mhlwOver","mhlwBreak","mhlwLeave","mhlwMin","isaPermit","mhlwGuide"],
   t:["日本で働くときの日本語 18：時給・残業・有給・社会保険","Working in Japan: 18 words for pay, overtime, paid leave and insurance"],
   s:["仕事の日本語","Working in Japan"], k:["時給・残業・有給など 18の言葉","18 words, your rights, where to ask"], c:["仕事","Work"],
   d:["求人や給料の紙に出てくる言葉18の意味と、残業代・有給休暇の決まり、外国語で相談できる電話番号。お祈りの時間を相談する言い方も。","18 words found in job ads and pay slips, the rules for overtime pay and paid leave, a hotline in foreign languages, and how to ask for prayer time."],
