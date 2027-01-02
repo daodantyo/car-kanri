@@ -135,6 +135,19 @@ The foreground service runs only while the adhan is playing. It stays silent in 
 - **データセーフティ**: 変わらない。しおり・最後に読んだ所・文字の大きさは、スマホの中だけ（`car-qbm-<利用者>`・`car-qlast-<利用者>`・`car-qfs`）。サーバーには送らない。何を読んだかは、記録しない。アカウントの削除で、しおりと最後に読んだ所も消える。新しい許可（permission）も、ない。
 - **まだ、ないもの**: 朗読の音声・ドゥアー。朗読は、Quran.com へのリンク。
 
+### コーランの朗読（2027-01 に足した）と、データセーフティ
+
+- **何を足したか**: 読む画面の「朗読を聞く」（いま見えている節から）と、節の番号（押すと、そこから）で、朗読が、節ごとに流れる。流れている節に色がつく。下の帯で、前の節・一時停止・次の節・止める。読み手は5人（`quran/app.js` の `RCS`）。章の終わりで止まる。章を閉じる・ほかのページへ行くと止まる。アザーンが流れるときは、一時停止になる。
+- **音声の出どころ**: EveryAyah（https://everyayah.com）。Quran Foundation（Quran.com の団体）が動かしている。音声は、**▶ を押したときに、利用者の端末が、そのサイトから、直接、取りに行く**。このアプリのサーバーにも、端末にも、写しは置かない（`sw.js` は、よそのサイトのファイルを、しまわない）。
+- **決まり**（Quran Foundation Developer Terms, 2026-12-28 版 https://api-docs.quran.foundation/legal/developer-terms/ と、よくある質問 https://api-docs.quran.foundation/docs/tutorials/faq/ ）:
+  - 「Recordings streamed or downloaded directly from our audio hosts, such as … everyayah.com … are covered by the Developer Terms whether or not you use the API. Credit Quran Foundation and the reciter, keep downloaded files no longer than 1 week …, and do not rehost them.」
+  - 広告つき・会社のアプリでも、使える（「A Developer may … display advertising …」）。ただし、コーランの内容や利用者の情報を、広告のための情報に使わない。
+  - このアプリがしていること: ① 読む画面の下に「朗読: 読み手の名前。音声は、Quran Foundation（EveryAyah）…」と書く ② 写しを置かない ③ 保存の機能は、作っていない ④ コーランのページには、広告を出さない（持ち主の決まり）。
+  - 使うと、会社として、この決まりに同意したことになる（持ち主が、2027-01 に OK した）。Quran Foundation は、いつでも止めることができる。登録・お金は、いらない。**決まりが変わっていないかを、ときどき、上のページで見る。**
+- **ファイルがそろっているかの確かめ**: `node tools/quran/au-check.js`（EveryAyah のフォルダの一覧を読んで、5人ぶん × 6,236 節が、あるかを数える）。試験は `node tools/quran-au-test.js`。
+- **データセーフティ（Google Play）**: 当社が集める情報は、増えない。▶ を押したとき、利用者の端末から everyayah.com に、IP アドレスと、どの音声のファイルかが伝わる（どのサイトを開いても伝わるもの）。アカウントの情報は、送らない。えらんだ読み手（`car-qrc`）は、端末の中だけ。プライバシーの文（privacy.html）に書いた。
+- **審査の人への説明（英語）**: "Quran recitation: when the user presses Listen, verse audio is streamed directly from everyayah.com (operated by Quran Foundation) under the Quran Foundation Developer Terms. The app does not download, store or re-host the audio, and credits Quran Foundation and the reciter on the reading screen."
+
 ### コーランの訳（2027-01 に足した）と、データセーフティ
 
 - **何を足したか**: 読む画面で、節の下に、訳（意味）を出す。上の「訳」の欄で、言葉をえらぶ（訳なし・日本語・English・Bahasa Indonesia・اردو・বাংলা・Türkçe・فارسی・Ўзбекча）。はじめは、アプリの言葉の訳（アラビア語・マレー語の人は、訳なし）。脚注は、「注」を押すと開く。

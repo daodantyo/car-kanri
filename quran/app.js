@@ -4,7 +4,11 @@
 //   本文は、1文字も変えない（Tanzil の決まり。仕様書の決まり）。このファイルは、本文を「読んで、そのまま画面に置く」だけ。正規化・置きかえ・並べかえは、しない。
 // 文字: /fonts/amiri-quran.woff2 = Amiri Quran（SIL Open Font License 1.1。fonts/OFL-AmiriQuran.txt）。本文で使う69種類の文字が、ぜんぶ入っている。
 // この端末の中にだけ、しまうもの（サーバーには、送らない）:
-//   car-qbm-<利用者>（しおり）・car-qlast-<利用者>（最後に読んだ所）・car-qfs（文字の大きさ）・car-qoff（全部の章を保存した印）
+//   car-qbm-<利用者>（しおり）・car-qlast-<利用者>（最後に読んだ所）・car-qfs（文字の大きさ）・car-qoff（全部の章を保存した印）・car-qtr（訳の言葉）・car-qrc（朗読の読み手）
+// 朗読: 音声は、Quran Foundation が動かしている EveryAyah（https://everyayah.com）から、▶ を押したときに、節ごとに、流すだけ。
+//   このアプリのサーバーにも、この端末にも、音声の写しは、置かない（sw.js は、よそのサイトのファイルを、しまわない）。
+//   決まり（Quran Foundation Developer Terms, 2026-12-28 版。https://api-docs.quran.foundation/legal/developer-terms/）:
+//   「Credit Quran Foundation and the reciter, keep downloaded files no longer than 1 week …, and do not rehost them.」
 (function(root){
 "use strict";
 var SIZES = [20, 24, 28, 32, 38, 44, 52], SIZE0 = 2, BM_MAX = 100, NO_BSM = { 1:1, 9:1 }, FONT_VER = 1;
@@ -70,21 +74,46 @@ function trGood(d, tr, n){
     && d.t.every(function(x){ return typeof x === "string" && x.length > 0; }) && d.f.every(function(x){ return typeof x === "string"; });
 }
 
+// ---------- 朗読（音声）。計算だけ ----------
+// dir = EveryAyah のフォルダの名前。どのフォルダにも、6,236 節のファイル（章3けた＋節3けた .mp3）が、ぜんぶある（tools/quran/au-check.js で確かめる）。
+// 読み方は、どれも、ハフス（EveryAyah の一覧で、ワルシュなどは、別の名前になっている）。name = 読み手の名前 / ar = アラビア文字の名前
+var AU_BASE = "https://everyayah.com/data/", AU_SITE = "https://everyayah.com/";
+var RCS = [
+  { id:"alafasy", dir:"Alafasy_64kbps", name:"Mishary Rashid Alafasy", ar:"مشاري راشد العفاسي" },
+  { id:"husary", dir:"Husary_64kbps", name:"Mahmoud Khalil Al-Husary", ar:"محمود خليل الحصري" },
+  { id:"basit", dir:"Abdul_Basit_Murattal_64kbps", name:"Abdul Basit Abdus Samad", ar:"عبد الباسط عبد الصمد" },
+  { id:"minshawi", dir:"Minshawy_Murattal_128kbps", name:"Mohamed Siddiq Al-Minshawi", ar:"محمد صديق المنشاوي" },
+  { id:"sudais", dir:"Abdurrahmaan_As-Sudais_64kbps", name:"Abdur-Rahman As-Sudais", ar:"عبد الرحمن السديس" }
+];
+function rcFind(id){ for(var i = 0; i < RCS.length; i++) if(RCS[i].id === id) return RCS[i]; return null; }
+function rcPick(stored){ return (typeof stored === "string" && rcFind(stored)) ? stored : RCS[0].id; }   // えらんでいない・こわれているときは、はじめの読み手
+// 節の音声の場所。a = 0 は、章のはじめのビスミッラー（第1章の第1節＝ビスミッラーの録音を使う）。n = その章の節の数
+function auUrl(id, s, a, n){
+  var r = rcFind(id); if(!r || !okS(s) || !(a === 0 ? !NO_BSM[s] : okA(a, n || 286))) return "";
+  return AU_BASE + r.dir + "/" + (a === 0 ? "001001" : pad(s) + pad(a)) + ".mp3";
+}
+// 流しはじめる所: 第1節から流すときは、先に、ビスミッラー（0）。第1章（第1節がビスミッラー）と、第9章（ビスミッラーが、ない）は、そのまま
+function auFirst(s, a){ return (a === 1 && !NO_BSM[s]) ? 0 : a; }
+// 次に流す節。章の終わりなら -1
+function auNext(a, n){ return (a >= 0 && a < n) ? a + 1 : -1; }
+// 前の節。第1節の前は、ビスミッラー（0）。それより前は、ない（-1）
+function auPrev(s, a){ if(!(a >= 1)) return -1; if(a === 1) return NO_BSM[s] ? -1 : 0; return a - 1; }
+
 // ---------- 言葉（10の言葉） ----------
 var QRL = {
-ja:{ cont:"前回の続き", ayah:"{n}節", bms:"しおり", bmAdd:"しおりをつける", bmDel:"しおりを外す", bmHint:"節の横の印を押すと、しおりになります。しおりと、読んだ所は、このスマホの中だけに残ります。", bmFull:"しおりは、{n}個までです。古いしおりを外してください。", fs:"文字の大きさ", fsS:"小さく", fsL:"大きく", go:"節の番号", goBtn:"行く", back:"章の一覧", prev:"前の章", next:"次の章", ext:"訳・朗読（Quran.com）", src:"本文は、Tanzil Quran Text（Uthmani, Version 1.1）です。変えずに、そのまま出しています。", off:"全部の章を、このスマホに保存する", offSub:"電波がない所でも、読めるようになります（約1.6MB）。", offRun:"保存しています… {a} / {b}", offDone:"保存しました。電波がなくても、全部の章を読めます。", offErr:"保存できませんでした。電波のよい所で、もう一度ためしてください。", bad:"本文を、正しく読み込めませんでした。もう一度ためしてください。", tr:"訳", trNone:"訳なし", trErr:"訳を読み込めませんでした。", fn:"注", trSrc:"訳は、QuranEnc.com の「{t}」（版 {v}）です。変えずに、そのまま出しています。", trTell:"訳について気づいたことは、QuranEnc.com にお知らせください。", offT:"訳（{l}）も、このスマホに保存する（約{n}MB）" },
-en:{ cont:"Continue reading", ayah:"Verse {n}", bms:"Bookmarks", bmAdd:"Add bookmark", bmDel:"Remove bookmark", bmHint:"Tap the mark beside a verse to bookmark it. Bookmarks and your last-read place are kept only on this phone.", bmFull:"You can keep up to {n} bookmarks. Please remove an old one.", fs:"Text size", fsS:"Smaller", fsL:"Larger", go:"Verse number", goBtn:"Go", back:"Surah list", prev:"Previous surah", next:"Next surah", ext:"Translations & recitation (Quran.com)", src:"The text is Tanzil Quran Text (Uthmani, Version 1.1), shown exactly as published, without changes.", off:"Save all surahs on this phone", offSub:"You can then read without a connection (about 1.6 MB).", offRun:"Saving… {a} / {b}", offDone:"Saved. You can read every surah without a connection.", offErr:"Could not save. Please try again where the connection is good.", bad:"The text could not be loaded correctly. Please try again.", tr:"Translation", trNone:"No translation", trErr:"The translation could not be loaded.", fn:"Notes", trSrc:"The translation is “{t}” (version {v}) from QuranEnc.com, shown without changes.", trTell:"If you notice anything about the translation, please tell QuranEnc.com.", offT:"Also save the translation ({l}) on this phone (about {n} MB)" },
-ar:{ cont:"متابعة القراءة", ayah:"الآية {n}", bms:"العلامات المرجعية", bmAdd:"إضافة علامة", bmDel:"إزالة العلامة", bmHint:"اضغط على العلامة بجانب الآية لحفظها. العلامات وآخر موضع قرأته تُحفظ على هذا الهاتف فقط.", bmFull:"يمكنك حفظ {n} علامة كحدّ أقصى. يرجى إزالة علامة قديمة.", fs:"حجم الخط", fsS:"تصغير", fsL:"تكبير", go:"رقم الآية", goBtn:"اذهب", back:"قائمة السور", prev:"السورة السابقة", next:"السورة التالية", ext:"الترجمات والتلاوة (Quran.com)", src:"النص هو Tanzil Quran Text (Uthmani, Version 1.1)، ويُعرض كما نُشر دون أي تغيير.", off:"حفظ جميع السور على هذا الهاتف", offSub:"لتتمكن من القراءة دون اتصال (حوالي 1.6 ميغابايت).", offRun:"جارٍ الحفظ… {a} / {b}", offDone:"تم الحفظ. يمكنك قراءة جميع السور دون اتصال.", offErr:"تعذّر الحفظ. يرجى المحاولة مرة أخرى في مكان فيه اتصال جيد.", bad:"تعذّر تحميل النص بشكل صحيح. يرجى المحاولة مرة أخرى.", tr:"الترجمة", trNone:"بدون ترجمة", trErr:"تعذّر تحميل الترجمة.", fn:"الحواشي", trSrc:"الترجمة هي «{t}» (الإصدار {v}) من موقع QuranEnc.com، وتُعرض دون أي تغيير.", trTell:"إذا كانت لديك ملاحظة على الترجمة، يرجى إبلاغ موقع QuranEnc.com.", offT:"حفظ الترجمة ({l}) أيضًا على هذا الهاتف (حوالي {n} ميغابايت)" },
-ur:{ cont:"پڑھنا جاری رکھیں", ayah:"آیت {n}", bms:"نشانیاں", bmAdd:"نشانی لگائیں", bmDel:"نشانی ہٹائیں", bmHint:"آیت کے ساتھ والے نشان کو دبائیں تو نشانی لگ جائے گی۔ نشانیاں اور آخری پڑھی ہوئی جگہ صرف اسی فون میں محفوظ رہتی ہیں۔", bmFull:"آپ زیادہ سے زیادہ {n} نشانیاں رکھ سکتے ہیں۔ براہِ کرم کوئی پرانی نشانی ہٹائیں۔", fs:"متن کا سائز", fsS:"چھوٹا", fsL:"بڑا", go:"آیت نمبر", goBtn:"جائیں", back:"سورتوں کی فہرست", prev:"پچھلی سورت", next:"اگلی سورت", ext:"ترجمے اور تلاوت (Quran.com)", src:"متن Tanzil Quran Text (Uthmani, Version 1.1) ہے، اور بغیر کسی تبدیلی کے ویسے ہی دکھایا گیا ہے۔", off:"تمام سورتیں اس فون میں محفوظ کریں", offSub:"پھر آپ انٹرنیٹ کے بغیر بھی پڑھ سکیں گے (تقریباً 1.6 MB)۔", offRun:"محفوظ ہو رہا ہے… {a} / {b}", offDone:"محفوظ ہو گیا۔ اب آپ انٹرنیٹ کے بغیر تمام سورتیں پڑھ سکتے ہیں۔", offErr:"محفوظ نہیں ہو سکا۔ اچھے کنکشن والی جگہ پر دوبارہ کوشش کریں۔", bad:"متن درست طور پر لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔", tr:"ترجمہ", trNone:"ترجمہ نہیں", trErr:"ترجمہ لوڈ نہیں ہو سکا۔", fn:"حواشی", trSrc:"یہ ترجمہ QuranEnc.com کا ”{t}“ (ورژن {v}) ہے، اور بغیر کسی تبدیلی کے دکھایا گیا ہے۔", trTell:"اگر ترجمے کے بارے میں کوئی بات نظر آئے تو براہِ کرم QuranEnc.com کو بتائیں۔", offT:"ترجمہ ({l}) بھی اس فون میں محفوظ کریں (تقریباً {n} MB)" },
-id:{ cont:"Lanjutkan membaca", ayah:"Ayat {n}", bms:"Penanda", bmAdd:"Tambah penanda", bmDel:"Hapus penanda", bmHint:"Ketuk tanda di samping ayat untuk menandainya. Penanda dan tempat terakhir dibaca hanya disimpan di ponsel ini.", bmFull:"Anda bisa menyimpan hingga {n} penanda. Silakan hapus penanda lama.", fs:"Ukuran teks", fsS:"Perkecil", fsL:"Perbesar", go:"Nomor ayat", goBtn:"Buka", back:"Daftar surah", prev:"Surah sebelumnya", next:"Surah berikutnya", ext:"Terjemahan & murotal (Quran.com)", src:"Teksnya adalah Tanzil Quran Text (Uthmani, Version 1.1), ditampilkan persis seperti yang diterbitkan, tanpa perubahan.", off:"Simpan semua surah di ponsel ini", offSub:"Setelah itu Anda bisa membaca tanpa koneksi (sekitar 1.6 MB).", offRun:"Menyimpan… {a} / {b}", offDone:"Tersimpan. Anda bisa membaca semua surah tanpa koneksi.", offErr:"Gagal menyimpan. Silakan coba lagi di tempat dengan sinyal yang baik.", bad:"Teks tidak dapat dimuat dengan benar. Silakan coba lagi.", tr:"Terjemahan", trNone:"Tanpa terjemahan", trErr:"Terjemahan tidak dapat dimuat.", fn:"Catatan", trSrc:"Terjemahan ini adalah “{t}” (versi {v}) dari QuranEnc.com, ditampilkan tanpa perubahan.", trTell:"Jika Anda menemukan sesuatu tentang terjemahan ini, mohon sampaikan kepada QuranEnc.com.", offT:"Simpan juga terjemahan ({l}) di ponsel ini (sekitar {n} MB)" },
-bn:{ cont:"পড়া চালিয়ে যান", ayah:"আয়াত {n}", bms:"বুকমার্ক", bmAdd:"বুকমার্ক যোগ করুন", bmDel:"বুকমার্ক সরান", bmHint:"আয়াতের পাশের চিহ্নে চাপ দিলে বুকমার্ক হবে। বুকমার্ক ও শেষ পড়ার জায়গা শুধু এই ফোনেই থাকে।", bmFull:"সর্বোচ্চ {n}টি বুকমার্ক রাখা যায়। একটি পুরোনো বুকমার্ক সরান।", fs:"লেখার আকার", fsS:"ছোট", fsL:"বড়", go:"আয়াত নম্বর", goBtn:"যান", back:"সূরার তালিকা", prev:"আগের সূরা", next:"পরের সূরা", ext:"অনুবাদ ও তিলাওয়াত (Quran.com)", src:"মূল পাঠটি Tanzil Quran Text (Uthmani, Version 1.1); কোনো পরিবর্তন ছাড়া, যেমন প্রকাশিত তেমনই দেখানো হয়েছে।", off:"সব সূরা এই ফোনে সংরক্ষণ করুন", offSub:"তখন সংযোগ ছাড়াও পড়তে পারবেন (প্রায় 1.6 MB)।", offRun:"সংরক্ষণ হচ্ছে… {a} / {b}", offDone:"সংরক্ষিত হয়েছে। সংযোগ ছাড়াই সব সূরা পড়তে পারবেন।", offErr:"সংরক্ষণ করা যায়নি। ভালো সংযোগ আছে এমন জায়গায় আবার চেষ্টা করুন।", bad:"মূল পাঠ সঠিকভাবে লোড করা যায়নি। আবার চেষ্টা করুন।", tr:"অনুবাদ", trNone:"অনুবাদ ছাড়া", trErr:"অনুবাদ লোড করা যায়নি।", fn:"টীকা", trSrc:"এই অনুবাদটি QuranEnc.com-এর “{t}” (সংস্করণ {v}); কোনো পরিবর্তন ছাড়া দেখানো হয়েছে।", trTell:"অনুবাদ সম্পর্কে কিছু লক্ষ্য করলে অনুগ্রহ করে QuranEnc.com-কে জানান।", offT:"অনুবাদও ({l}) এই ফোনে সংরক্ষণ করুন (প্রায় {n} MB)" },
-ms:{ cont:"Sambung membaca", ayah:"Ayat {n}", bms:"Penanda", bmAdd:"Tambah penanda", bmDel:"Buang penanda", bmHint:"Ketik tanda di sebelah ayat untuk menandakannya. Penanda dan tempat terakhir dibaca hanya disimpan dalam telefon ini.", bmFull:"Anda boleh menyimpan sehingga {n} penanda. Sila buang penanda lama.", fs:"Saiz teks", fsS:"Kecilkan", fsL:"Besarkan", go:"Nombor ayat", goBtn:"Pergi", back:"Senarai surah", prev:"Surah sebelumnya", next:"Surah seterusnya", ext:"Terjemahan & bacaan (Quran.com)", src:"Teks ini ialah Tanzil Quran Text (Uthmani, Version 1.1), dipaparkan tepat seperti yang diterbitkan, tanpa perubahan.", off:"Simpan semua surah dalam telefon ini", offSub:"Selepas itu anda boleh membaca tanpa sambungan (kira-kira 1.6 MB).", offRun:"Menyimpan… {a} / {b}", offDone:"Disimpan. Anda boleh membaca semua surah tanpa sambungan.", offErr:"Tidak dapat disimpan. Sila cuba lagi di tempat yang mempunyai sambungan yang baik.", bad:"Teks tidak dapat dimuatkan dengan betul. Sila cuba lagi.", tr:"Terjemahan", trNone:"Tanpa terjemahan", trErr:"Terjemahan tidak dapat dimuatkan.", fn:"Nota", trSrc:"Terjemahan ini ialah “{t}” (versi {v}) daripada QuranEnc.com, dipaparkan tanpa perubahan.", trTell:"Jika anda mendapati sesuatu tentang terjemahan ini, sila maklumkan kepada QuranEnc.com.", offT:"Simpan juga terjemahan ({l}) dalam telefon ini (kira-kira {n} MB)" },
-tr:{ cont:"Okumaya devam et", ayah:"{n}. ayet", bms:"Yer imleri", bmAdd:"Yer imi ekle", bmDel:"Yer imini kaldır", bmHint:"Yer imi eklemek için ayetin yanındaki işarete dokunun. Yer imleri ve en son okuduğunuz yer yalnızca bu telefonda saklanır.", bmFull:"En fazla {n} yer imi saklayabilirsiniz. Lütfen eski bir yer imini kaldırın.", fs:"Yazı boyutu", fsS:"Küçült", fsL:"Büyüt", go:"Ayet numarası", goBtn:"Git", back:"Sure listesi", prev:"Önceki sure", next:"Sonraki sure", ext:"Meal ve tilavet (Quran.com)", src:"Metin, Tanzil Quran Text (Uthmani, Version 1.1) metnidir; yayımlandığı gibi, değiştirilmeden gösterilir.", off:"Tüm sureleri bu telefona kaydet", offSub:"Böylece bağlantı olmadan da okuyabilirsiniz (yaklaşık 1.6 MB).", offRun:"Kaydediliyor… {a} / {b}", offDone:"Kaydedildi. Tüm sureleri bağlantı olmadan okuyabilirsiniz.", offErr:"Kaydedilemedi. Lütfen bağlantının iyi olduğu bir yerde tekrar deneyin.", bad:"Metin doğru şekilde yüklenemedi. Lütfen tekrar deneyin.", tr:"Meal", trNone:"Meal yok", trErr:"Meal yüklenemedi.", fn:"Notlar", trSrc:"Bu meal, QuranEnc.com sitesindeki “{t}” (sürüm {v}) mealidir; değiştirilmeden gösterilir.", trTell:"Meal hakkında bir şey fark ederseniz lütfen QuranEnc.com'a bildirin.", offT:"Meali ({l}) de bu telefona kaydet (yaklaşık {n} MB)" },
-fa:{ cont:"ادامهٔ خواندن", ayah:"آیهٔ {n}", bms:"نشانه‌ها", bmAdd:"افزودن نشانه", bmDel:"برداشتن نشانه", bmHint:"برای نشانه‌گذاری، روی علامت کنار آیه بزنید. نشانه‌ها و آخرین جای خوانده‌شده فقط در همین گوشی نگه داشته می‌شوند.", bmFull:"حداکثر {n} نشانه می‌توانید نگه دارید. لطفاً یک نشانهٔ قدیمی را بردارید.", fs:"اندازهٔ متن", fsS:"کوچک‌تر", fsL:"بزرگ‌تر", go:"شمارهٔ آیه", goBtn:"برو", back:"فهرست سوره‌ها", prev:"سورهٔ قبلی", next:"سورهٔ بعدی", ext:"ترجمه و تلاوت (Quran.com)", src:"متن، Tanzil Quran Text (Uthmani, Version 1.1) است و همان‌گونه که منتشر شده، بدون تغییر نمایش داده می‌شود.", off:"ذخیرهٔ همهٔ سوره‌ها در این گوشی", offSub:"پس از آن می‌توانید بدون اتصال هم بخوانید (حدود 1.6 مگابایت).", offRun:"در حال ذخیره… {a} / {b}", offDone:"ذخیره شد. می‌توانید همهٔ سوره‌ها را بدون اتصال بخوانید.", offErr:"ذخیره نشد. لطفاً در جایی با اتصال خوب دوباره امتحان کنید.", bad:"متن به‌درستی بارگیری نشد. لطفاً دوباره امتحان کنید.", tr:"ترجمه", trNone:"بدون ترجمه", trErr:"ترجمه بارگیری نشد.", fn:"پانویس‌ها", trSrc:"این ترجمه «{t}» (نسخهٔ {v}) از QuranEnc.com است و بدون تغییر نمایش داده می‌شود.", trTell:"اگر نکته‌ای دربارهٔ ترجمه دیدید، لطفاً به QuranEnc.com اطلاع دهید.", offT:"ترجمه ({l}) را هم در این گوشی ذخیره کن (حدود {n} مگابایت)" },
-uz:{ cont:"Oʻqishni davom ettirish", ayah:"{n}-oyat", bms:"Xatchoʻplar", bmAdd:"Xatchoʻp qoʻshish", bmDel:"Xatchoʻpni olib tashlash", bmHint:"Xatchoʻp qoʻyish uchun oyat yonidagi belgini bosing. Xatchoʻplar va oxirgi oʻqilgan joy faqat shu telefonda saqlanadi.", bmFull:"Koʻpi bilan {n} ta xatchoʻp saqlash mumkin. Eski xatchoʻpni olib tashlang.", fs:"Matn oʻlchami", fsS:"Kichraytirish", fsL:"Kattalashtirish", go:"Oyat raqami", goBtn:"Oʻtish", back:"Suralar roʻyxati", prev:"Oldingi sura", next:"Keyingi sura", ext:"Tarjima va tilovat (Quran.com)", src:"Matn — Tanzil Quran Text (Uthmani, Version 1.1); nashr etilganidek, oʻzgartirishsiz koʻrsatiladi.", off:"Barcha suralarni shu telefonga saqlash", offSub:"Shundan soʻng aloqasiz ham oʻqiy olasiz (taxminan 1.6 MB).", offRun:"Saqlanmoqda… {a} / {b}", offDone:"Saqlandi. Barcha suralarni aloqasiz oʻqishingiz mumkin.", offErr:"Saqlab boʻlmadi. Aloqa yaxshi joyda qayta urinib koʻring.", bad:"Matnni toʻgʻri yuklab boʻlmadi. Qayta urinib koʻring.", tr:"Tarjima", trNone:"Tarjimasiz", trErr:"Tarjimani yuklab boʻlmadi.", fn:"Izohlar", trSrc:"Bu tarjima — QuranEnc.com saytidagi “{t}” (versiya {v}); oʻzgartirishsiz koʻrsatiladi.", trTell:"Tarjima boʻyicha biror narsani payqasangiz, QuranEnc.com ga xabar bering.", offT:"Tarjimani ({l}) ham shu telefonga saqlash (taxminan {n} MB)" }
+ja:{ cont:"前回の続き", ayah:"{n}節", bms:"しおり", bmAdd:"しおりをつける", bmDel:"しおりを外す", bmHint:"節の横の印を押すと、しおりになります。しおりと、読んだ所は、このスマホの中だけに残ります。", bmFull:"しおりは、{n}個までです。古いしおりを外してください。", fs:"文字の大きさ", fsS:"小さく", fsL:"大きく", go:"節の番号", goBtn:"行く", back:"章の一覧", prev:"前の章", next:"次の章", ext:"訳・朗読（Quran.com）", src:"本文は、Tanzil Quran Text（Uthmani, Version 1.1）です。変えずに、そのまま出しています。", off:"全部の章を、このスマホに保存する", offSub:"電波がない所でも、読めるようになります（約1.6MB）。", offRun:"保存しています… {a} / {b}", offDone:"保存しました。電波がなくても、全部の章を読めます。", offErr:"保存できませんでした。電波のよい所で、もう一度ためしてください。", bad:"本文を、正しく読み込めませんでした。もう一度ためしてください。", tr:"訳", trNone:"訳なし", trErr:"訳を読み込めませんでした。", fn:"注", trSrc:"訳は、QuranEnc.com の「{t}」（版 {v}）です。変えずに、そのまま出しています。", trTell:"訳について気づいたことは、QuranEnc.com にお知らせください。", offT:"訳（{l}）も、このスマホに保存する（約{n}MB）", au:"読み手", auBar:"朗読", auPlay:"朗読を聞く", auStop:"朗読を止める", auPause:"一時停止", auResume:"つづきを流す", auPrev:"前の節", auNext:"次の節", auFrom:"ここから朗読を流す", auHint:"節の番号を押すと、そこから朗読が流れます。朗読は、データ通信を使います（Wi‑Fi がおすすめです）。", auErr:"音声を読み込めませんでした。電波を確かめて、▶ を押してください。", auSrc:"朗読: {r}。音声は、Quran Foundation（EveryAyah）のものを、そのまま流しています。" },
+en:{ cont:"Continue reading", ayah:"Verse {n}", bms:"Bookmarks", bmAdd:"Add bookmark", bmDel:"Remove bookmark", bmHint:"Tap the mark beside a verse to bookmark it. Bookmarks and your last-read place are kept only on this phone.", bmFull:"You can keep up to {n} bookmarks. Please remove an old one.", fs:"Text size", fsS:"Smaller", fsL:"Larger", go:"Verse number", goBtn:"Go", back:"Surah list", prev:"Previous surah", next:"Next surah", ext:"Translations & recitation (Quran.com)", src:"The text is Tanzil Quran Text (Uthmani, Version 1.1), shown exactly as published, without changes.", off:"Save all surahs on this phone", offSub:"You can then read without a connection (about 1.6 MB).", offRun:"Saving… {a} / {b}", offDone:"Saved. You can read every surah without a connection.", offErr:"Could not save. Please try again where the connection is good.", bad:"The text could not be loaded correctly. Please try again.", tr:"Translation", trNone:"No translation", trErr:"The translation could not be loaded.", fn:"Notes", trSrc:"The translation is “{t}” (version {v}) from QuranEnc.com, shown without changes.", trTell:"If you notice anything about the translation, please tell QuranEnc.com.", offT:"Also save the translation ({l}) on this phone (about {n} MB)", au:"Reciter", auBar:"Recitation", auPlay:"Listen", auStop:"Stop recitation", auPause:"Pause", auResume:"Resume", auPrev:"Previous verse", auNext:"Next verse", auFrom:"Play from here", auHint:"Tap a verse number to listen from that verse. Listening uses mobile data (Wi‑Fi is recommended).", auErr:"The audio could not be loaded. Check your connection and press ▶ again.", auSrc:"Recitation: {r}. The audio is streamed as it is from Quran Foundation (EveryAyah)." },
+ar:{ cont:"متابعة القراءة", ayah:"الآية {n}", bms:"العلامات المرجعية", bmAdd:"إضافة علامة", bmDel:"إزالة العلامة", bmHint:"اضغط على العلامة بجانب الآية لحفظها. العلامات وآخر موضع قرأته تُحفظ على هذا الهاتف فقط.", bmFull:"يمكنك حفظ {n} علامة كحدّ أقصى. يرجى إزالة علامة قديمة.", fs:"حجم الخط", fsS:"تصغير", fsL:"تكبير", go:"رقم الآية", goBtn:"اذهب", back:"قائمة السور", prev:"السورة السابقة", next:"السورة التالية", ext:"الترجمات والتلاوة (Quran.com)", src:"النص هو Tanzil Quran Text (Uthmani, Version 1.1)، ويُعرض كما نُشر دون أي تغيير.", off:"حفظ جميع السور على هذا الهاتف", offSub:"لتتمكن من القراءة دون اتصال (حوالي 1.6 ميغابايت).", offRun:"جارٍ الحفظ… {a} / {b}", offDone:"تم الحفظ. يمكنك قراءة جميع السور دون اتصال.", offErr:"تعذّر الحفظ. يرجى المحاولة مرة أخرى في مكان فيه اتصال جيد.", bad:"تعذّر تحميل النص بشكل صحيح. يرجى المحاولة مرة أخرى.", tr:"الترجمة", trNone:"بدون ترجمة", trErr:"تعذّر تحميل الترجمة.", fn:"الحواشي", trSrc:"الترجمة هي «{t}» (الإصدار {v}) من موقع QuranEnc.com، وتُعرض دون أي تغيير.", trTell:"إذا كانت لديك ملاحظة على الترجمة، يرجى إبلاغ موقع QuranEnc.com.", offT:"حفظ الترجمة ({l}) أيضًا على هذا الهاتف (حوالي {n} ميغابايت)", au:"القارئ", auBar:"التلاوة", auPlay:"استمع إلى التلاوة", auStop:"إيقاف التلاوة", auPause:"إيقاف مؤقت", auResume:"متابعة", auPrev:"الآية السابقة", auNext:"الآية التالية", auFrom:"التشغيل من هنا", auHint:"اضغط على رقم الآية للاستماع ابتداءً منها. الاستماع يستهلك بيانات الإنترنت (يُفضَّل استخدام Wi‑Fi).", auErr:"تعذّر تحميل الصوت. تحقّق من الاتصال ثم اضغط ▶ مرة أخرى.", auSrc:"التلاوة: {r}. يُبثّ الصوت كما هو من Quran Foundation (EveryAyah)." },
+ur:{ cont:"پڑھنا جاری رکھیں", ayah:"آیت {n}", bms:"نشانیاں", bmAdd:"نشانی لگائیں", bmDel:"نشانی ہٹائیں", bmHint:"آیت کے ساتھ والے نشان کو دبائیں تو نشانی لگ جائے گی۔ نشانیاں اور آخری پڑھی ہوئی جگہ صرف اسی فون میں محفوظ رہتی ہیں۔", bmFull:"آپ زیادہ سے زیادہ {n} نشانیاں رکھ سکتے ہیں۔ براہِ کرم کوئی پرانی نشانی ہٹائیں۔", fs:"متن کا سائز", fsS:"چھوٹا", fsL:"بڑا", go:"آیت نمبر", goBtn:"جائیں", back:"سورتوں کی فہرست", prev:"پچھلی سورت", next:"اگلی سورت", ext:"ترجمے اور تلاوت (Quran.com)", src:"متن Tanzil Quran Text (Uthmani, Version 1.1) ہے، اور بغیر کسی تبدیلی کے ویسے ہی دکھایا گیا ہے۔", off:"تمام سورتیں اس فون میں محفوظ کریں", offSub:"پھر آپ انٹرنیٹ کے بغیر بھی پڑھ سکیں گے (تقریباً 1.6 MB)۔", offRun:"محفوظ ہو رہا ہے… {a} / {b}", offDone:"محفوظ ہو گیا۔ اب آپ انٹرنیٹ کے بغیر تمام سورتیں پڑھ سکتے ہیں۔", offErr:"محفوظ نہیں ہو سکا۔ اچھے کنکشن والی جگہ پر دوبارہ کوشش کریں۔", bad:"متن درست طور پر لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔", tr:"ترجمہ", trNone:"ترجمہ نہیں", trErr:"ترجمہ لوڈ نہیں ہو سکا۔", fn:"حواشی", trSrc:"یہ ترجمہ QuranEnc.com کا ”{t}“ (ورژن {v}) ہے، اور بغیر کسی تبدیلی کے دکھایا گیا ہے۔", trTell:"اگر ترجمے کے بارے میں کوئی بات نظر آئے تو براہِ کرم QuranEnc.com کو بتائیں۔", offT:"ترجمہ ({l}) بھی اس فون میں محفوظ کریں (تقریباً {n} MB)", au:"قاری", auBar:"تلاوت", auPlay:"تلاوت سنیں", auStop:"تلاوت بند کریں", auPause:"وقفہ", auResume:"جاری رکھیں", auPrev:"پچھلی آیت", auNext:"اگلی آیت", auFrom:"یہاں سے چلائیں", auHint:"آیت کے نمبر کو دبائیں تو وہیں سے تلاوت شروع ہوگی۔ تلاوت سننے میں موبائل ڈیٹا استعمال ہوتا ہے (Wi‑Fi بہتر ہے)۔", auErr:"آواز لوڈ نہیں ہو سکی۔ کنکشن چیک کریں اور ▶ دوبارہ دبائیں۔", auSrc:"تلاوت: {r}۔ آواز Quran Foundation (EveryAyah) سے بغیر کسی تبدیلی کے چلائی جاتی ہے۔" },
+id:{ cont:"Lanjutkan membaca", ayah:"Ayat {n}", bms:"Penanda", bmAdd:"Tambah penanda", bmDel:"Hapus penanda", bmHint:"Ketuk tanda di samping ayat untuk menandainya. Penanda dan tempat terakhir dibaca hanya disimpan di ponsel ini.", bmFull:"Anda bisa menyimpan hingga {n} penanda. Silakan hapus penanda lama.", fs:"Ukuran teks", fsS:"Perkecil", fsL:"Perbesar", go:"Nomor ayat", goBtn:"Buka", back:"Daftar surah", prev:"Surah sebelumnya", next:"Surah berikutnya", ext:"Terjemahan & murotal (Quran.com)", src:"Teksnya adalah Tanzil Quran Text (Uthmani, Version 1.1), ditampilkan persis seperti yang diterbitkan, tanpa perubahan.", off:"Simpan semua surah di ponsel ini", offSub:"Setelah itu Anda bisa membaca tanpa koneksi (sekitar 1.6 MB).", offRun:"Menyimpan… {a} / {b}", offDone:"Tersimpan. Anda bisa membaca semua surah tanpa koneksi.", offErr:"Gagal menyimpan. Silakan coba lagi di tempat dengan sinyal yang baik.", bad:"Teks tidak dapat dimuat dengan benar. Silakan coba lagi.", tr:"Terjemahan", trNone:"Tanpa terjemahan", trErr:"Terjemahan tidak dapat dimuat.", fn:"Catatan", trSrc:"Terjemahan ini adalah “{t}” (versi {v}) dari QuranEnc.com, ditampilkan tanpa perubahan.", trTell:"Jika Anda menemukan sesuatu tentang terjemahan ini, mohon sampaikan kepada QuranEnc.com.", offT:"Simpan juga terjemahan ({l}) di ponsel ini (sekitar {n} MB)", au:"Qari", auBar:"Tilawah", auPlay:"Dengarkan tilawah", auStop:"Hentikan tilawah", auPause:"Jeda", auResume:"Lanjutkan", auPrev:"Ayat sebelumnya", auNext:"Ayat berikutnya", auFrom:"Putar dari sini", auHint:"Ketuk nomor ayat untuk mendengarkan mulai dari ayat itu. Mendengarkan tilawah memakai data internet (disarankan Wi‑Fi).", auErr:"Audio tidak dapat dimuat. Periksa koneksi Anda lalu tekan ▶ lagi.", auSrc:"Tilawah: {r}. Audio diputar apa adanya dari Quran Foundation (EveryAyah)." },
+bn:{ cont:"পড়া চালিয়ে যান", ayah:"আয়াত {n}", bms:"বুকমার্ক", bmAdd:"বুকমার্ক যোগ করুন", bmDel:"বুকমার্ক সরান", bmHint:"আয়াতের পাশের চিহ্নে চাপ দিলে বুকমার্ক হবে। বুকমার্ক ও শেষ পড়ার জায়গা শুধু এই ফোনেই থাকে।", bmFull:"সর্বোচ্চ {n}টি বুকমার্ক রাখা যায়। একটি পুরোনো বুকমার্ক সরান।", fs:"লেখার আকার", fsS:"ছোট", fsL:"বড়", go:"আয়াত নম্বর", goBtn:"যান", back:"সূরার তালিকা", prev:"আগের সূরা", next:"পরের সূরা", ext:"অনুবাদ ও তিলাওয়াত (Quran.com)", src:"মূল পাঠটি Tanzil Quran Text (Uthmani, Version 1.1); কোনো পরিবর্তন ছাড়া, যেমন প্রকাশিত তেমনই দেখানো হয়েছে।", off:"সব সূরা এই ফোনে সংরক্ষণ করুন", offSub:"তখন সংযোগ ছাড়াও পড়তে পারবেন (প্রায় 1.6 MB)।", offRun:"সংরক্ষণ হচ্ছে… {a} / {b}", offDone:"সংরক্ষিত হয়েছে। সংযোগ ছাড়াই সব সূরা পড়তে পারবেন।", offErr:"সংরক্ষণ করা যায়নি। ভালো সংযোগ আছে এমন জায়গায় আবার চেষ্টা করুন।", bad:"মূল পাঠ সঠিকভাবে লোড করা যায়নি। আবার চেষ্টা করুন।", tr:"অনুবাদ", trNone:"অনুবাদ ছাড়া", trErr:"অনুবাদ লোড করা যায়নি।", fn:"টীকা", trSrc:"এই অনুবাদটি QuranEnc.com-এর “{t}” (সংস্করণ {v}); কোনো পরিবর্তন ছাড়া দেখানো হয়েছে।", trTell:"অনুবাদ সম্পর্কে কিছু লক্ষ্য করলে অনুগ্রহ করে QuranEnc.com-কে জানান।", offT:"অনুবাদও ({l}) এই ফোনে সংরক্ষণ করুন (প্রায় {n} MB)", au:"ক্বারী", auBar:"তিলাওয়াত", auPlay:"তিলাওয়াত শুনুন", auStop:"তিলাওয়াত বন্ধ করুন", auPause:"বিরতি", auResume:"আবার চালু করুন", auPrev:"আগের আয়াত", auNext:"পরের আয়াত", auFrom:"এখান থেকে চালান", auHint:"আয়াতের নম্বরে চাপ দিলে সেখান থেকে তিলাওয়াত শুরু হবে। তিলাওয়াত শুনতে মোবাইল ডেটা খরচ হয় (Wi‑Fi ব্যবহার করা ভালো)।", auErr:"অডিও লোড করা যায়নি। সংযোগ দেখে আবার ▶ চাপুন।", auSrc:"তিলাওয়াত: {r}। অডিওটি Quran Foundation (EveryAyah) থেকে কোনো পরিবর্তন ছাড়াই চালানো হয়।" },
+ms:{ cont:"Sambung membaca", ayah:"Ayat {n}", bms:"Penanda", bmAdd:"Tambah penanda", bmDel:"Buang penanda", bmHint:"Ketik tanda di sebelah ayat untuk menandakannya. Penanda dan tempat terakhir dibaca hanya disimpan dalam telefon ini.", bmFull:"Anda boleh menyimpan sehingga {n} penanda. Sila buang penanda lama.", fs:"Saiz teks", fsS:"Kecilkan", fsL:"Besarkan", go:"Nombor ayat", goBtn:"Pergi", back:"Senarai surah", prev:"Surah sebelumnya", next:"Surah seterusnya", ext:"Terjemahan & bacaan (Quran.com)", src:"Teks ini ialah Tanzil Quran Text (Uthmani, Version 1.1), dipaparkan tepat seperti yang diterbitkan, tanpa perubahan.", off:"Simpan semua surah dalam telefon ini", offSub:"Selepas itu anda boleh membaca tanpa sambungan (kira-kira 1.6 MB).", offRun:"Menyimpan… {a} / {b}", offDone:"Disimpan. Anda boleh membaca semua surah tanpa sambungan.", offErr:"Tidak dapat disimpan. Sila cuba lagi di tempat yang mempunyai sambungan yang baik.", bad:"Teks tidak dapat dimuatkan dengan betul. Sila cuba lagi.", tr:"Terjemahan", trNone:"Tanpa terjemahan", trErr:"Terjemahan tidak dapat dimuatkan.", fn:"Nota", trSrc:"Terjemahan ini ialah “{t}” (versi {v}) daripada QuranEnc.com, dipaparkan tanpa perubahan.", trTell:"Jika anda mendapati sesuatu tentang terjemahan ini, sila maklumkan kepada QuranEnc.com.", offT:"Simpan juga terjemahan ({l}) dalam telefon ini (kira-kira {n} MB)", au:"Qari", auBar:"Bacaan", auPlay:"Dengar bacaan", auStop:"Hentikan bacaan", auPause:"Jeda", auResume:"Sambung", auPrev:"Ayat sebelumnya", auNext:"Ayat seterusnya", auFrom:"Main dari sini", auHint:"Ketik nombor ayat untuk mendengar bermula dari ayat itu. Mendengar bacaan menggunakan data internet (Wi‑Fi disyorkan).", auErr:"Audio tidak dapat dimuatkan. Semak sambungan anda dan tekan ▶ sekali lagi.", auSrc:"Bacaan: {r}. Audio dimainkan seadanya daripada Quran Foundation (EveryAyah)." },
+tr:{ cont:"Okumaya devam et", ayah:"{n}. ayet", bms:"Yer imleri", bmAdd:"Yer imi ekle", bmDel:"Yer imini kaldır", bmHint:"Yer imi eklemek için ayetin yanındaki işarete dokunun. Yer imleri ve en son okuduğunuz yer yalnızca bu telefonda saklanır.", bmFull:"En fazla {n} yer imi saklayabilirsiniz. Lütfen eski bir yer imini kaldırın.", fs:"Yazı boyutu", fsS:"Küçült", fsL:"Büyüt", go:"Ayet numarası", goBtn:"Git", back:"Sure listesi", prev:"Önceki sure", next:"Sonraki sure", ext:"Meal ve tilavet (Quran.com)", src:"Metin, Tanzil Quran Text (Uthmani, Version 1.1) metnidir; yayımlandığı gibi, değiştirilmeden gösterilir.", off:"Tüm sureleri bu telefona kaydet", offSub:"Böylece bağlantı olmadan da okuyabilirsiniz (yaklaşık 1.6 MB).", offRun:"Kaydediliyor… {a} / {b}", offDone:"Kaydedildi. Tüm sureleri bağlantı olmadan okuyabilirsiniz.", offErr:"Kaydedilemedi. Lütfen bağlantının iyi olduğu bir yerde tekrar deneyin.", bad:"Metin doğru şekilde yüklenemedi. Lütfen tekrar deneyin.", tr:"Meal", trNone:"Meal yok", trErr:"Meal yüklenemedi.", fn:"Notlar", trSrc:"Bu meal, QuranEnc.com sitesindeki “{t}” (sürüm {v}) mealidir; değiştirilmeden gösterilir.", trTell:"Meal hakkında bir şey fark ederseniz lütfen QuranEnc.com'a bildirin.", offT:"Meali ({l}) de bu telefona kaydet (yaklaşık {n} MB)", au:"Kâri", auBar:"Tilavet", auPlay:"Tilaveti dinle", auStop:"Tilaveti durdur", auPause:"Duraklat", auResume:"Devam et", auPrev:"Önceki ayet", auNext:"Sonraki ayet", auFrom:"Buradan çal", auHint:"Bir ayet numarasına dokunursanız tilavet o ayetten başlar. Dinlemek mobil veri kullanır (Wi‑Fi önerilir).", auErr:"Ses yüklenemedi. Bağlantınızı kontrol edip ▶ düğmesine tekrar basın.", auSrc:"Tilavet: {r}. Ses, Quran Foundation (EveryAyah) kaynağından olduğu gibi çalınır." },
+fa:{ cont:"ادامهٔ خواندن", ayah:"آیهٔ {n}", bms:"نشانه‌ها", bmAdd:"افزودن نشانه", bmDel:"برداشتن نشانه", bmHint:"برای نشانه‌گذاری، روی علامت کنار آیه بزنید. نشانه‌ها و آخرین جای خوانده‌شده فقط در همین گوشی نگه داشته می‌شوند.", bmFull:"حداکثر {n} نشانه می‌توانید نگه دارید. لطفاً یک نشانهٔ قدیمی را بردارید.", fs:"اندازهٔ متن", fsS:"کوچک‌تر", fsL:"بزرگ‌تر", go:"شمارهٔ آیه", goBtn:"برو", back:"فهرست سوره‌ها", prev:"سورهٔ قبلی", next:"سورهٔ بعدی", ext:"ترجمه و تلاوت (Quran.com)", src:"متن، Tanzil Quran Text (Uthmani, Version 1.1) است و همان‌گونه که منتشر شده، بدون تغییر نمایش داده می‌شود.", off:"ذخیرهٔ همهٔ سوره‌ها در این گوشی", offSub:"پس از آن می‌توانید بدون اتصال هم بخوانید (حدود 1.6 مگابایت).", offRun:"در حال ذخیره… {a} / {b}", offDone:"ذخیره شد. می‌توانید همهٔ سوره‌ها را بدون اتصال بخوانید.", offErr:"ذخیره نشد. لطفاً در جایی با اتصال خوب دوباره امتحان کنید.", bad:"متن به‌درستی بارگیری نشد. لطفاً دوباره امتحان کنید.", tr:"ترجمه", trNone:"بدون ترجمه", trErr:"ترجمه بارگیری نشد.", fn:"پانویس‌ها", trSrc:"این ترجمه «{t}» (نسخهٔ {v}) از QuranEnc.com است و بدون تغییر نمایش داده می‌شود.", trTell:"اگر نکته‌ای دربارهٔ ترجمه دیدید، لطفاً به QuranEnc.com اطلاع دهید.", offT:"ترجمه ({l}) را هم در این گوشی ذخیره کن (حدود {n} مگابایت)", au:"قاری", auBar:"تلاوت", auPlay:"شنیدن تلاوت", auStop:"توقف تلاوت", auPause:"مکث", auResume:"ادامه", auPrev:"آیهٔ قبلی", auNext:"آیهٔ بعدی", auFrom:"پخش از اینجا", auHint:"روی شمارهٔ آیه بزنید تا تلاوت از همان آیه پخش شود. شنیدن تلاوت از اینترنت همراه استفاده می‌کند (Wi‑Fi بهتر است).", auErr:"صدا بارگیری نشد. اتصال را بررسی کنید و دوباره ▶ را بزنید.", auSrc:"تلاوت: {r}. صدا بدون تغییر از Quran Foundation (EveryAyah) پخش می‌شود." },
+uz:{ cont:"Oʻqishni davom ettirish", ayah:"{n}-oyat", bms:"Xatchoʻplar", bmAdd:"Xatchoʻp qoʻshish", bmDel:"Xatchoʻpni olib tashlash", bmHint:"Xatchoʻp qoʻyish uchun oyat yonidagi belgini bosing. Xatchoʻplar va oxirgi oʻqilgan joy faqat shu telefonda saqlanadi.", bmFull:"Koʻpi bilan {n} ta xatchoʻp saqlash mumkin. Eski xatchoʻpni olib tashlang.", fs:"Matn oʻlchami", fsS:"Kichraytirish", fsL:"Kattalashtirish", go:"Oyat raqami", goBtn:"Oʻtish", back:"Suralar roʻyxati", prev:"Oldingi sura", next:"Keyingi sura", ext:"Tarjima va tilovat (Quran.com)", src:"Matn — Tanzil Quran Text (Uthmani, Version 1.1); nashr etilganidek, oʻzgartirishsiz koʻrsatiladi.", off:"Barcha suralarni shu telefonga saqlash", offSub:"Shundan soʻng aloqasiz ham oʻqiy olasiz (taxminan 1.6 MB).", offRun:"Saqlanmoqda… {a} / {b}", offDone:"Saqlandi. Barcha suralarni aloqasiz oʻqishingiz mumkin.", offErr:"Saqlab boʻlmadi. Aloqa yaxshi joyda qayta urinib koʻring.", bad:"Matnni toʻgʻri yuklab boʻlmadi. Qayta urinib koʻring.", tr:"Tarjima", trNone:"Tarjimasiz", trErr:"Tarjimani yuklab boʻlmadi.", fn:"Izohlar", trSrc:"Bu tarjima — QuranEnc.com saytidagi “{t}” (versiya {v}); oʻzgartirishsiz koʻrsatiladi.", trTell:"Tarjima boʻyicha biror narsani payqasangiz, QuranEnc.com ga xabar bering.", offT:"Tarjimani ({l}) ham shu telefonga saqlash (taxminan {n} MB)", au:"Qori", auBar:"Tilovat", auPlay:"Tilovatni tinglash", auStop:"Tilovatni toʻxtatish", auPause:"Pauza", auResume:"Davom ettirish", auPrev:"Oldingi oyat", auNext:"Keyingi oyat", auFrom:"Shu yerdan tinglash", auHint:"Oyat raqamini bossangiz, tilovat oʻsha oyatdan boshlanadi. Tilovatni tinglash mobil internetdan foydalanadi (Wi‑Fi tavsiya etiladi).", auErr:"Audioni yuklab boʻlmadi. Aloqani tekshirib, ▶ ni yana bosing.", auSrc:"Tilovat: {r}. Audio Quran Foundation (EveryAyah) manbasidan oʻzgartirishsiz eshittiriladi." }
 };
 
-if(typeof module !== "undefined" && module.exports){ module.exports = { split:split, bmClean:bmClean, bmHas:bmHas, bmToggle:bmToggle, lastClean:lastClean, sizeClean:sizeClean, pad:pad, TRS:TRS, TRF:TRF, trFind:trFind, trPick:trPick, trGood:trGood, SIZES:SIZES, SIZE0:SIZE0, BM_MAX:BM_MAX, QRL:QRL }; return; }
+if(typeof module !== "undefined" && module.exports){ module.exports = { split:split, bmClean:bmClean, bmHas:bmHas, bmToggle:bmToggle, lastClean:lastClean, sizeClean:sizeClean, pad:pad, TRS:TRS, TRF:TRF, trFind:trFind, trPick:trPick, trGood:trGood, SIZES:SIZES, SIZE0:SIZE0, BM_MAX:BM_MAX, QRL:QRL, RCS:RCS, AU_BASE:AU_BASE, AU_SITE:AU_SITE, rcFind:rcFind, rcPick:rcPick, auUrl:auUrl, auFirst:auFirst, auNext:auNext, auPrev:auPrev }; return; }
 
 // ---------- ここから、画面 ----------
 function T(k, v){ var s = (QRL[lang] || QRL.en)[k]; if(s == null) s = QRL.en[k] || ""; if(v) Object.keys(v).forEach(function(x){ s = s.split("{" + x + "}").join(String(v[x])); }); return s; }
@@ -107,6 +136,11 @@ function nOf(s){ return quranData && quranData[s - 1] ? quranData[s - 1][3] : -1
 var UI_FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Meiryo",sans-serif';
 var FONT_URL = "/fonts/amiri-quran.woff2?v=" + FONT_VER;
 var BM_ICON = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.8h10a1 1 0 0 1 1 1v15.6l-6-4-6 4V4.8a1 1 0 0 1 1-1z"/></svg>';
+var I_PLAY = '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg>';
+var I_PAUSE = '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>';
+var I_PREV = '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2.4v14H6zM19 5.5v13L9.6 12z"/></svg>';
+var I_NEXT = '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.6 5H18v14h-2.4zM5 5.5v13L14.4 12z"/></svg>';
+var I_STOP = '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 6.5h11v11h-11z"/></svg>';
 
 (function css(){
   if(el("qrxcss")) return;
@@ -134,7 +168,18 @@ var BM_ICON = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentCo
   + '.qrbsm{text-align:center;padding:10px 0 12px;border-bottom:1px solid var(--line);color:var(--em)}'
   + '.qrv{padding:10px 0;border-bottom:1px solid var(--line);scroll-margin-top:76px}.qrvh{display:flex;align-items:flex-start;gap:10px}.qrv:last-child{border-bottom:0}.qrv.on{background:linear-gradient(to left,rgba(201,162,74,.16),rgba(201,162,74,0))}'
   + '.qrt{flex:1 1 auto;min-width:0;margin:0;overflow-wrap:anywhere;text-align:start}'
-  + '.qrn{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;min-width:30px;height:26px;padding:0 7px;margin:0 4px;border-radius:13px;background:var(--bg);border:1px solid var(--line);color:var(--sub);font:700 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif}'
+  // 節の番号は、ボタン（押すと、そこから朗読が流れる）
+  + '.qrn{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;min-width:38px;height:34px;padding:0 8px;margin:0 4px;border-radius:17px;background:var(--bg);border:1px solid var(--line);color:var(--sub);font:700 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;-webkit-appearance:none;appearance:none;position:relative}'
+  // 朗読: 流れている節（.pl）・上の行（.qrau）・下の帯（.qrpl）
+  + '.qrv.pl,.qrbsm.pl{background:rgba(16,122,87,.12);box-shadow:-6px 0 0 rgba(16,122,87,.12),6px 0 0 rgba(16,122,87,.12),10px 0 0 var(--em)}html[data-theme=dark] .qrv.pl,html[data-theme=dark] .qrbsm.pl{background:rgba(127,224,182,.14);box-shadow:-6px 0 0 rgba(127,224,182,.14),6px 0 0 rgba(127,224,182,.14),10px 0 0 var(--em)}.qrv.pl .qrn{background:var(--em);border-color:var(--em);color:#fff}html[data-theme=dark] .qrv.pl .qrn{color:var(--bg)}'
+  + '.qrau{margin-top:10px}.qrtools button.qrplay{background:var(--em);border-color:var(--em);color:#fff;gap:6px;padding:0 14px}html[data-theme=dark] .qrtools button.qrplay{color:var(--bg)}.qrplay .ic{width:20px;height:20px;flex:none}'
+  + '.qrplsp{height:124px}'
+  + '.qrpl{position:fixed;z-index:14;left:8px;right:8px;bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 8px);max-width:624px;margin:0 auto;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;background:var(--card);color:var(--ink);border:1.5px solid var(--em);border-radius:16px;padding:6px 6px 6px 12px;box-shadow:0 6px 22px rgba(6,53,33,.24);font-family:' + UI_FONT + '}'
+  + '[dir="rtl"] .qrpl{padding:6px 12px 6px 6px}'
+  + '.qrplx{flex:1 1 150px;min-width:0;display:flex;flex-direction:column;text-align:start}.qrplx b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}'
+  + '.qrplx small{font-size:12.5px;line-height:1.35;color:var(--sub);overflow-wrap:anywhere}.qrpl.err .qrplx small{color:var(--ink)}'
+  + '.qrplc{flex:none;display:flex;align-items:center;gap:2px;margin-inline-start:auto}.qrplc button{width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0}'
+  + '.qrplc button .ic{width:24px;height:24px}.qrplc button[disabled]{opacity:.35}.qrplc button.go{background:var(--em);color:#fff;border-radius:50%}html[data-theme=dark] .qrplc button.go{color:var(--bg)}'
   + '.qrb{flex:none;width:44px;height:44px;border:0;background:none;color:var(--sub);border-radius:12px;display:flex;align-items:center;justify-content:center}.qrb .ic{width:22px;height:22px}'
   + '.qrb[aria-pressed=true]{color:var(--gold)}.qrb[aria-pressed=true] .ic{fill:currentColor}'
   + '.qrtr,.qrfn,.qrterr{font-family:' + UI_FONT + '}'
@@ -157,6 +202,8 @@ var BM_ICON = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentCo
 })();
 
 var ST = { st:{}, tst:{}, offRun:false, offMsg:"", offTMsg:"", saveT:null, lastSaved:"" };
+// 朗読の状態。on = 流している（一時停止も入る）/ s = 章 / a = 節（0 = ビスミッラー）/ st = "load" 読み込み中・"play" 流れている・"pause" 一時停止・"err" だめ
+var PL = { on:false, s:0, a:0, paused:false, st:"", au:null, warm:null, seq:0, t:null, userAt:0 };
 function sName(s){ var r = quranData && quranData[s - 1]; return r ? r[0] + ". " + r[1] : String(s); }
 
 // ---------- 一覧のページの上（前回の続き・しおり・全部の章を保存） ----------
@@ -249,7 +296,11 @@ function headHtml(s){
     + TRS.map(function(x){ return '<option value="' + x.lang + '" lang="' + x.tag + '"' + (trNow() === x.lang ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join("") + '</select></div>'
     + (r[3] > 10 ? '<div class="qrgo"><input type="number" id="qr_go" inputmode="numeric" min="1" max="' + r[3] + '" placeholder="1–' + r[3] + '" aria-label="' + esc(T("go")) + '" dir="ltr" onkeydown="if(event.key===\'Enter\')qrGo()"><button type="button" id="qr_gobtn" onclick="qrGo()">' + esc(T("goBtn")) + '</button></div>' : '')
     + '<a class="qrext" id="qr_ext" href="https://quran.com/' + r[0] + '" target="_blank" rel="noopener">' + esc(T("ext")) + ' ↗</a></div>'
-    + '<p class="qrhint">' + esc(T("bmHint")) + '</p></div>';
+    // 朗読: 「朗読を聞く」（いま見えている節から）と、読み手をえらぶ欄。音声は、押したときに、はじめて、取りに行く
+    + '<div class="qrtools qrau"><button type="button" class="qrplay" id="qr_play" onclick="qrMain()">' + playInner() + '</button>'
+    + '<div class="qrtrsel"><label for="qr_rc">' + esc(T("au")) + '</label><select id="qr_rc" onchange="qrRc(this.value)">'
+    + RCS.map(function(x){ return '<option value="' + x.id + '"' + (rcNow() === x.id ? ' selected' : '') + '>' + esc(rcName(x)) + '</option>'; }).join("") + '</select></div></div>'
+    + '<p class="qrhint">' + esc(T("bmHint")) + '</p><p class="qrhint" id="qr_auhint">' + esc(T("auHint")) + '</p></div>';
 }
 function navHtml(s){
   return '<div class="qrnav">'
@@ -259,6 +310,8 @@ function navHtml(s){
 function srcHtml(tr){
   return '<p class="qrsrc" id="qr_src">' + esc(T("src")) + ' <a href="https://tanzil.net/" target="_blank" rel="noopener" dir="ltr">tanzil.net</a></p>'
     // 訳の出どころ（QuranEnc.com の決まり: 出した所と出どころを書く・版の番号を書く・気づいたことは知らせる）
+    // 朗読の出どころ（Quran Foundation の決まり: Quran Foundation と、読み手の名前を書く）
+    + '<p class="qrsrc" id="qr_ausrc"><span id="qr_aur">' + esc(T("auSrc", { r:rcName(rcFind(rcNow())) })) + '</span> <a href="' + AU_SITE + '" target="_blank" rel="noopener" dir="ltr">everyayah.com</a></p>'
     + (tr ? '<p class="qrsrc" id="qr_trsrc">' + esc(T("trSrc", { t:tr.title, v:tr.ver })) + ' <a href="https://quranenc.com/en/browse/' + tr.key + '" target="_blank" rel="noopener" dir="ltr">QuranEnc.com</a><br>' + esc(T("trTell")) + '</p>' : '');
 }
 root.quranReader = function(){
@@ -274,11 +327,12 @@ root.quranReader = function(){
   if(l && !td) b += '<div class="card qrterr" id="qr_trerr"><span>' + esc(T("trErr")) + '</span><button type="button" id="qr_trretry" onclick="qrTrRetry()">' + esc(Q("retry")) + '</button></div>';
   // 本文は、esc() で「画面に置ける形」にするだけ（& < > " を、記号の書き方に直す。本文には、これらの文字は、ない）。文字そのものは、変えない。
   b += '<div class="qrbody" id="qr_body" lang="ar" dir="rtl" style="font-size:' + SIZES[sizeNow()] + 'px">';
-  if(sp) b += '<div class="qrbsm" id="qr_bsm">' + esc(sp[0]) + '</div>';
+  var pa = (PL.on && PL.s === s) ? PL.a : -1;   // いま流れている節（なければ -1）
+  if(sp) b += '<div class="qrbsm' + (pa === 0 ? ' pl' : '') + '" id="qr_bsm">' + esc(sp[0]) + '</div>';
   d.forEach(function(text, k){
     var a = k + 1, on = bmHas(bms, s, a);
     // .qrx = 本文（そのまま）。.qrn = 節の番号（本文ではない。このアプリが、あとに置く印）
-    b += '<div class="qrv' + (on ? ' on' : '') + '" id="qr_v' + a + '" data-a="' + a + '"><div class="qrvh"><p class="qrt"><span class="qrx">' + esc(a === 1 && sp ? sp[1] : text) + '</span> <span class="qrn" dir="ltr">' + a + '</span></p>'
+    b += '<div class="qrv' + (on ? ' on' : '') + (pa === a ? ' pl' : '') + '" id="qr_v' + a + '" data-a="' + a + '"><div class="qrvh"><p class="qrt"><span class="qrx">' + esc(a === 1 && sp ? sp[1] : text) + '</span> <button type="button" class="qrn" id="qr_n' + a + '" dir="ltr" onclick="qrPlay(' + a + ')"><span aria-hidden="true">' + a + '</span><span class="qrsr">' + esc(T("auFrom")) + ' (' + s + ':' + a + ')</span></button></p>'
       + '<button type="button" class="qrb" id="qr_b' + a + '" aria-pressed="' + on + '" aria-label="' + esc(T(on ? "bmDel" : "bmAdd")) + ' (' + s + ':' + a + ')" onclick="qrBm(' + s + ',' + a + ')">' + BM_ICON + '</button></div>';
     // 訳（.qrtr）と脚注（.qrfnt）も、esc() で画面に置ける形にするだけ。文字は、変えない・足さない・消さない（QuranEnc.com の決まり）
     if(td){
@@ -287,7 +341,7 @@ root.quranReader = function(){
     }
     b += '</div>';
   });
-  return h + b + '</div>' + navHtml(s) + srcHtml(td ? tr : null);
+  return h + b + '</div>' + navHtml(s) + srcHtml(td ? tr : null) + '<div id="qr_plbox">' + plBarHtml() + '</div>';
 };
 root.qrRetry = function(s){ ST.st[s] = 0; render(); };
 // 描いたあとで、開きたい節まで動かす（なければ、いちばん上）
@@ -306,6 +360,7 @@ function saveLast(s, a){
 function track(){
   ST.saveT = null;
   if(ui.tab !== "quran" || !ui.quranS || !ready(ui.quranS)) return;
+  if(PL.on && PL.s === ui.quranS && PL.a > 0) return;   // 朗読が流れている間は、聞いている節を、覚えている
   var a = topVerse(); if(a) saveLast(ui.quranS, a);
 }
 // いま、画面のいちばん上に見えている節の番号（なければ 0）
@@ -345,4 +400,150 @@ root.qrGo = function(){
   try{ i.blur(); e.scrollIntoView({ block:"start" }); }catch(_){}
   saveLast(ui.quranS, a);
 };
+
+// ---------- 朗読（音声） ----------
+// ▶ を押したときに、はじめて、EveryAyah（Quran Foundation）から、その節の音声を取りに行く。押さなければ、何も取りに行かない。
+// 流れるのは、開いている章だけ。章を閉じる・ほかのページへ行く・ほかの章を開くと、止まる。章の終わりで、止まる。
+function rcNow(){ return rcPick(lsGet("car-qrc")); }
+function rcName(r){ return (lang === "ar" || lang === "ur" || lang === "fa") ? r.ar : r.name; }
+function playInner(){ var on = PL.on && PL.s === ui.quranS; return (on ? I_STOP : I_PLAY) + '<span>' + esc(T(on ? "auStop" : "auPlay")) + '</span>'; }
+function plLabel(){ var r = quranData && quranData[PL.s - 1]; return r ? r[1] + (PL.a ? " " + PL.s + ":" + PL.a : "") : ""; }
+function plNote(){ return PL.st === "err" ? T("auErr") : PL.st === "load" ? Q("loading") : rcName(rcFind(rcNow())); }
+function auHere(){ return ui.tab === "quran" && ui.quranS === PL.s; }
+function auClearT(){ if(PL.t){ clearTimeout(PL.t); PL.t = null; } }
+// 下の帯（流している間だけ）
+function plBarHtml(){
+  if(!PL.on || PL.s !== ui.quranS) return "";
+  var pz = PL.paused || PL.st === "err";
+  return '<div class="qrplsp" aria-hidden="true"></div><div class="qrpl' + (PL.st === "err" ? ' err' : '') + '" id="qr_pl" role="region" aria-label="' + esc(T("auBar")) + '">'
+    + '<div class="qrplx"><b id="qr_plt" dir="ltr">' + esc(plLabel()) + '</b><small id="qr_pls">' + esc(plNote()) + '</small></div>'
+    + '<div class="qrplc" dir="ltr">'   // 前・流す/止める・次・おわり の並びは、どの言葉でも、同じ向き
+    + '<button type="button" id="qr_plprev" aria-label="' + esc(T("auPrev")) + '" onclick="qrSkip(-1)"' + (auPrev(PL.s, PL.a) < 0 ? ' disabled' : '') + '>' + I_PREV + '</button>'
+    + '<button type="button" class="go" id="qr_plgo" aria-label="' + esc(T(pz ? "auResume" : "auPause")) + '" onclick="qrToggle()">' + (pz ? I_PLAY : I_PAUSE) + '</button>'
+    + '<button type="button" id="qr_plnext" aria-label="' + esc(T("auNext")) + '" onclick="qrSkip(1)"' + (auNext(PL.a, nOf(PL.s)) < 0 ? ' disabled' : '') + '>' + I_NEXT + '</button>'
+    + '<button type="button" id="qr_plstop" aria-label="' + esc(T("auStop")) + '" onclick="qrStop()">' + I_STOP + '</button></div></div>';
+}
+// 流れている節が、画面の外なら、見える所まで動かす（いま、指で動かしている間は、動かさない）
+function plFollow(e){
+  if(Date.now() - PL.userAt < 4000) return;
+  try{
+    var r = e.getBoundingClientRect(), H = window.innerHeight || 800; if(r.top >= 84 && r.bottom <= H - 170) return;
+    var calm = root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    e.scrollIntoView({ block:(r.height > H - 260 ? "start" : "center"), behavior:(calm ? "auto" : "smooth") });
+  }catch(_){}
+}
+// 画面を、いまの状態に合わせる（帯・上のボタン・流れている節の色）。move = 流れている節まで動かす
+function plSync(move){
+  var box = el("qr_plbox"), act = document.activeElement, fid = (act && act.id && /^qr_pl/.test(act.id)) ? act.id : "";
+  if(box){
+    box.innerHTML = plBarHtml();
+    if(fid){ var f = el(fid) || el("qr_play"); if(f && f.disabled) f = el("qr_plgo"); try{ if(f) f.focus({ preventScroll:true }); }catch(_){} }   // 押していたボタンに、しるしを戻す
+  }
+  var pb = el("qr_play"); if(pb) pb.innerHTML = playInner();
+  var body = el("qr_body"); if(!body) return;
+  var old = body.querySelectorAll(".pl"), i; for(i = 0; i < old.length; i++) old[i].classList.remove("pl");
+  var cur = (PL.on && PL.s === ui.quranS) ? (PL.a ? el("qr_v" + PL.a) : el("qr_bsm")) : null;
+  if(cur){ cur.classList.add("pl"); if(move) plFollow(cur); }
+}
+// スマホの、かぎの画面・通知の所の ボタン（あれば）
+function msSet(){
+  try{
+    if(!("mediaSession" in navigator)) return; var ms = navigator.mediaSession;
+    if(root.MediaMetadata) ms.metadata = new root.MediaMetadata({ title:plLabel(), artist:rcName(rcFind(rcNow())), album:Q("tab") });
+    ms.setActionHandler("play", function(){ if(PL.on && (PL.paused || PL.st === "err")) root.qrToggle(); });
+    ms.setActionHandler("pause", function(){ if(PL.on && !PL.paused) root.qrToggle(); });
+    ms.setActionHandler("previoustrack", function(){ root.qrSkip(-1); });
+    ms.setActionHandler("nexttrack", function(){ root.qrSkip(1); });
+    try{ ms.setActionHandler("stop", function(){ root.qrStop(); }); }catch(_){}
+  }catch(_){}
+}
+function msClear(){
+  try{
+    if(!("mediaSession" in navigator)) return; navigator.mediaSession.metadata = null;
+    ["play", "pause", "previoustrack", "nexttrack", "stop"].forEach(function(k){ try{ navigator.mediaSession.setActionHandler(k, null); }catch(_){} });
+  }catch(_){}
+}
+function auFail(){ auClearT(); PL.st = "err"; PL.paused = true; try{ PL.au.pause(); }catch(_){} plSync(); }
+function auEl(){
+  if(PL.au) return PL.au;
+  var a = PL.au = new Audio(); a.preload = "auto";
+  a.addEventListener("ended", function(){ if(PL.on) auStep(1); });   // 終わったら、次の節へ
+  a.addEventListener("playing", function(){ if(PL.on){ auClearT(); PL.st = "play"; PL.paused = false; plSync(); } });
+  a.addEventListener("waiting", function(){ if(PL.on && !PL.paused && PL.st === "play"){ PL.st = "load"; plSync(); } });
+  a.addEventListener("pause", function(){ if(PL.on && !PL.sw && !a.ended && PL.st !== "err" && !PL.paused){ PL.paused = true; PL.st = "pause"; plSync(); } });   // 電話・ほかのアプリなどで、止まったとき
+  a.addEventListener("error", function(){ if(PL.on && !PL.sw) auFail(); });
+  a.addEventListener("timeupdate", function(){ if(PL.on && !auHere()) root.qrStop(); });   // 章を出たのに、流れていたら、止める（念のため）
+  return a;
+}
+// 次の節を、先に、取り寄せておく（間が、あかないように）。流しは、しない
+function auWarm(a){
+  var n = auNext(a, nOf(PL.s)); if(n < 0) return;
+  try{ var w = PL.warm || (PL.warm = new Audio()); w.preload = "auto"; w.src = auUrl(rcNow(), PL.s, n, nOf(PL.s)); }catch(_){}
+}
+// 節 a（0 = ビスミッラー）を、流す
+function auGo(a){
+  var url = auUrl(rcNow(), PL.s, a, nOf(PL.s)), au = auEl(), seq = ++PL.seq, p = null;
+  if(!url){ root.qrStop(); return; }
+  PL.a = a; PL.paused = false; PL.st = "load"; auClearT();
+  PL.t = setTimeout(function(){ if(PL.on && PL.seq === seq && PL.st === "load") auFail(); }, 25000);   // 25秒たっても流れなければ、だめ
+  PL.sw = true;
+  try{ au.src = url; p = au.play(); }catch(_){ p = null; }
+  PL.sw = false;
+  if(p && typeof p.then === "function") p.then(null, function(e){ if(!PL.on || PL.seq !== seq || (e && e.name === "AbortError")) return; auFail(); });
+  if(a > 0) saveLast(PL.s, a);   // 「前回の続き」は、聞いていた節
+  plSync(true); msSet(); auWarm(a);
+}
+function auStep(d){
+  if(!PL.on) return;
+  if(!auHere()){ root.qrStop(); return; }
+  var n = d > 0 ? auNext(PL.a, nOf(PL.s)) : auPrev(PL.s, PL.a);
+  if(n < 0){ if(d > 0) root.qrStop(); return; }   // 章の終わりで、止まる
+  auGo(n);
+}
+// アザーンが流れていたら、止める（音を、重ねない。自分で ▶ を押した人の えらびを、先にする）
+function auQuiet(){ try{ if(root.adhanPlaying && typeof root.adhanStop === "function") root.adhanStop(); }catch(_){} }
+// a の節から流す（a がなければ、いま画面の上に見えている節から）。第1節からのときは、先に、ビスミッラー
+root.qrPlay = function(a){
+  var s = ui.quranS; if(ui.tab !== "quran" || !s || !ready(s)) return;
+  auQuiet();
+  var from = okA(Number(a), nOf(s)) ? Number(a) : (topVerse() || 1);
+  PL.on = true; PL.s = s;
+  auGo(auFirst(s, from));
+};
+// 上のボタン: 流していなければ、流す。流していれば、止める
+root.qrMain = function(){ if(PL.on && PL.s === ui.quranS) root.qrStop(); else root.qrPlay(); };
+// 帯のまんなかのボタン: 流す ⇄ 一時停止（だめだったときは、同じ節を、もう一度）
+root.qrToggle = function(){
+  if(!PL.on){ root.qrPlay(); return; }
+  if(PL.st === "err"){ auQuiet(); auGo(PL.a); return; }
+  var au = auEl(), p = null, seq = PL.seq;
+  if(PL.paused){
+    auQuiet(); PL.paused = false; PL.st = "load"; plSync();
+    try{ p = au.play(); }catch(_){ p = null; }
+    if(p && typeof p.then === "function") p.then(null, function(e){ if(!PL.on || PL.seq !== seq || (e && e.name === "AbortError")) return; auFail(); });
+  } else { PL.paused = true; PL.st = "pause"; try{ au.pause(); }catch(_){} plSync(); }
+};
+// アザーンが流れるとき（index.html が呼ぶ）: 朗読を、一時停止にする
+root.qrPause = function(){ if(PL.on && !PL.paused && PL.st !== "err"){ PL.paused = true; PL.st = "pause"; try{ PL.au.pause(); }catch(_){} plSync(); } };
+root.qrSkip = function(d){ auStep(d > 0 ? 1 : -1); };
+root.qrStop = function(){
+  if(!PL.on) return;
+  PL.on = false; PL.seq++; PL.st = ""; PL.paused = false; auClearT();
+  PL.sw = true;
+  try{ PL.au.pause(); PL.au.removeAttribute("src"); PL.au.load(); }catch(_){}   // 取り寄せも、やめる
+  try{ if(PL.warm){ PL.warm.removeAttribute("src"); PL.warm.load(); } }catch(_){}
+  PL.sw = false;
+  plSync(); msClear();
+};
+// 読み手をえらぶ。えらびは、この端末の中にだけ、しまう（car-qrc）。流している間なら、同じ節を、新しい読み手で
+root.qrRc = function(v){
+  var id = rcPick(v); lsSet("car-qrc", id);
+  var e = el("qr_aur"), sel = el("qr_rc"); if(e) e.textContent = T("auSrc", { r:rcName(rcFind(id)) }); if(sel && sel.value !== id) sel.value = id;
+  if(PL.on && auHere()) auGo(PL.a);
+};
+root.qrAuState = function(){ return { on:PL.on, s:PL.s, a:PL.a, st:PL.st, paused:PL.paused, rc:rcNow(), aup:(PL.au ? PL.au.paused : null), src:(PL.au ? (PL.au.getAttribute("src") || "") : "") }; };   // 試験が、状態を見るため
+try{
+  ["touchmove", "wheel"].forEach(function(k){ window.addEventListener(k, function(){ PL.userAt = Date.now(); }, { passive:true }); });
+  window.addEventListener("keydown", function(e){ if(/^(PageUp|PageDown|ArrowUp|ArrowDown|Home|End)$/.test(e.key || "")) PL.userAt = Date.now(); });
+}catch(e){}
 })(typeof window !== "undefined" ? window : this);
