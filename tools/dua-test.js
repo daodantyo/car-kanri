@@ -74,7 +74,7 @@ ok("index.html: reader version was raised for this change", ver && Number(ver[1]
 ok("index.html: the dua page is open to guests (not in the locked list)", !/GUEST_LOCKED\s*=\s*\{[^}]*\bdua\b/.test(html));
 ok("app.js: leaving the page or the adhan stops the dua audio", /root\.qrStop = function\(\)\{\n  dpStop\(\);/.test(app) && /root\.qrPause = function\(\)\{ dpStop\(\);/.test(app));
 ok("app.js: audio only from everyayah.com, nothing fetched before a press", app.indexOf("new Audio()") >= 0 && (app.match(/https?:\/\/[a-z0-9.\-]+/g) || []).filter(function(u){ return !/^https:\/\/(everyayah\.com|tanzil\.net|quranenc\.com|quran\.com|api-docs\.quran\.foundation)$/.test(u); }).length === 0, (app.match(/https?:\/\/[a-z0-9.\-]+/g) || []).filter(function(u, i, a){ return a.indexOf(u) === i; }));
-ok("sw.js: /dua files are kept for offline use", /\|qtr\|dua\)\\\//.test(sw) && new RegExp(/var KEEP = (\/.*\/);/.exec(sw)[1].slice(1, -1)).test("/dua/t-ja.js"));
+ok("sw.js: /dua files are kept for offline use", (function(){ var K = new RegExp(/var KEEP = (\/.*\/);/.exec(sw)[1].slice(1, -1)); return K.test("/dua/t-ja.js") && K.test("/dua/q.js") && !K.test("/dua/x/y.js"); })());   // 並びの文字では、見ない（あとから、ほかのフォルダーが足されるため）
 ok("vercel.json: /dua files have a long cache header", (vj.headers || []).some(function(h){ return h.source === "/dua/(.*)" && /immutable/.test(h.headers[0].value); }));
 var pv = fs.readFileSync(path.join(R, "privacy.html"), "utf8");
 ok("privacy.html: mentions the Duas page in English, Japanese and Arabic", pv.indexOf("Duas page:") >= 0 && pv.indexOf("ドゥアーのページ：") >= 0 && pv.indexOf("صفحة الأدعية") >= 0);

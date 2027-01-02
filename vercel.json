@@ -8,6 +8,7 @@
   "functions": {
     "api/weather.js": { "maxDuration": 30 },
     "api/food.js": { "maxDuration": 15 },
+    "api/quake.js": { "maxDuration": 15 },
     "api/places.js": { "maxDuration": 60 },
     "api/push-run.js": { "maxDuration": 30, "experimentalTriggers": [{ "type": "queue/v2beta", "topic": "adhan", "retryAfterSeconds": 15, "maxDeliveries": 6 }] }
   },

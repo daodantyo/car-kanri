@@ -248,3 +248,20 @@ Muslim Support Japan は、日本でくらすムスリムの方のためのア�
 - **朗読**: 読む画面と同じ（Quran Foundation の EveryAyah から、▶ を押したときだけ、流す。写しは置かない。読み手の名前と Quran Foundation を書く）。
 - **データセーフティ**: 変わらない。新しく集めるもの・送るものは、ない。訳の言葉・文字の大きさ・読み手の えらびは、読む画面と同じもの（スマホの中だけ）。
 - **審査の人への説明（英語）**: "Duas page: shows supplications that are verses of the Qur'an, using the same verified Arabic text (Tanzil) and the same translations (QuranEnc.com) already in the app, unchanged and as whole verses. No text is written or altered by the app or by AI. Audio works as on the Quran page."
+
+### 「安全・くらし」のページ（2027-01 に足した）と、データセーフティ
+
+- **何を足したか**: ホームの「生活支援」の上に「安全・くらし」のカード。中は5つ: ① 緊急の電話（110・119・Japan Visitor Hotline・171・web171）② 地震・津波（気象庁の発表）③ 在留期間のお知らせ ④ 相談できるところ ⑤ 国の公式ガイド。10の言葉。
+- **出どころ（どれも、公式のページで確かめた。2027-01-02）**:
+  - 110（警察）・119（火事・救急車）・171（災害用伝言ダイヤル）・web171: 出入国在留管理庁「生活・就労ガイドブック」（第8版）。110・119 と Japan Visitor Hotline（050-3816-2787。24時間・365日。英語・中国語・韓国語）: 日本政府観光局 `https://www.japan.travel/en/plan/hotline/`。
+  - 外国人在留総合インフォメーションセンター 0570-013904（平日 8:30〜17:15。11の言葉）: `https://www.moj.go.jp/isa/consultation/center/index.html`。外国人在留支援センター（FRESC）0570-011000（9:00〜17:00。土日・祝日・年末年始は休み）: `https://www.moj.go.jp/isa/support/fresc/fresc01.html`。
+  - 「満了日の3か月前から申請できる」: 在留期間更新許可申請 `https://www.moj.go.jp/isa/applications/procedures/16-3.html`（6か月以上の在留期間を有する者）と、在留カードの有効期間の更新申請 `https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri10_00011.html`（永住者（16歳以上）・高度専門職2号）。**古い案内（東京局のチラシ）には「2か月前」と書いてあるものがある。いまの庁のページは「3か月前」。決まりが変わったら、`life/app.js` の `zrInfo`（3）と、10の言葉の `zrRule` を直す。**
+  - 地震・津波: 気象庁ホームページ `https://www.jma.go.jp/bosai/quake/data/list.json`・`…/tsunami/data/list.json`。利用の決まりは「公共データ利用規約（第1.0版）」（`https://www.jma.go.jp/jma/kishou/info/coment.html`）: 出典を書く・加工したらそう書く・国が作ったように見せない。画面に「出典：気象庁ホームページ（…）を加工して作成」と出している。
+- **気象業務法（大事）**: 気象庁のほかは、警報をしてはならない（第23条）。予報の仕事には許可がいる（第17条）。→ このアプリは、気象庁の発表を、うつすだけ。**自分で、予想・警報・「安全です」を作らない。気象庁の情報の名前・場所の名前は、気象庁の日本語と英語のまま出す（ほかの言葉に訳さない）。** 津波の発表が24時間より古いときは「気象庁の一覧には、この24時間の発表はありません」とだけ言う（「津波は来ません」とは言わない）。直すときも、ここを変えない。
+- **しくみ**: `api/quake.js`（Vercel の関数）が、気象庁の2つの一覧を取り、要るものだけにして返す（60秒おぼえる。利用者の場所は受け取らない。`?` の付いたアドレスは断る）。画面は `life/app.js`。「自分の都道府県でゆれた地震」は、礼拝の場所で選んだ都道府県を使って、スマホの中でしぼる。
+- **在留期間の日付**: スマホの中だけ（`localStorage` の `car-zairyu`）。どこにも送らない。アカウントを削除すると、いっしょに消える。満了日の90日前から、ホームに帯が出る（プッシュ通知では、ない）。
+- **まだ、入れていないもの**（仕様【13】のうち）: 避難所・外国語対応病院・市役所の手続き・銀行口座・携帯電話・ゴミ出し・電車・日本語学習・為替・家計簿。公式の情報を確かめてから、足す。
+- **広告**: このページには、広告を出さない（安全の情報のため）。
+- **確かめ方**: `node tools/life-test.js`（言葉・日付の計算・サーバーの取り出し方・だめなデータ）。
+- **データセーフティ**: 変わらない。新しく集めるもの・送るものは、ない（地震の一覧は、だれにも同じもの。日付は、スマホの中だけ）。
+- **審査の人への説明（英語）**: "Safety & Living page: shows emergency numbers and official consultation numbers of Japan, a list of earthquake/tsunami announcements relayed from the Japan Meteorological Agency website (with credit; the app does not issue its own forecasts or warnings), and a period-of-stay reminder whose date is stored only on the device. No location is sent for this page."

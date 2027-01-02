@@ -91,6 +91,7 @@
   .livbox { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; padding:8px 6px; margin-bottom:16px; }
   .livcard { min-width:0; min-height:76px; display:flex; align-items:center; gap:8px; padding:8px 8px; border:1px solid #e2cd8f; border-radius:14px; background:linear-gradient(180deg,#fffdf6,#f5edd6); color:#0b4d33; text-align:start; cursor:pointer; font-family:inherit; box-shadow:inset 0 1px 0 #fff, 0 1px 2px rgba(60,40,0,.06); }
   .livcard:active { background:#efe3c0; }
+  .livcard.wide { grid-column:1 / -1; min-height:64px; } .supico.lfico { color:#0b4d33; } .supico.lfico .ic { width:34px; height:34px; } .mi .miic { flex:none; width:30px; height:30px; color:var(--emd); }
   .livcard .supico { width:48px; height:48px; }
   .livtxt { flex:1; min-width:0; }
   .livtxt b { display:block; font-size:15px; font-weight:700; line-height:1.3; overflow-wrap:break-word; }
@@ -2424,6 +2425,7 @@ function ingrFilter(v){
 
 // ====== 線のアイコン（2027-01-02）。絵文字の代わり。どのスマホでも、同じ形・同じ色（まわりの文字の色）で出る ======
 var IC = {
+  shield:'<path d="M12 3.2 19 6v5.2c0 4.4-2.9 8.1-7 9.6-4.1-1.5-7-5.2-7-9.6V6z"/><path d="M8.8 12.1l2.3 2.3 4.1-4.4"/>',
   home:'<path d="M4 11.2 12 4l8 7.2V19.5a1.3 1.3 0 0 1-1.3 1.3h-4.2v-5.6h-5v5.6H5.3A1.3 1.3 0 0 1 4 19.5z"/>',
   pin:'<path d="M12 21s-6.6-5.7-6.6-11.1a6.6 6.6 0 0 1 13.2 0C18.6 15.3 12 21 12 21z"/><circle cx="12" cy="9.9" r="2.4"/>',
   mosque:'<path d="M2.8 20.8h18.4M6.2 20.8v-6.3h11.6v6.3M7.2 14.5c0-3.6 3-4.6 4.8-6.9 1.8 2.3 4.8 3.3 4.8 6.9M12 7.6V5.4M3.8 20.8V10.4l.9-1.6.9 1.6v10.4M18.4 20.8V10.4l.9-1.6.9 1.6v10.4M10.3 20.8v-2.5a1.7 1.7 0 0 1 3.4 0v2.5"/><path d="M12.9 2.6a1.6 1.6 0 1 0 1 2.7 1.9 1.9 0 0 1-1-2.7z" fill="currentColor" stroke="none"/>',
@@ -3083,7 +3085,7 @@ function render(){
   // ゲスト: ログインが要るページは、鍵の枠だけ（記録の一覧・月の切りかえ・追加のボタンは、出さない）
   if(guestLocked(ui.tab)){ app.innerHTML = html + guestPageLockHtml(ui.tab) + bottomBarHtml(true) + '</div>' + bnavHtml(); bnavFit(); return; }
 
-  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="study" && ui.tab!=="apply" && ui.tab!=="salah" && ui.tab!=="mosque" && ui.tab!=="halal" && ui.tab!=="quran" && ui.tab!=="dua" && ui.tab!=="qibla" && ui.tab!=="tasbih" && ui.tab!=="hcal" && ui.tab!=="ramadan" && ui.tab!=="ingr" && ui.tab!=="jobs" && ui.tab!=="rent" && !CARX_TABS[ui.tab] && !TALK_TABS[ui.tab] && !FOOD_TABS[ui.tab]){
+  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="study" && ui.tab!=="apply" && ui.tab!=="salah" && ui.tab!=="mosque" && ui.tab!=="halal" && ui.tab!=="quran" && ui.tab!=="dua" && ui.tab!=="life" && ui.tab!=="qibla" && ui.tab!=="tasbih" && ui.tab!=="hcal" && ui.tab!=="ramadan" && ui.tab!=="ingr" && ui.tab!=="jobs" && ui.tab!=="rent" && !CARX_TABS[ui.tab] && !TALK_TABS[ui.tab] && !FOOD_TABS[ui.tab]){
     html += '<div class="card monthnav">'
       + '<button onclick="moveMonth(-1)" aria-label="'+esc((MONTHNAVL[lang]||MONTHNAVL.en).prev)+'">‹</button>'
       + '<div class="monthlabel">'+label+'</div>'
@@ -3118,6 +3120,8 @@ function render(){
     html += tasbihHtml();      // タスビーフ（数を数える）
   } else if(ui.tab==="hcal"){
     html += hcalHtml();        // イスラム暦
+  } else if(ui.tab==="life"){
+    html += lifePageHtml(); // 安全・くらし（/life/app.js）
   } else if(ui.tab==="ramadan"){
     html += ramadanPageHtml(); // ラマダン（/ramadan/app.js。30日の時刻表・断食の記録・ザカートの計算・イードのカード）
   } else if(ui.tab==="ingr"){
@@ -3178,7 +3182,7 @@ function render(){
     html += '';   // 掲示板の「＋ 書きこむ」は、ページの中にある。食品チェックには、下のボタンはない
   } else if(CARX_TABS[ui.tab]){
     html += (carxSt===2 && window.carxFab) ? window.carxFab(ui.tab) : '';   // 在庫と利益「＋ 仕入れを追加」・期限「＋ 車を追加」（/car/app.js。車のことばには、ない）
-  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="study" || ui.tab==="apply" || ui.tab==="salah" || ui.tab==="mosque" || ui.tab==="halal" || ui.tab==="quran" || ui.tab==="dua" || ui.tab==="qibla" || ui.tab==="tasbih" || ui.tab==="hcal" || ui.tab==="ramadan" || ui.tab==="ingr" || ui.tab==="jobs" || ui.tab==="rent"){
+  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="study" || ui.tab==="apply" || ui.tab==="salah" || ui.tab==="mosque" || ui.tab==="halal" || ui.tab==="quran" || ui.tab==="dua" || ui.tab==="life" || ui.tab==="qibla" || ui.tab==="tasbih" || ui.tab==="hcal" || ui.tab==="ramadan" || ui.tab==="ingr" || ui.tab==="jobs" || ui.tab==="rent"){
     html += '';
   } else if(ui.tab==="market"){
     html += '<button class="addbtn dark" onclick="openMForm()">'+t("mktAdd")+'</button>';
@@ -3254,6 +3258,22 @@ function socTyping(){ var a = document.activeElement; return !!(a && /^(INPUT|SE
 // はじめの画面が出たあとで、言葉を、先に読んでおく（ページを開いたときに、待たないように）
 setTimeout(function(){ try{ socReady(); }catch(_){} }, 2500);
 // ラマダンのページ（/ramadan/app.js）
+// ====== 安全・くらし（2027-01。中身は /life/app.js。地震と津波は、気象庁の発表を /api/quake がうつしたもの） ======
+var LIFEL = {"ja":{"tab":"安全・くらし","sub":"地震・緊急の電話・在留期間","top":"在留期間の満了日まで、あと {n} 日","topToday":"今日が、在留期間の満了日です","topOver":"在留期間の満了日を、すぎています","see":"見る"},"en":{"tab":"Safety & Living","sub":"Earthquakes, emergency calls, visa date","top":"{n} days left until your period of stay ends","topToday":"Your period of stay ends today","topOver":"Your period of stay has ended","see":"Open"},"ar":{"tab":"السلامة والمعيشة","sub":"الزلازل، أرقام الطوارئ، موعد الإقامة","top":"بقي {n} يومًا على انتهاء مدة الإقامة","topToday":"تنتهي مدة إقامتك اليوم","topOver":"انتهت مدة إقامتك","see":"فتح"},"ur":{"tab":"حفاظت اور زندگی","sub":"زلزلے، ہنگامی فون، قیام کی تاریخ","top":"قیام کی مدت ختم ہونے میں {n} دن باقی ہیں","topToday":"آپ کی قیام کی مدت آج ختم ہو رہی ہے","topOver":"آپ کی قیام کی مدت ختم ہو چکی ہے","see":"کھولیں"},"id":{"tab":"Keselamatan & Kehidupan","sub":"Gempa, telepon darurat, masa tinggal","top":"{n} hari lagi sampai masa tinggal Anda berakhir","topToday":"Masa tinggal Anda berakhir hari ini","topOver":"Masa tinggal Anda sudah berakhir","see":"Buka"},"bn":{"tab":"নিরাপত্তা ও জীবনযাপন","sub":"ভূমিকম্প, জরুরি ফোন, অবস্থানের মেয়াদ","top":"অবস্থানের মেয়াদ শেষ হতে {n} দিন বাকি","topToday":"আপনার অবস্থানের মেয়াদ আজ শেষ হচ্ছে","topOver":"আপনার অবস্থানের মেয়াদ শেষ হয়ে গেছে","see":"খুলুন"},"ms":{"tab":"Keselamatan & Kehidupan","sub":"Gempa bumi, panggilan kecemasan, tempoh tinggal","top":"{n} hari lagi sebelum tempoh tinggal anda tamat","topToday":"Tempoh tinggal anda tamat hari ini","topOver":"Tempoh tinggal anda telah tamat","see":"Buka"},"tr":{"tab":"Güvenlik ve Yaşam","sub":"Deprem, acil telefonlar, oturum süresi","top":"Oturum sürenizin bitmesine {n} gün kaldı","topToday":"Oturum süreniz bugün bitiyor","topOver":"Oturum süreniz doldu","see":"Aç"},"fa":{"tab":"ایمنی و زندگی","sub":"زلزله، تلفن‌های اضطراری، مدت اقامت","top":"{n} روز تا پایان مدت اقامت شما مانده است","topToday":"مدت اقامت شما امروز تمام می‌شود","topOver":"مدت اقامت شما تمام شده است","see":"باز کردن"},"uz":{"tab":"Xavfsizlik va hayot","sub":"Zilzila, favqulodda telefonlar, yashash muddati","top":"Yashash muddatingiz tugashiga {n} kun qoldi","topToday":"Yashash muddatingiz bugun tugaydi","topOver":"Yashash muddatingiz tugagan","see":"Ochish"}};
+var LIFE_VER = 1, lifeSt = 0;   // 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
+function lifePageHtml(){
+  if(lifeSt===2 && window.lifePage) return window.lifePage();
+  if(lifeSt===0){ lifeSt = 1; carxLoad("/life/app.js?v="+LIFE_VER, function(ok){ lifeSt = (ok && window.lifePage) ? 2 : 3; if(ui.tab==="life") render(); }); }
+  if(lifeSt===1) return '<div class="empty" id="lf_wait">'+esc(t("loading"))+'</div>';
+  return '<div class="empty" id="lf_fail">'+esc(t("carxErr"))+'<br><button type="button" class="docbtn" id="lf_again" style="margin:12px 0 0" onclick="lifeSt=0;render()">'+esc(t("carxRetry"))+'</button></div>';
+}
+// ホームのお知らせ: 在留期間の満了日が、90日より近いとき（日付は、この端末の中の car-zairyu。/life/app.js で入れる。どこにも送らない）
+function lifeDueDays(){ try { var j = JSON.parse(localStorage.getItem("car-zairyu") || "null"), m = j && typeof j.d === "string" && /^(\d{4})-(\d\d)-(\d\d)$/.exec(j.d); if(!m) return null; var e = Date.UTC(+m[1], +m[2]-1, +m[3]), n = new Date(), k = Math.round((e - Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000); return isFinite(k) ? k : null; } catch(_){ return null; } }
+function lifeTopHtml(){
+  var n = lifeDueDays(); if(n===null || n>90 || n<-365) return "";
+  var D = LIFEL[lang] || LIFEL.en, s = n<0 ? D.topOver : (n===0 ? D.topToday : D.top.split("{n}").join(String(n)));
+  return '<button type="button" id="zrtop" class="duetop'+(n<0 ? " over" : "")+'" onclick="navTo(\'life\')"><span>'+esc(s)+'</span><b>'+esc(D.see)+' ›</b></button>';
+}
 var RMD_VER = 2, rmdSt = 0;   // 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
 function ramadanPageHtml(){
   if(rmdSt===2 && window.ramadanPage){ if(!socReady(socAgainRmd)) return '<div class="empty" id="rm_wait">'+esc(t("loading"))+'</div>'; return socOk() ? window.ramadanPage() : socErrHtml(); }
@@ -3500,7 +3520,7 @@ function skySvg(p){
 // ====== 下の固定メニュー（2027-01-02）: ホーム・マップ・礼拝・コミュニティ・マイページ。どのページでも、同じ場所 ======
 var ME_TAB = "me", CARD_TAB = "jcard";
 var BNAV = [["home", HOME_TAB, "home", "navHome"], ["map", "mosque", "pin", "navMap"], ["pray", PRAY_TAB, "mosque", "navPray"], ["talk", "board", "people", "navTalk"], ["me", ME_TAB, "user", "navMe"]];
-var BNAV_OF = { prayer:"home", jobs:"home", rent:"home", study:"home", apply:"home", jcard:"home", mosque:"map", halal:"map", food:"map", ingr:"map", salah:"pray", quran:"pray", dua:"pray", qibla:"pray", tasbih:"pray", hcal:"pray", board:"talk" };   // ここにないページは、マイページの中
+var BNAV_OF = { prayer:"home", life:"home", jobs:"home", rent:"home", study:"home", apply:"home", jcard:"home", mosque:"map", halal:"map", food:"map", ingr:"map", salah:"pray", quran:"pray", dua:"pray", qibla:"pray", tasbih:"pray", hcal:"pray", board:"talk" };   // ここにないページは、マイページの中
 function bnavHtml(){
   var at = BNAV_OF[ui.tab] || "me";
   return '<nav class="bnav" id="bnav" aria-label="'+esc(t("menuLabel"))+'"><div>' + BNAV.map(function(b){
@@ -3554,12 +3574,12 @@ function quickHtml(){ return '<div class="hh" id="quickhead">'+esc(px("quick"))+
 function islRowHtml(){ return '<div class="hh" id="topislhead">'+esc(menuText("pray"))+'</div><div class="qgrid sm" id="islrow">' + [["quran","tabQuran"],["tasbih","tabTasbih"],["hcal","tabHcal"]].map(function(q){ return qBtn(q[0], q[0], lazyImg(pgIco(q[0])), pageText(q[0], q[1])); }).join("") + '</div>'; }
 var LIV_CARDS = [["jobs","jobs","jobs"],["rent","rent","rent"],["study","japan","study"],["market","market","market"]];
 function livHtml(){
-  return '<div class="hh" id="livhead">'+esc(hmx("liv"))+'</div><div class="livbox" id="livbox" role="group" aria-label="'+esc(hmx("liv"))+'">' + LIV_CARDS.map(function(c){ var m = c[0]==="market";
+  return '<div class="hh" id="livhead">'+esc(hmx("liv"))+'</div><div class="livbox" id="livbox" role="group" aria-label="'+esc(hmx("liv"))+'">' + '<button type="button" class="livcard wide" id="liv_life" onclick="navTo(\'life\')"><span class="supico lfico" aria-hidden="true">'+ic("shield")+'</span><span class="livtxt"><b>'+esc((LIFEL[lang] || LIFEL.en).tab)+'</b><small>'+esc((LIFEL[lang] || LIFEL.en).sub)+'</small></span></button>' + LIV_CARDS.map(function(c){ var m = c[0]==="market";
     return '<button type="button" class="livcard" id="liv_'+c[0]+'" onclick="navTo(\''+c[2]+'\')"><span class="supico" aria-hidden="true">'+lazyImg(supIco(c[1]))+'</span><span class="livtxt"><b>'+esc(m ? t("tabMarket") : hmx(c[0]))+'</b><small>'+esc(m ? supSub("market") : hmx(c[0] + "S"))+'</small></span></button>'; }).join("") + '</div>';
 }
 function homeHtml(){
   jmLast = jumuaHtml();
-  return '<div id="herobox">'+heroHtml()+'</div>' + offBarHtml() + verifyBarHtml() + cloudBarHtml() + '<div id="jmbox">'+jmLast+'</div>' + rmdTopHtml() + carDueTopHtml() + quickHtml() + livHtml() + islRowHtml()
+  return '<div id="herobox">'+heroHtml()+'</div>' + offBarHtml() + verifyBarHtml() + cloudBarHtml() + '<div id="jmbox">'+jmLast+'</div>' + rmdTopHtml() + carDueTopHtml() + lifeTopHtml() + quickHtml() + livHtml() + islRowHtml()
     + '<button type="button" class="allbtn" id="allbtn" onclick="navTo(ME_TAB)">'+ic("grid")+'<span>'+esc(px("allFunc"))+'</span>'+ic("next","nx flip")+'</button>'
     + infoBarHtml() + (isGuest ? guestTopHtml() : "") + guideLinkHtml() + bottomBarHtml();
 }
@@ -3571,10 +3591,10 @@ window.addEventListener("online", function(){ var b = document.getElementById("o
 var ME_GROUPS = [
   ["g1", [["schedule","schedule","tabSchedule"],["expense","money","tabExpense"],["purchase","money","tabPurchase"],["estimate","money","tabEstimate"]]],
   ["g2", [["market","market","tabMarket"],["parts","car","tabParts"],["stock","car","tabStock"],["cardue","car","tabDue"],["carwords","car","tabWords"],["rikuun","car","tabRikuun"]]],
-  ["liv", [["jobs","jobs","tabJobs"],["rent","rent","tabRent"],["study","japan","tabStudy"],["apply","japan","tabApply"]]],
+  ["liv", [["life","life","tabLife"],["jobs","jobs","tabJobs"],["rent","rent","tabRent"],["study","japan","tabStudy"],["apply","japan","tabApply"]]],
   ["g3", [["advisors","advisors","tabAdvisors"],["contact","talk","tabContact"],["board","talk","tabBoard"]]]
 ];
-function meItem(d){ return '<button type="button" class="mi" id="mi_'+d[0]+'" onclick="navTo(\''+d[0]+'\')">'+supIco(d[1]).replace('class="supimg"','')+'<span>'+esc(pageText(d[0], d[2]))+(guestLocked(d[0]) ? '<small class="lk">'+ic("lock")+esc(gsl("login"))+'</small>' : '')+'</span>'+(d[0]==="contact" ? talkBadgeHtml() : '')+'</button>'; }
+function meItem(d){ return '<button type="button" class="mi" id="mi_'+d[0]+'" onclick="navTo(\''+d[0]+'\')">'+(supIco(d[1]).replace('class="supimg"','') || ic("shield","miic"))+'<span>'+esc(pageText(d[0], d[2]))+(guestLocked(d[0]) ? '<small class="lk">'+ic("lock")+esc(gsl("login"))+'</small>' : '')+'</span>'+(d[0]==="contact" ? talkBadgeHtml() : '')+'</button>'; }
 function mRow(id, icon, text, on){ return '<button type="button" class="mrow" id="'+id+'" onclick="'+on+'">'+ic(icon)+'<span>'+esc(text)+'</span>'+ic("next","nx flip")+'</button>'; }
 function mLink(id, icon, text, href, blank){ return '<a class="mrow" id="'+id+'" href="'+esc(href)+'"'+(blank ? ' target="_blank" rel="noopener"' : '')+'>'+ic(icon)+'<span>'+esc(text)+'</span>'+ic("next","nx flip")+'</a>'; }
 function meHtml(){
@@ -3758,7 +3778,7 @@ function groupOf(k){ for(var g in TAB_GROUPS){ var a = TAB_GROUPS[g]; for(var i=
 // メニューに出す名前。"pray" は、TOP の見出し「イスラム生活 / Islamic Life」（MENUL の islam。その言葉になければ、英語）
 function menuText(key, tkey){ if(key==="talk") return tkl("tab"); if(key==="pray") return (MENUL[lang] || MENUL.en).islam || MENUL.en.islam; if(key==="japan") return (STUL[lang] || STUL.en).tab || STUL.en.tab; return t(tkey); }
 // まとまりの中の、ページの名前（切りかえのボタンに出す）
-function pageText(key, tkey){ if(key==="board" || key==="contact") return tkl(key); if(key==="tasbih") return tsl("tab"); if(key==="hcal") return hcl("tab"); if(key==="ramadan") return (RMDL[lang] || RMDL.en).name || RMDL.en.name; if(key==="food") return fdl("tab"); if(key==="ingr") return igl("tab"); if(key==="halal") return igl("shops"); if(key==="qibla") return qbl("tab"); if(key==="salah") return (QURL[lang] || QURL.en).salah || QURL.en.salah; if(key==="quran") return (QURL[lang] || QURL.en).tab || QURL.en.tab; if(key==="dua") return (QURL[lang] || QURL.en).dua || QURL.en.dua; if(key==="study") return (STUL[lang] || STUL.en).guide || STUL.en.guide; if(key==="apply") return (APPL[lang] || APPL.en).tab || APPL.en.tab; return t(tkey); }
+function pageText(key, tkey){ if(key==="life") return (LIFEL[lang] || LIFEL.en).tab; if(key==="board" || key==="contact") return tkl(key); if(key==="tasbih") return tsl("tab"); if(key==="hcal") return hcl("tab"); if(key==="ramadan") return (RMDL[lang] || RMDL.en).name || RMDL.en.name; if(key==="food") return fdl("tab"); if(key==="ingr") return igl("tab"); if(key==="halal") return igl("shops"); if(key==="qibla") return qbl("tab"); if(key==="salah") return (QURL[lang] || QURL.en).salah || QURL.en.salah; if(key==="quran") return (QURL[lang] || QURL.en).tab || QURL.en.tab; if(key==="dua") return (QURL[lang] || QURL.en).dua || QURL.en.dua; if(key==="study") return (STUL[lang] || STUL.en).guide || STUL.en.guide; if(key==="apply") return (APPL[lang] || APPL.en).tab || APPL.en.tab; return t(tkey); }
 // 「イスラム生活」の6つのページの絵（/ico/<名前>.webp。192×192、背景は透明。2026-12-17 に、金の線の絵から、持ち主が用意した本物らしい絵に変えた）
 // お祈り＝赤と金の礼拝の敷物、モスク＝緑の丸屋根と白い塔、コーラン＝書見台の上の開いた聖典、キブラ＝カアバ（金の帯と扉）、
 // タスビーフ＝緑の玉と金の飾りと房、イスラム暦＝三日月の暦。絵を差しかえたら、PAGE_ICO_VER を1つ上げる（古い絵が残らないように）
@@ -5866,7 +5886,7 @@ async function deleteMyAccount(){
     ["car-photos-", "car-pray-", "car-pset-", "car-plog-", "car-jcfav-", "car-rules-ok-", "car-unsynced-", "car-apply-", "car-tsb-", "car-backup-at-", "car-fcrit-", "car-talk-dup-", "car-qbm-", "car-qlast-"].forEach(function(k){ try { localStorage.removeItem(k + uid); } catch(_){} });
     // 断食の記録（年ごとに1つ）。それと、この端末にだけある、留学ガイドの進みぐあい・費用の計算・求人と賃貸のお気に入り（2027-01 に足した）
     try { var fk = [], fp = "car-fast-" + uid + "-"; for(var fi = 0; fi < localStorage.length; fi++){ var fn = localStorage.key(fi); if(fn && fn.indexOf(fp)===0) fk.push(fn); } fk.forEach(function(k){ localStorage.removeItem(k); }); } catch(_){}
-    ["car-study-steps", "car-study-calc", "car-work-fav"].forEach(function(k){ try { localStorage.removeItem(k); } catch(_){} });
+    ["car-study-steps", "car-study-calc", "car-work-fav", "car-zairyu"].forEach(function(k){ try { localStorage.removeItem(k); } catch(_){} });
     try { localStorage.removeItem(KEY + "_" + uid); } catch(_){}
     delete rulesMem[uid];
     // 5. ログイン用のアカウント
