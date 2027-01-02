@@ -248,6 +248,7 @@ function cardHtml(x){
   if(dl) h += '<dl class="hmi">' + dl + '</dl>';
   if(fl) h += '<div class="hmtags">' + fl + '</div>';
   h += '<div class="hmact"><button type="button" class="go" onclick="hmMap(\'' + esc(x.id) + '\')">' + ic("pin") + ' ' + esc(T("map")) + '</button>';
+  if(typeof socReady === "function" && socReady(socAgain) && socOk()) h += '<button type="button" class="hmsh" onclick="hmShare(\'' + esc(x.id) + '\')">' + esc(sx("share", "placeBtn")) + '</button>';   // 共有（2027-01。言葉 /soc/ がそろってから出す）
   if(x.web) h += '<a href="' + esc(x.web) + '" target="_blank" rel="noopener noreferrer">' + esc(T("web")) + '</a>';
   if(x.lv === 4){ var ty = { n:"node", w:"way", r:"relation" }[x.id.charAt(0)]; if(ty) h += '<a class="sm" href="https://www.openstreetmap.org/' + ty + '/' + esc(x.id.slice(1)) + '" target="_blank" rel="noopener noreferrer">' + esc(T("osmLink")) + '</a>'; }
   if(x.lv === 3){
@@ -338,6 +339,8 @@ window.hmMore = function(){ H.n += 30; paintList(); };
 window.hmRetry = function(){ D.err = false; load(true); render(); };
 window.hmGoogle = function(){ window.open(gUrl(H.cat, halalPref, hasLoc() ? prayerLoc : null), "_blank"); };
 window.hmMap = function(id){ var x = byId(id); if(x) window.open(mapUrl(x), "_blank"); };
+function socAgain(){ if(ui.tab === "halal") render(); }
+window.hmShare = function(id){ var x = byId(id); if(!x) return; var nm = x.n || T(x.c === "mosque" ? "noNameMosque" : "noNamePrayer"), ad = x.ad ? (x.pf && x.lv !== 4 ? x.pf + (x.ci || "") : "") + x.ad : (x.pf ? x.pf + (x.ci ? " " + x.ci : "") : ""); sharePlace(nm, ad, mapUrl(x)); };
 
 // ---- 運営だけ：確かめた店（①認証を確かめた・②お店の自己申告）を、登録する・直す・消す ----
 var adm = { items:null, st:0, msg:"", edit:"" };

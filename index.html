@@ -359,6 +359,10 @@
   .submit.msqgo { margin-top:10px; background:#065f46; }
   .msqgonote { font-size:12.5px; color:#64748b; margin-top:8px; line-height:1.5; text-align:center; }
   .rmd { padding:14px 16px; margin-bottom:16px; border-inline-start:6px solid #065f46; }
+  .rmdgo { width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:48px; margin-top:10px; padding:8px 12px; border-radius:12px; border:1.5px solid var(--line); background:var(--card); color:var(--emd); font-weight:800; font-size:14.5px; text-align:start; }
+  .rmdtop { width:100%; display:flex; align-items:center; gap:12px; min-height:60px; margin:0 0 14px; padding:10px 16px; border:0; border-radius:18px; color:#fff; text-align:start; background:linear-gradient(120deg,#0a2a3c,#0b4d3a 70%,#0d5a3f); box-shadow:0 4px 14px rgba(8,40,30,.18); }
+  .rmdtop > .ic:first-child { color:#f6e3a6; flex:none; } .rmdtop span { flex:1; min-width:0; } .rmdtop b { display:block; font-size:16px; } .rmdtop small { display:block; font-size:13.5px; color:#f6e3a6; font-weight:700; } .rmdtop .nx { flex:none; opacity:.85; }
+  .socbtn { margin:0 0 16px; }
   .rmdhead { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 12px; font-size:16px; font-weight:700; color:#065f46; }
   .rmdhead b { font-size:22px; font-weight:800; color:#0f172a; }
   .rmdsub { font-size:14px; color:#334155; margin-top:6px; line-height:1.5; }
@@ -2057,13 +2061,13 @@ setTimeout(pushSync, 4000);
 // ====== ラマダン ======
 // ヒジュラ暦は、端末の計算（ウンム・アル＝クラー暦）。月の見え方で、1日ずれることがあるので、画面にも、そう書く。
 var RMDL = {
-  ja:{ name:"ラマダン", until:"あと {n}日", from:"{d} ごろから", day:"{n}日目", suhoor:"サフール", suhoorSub:"ファジュルまで", iftar:"イフタール", iftarSub:"マグリブ",
+  ja:{ name:"ラマダン", more:"30日の時刻表・断食の記録・ザカートの計算", until:"あと {n}日", from:"{d} ごろから", day:"{n}日目", suhoor:"サフール", suhoorSub:"ファジュルまで", iftar:"イフタール", iftarSub:"マグリブ",
        pick:"都市を選ぶと、サフールとイフタールの時間が出ます。", note:"日にちは、計算です。月の見え方で、1日ずれることがあります。近くのモスクのお知らせで、確かめてください。" },
-  en:{ name:"Ramadan", until:"in {n} days", until1:"in 1 day", from:"Expected to start around {d}", day:"Day {n}", suhoor:"Suhoor", suhoorSub:"until Fajr", iftar:"Iftar", iftarSub:"at Maghrib",
+  en:{ name:"Ramadan", more:"30-day timetable, fasting log, zakat helper", until:"in {n} days", until1:"in 1 day", from:"Expected to start around {d}", day:"Day {n}", suhoor:"Suhoor", suhoorSub:"until Fajr", iftar:"Iftar", iftarSub:"at Maghrib",
        pick:"Choose a city to see the Suhoor and Iftar times.", note:"Dates are calculated. They may differ by one day depending on the moon sighting. Please check with your local mosque." },
-  ar:{ name:"رمضان", until:"الأيام المتبقية: {n}", from:"يبدأ تقريبًا في {d}", day:"اليوم {n}", suhoor:"السحور", suhoorSub:"حتى الفجر", iftar:"الإفطار", iftarSub:"عند المغرب",
+  ar:{ name:"رمضان", more:"جدول 30 يومًا، سجل الصيام، حاسبة الزكاة", until:"الأيام المتبقية: {n}", from:"يبدأ تقريبًا في {d}", day:"اليوم {n}", suhoor:"السحور", suhoorSub:"حتى الفجر", iftar:"الإفطار", iftarSub:"عند المغرب",
        pick:"اختر مدينة لعرض وقت السحور والإفطار.", note:"التواريخ محسوبة، وقد تختلف يومًا واحدًا حسب رؤية الهلال. يُرجى التأكد من المسجد القريب منك." },
-  ur:{ name:"رمضان", until:"{n} دن باقی", from:"تقریباً {d} سے شروع", day:"روزہ {n}", suhoor:"سحری", suhoorSub:"فجر تک", iftar:"افطار", iftarSub:"مغرب پر",
+  ur:{ name:"رمضان", more:"30 دن کا نقشہ، روزوں کا ریکارڈ، زکوٰۃ کا حساب", until:"{n} دن باقی", from:"تقریباً {d} سے شروع", day:"روزہ {n}", suhoor:"سحری", suhoorSub:"فجر تک", iftar:"افطار", iftarSub:"مغرب پر",
        pick:"سحری اور افطار کا وقت دیکھنے کے لیے شہر منتخب کریں۔", note:"تاریخیں حساب سے ہیں۔ چاند نظر آنے کے مطابق ایک دن کا فرق ہو سکتا ہے۔ اپنی قریبی مسجد سے تصدیق کریں۔" }
 };
 var rmdFmt = null, rmdCache = null;
@@ -2114,7 +2118,7 @@ function ramadanHtml(T){
     h += '<div class="rmdhead"><span>🌙 '+esc(R.name)+'</span><b>'+esc(((r.days===1 && R.until1) ? R.until1 : R.until).replace("{n}", String(r.days)))+'</b></div>';
     h += '<div class="rmdsub">'+esc(R.from.replace("{d}", rmdDateText(r.start)))+'</div>';
   }
-  return h + '<div class="rmdnote">'+esc(R.note)+'</div></div>';
+  return h + '<div class="rmdnote">'+esc(R.note)+'</div><button type="button" class="rmdgo" id="rmdgo" onclick="navTo(\'ramadan\')"><span>'+esc(R.more || RMDL.en.more)+'</span>'+ic("next","nx flip")+'</button></div>';
 }
 // お祈りの所（「モスク」のページの上の部分）：場所（都市・現在地・近くのモスク）→ ラマダン → お祈りの時間（天気は、いちばん上の帯だけ）
 // ====== キブラ（メッカの方角） ======
@@ -2570,7 +2574,7 @@ function prayerHtml(){
   var h = '<div class="hh" id="prayhead">'+esc(t("prayerTitle"))+'</div>' + placePickHtml();
   if(!prayerLoc) return h + ramadanHtml(null);
   var s = pset();
-  return h + '<div id="praydyn">'+prayDynHtml()+'</div>' + ramadanHtml(computePrayer(prayerLoc.lat, prayerLoc.lng, tzOf(prayerLoc, new Date()), prayDay(prayerLoc, new Date())))
+  return h + '<div id="praydyn">'+prayDynHtml()+'</div>' + ramadanHtml(computePrayer(prayerLoc.lat, prayerLoc.lng, tzOf(prayerLoc, new Date()), prayDay(prayerLoc, new Date()))) + socBtnHtml("pray_share", "next", "share", "prayBtn", "sharePray()", "salah")
     + adhanHtml() + pushHtml() + '<div class="hh" id="pshead">'+esc(px("ps"))+'</div>'
     + (alarmRec() && !psetPlain() ? '<div class="offbar" id="ps_app">'+ic("info")+'<span>'+esc(px("appNote"))+'</span></div>' : '')
     + psBox("calc", "tune", px("meth"), pml(s.m)+" · "+(s.asr===2 ? px("asr2") : px("asr1").split(/[（(]/)[0].trim()), psCalc())
@@ -3072,7 +3076,7 @@ function render(){
   // ゲスト: ログインが要るページは、鍵の枠だけ（記録の一覧・月の切りかえ・追加のボタンは、出さない）
   if(guestLocked(ui.tab)){ app.innerHTML = html + guestPageLockHtml(ui.tab) + bottomBarHtml(true) + '</div>' + bnavHtml(); bnavFit(); return; }
 
-  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="study" && ui.tab!=="apply" && ui.tab!=="salah" && ui.tab!=="mosque" && ui.tab!=="halal" && ui.tab!=="quran" && ui.tab!=="qibla" && ui.tab!=="tasbih" && ui.tab!=="hcal" && ui.tab!=="ingr" && ui.tab!=="jobs" && ui.tab!=="rent" && !CARX_TABS[ui.tab] && !TALK_TABS[ui.tab] && !FOOD_TABS[ui.tab]){
+  if(!isPur && ui.tab!=="parts" && ui.tab!=="market" && ui.tab!=="rikuun" && ui.tab!=="advisors" && ui.tab!=="study" && ui.tab!=="apply" && ui.tab!=="salah" && ui.tab!=="mosque" && ui.tab!=="halal" && ui.tab!=="quran" && ui.tab!=="qibla" && ui.tab!=="tasbih" && ui.tab!=="hcal" && ui.tab!=="ramadan" && ui.tab!=="ingr" && ui.tab!=="jobs" && ui.tab!=="rent" && !CARX_TABS[ui.tab] && !TALK_TABS[ui.tab] && !FOOD_TABS[ui.tab]){
     html += '<div class="card monthnav">'
       + '<button onclick="moveMonth(-1)" aria-label="'+esc((MONTHNAVL[lang]||MONTHNAVL.en).prev)+'">‹</button>'
       + '<div class="monthlabel">'+label+'</div>'
@@ -3105,6 +3109,8 @@ function render(){
     html += tasbihHtml();      // タスビーフ（数を数える）
   } else if(ui.tab==="hcal"){
     html += hcalHtml();        // イスラム暦
+  } else if(ui.tab==="ramadan"){
+    html += ramadanPageHtml(); // ラマダン（/ramadan/app.js。30日の時刻表・断食の記録・ザカートの計算・イードのカード）
   } else if(ui.tab==="ingr"){
     html += ingrHtml();        // 原材料の言葉
   } else if(ui.tab==="mosque"){
@@ -3163,7 +3169,7 @@ function render(){
     html += '';   // 掲示板の「＋ 書きこむ」は、ページの中にある。食品チェックには、下のボタンはない
   } else if(CARX_TABS[ui.tab]){
     html += (carxSt===2 && window.carxFab) ? window.carxFab(ui.tab) : '';   // 在庫と利益「＋ 仕入れを追加」・期限「＋ 車を追加」（/car/app.js。車のことばには、ない）
-  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="study" || ui.tab==="apply" || ui.tab==="salah" || ui.tab==="mosque" || ui.tab==="halal" || ui.tab==="quran" || ui.tab==="qibla" || ui.tab==="tasbih" || ui.tab==="hcal" || ui.tab==="ingr" || ui.tab==="jobs" || ui.tab==="rent"){
+  } else if(ui.tab==="rikuun" || ui.tab==="advisors" || ui.tab==="study" || ui.tab==="apply" || ui.tab==="salah" || ui.tab==="mosque" || ui.tab==="halal" || ui.tab==="quran" || ui.tab==="qibla" || ui.tab==="tasbih" || ui.tab==="hcal" || ui.tab==="ramadan" || ui.tab==="ingr" || ui.tab==="jobs" || ui.tab==="rent"){
     html += '';
   } else if(ui.tab==="market"){
     html += '<button class="addbtn dark" onclick="openMForm()">'+t("mktAdd")+'</button>';
@@ -3201,6 +3207,56 @@ function carxLoad(src, cb){
   document.head.appendChild(s);
 }
 function carxErrHtml(){ return '<div class="empty" id="carx_err">'+esc(t("carxErr"))+'<br><button type="button" class="docbtn" id="carx_retry" style="margin:12px 0 0" onclick="carxSt=0;render()">'+esc(t("carxRetry"))+'</button></div>'; }
+// ====== 第4段階（2027-01）: 共有・ラマダン・コミュニティ ======
+// 言葉は /soc/l-xx.js（window.__SOCL[xx] = { share:{…}, rmd:{…}, talk:{…} }）。直したら SOC_VER を1つ上げる
+var SOC_VER = 1, socSt = {}, socCbs = [];
+function socLang(l){   // 読めた（2）か、あきらめた（3）なら true
+  if(socSt[l]===2 || socSt[l]===3) return true;
+  if(!socSt[l]){ socSt[l] = 1; carxLoad("/soc/l-"+l+".js?v="+SOC_VER, function(ok){ socSt[l] = (ok && window.__SOCL && window.__SOCL[l]) ? 2 : 3; if(socSt.en && socSt.en!==1 && socSt[lang] && socSt[lang]!==1) socCbs.splice(0).forEach(function(f){ try{ f(); }catch(_){} }); }); }
+  return false;
+}
+function socReady(cb){ var a = socLang("en"), b = socLang(lang); if(a && b) return true; if(cb && socCbs.indexOf(cb)<0) socCbs.push(cb); return false; }
+function socOk(){ return socSt.en===2; }
+function socRetry(){ socSt = {}; render(); }
+function sx(sec, k, v){
+  var L = window.__SOCL || {}, a = (L[lang] && L[lang][sec]) || {}, e = (L.en && L.en[sec]) || {}, s = a[k] != null ? a[k] : (e[k] != null ? e[k] : k);
+  if(v) Object.keys(v).forEach(function(q){ s = s.split("{"+q+"}").join(v[q]); });
+  return s;
+}
+function socErrHtml(){ return '<div class="empty" id="soc_err">'+esc(t("carxErr"))+'<br><button type="button" class="docbtn" id="soc_retry" style="margin:12px 0 0" onclick="socRetry()">'+esc(t("carxRetry"))+'</button></div>'; }
+// 共有（/share/app.js）。fn(ShareX) を、読み込みと言葉がそろってから呼ぶ
+var SHARE_VER = 1, shareSt = 0, shareQ = [];
+function shareUse(fn){
+  var go = function(){ if(!window.ShareX) return; if(!socReady(go)) return; if(!socOk()){ socSt = {}; alert(t("carxErr")); return; } fn(window.ShareX); };
+  if(window.ShareX){ go(); return; }
+  shareQ.push(go); if(shareSt===1) return;
+  shareSt = 1; carxLoad("/share/app.js?v="+SHARE_VER, function(ok){ var q = shareQ.splice(0); shareSt = (ok && window.ShareX) ? 2 : 0; if(shareSt!==2){ alert(t("carxErr")); return; } q.forEach(function(f){ f(); }); });
+}
+function shareInvite(){ shareUse(function(S){ S.open({ title:S.NAME, text:sx("share", "inviteText"), url:S.SITE, qr:true }); }); }
+function sharePray(){ shareUse(function(S){ S.image("pray"); }); }
+function sharePlace(name, addr, map){ shareUse(function(S){ S.open({ title:name, text:S.placeText(name, addr, map) + "\n\n" + sx("share", "via"), url:S.SITE }); }); }
+// 言葉がそろっていたら、ボタンを出す（まだなら、読み込んで、そろったら、もう一度かく）
+function socBtnHtml(id, icon, sec, key, on, tab){ if(!socReady(function(){ if(ui.tab===tab) render(); }) || !socOk()) return ""; return '<button type="button" class="allbtn socbtn" id="'+id+'" onclick="'+on+'">'+ic(icon)+'<span>'+esc(sx(sec, key))+'</span>'+ic("next","nx flip")+'</button>'; }
+// ラマダンのページ（/ramadan/app.js）
+var RMD_VER = 1, rmdSt = 0;   // 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
+function ramadanPageHtml(){
+  if(rmdSt===2 && window.ramadanPage){ if(!socReady(function(){ if(ui.tab==="ramadan") render(); })) return '<div class="empty" id="rm_wait">'+esc(t("loading"))+'</div>'; return socOk() ? window.ramadanPage() : socErrHtml(); }
+  if(rmdSt===0){ rmdSt = 1; carxLoad("/ramadan/app.js?v="+RMD_VER, function(ok){ rmdSt = (ok && window.ramadanPage) ? 2 : 3; if(ui.tab==="ramadan") render(); }); }
+  if(rmdSt===1) return '<div class="empty" id="rm_wait">'+esc(t("loading"))+'</div>';
+  return '<div class="empty" id="rm_err">'+esc(t("carxErr"))+'<br><button type="button" class="docbtn" id="rm_retry" style="margin:12px 0 0" onclick="rmdSt=0;render()">'+esc(t("carxRetry"))+'</button></div>';
+}
+// ホームの、ラマダンの帯（40日前から、ラマダンの間と、イードの3日間）
+function rmdTopHtml(){
+  var now = new Date(), r = ramadanInfo(now); if(!r) return "";
+  var R = RMDL[lang] || RMDL.en, txt = "";
+  if(r.on) txt = R.day.replace("{n}", String(r.day));
+  else if(r.days<=40) txt = ((r.days===1 && R.until1) ? R.until1 : R.until).replace("{n}", String(r.days));
+  else { var h = hijriOf(now.getFullYear(), now.getMonth()+1, now.getDate()); if(!(h && h.m===10 && h.d<=3)) return ""; txt = hijriText(h); }
+  return '<button type="button" class="rmdtop" id="rmdtop" onclick="navTo(\'ramadan\')">'+ic("moon")+'<span><b>'+esc(R.name)+'</b><small>'+esc(txt)+'</small></span>'+ic("next","nx flip")+'</button>';
+}
+// 掲示板を、話題をえらんだ形で開く（ラマダンのページの「イフタールの情報」など）
+var talkWant = "";
+function talkGoTopic(k){ talkWant = k; navTo("board"); }
 function carxHtml(){
   if(carxSt===2 && window.carxPage) return window.carxPage(ui.tab);
   if(carxSt===0){ carxSt = 1; carxLoad("/car/app.js?v="+CARX_VER, function(ok){ carxSt = (ok && window.carxPage) ? 2 : 3; if(CARX_TABS[ui.tab]) render(); }); }
@@ -3348,7 +3404,7 @@ function carDueTopHtml(){
 }
 var TAB_DEFS = [["halal","tabHalal"],["market","tabMarket"],["schedule","tabSchedule"],["money","tabExpense"],["car","tabCar"],["advisors","tabAdvisors"],["japan","tabJapan"],["jobs","tabJobs"],["rent","tabRent"],["talk","tabTalk"]];   // まとまりの名前（切りかえボタンの、読み上げ用の名前に使う）
 var TAB_GROUPS = {
-  pray: [["salah","prayerTitle"],["quran","tabQuran"],["qibla","tabQibla"],["tasbih","tabTasbih"],["hcal","tabHcal"]],   // 礼拝: お祈りの時間・コーラン（114章の一覧。押すと Quran.com）・キブラ・タスビーフ・イスラム暦
+  pray: [["salah","prayerTitle"],["quran","tabQuran"],["qibla","tabQibla"],["tasbih","tabTasbih"],["hcal","tabHcal"],["ramadan","tabRamadan"]],   // 礼拝: お祈りの時間・コーラン（114章の一覧。押すと Quran.com）・キブラ・タスビーフ・イスラム暦
   map: [["mosque","tabMosque"],["halal","tabHalal"],["food","tabFood"],["ingr","tabIngr"]],   // マップ: モスク・ハラールの店（どちらも、Google マップと、みんなが足した所）・原材料の言葉
   money: [["expense","tabExpense"],["purchase","tabPurchase"],["estimate","tabEstimate"]],
   car:  [["rikuun","tabRikuun"],["parts","tabParts"],["stock","tabStock"],["cardue","tabDue"],["carwords","tabWords"]],   // 在庫と利益・車検と保険の期限・車のことば（2026-12-20。中身は /car/app.js）
@@ -3486,7 +3542,7 @@ function livHtml(){
 }
 function homeHtml(){
   jmLast = jumuaHtml();
-  return '<div id="herobox">'+heroHtml()+'</div>' + offBarHtml() + verifyBarHtml() + cloudBarHtml() + '<div id="jmbox">'+jmLast+'</div>' + carDueTopHtml() + quickHtml() + livHtml() + islRowHtml()
+  return '<div id="herobox">'+heroHtml()+'</div>' + offBarHtml() + verifyBarHtml() + cloudBarHtml() + '<div id="jmbox">'+jmLast+'</div>' + rmdTopHtml() + carDueTopHtml() + quickHtml() + livHtml() + islRowHtml()
     + '<button type="button" class="allbtn" id="allbtn" onclick="navTo(ME_TAB)">'+ic("grid")+'<span>'+esc(px("allFunc"))+'</span>'+ic("next","nx flip")+'</button>'
     + infoBarHtml() + (isGuest ? guestTopHtml() : "") + guideLinkHtml() + bottomBarHtml();
 }
@@ -3517,7 +3573,7 @@ function meHtml(){
     + mRow("me_place", "pin", px("pkTitle"), "placeOpen()") + mRow("me_ps", "tune", px("ps"), "mePs()") + '</div>';
   if(!isGuest) h += '<div class="hh">'+esc(px("dataHead"))+'</div><div class="card mlist" id="me_data">' + mRow("me_backup", "save", t("backupTitle"), "openBackup()") + mRow("accbtn", "gear", (ACCL[lang]||ACCL.en).btn, "openAccountSheet()") + mRow("me_out", "out", t("logout"), "logout()") + '</div>';
   var p = ""; try{ p = privacyUrl(); }catch(_){}
-  return h + '<div class="hh">'+esc(px("infoHead"))+'</div><div class="card mlist" id="me_info">' + mLink("me_guide", "book", t("guideBtn"), "/guide/"+(lang==="ja" ? "" : "en/"))
+  return h + '<div class="hh">'+esc(px("infoHead"))+'</div><div class="card mlist" id="me_info">' + (socReady(function(){ if(ui.tab===ME_TAB) render(); }) && socOk() ? mRow("me_invite", "people", sx("share", "invite"), "shareInvite()") : "") + mLink("me_guide", "book", t("guideBtn"), "/guide/"+(lang==="ja" ? "" : "en/"))
     + (p ? mLink("me_priv", "lock", mx("m1"), p+"#"+legalHash(), 1) : "") + mLink("me_terms", "doc", mx("m17"), TERMS_URL+"#"+legalHash(), 1) + '</div>'
     + '<div class="wxcredit"><span>'+esc((WXL[lang]||WXL.en).credit)+'</span></div>';
 }
@@ -3685,7 +3741,7 @@ function groupOf(k){ for(var g in TAB_GROUPS){ var a = TAB_GROUPS[g]; for(var i=
 // メニューに出す名前。"pray" は、TOP の見出し「イスラム生活 / Islamic Life」（MENUL の islam。その言葉になければ、英語）
 function menuText(key, tkey){ if(key==="talk") return tkl("tab"); if(key==="pray") return (MENUL[lang] || MENUL.en).islam || MENUL.en.islam; if(key==="japan") return (STUL[lang] || STUL.en).tab || STUL.en.tab; return t(tkey); }
 // まとまりの中の、ページの名前（切りかえのボタンに出す）
-function pageText(key, tkey){ if(key==="board" || key==="contact") return tkl(key); if(key==="tasbih") return tsl("tab"); if(key==="hcal") return hcl("tab"); if(key==="food") return fdl("tab"); if(key==="ingr") return igl("tab"); if(key==="halal") return igl("shops"); if(key==="qibla") return qbl("tab"); if(key==="salah") return (QURL[lang] || QURL.en).salah || QURL.en.salah; if(key==="quran") return (QURL[lang] || QURL.en).tab || QURL.en.tab; if(key==="study") return (STUL[lang] || STUL.en).guide || STUL.en.guide; if(key==="apply") return (APPL[lang] || APPL.en).tab || APPL.en.tab; return t(tkey); }
+function pageText(key, tkey){ if(key==="board" || key==="contact") return tkl(key); if(key==="tasbih") return tsl("tab"); if(key==="hcal") return hcl("tab"); if(key==="ramadan") return (RMDL[lang] || RMDL.en).name || RMDL.en.name; if(key==="food") return fdl("tab"); if(key==="ingr") return igl("tab"); if(key==="halal") return igl("shops"); if(key==="qibla") return qbl("tab"); if(key==="salah") return (QURL[lang] || QURL.en).salah || QURL.en.salah; if(key==="quran") return (QURL[lang] || QURL.en).tab || QURL.en.tab; if(key==="study") return (STUL[lang] || STUL.en).guide || STUL.en.guide; if(key==="apply") return (APPL[lang] || APPL.en).tab || APPL.en.tab; return t(tkey); }
 // 「イスラム生活」の6つのページの絵（/ico/<名前>.webp。192×192、背景は透明。2026-12-17 に、金の線の絵から、持ち主が用意した本物らしい絵に変えた）
 // お祈り＝赤と金の礼拝の敷物、モスク＝緑の丸屋根と白い塔、コーラン＝書見台の上の開いた聖典、キブラ＝カアバ（金の帯と扉）、
 // タスビーフ＝緑の玉と金の飾りと房、イスラム暦＝三日月の暦。絵を差しかえたら、PAGE_ICO_VER を1つ上げる（古い絵が残らないように）
@@ -5300,6 +5356,8 @@ function hideUserMosqueOwner(key){
   if(!u || !u.owner || u.owner===currentUser) return;
   blockOwner(u.owner);
 }
+function msqSocAgain(){ if(ui.tab==="mosque") render(); }
+function shareUserMosque(key){ const u = userMosques.find(function(x){ return x.key===key; }); if(!u) return; const place = (u.pref || "") + (u.city ? " " + u.city : ""); sharePlace(u.name, place, "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(u.name + " " + place)); }
 function mosqueHtml(){
   const T = MSQL[lang] || MSQL.en;
   if(userMosquesState===""){ openMosqueTab(); }
@@ -5344,7 +5402,7 @@ function mosqueHtml(){
       + '<div class="msqname" dir="auto">'+esc(u.name)+'</div>'
       + '<div class="msqsub" dir="auto">'+esc(place)+'</div>'
       + '<div class="msqtag"><span class="chip amber">'+esc(T.userChip)+'</span></div>'
-      + '<div class="msqacts">'+act+'</div>'
+      + '<div class="msqacts">'+act+(socReady(msqSocAgain) && socOk() ? '<button class="msqact msqshare" onclick="shareUserMosque(\''+u.key+'\')">'+esc(sx("share", "placeBtn"))+'</button>' : '')+'</div>'
       + '</div><button class="msqbtn" onclick="mosqueGoUser(\''+u.key+'\')">📍 '+esc(T.map)+'</button></div>';
   });
   h += '<div class="govnote" style="margin-top:12px;">'+esc(T.note)+'</div>';
@@ -5517,7 +5575,7 @@ function hideHalalOwner(key){
   blockOwner(u.owner);
 }
 // ハラールマップ（2027-01。第2段階）: 画面は /halal/app.js（12の分類・情報の確かさ①〜④・距離・しぼりこみ）。読めないときは、今までの画面（halalOldHtml）を出す
-var HMAP_VER = 1, hmapSt = 0;   // hmapSt: 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
+var HMAP_VER = 2, hmapSt = 0;   // hmapSt: 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
 function halalHtml(){
   if(hmapSt===2 && window.halalMapPage) return window.halalMapPage();
   if(hmapSt===0){ hmapSt = 1; carxLoad("/halal/app.js?v="+HMAP_VER, function(ok){ hmapSt = (ok && window.halalMapPage) ? 2 : 3; if(ui.tab==="halal") render(); }); }
