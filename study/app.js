@@ -106,7 +106,7 @@ function css(){
   + '.sgsub{font-weight:800;margin:12px 0 4px;color:var(--emd)}.sgnote{background:#fff6dc;color:#6b4a00;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.55;margin:0 0 10px}'
   + '.sgsrc{font-size:12.5px;color:var(--sub);margin-top:10px;border-top:1px solid var(--line);padding-top:10px}.sgsrc a{color:var(--emd);display:inline-block;padding:8px 2px;margin:-8px 0;font-weight:700}'
   + '.sgbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:10px 14px;margin:0 0 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--emd);font-weight:800;font-size:14.5px;text-decoration:none;line-height:1.4}'
-  + '.sgtbl{width:100%;border-collapse:collapse;margin:0 0 10px;font-size:14px}.sgtbl th,.sgtbl td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}.sgtbl td.v{text-align:end;white-space:nowrap;font-weight:800;width:1%;padding-inline-start:10px}.sgtbl th.g{font-size:14.5px;color:var(--emd);padding-top:12px;border-bottom:2px solid var(--line)}.sgtbl th{font-weight:500}'
+  + '.sgtbl{width:100%;border-collapse:collapse;margin:0 0 10px;font-size:14px}.sgtbl th,.sgtbl td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}.sgtbl td.v{text-align:end;white-space:nowrap;font-weight:800;width:1%;padding-inline-start:10px}.sgtbl td.v.r{white-space:normal}.sgtbl th.g{font-size:14.5px;color:var(--emd);padding-top:12px;border-bottom:2px solid var(--line)}.sgtbl th{font-weight:500}'
   + '.sgf label{display:block;font-size:13.5px;font-weight:700;margin:10px 0 4px;color:var(--ink)}.sgf input,.sgf select{width:100%;box-sizing:border-box;font-size:16px;margin:0;height:48px}.sgf .h{font-size:12.5px;color:var(--sub);margin:4px 0 0;line-height:1.5}'
   + '.sgrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.sgrow button{flex:1;min-width:120px;min-height:44px;border:1.5px solid var(--line);background:var(--card);color:var(--emd);border-radius:12px;font-weight:700;font-size:13.5px;padding:8px 10px}'
   + '.sgres{background:#e8f1ee;color:#0d3b2d;border-radius:14px;padding:12px 14px;margin:14px 0 10px}.sgres div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:14.5px}.sgres .big{font-size:18px;font-weight:800;border-top:1.5px solid #b9d3c8;margin-top:6px;padding-top:8px}.sgres .bad{color:#9a1b1b}'
@@ -121,7 +121,7 @@ function feeTable(){
   GROUPS.forEach(function(g){
     var rows = FEES.filter(function(f){ return f[0] === g; });
     if(rows.length === 1 && !rows[0][1]){ var v = rows[0][2];
-      h += '<tr><th class="g" scope="row">' + esc(T("g_" + g)) + '</th><td class="v g">' + (Array.isArray(v) ? ltr(yen(v[0]) + " – " + yen(v[1])) : TY("about", { a:v })) + '</td></tr>'; return; }
+      h += '<tr><th class="g" scope="row">' + esc(T("g_" + g)) + '</th><td class="v g' + (Array.isArray(v) ? " r" : "") + '">' + (Array.isArray(v) ? ltr(yen(v[0]) + " – " + yen(v[1])) : TY("about", { a:v })) + '</td></tr>'; return; }
     h += '<tr><th class="g" colspan="2" scope="colgroup">' + esc(T("g_" + g)) + '</th></tr>';
     rows.forEach(function(f){ h += '<tr><th scope="row">' + esc(T("t_" + f[1])) + '</th><td class="v">' + TY("about", { a:f[2] }) + '</td></tr>'; });
   });
