@@ -174,6 +174,53 @@ async function tkSendTo(method, path, body){
 }
 
 // ---- 見た目 ----
+// ====== 第4段階（2027-01）: 話題・地域・言葉の印、翻訳、通報の理由、個人の情報の確かめ ======
+// 書きこみの文の1行目に、印を入れる: "#msj:<話題>.<都道府県2けた（00＝決めない）>.<言葉>" ＋ 改行。
+// データベースのルールは、変えていない（文は500字まで。印は14字なので、書ける文は486字）。印のない前の書きこみは、話題「そのほか」・地域なし。
+// 言葉は /soc/l-xx.js の talk（index.html の socReady・socOk・sx）。そろっていないときは、前と同じ画面で動く。
+var TK_TOPICS = ["ge", "ev", "if", "fr", "li", "fg", "lo"], TK_LANGS = ["ja", "en", "ar", "ur", "id", "bn", "ms", "tr", "fa", "uz"];
+var TK_TAG = /^#msj:(ge|ev|if|fr|li|fg|lo)\.(\d\d)\.([a-z]{2})\n/, TK_TAGLEN = 14, TK_REASONS = ["spam", "hate", "harass", "pii", "scam", "other"];
+TK.f = { tp:"", pf:"", lg:0 };
+function tkPrefs(){ var a = []; JP_AREAS.forEach(function(g){ g.ja.forEach(function(x){ a.push(x); }); }); return a; }
+function tkTagOf(text){
+  var m = TK_TAG.exec(text); if(!m) return { tp:"ge", pf:"", lg:"", body:text };
+  var n = Number(m[2]), P = tkPrefs();
+  return { tp:m[1], pf:(n >= 1 && n <= P.length) ? P[n - 1] : "", lg:TK_LANGS.indexOf(m[3]) >= 0 ? m[3] : "", body:text.slice(m[0].length) };
+}
+function tkTagMake(tp, pf, lg){ var i = tkPrefs().indexOf(pf) + 1; return "#msj:" + (TK_TOPICS.indexOf(tp) >= 0 ? tp : "ge") + "." + (i < 10 ? "0" : "") + i + "." + (TK_LANGS.indexOf(lg) >= 0 ? lg : "en") + "\n"; }
+function tkSocAgain(){ if(ui.tab==="board" && !socTyping()) render(); }
+function tkSoc(){ return typeof socReady==="function" && socReady(tkSocAgain) && socOk(); }
+function tkMatch(x){ var F = TK.f; return (!F.tp || x.tp===F.tp) && (!F.pf || x.pf===F.pf) && (!F.lg || x.lg===lang); }
+function tkFiltered(){ return !!(TK.f.tp || TK.f.pf || TK.f.lg); }
+// 電話番号・メールアドレスのような文字が、あるか（日付と時刻は、数えない）
+function tkPii(text){
+  var s = String(text || "").normalize("NFKC").replace(/[\u0660-\u0669]/g, function(c){ return String(c.charCodeAt(0) - 0x660); }).replace(/[\u06f0-\u06f9]/g, function(c){ return String(c.charCodeAt(0) - 0x6f0); });
+  if(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+/.test(s)) return true;
+  s = s.replace(/\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2}/g, " ").replace(/\d{1,2}:\d{2}/g, " ").replace(/[¥$]\s?[\d,]+|[\d,]+\s?(円|yen|JPY)/gi, " ");
+  var a = s.match(/\+?\d[\d\-\s().]{7,}\d/g) || [];
+  return a.some(function(x){ var n = x.replace(/\D/g, "").length; return n >= 10 && n <= 15; });
+}
+function tkLinks(text){ return (String(text || "").match(/https?:\/\/|www\./gi) || []).length; }
+function tkHash(text){ var s = String(text || "").toLowerCase().replace(/\s+/g, " ").trim(), h = 5381; for(var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return s.length + ":" + h; }
+function tkTrUrl(text){ return "https://translate.google.com/?sl=auto&tl=" + encodeURIComponent(lang) + "&text=" + encodeURIComponent(String(text || "").slice(0, 500)) + "&op=translate"; }
+function tkTrHtml(text){ return tkSoc() ? '<a class="tkb tktr" href="' + esc(tkTrUrl(text)) + '" target="_blank" rel="noopener noreferrer">' + esc(sx("talk", "tr")) + '</a>' : ''; }
+function tkWant(){ if(typeof talkWant==="string" && talkWant){ TK.f = { tp:TK_TOPICS.indexOf(talkWant) >= 0 ? talkWant : "", pf:"", lg:0 }; talkWant = ""; } }
+function tkFilterHtml(){
+  if(!tkSoc()) return "";
+  var F = TK.f, h = '<div class="tkfl" id="tk_fl_tp">' + esc(sx("talk", "fTopic")) + '</div><div class="tkchips" role="group" aria-labelledby="tk_fl_tp">';
+  [""].concat(TK_TOPICS).forEach(function(k){ h += '<button type="button" id="tk_tp_' + (k || "all") + '" aria-pressed="' + (F.tp===k) + '" onclick="tkSetTopic(\'' + k + '\')">' + esc(sx("talk", k ? "tp_" + k : "tp_all")) + '</button>'; });
+  return h + '</div><label class="tkfl" for="tk_pf">' + esc(sx("talk", "fArea")) + '</label><select id="tk_pf" onchange="tkSetPref(this.value)">' + areaOptionsHtml(F.pf) + '</select>'
+    + '<label class="tkchk" for="tk_lg"><input type="checkbox" id="tk_lg"' + (F.lg ? " checked" : "") + ' onchange="tkSetLang(this.checked)"><span>' + esc(sx("talk", "fLang")) + '</span></label>'
+    + '<button type="button" class="tkmkt" id="tk_market" onclick="navTo(\'market\')"><span>' + esc(sx("talk", "market")) + '</span>' + ic("next", "nx flip") + '</button>';
+}
+function tkSetTopic(k){ TK.f.tp = TK_TOPICS.indexOf(k) >= 0 ? k : ""; [""].concat(TK_TOPICS).forEach(function(x){ var b = tkEl("tk_tp_" + (x || "all")); if(b) b.setAttribute("aria-pressed", String(TK.f.tp===x)); }); tkDraw(); }
+function tkSetPref(v){ TK.f.pf = tkPrefs().indexOf(v) >= 0 ? v : ""; tkDraw(); }
+function tkSetLang(on){ TK.f.lg = on ? 1 : 0; tkDraw(); }
+function tkClearFilter(){ TK.f = { tp:"", pf:"", lg:0 }; var b = tkEl("tk_filter"); if(b) b.innerHTML = tkFilterHtml(); tkDraw(); }
+function tkTagsHtml(x){
+  var h = (x.tp && x.tp!=="ge" && tkSoc() ? '<span class="tkchip">' + esc(sx("talk", "tp_" + x.tp)) + '</span>' : '') + (x.pf ? '<span class="tkchip w">' + esc(prefT(x.pf)) + '</span>' : '');
+  return h ? '<div class="tktags">' + h + '</div>' : '';
+}
 var tkCssDone = false;
 function tkCss(){
   if(tkCssDone) return; tkCssDone = true;
@@ -218,7 +265,18 @@ function tkCss(){
     ".tkrow .t1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:15px;font-weight:700;overflow-wrap:anywhere}",
     ".tkrow .t2{display:block;font-size:14px;font-weight:400;color:#475569;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
     ".tkrow .t2.tkfull{white-space:normal;overflow-wrap:anywhere;margin-bottom:8px}",
-    ".tkchip{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;background:#fee2e2;color:#b91c1c}.tkchip.w{background:#fef3c7;color:#92400e}"
+    ".tkchip{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;background:#fee2e2;color:#b91c1c}.tkchip.w{background:#fef3c7;color:#92400e}",
+    // 第4段階（2027-01）: しぼりこみ・話題の札・翻訳・通報の理由
+    ".tkf{padding:14px;margin-bottom:12px}.tkfl{display:block;font-size:13px;font-weight:800;color:var(--sub);margin:0 0 6px}.tkf label.tkfl{margin-top:12px}",
+    ".tkchips{display:flex;flex-wrap:wrap;gap:8px}.tkchips button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 13px;font-size:14px;font-weight:700;min-height:44px;font-family:inherit}",
+    ".tkchips button[aria-pressed=true]{background:var(--em);border-color:var(--em);color:#fff}html[data-theme=dark] .tkchips button[aria-pressed=true]{color:var(--bg)}",
+    ".tkf select{width:100%;box-sizing:border-box;font-size:16px;margin:0;height:48px}#tk_sheet select{width:100%;box-sizing:border-box;font-size:16px;height:48px}",
+    ".tkchk{display:flex;align-items:center;gap:10px;min-height:48px;margin:6px 0 0;font-size:14.5px;font-weight:700;color:var(--ink);cursor:pointer}.tkchk input{flex:none;width:22px;height:22px;margin:0;accent-color:#0b6b4b}.tkchk span{flex:1;min-width:0}",
+    ".tkmkt{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;margin-top:8px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--emd);font-weight:800;font-size:14.5px;text-align:start;font-family:inherit}.tkmkt span{flex:1;min-width:0}",
+    ".tkcount{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 10px;font-size:14px;color:var(--ink)}.tkcount button{min-height:44px;border:1.5px solid var(--line);background:var(--card);color:var(--emd);border-radius:999px;padding:6px 14px;font-weight:800;font-size:13.5px;font-family:inherit}",
+    ".tktags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}.tktags .tkchip{font-size:12px;padding:3px 10px;background:#e1f1e8;color:#0b4d33}.tktags .tkchip.w{background:#fef3c7;color:#92400e}",
+    "html[data-theme=dark] .tktags .tkchip{background:#1c3a2a;color:#9fdcc0}html[data-theme=dark] .tktags .tkchip.w{background:#3a3115;color:#f3e2ad}",
+    "a.tkb.tktr{text-decoration:none;display:inline-flex;align-items:center}.tkrs{margin:10px 0 14px}.tkchip.rs{background:#e3ecfb;color:#1c3766}"
   ].join("\n");
   document.head.appendChild(s);
 }
@@ -237,7 +295,7 @@ function tkDraw(){
 function talkPage(tab){ tkCss(); return tab==="board" ? tkBoardHtml() : tkContactHtml(); }
 // ページを開き直したとき: 新しい中身を、読み直す
 function talkOpen(tab){
-  if(tab==="board"){ if(TK.st!==1) tkLoadBoard(); return; }   // いま読んでいる途中なら、もう一度は読まない
+  if(tab==="board"){ tkWant(); if(TK.st!==1) tkLoadBoard(); return; }   // いま読んでいる途中なら、もう一度は読まない
   if(!currentUser || isGuest) return;
   if(isAdminUser()){ TK.sel = ""; if(TK.allSt!==1){ tkLoadAll(); tkLoadReps(); } } else if(TK.boxSt!==1) tkLoadBox();
 }
@@ -257,6 +315,8 @@ function tkParse(d){
   }
   Object.keys(d).forEach(function(k){
     var p = one(k, d[k], TK_MAX.post); if(!p) return;
+    var g = tkTagOf(p.text); if(!g.body.trim()) return;
+    p.tp = g.tp; p.pf = g.pf; p.lg = g.lg; p.text = g.body;
     p.r = [];
     var r = d[k].r;
     if(r && typeof r==="object") Object.keys(r).forEach(function(rk){ var x = one(rk, r[rk], TK_MAX.reply); if(x) p.r.push(x); });
@@ -283,16 +343,21 @@ function tkHidden(o){ return isBlockedOwner(o) && o!==currentUser; }
 
 function tkBoardHtml(){
   if(TK.st===0) tkLoadBoard();
+  tkWant();
+  var soc = tkSoc();
   return '<div class="listhead" id="tk_bhead">💬 '+esc(tkl("board"))+'</div>'
-    + '<div class="mktnote" id="tk_bnote">'+esc(tk("bLead"))+' '+esc(tk("bCare"))+rulesLinkHtml()+'</div>'
+    + '<div class="mktnote" id="tk_bnote">'+esc(tk("bLead"))+' '+esc(tk("bCare"))+(soc ? ' <span id="tk_care2">'+esc(sx("talk", "care2"))+'</span> <span id="tk_trnote">'+esc(sx("talk", "trNote"))+'</span>' : '')+rulesLinkHtml()+'</div>'
     + '<div class="card tkadd"><button type="button" class="tkbtn" id="tk_new" onclick="tkOpenForm(\'post\',\'\')">'+esc(tk("bNew"))+'</button></div>'
+    + (soc ? '<div class="card tkf" id="tk_filter">'+tkFilterHtml()+'</div>' : '')
     + '<div id="tk_list">'+tkListHtml()+'</div>';
 }
 function tkListHtml(){
   if(TK.posts===null) return TK.st===3 ? tkErrHtml("board") : tkWaitHtml("tk_wait");
   var bl = getBlockedOwners().length, h = bl ? blockNote(bl) : "";
-  var shown = TK.posts.filter(function(p){ return !tkHidden(p.owner); });
-  if(!shown.length) return h + '<div class="empty" id="tk_none">'+esc(tk("bNone"))+'</div>';
+  var all = TK.posts.filter(function(p){ return !tkHidden(p.owner); }), fo = tkFiltered() && tkSoc(), shown = fo ? all.filter(tkMatch) : all;
+  if(!all.length) return h + '<div class="empty" id="tk_none">'+esc(tk("bNone"))+'</div>';
+  if(fo) h += '<div class="tkcount" id="tk_count"><b>'+esc(sx("talk", "count", { n:String(shown.length) }))+'</b><button type="button" id="tk_clear" onclick="tkClearFilter()">'+esc(sx("talk", "clear"))+'</button></div>';
+  if(!shown.length) h += '<div class="empty" id="tk_none2">'+esc(sx("talk", "none"))+'</div>';
   shown.forEach(function(p){ h += tkPostHtml(p); });
   if(TK.more) h += '<button type="button" class="docbtn" id="tk_more" onclick="tkMore()">'+esc(tk("bMore"))+'</button>';
   return h;
@@ -308,23 +373,24 @@ function tkHeadHtml(x){
   return '<div class="tkhd"><b class="tknm" dir="auto">'+esc(x.name)+'</b>'+(x.owner===currentUser ? '<span class="tkyou">'+esc(tk("you"))+'</span>' : '')+tkTimeHtml(x.ts)+'</div>';
 }
 // ボタン: 自分のもの＝消す／ほかの人のもの＝通報・見えなくする／運営＝消す・見えなくする
-function tkActsHtml(x, pid, rid){
+function tkActsHtml(x, pid, rid, tr){
   var mine = x.owner===currentUser, adm = isAdminUser(), a = "'"+pid+"','"+rid+"'";
-  return ((mine || adm) ? '<button type="button" class="tkb" onclick="tkDel('+a+')">🗑 '+esc(tk("bDel"))+'</button>' : '')
+  return (tr ? tkTrHtml(x.text) : '') + ((mine || adm) ? '<button type="button" class="tkb" onclick="tkDel('+a+')">🗑 '+esc(tk("bDel"))+'</button>' : '')
     + ((!mine && !adm) ? '<button type="button" class="tkb" onclick="tkReport('+a+')">🚩 '+esc(tk("bReport"))+'</button>' : '')
     + (!mine ? '<button type="button" class="tkb" onclick="tkHide('+a+')">🚫 '+esc(tk("bHide"))+'</button>' : '');
 }
 function tkPostHtml(p){
   var rs = p.r.filter(function(x){ return !tkHidden(x.owner); });
   var hide = (!TK.open[p.id] && rs.length > 3) ? rs.length - 3 : 0, list = hide ? rs.slice(hide) : rs;
-  var h = '<div class="card tkpost" id="tkp_'+p.id+'">' + tkHeadHtml(p) + '<div class="tktx" dir="auto">'+esc(p.text)+'</div>' + tkFlagHtml(p.id);
+  var tr = p.lg!==lang;   // 自分の言葉で書かれた書きこみには、「翻訳」を出さない
+  var h = '<div class="card tkpost" id="tkp_'+p.id+'">' + tkHeadHtml(p) + tkTagsHtml(p) + '<div class="tktx" dir="auto">'+esc(p.text)+'</div>' + tkFlagHtml(p.id);
   if(hide) h += '<button type="button" class="tkmore" onclick="tkOpenAll(\''+p.id+'\')">'+esc(tk("bMoreR").replace("{n}", String(hide)))+'</button>';
   list.forEach(function(x){
     h += '<div class="tkrep" id="tkr_'+x.id+'">' + tkHeadHtml(x) + '<div class="tktx" dir="auto">'+esc(x.text)+'</div>' + tkFlagHtml(p.id + "/" + x.id)
-      + '<div class="tkact sm">'+tkActsHtml(x, p.id, x.id)+'</div></div>';
+      + '<div class="tkact sm">'+tkActsHtml(x, p.id, x.id, tr)+'</div></div>';
   });
   return h + '<div class="tkact"><button type="button" class="tkb main" onclick="tkOpenForm(\'reply\',\''+p.id+'\')">↩ '+esc(tk("bReply"))+(rs.length ? tkCnt(rs.length) : '')+'</button>'
-    + tkActsHtml(p, p.id, "") + '</div></div>';
+    + tkActsHtml(p, p.id, "", tr) + '</div></div>';
 }
 function tkOpenAll(pid){ TK.open[pid] = true; tkDraw(); }
 
@@ -333,35 +399,46 @@ function tkOpenForm(kind, pid){
   if(needLogin()) return;   // ゲストは、ログインの案内
   if(!rulesAgreed()){ needRules(function(){ tkOpenForm(kind, pid); }); return; }
   var p = kind==="reply" ? tkFind(pid) : null; if(kind==="reply" && !p) return;
-  var max = TK_MAX[kind], old = tkEl("modal"); if(old) old.remove();
+  var max = kind==="post" ? TK_MAX.post - TK_TAGLEN : TK_MAX[kind], old = tkEl("modal"); if(old) old.remove();
+  var soc = tkSoc(), pick = "";
+  if(kind==="post" && soc) pick = '<label for="tk_topic">'+esc(sx("talk", "pTopic"))+'</label><select id="tk_topic">'+TK_TOPICS.map(function(k){ return '<option value="'+k+'"'+((TK.f.tp || "ge")===k ? " selected" : "")+'>'+esc(sx("talk", "tp_"+k))+'</option>'; }).join("")+'</select>'
+    + '<label for="tk_area">'+esc(sx("talk", "pArea"))+'</label><select id="tk_area">'+areaOptionsHtml(TK.f.pf)+'</select>';
   openModal('<div class="overlay" onclick="closeModal(event)"><div class="sheet" id="tk_sheet" onclick="event.stopPropagation()">'
     + '<div class="sheethead"><h2>'+esc(tk(kind==="post" ? "bSend" : "bReply"))+'</h2><button class="xbtn" onclick="closeModal()" aria-label="close">✕</button></div>'
     + (p ? '<div class="tkquote" dir="auto"><b>'+esc(p.name)+'</b> '+esc(p.text.length > 90 ? p.text.slice(0, 90) + "…" : p.text)+'</div>' : '')
     + '<label for="tk_name">'+esc(tk("bName"))+'</label><input type="text" id="tk_name" maxlength="'+TK_MAX.name+'" value="'+esc(tkSavedName())+'" autocomplete="nickname" dir="auto">'
-    + '<div class="tkhint up">'+esc(tk("bNameHint"))+'</div>'
+    + '<div class="tkhint up">'+esc(tk("bNameHint"))+'</div>' + pick
     + '<label for="tk_text">'+esc(tk(kind==="post" ? "bText" : "bReply"))+'</label>'
     + '<textarea class="protext tkta" id="tk_text" rows="5" maxlength="'+max+'" dir="auto" placeholder="'+esc(tk(kind==="post" ? "bTextPh" : "bReplyPh"))+'" oninput="tkCount(\'tk_text\',\'tk_cnt\','+max+')"></textarea>'
     + '<div class="tkcnt" id="tk_cnt" dir="ltr">0 / '+max+'</div>'
     + '<button type="button" class="tkbtn" id="tk_send" onclick="tkSend(\''+kind+'\',\''+pid+'\')">'+esc(tk(kind==="post" ? "bSend" : "bReplySend"))+'</button>'
-    + '<div class="tkhint">'+esc(tk("bCare"))+'</div>'
+    + '<div class="tkhint">'+esc(tk("bCare"))+(soc ? ' '+esc(sx("talk", "care2")) : '')+'</div>'
     + '</div></div>');
 }
 async function tkSend(kind, pid){
   if(TK.busy) return;
   var ne = tkEl("tk_name"), te = tkEl("tk_text"), btn = tkEl("tk_send"); if(!ne || !te) return;
-  var name = msqClean(ne.value, TK_MAX.name), text = tkCleanText(te.value, TK_MAX[kind]);
+  var name = msqClean(ne.value, TK_MAX.name), text = tkCleanText(te.value, kind==="post" ? TK_MAX.post - TK_TAGLEN : TK_MAX[kind]);
   if(!name){ alert(tk("needName")); ne.focus(); return; }
   if(!text){ alert(tk("needText")); te.focus(); return; }
   if(!tkAuthed()){ alert(tk("failed")); return; }
+  var soc = tkSoc(), uid = currentUser, dupKey = "car-talk-dup-" + uid, hash = kind + ":" + tkHash(text), lastHash = "";
+  if(soc){   // スパムと、個人の情報の確かめ（言葉がそろっているときだけ）
+    if(tkLinks(text) > 2){ alert(sx("talk", "linkMax")); te.focus(); return; }
+    try { lastHash = localStorage.getItem(dupKey) || ""; } catch(_){}
+    if(lastHash===hash){ alert(sx("talk", "dup")); te.focus(); return; }
+    if(tkPii(text) && !confirm(sx("talk", "piiAsk"))){ te.focus(); return; }
+  }
   var w = tkWaitSec(); if(w){ alert(tk("wait").replace("{n}", String(w))); return; }
-  var uid = currentUser, body = {}, label = btn ? btn.textContent : "";
+  var body = {}, label = btn ? btn.textContent : "", tpe = tkEl("tk_topic"), are = tkEl("tk_area");
+  if(kind==="post") text = tkTagMake(tpe ? tpe.value : "ge", are ? are.value : "", lang) + text;
   body[kind==="post" ? "board/" + tkId() : "board/" + pid + "/r/" + tkId()] = { owner:uid, name:name, text:text, ts:TK_SV };
   body["talkLast/" + uid] = TK_SV;
   TK.busy = true; if(btn){ btn.disabled = true; btn.textContent = tk("sending"); }
   var ok = await tkSendTo("PATCH", "", body);
   TK.busy = false;
   if(!ok){ btn = tkEl("tk_send"); if(btn){ btn.disabled = false; btn.textContent = label; } alert(tk("failed")); return; }
-  tkSaveName(name); tkMark();
+  tkSaveName(name); tkMark(); try { localStorage.setItem(dupKey, hash); } catch(_){}
   if(kind==="reply") TK.open[pid] = true;
   var m = tkEl("modal"); if(m) m.remove();
   tkLoadBoard();
@@ -377,11 +454,22 @@ async function tkDel(pid, rid){
 async function tkReport(pid, rid){
   if(needLogin()) return;   // ゲストは、ログインの案内
   var p = tkFind(pid), x = rid ? tkFindReply(p, rid) : p; if(!x) return;
-  if(!confirm(tk("bReportAsk"))) return;
+  if(!tkSoc()){ if(confirm(tk("bReportAsk"))) tkReportSend(pid, rid, ""); return; }
+  var old = tkEl("modal"); if(old) old.remove();
+  openModal('<div class="overlay" onclick="closeModal(event)"><div class="sheet" id="tk_rsheet" onclick="event.stopPropagation()">'
+    + '<div class="sheethead"><h2>'+esc(sx("talk", "rTitle"))+'</h2><button class="xbtn" onclick="closeModal()" aria-label="close">✕</button></div>'
+    + '<div class="tkquote" dir="auto"><b>'+esc(x.name)+'</b> '+esc(x.text.length > 90 ? x.text.slice(0, 90) + "…" : x.text)+'</div><div class="tkrs" role="radiogroup" aria-label="'+esc(sx("talk", "rTitle"))+'">'
+    + TK_REASONS.map(function(k, i){ return '<label class="tkchk" for="tk_rs_'+k+'"><input type="radio" name="tk_rs" id="tk_rs_'+k+'" value="'+k+'"'+(i ? '' : ' checked')+'><span>'+esc(sx("talk", "r_"+k))+'</span></label>'; }).join("")
+    + '</div><button type="button" class="tkbtn" id="tk_rsend" onclick="tkReportGo(\''+pid+'\',\''+rid+'\')">'+esc(sx("talk", "rSend"))+'</button></div></div>');
+}
+function tkReportGo(pid, rid){ var e = document.querySelector('input[name="tk_rs"]:checked'), k = e ? e.value : "other"; var m = tkEl("modal"); if(m) m.remove(); tkReportSend(pid, rid, TK_REASONS.indexOf(k) >= 0 ? k : "other"); }
+// 理由は、itemName のはじめに、[spam] のような形で入れる（通報の形は、前と同じ。ルールは、変えていない）
+async function tkReportSend(pid, rid, reason){
+  var p = tkFind(pid), x = rid ? tkFindReply(p, rid) : p; if(!x) return;
   var ok = false;
   try {
     var r = await fetch(await dbAuth(FIREBASE_URL + "/car-kanri/reports.json"), { method:"POST", headers:{ "Content-Type":"application/json" },
-      body: JSON.stringify({ kind:"board", itemKey: rid ? pid + "/" + rid : pid, itemName: x.text.slice(0, 100), owner: x.owner, reporter: currentUser || "", ts: Date.now() }) });
+      body: JSON.stringify({ kind:"board", itemKey: rid ? pid + "/" + rid : pid, itemName: ((reason ? "[" + reason + "] " : "") + x.text).slice(0, 100), owner: x.owner, reporter: currentUser || "", ts: Date.now() }) });
     ok = r.ok;
   } catch(e){ ok = false; }
   alert(ok ? tk("bReportDone") : tk("failed"));
@@ -565,6 +653,9 @@ async function tkAdminDel(){
   TK.sel = ""; tkLoadAll();
 }
 function tkKind(k){ var s = tk("aKind_" + k); return s==="aKind_" + k ? k : s; }
+var TK_RS_RE = /^\[(spam|hate|harass|pii|scam|other)\] /;
+function tkReasonHtml(n){ var m = TK_RS_RE.exec(n || ""); return m ? '<span class="tkchip rs">' + esc(tkSoc() ? sx("talk", "r_" + m[1]) : m[1]) + '</span> ' : ''; }
+function tkReasonCut(n){ return String(n || "").replace(TK_RS_RE, ""); }
 function tkRepsHtml(){
   if(!TK.reps) return "";
   var h = '<div class="listhead" id="tka_rhead" style="margin-top:18px">🚩 '+esc(tk("aReps").replace("{n}", String(TK.reps.length)))+'</div>';
@@ -572,7 +663,7 @@ function tkRepsHtml(){
   h += '<div class="mktnote">'+esc(tk("aRepNote"))+'</div><div class="card tklist" id="tka_reps">';
   TK.reps.slice(0, 100).forEach(function(r){
     h += '<div class="tkrow"><span class="t1"><span class="tkchip w">'+esc(tkKind(r.kind))+'</span>'+(r.ts ? tkTimeHtml(r.ts) : '')+'</span>'
-      + '<span class="t2 tkfull" dir="auto">'+esc(r.name || r.key || "-")+(r.place ? ' ・ '+esc(r.place) : '')+'</span>'
+      + '<span class="t2 tkfull" dir="auto">'+tkReasonHtml(r.name)+esc(tkReasonCut(r.name) || r.key || "-")+(r.place ? ' ・ '+esc(r.place) : '')+'</span>'
       + '<button type="button" class="tkb" onclick="tkClearRep(\''+r.id+'\')">'+esc(tk("aClear1"))+'</button></div>';
   });
   return h + '</div>';

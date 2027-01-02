@@ -2574,7 +2574,7 @@ function prayerHtml(){
   var h = '<div class="hh" id="prayhead">'+esc(t("prayerTitle"))+'</div>' + placePickHtml();
   if(!prayerLoc) return h + ramadanHtml(null);
   var s = pset();
-  return h + '<div id="praydyn">'+prayDynHtml()+'</div>' + ramadanHtml(computePrayer(prayerLoc.lat, prayerLoc.lng, tzOf(prayerLoc, new Date()), prayDay(prayerLoc, new Date()))) + socBtnHtml("pray_share", "next", "share", "prayBtn", "sharePray()", "salah")
+  return h + '<div id="praydyn">'+prayDynHtml()+'</div>' + ramadanHtml(computePrayer(prayerLoc.lat, prayerLoc.lng, tzOf(prayerLoc, new Date()), prayDay(prayerLoc, new Date()))) + socBtnHtml("pray_share", "next", "share", "prayBtn", "sharePray()")
     + adhanHtml() + pushHtml() + '<div class="hh" id="pshead">'+esc(px("ps"))+'</div>'
     + (alarmRec() && !psetPlain() ? '<div class="offbar" id="ps_app">'+ic("info")+'<span>'+esc(px("appNote"))+'</span></div>' : '')
     + psBox("calc", "tune", px("meth"), pml(s.m)+" · "+(s.asr===2 ? px("asr2") : px("asr1").split(/[（(]/)[0].trim()), psCalc())
@@ -3235,12 +3235,19 @@ function shareUse(fn){
 function shareInvite(){ shareUse(function(S){ S.open({ title:S.NAME, text:sx("share", "inviteText"), url:S.SITE, qr:true }); }); }
 function sharePray(){ shareUse(function(S){ S.image("pray"); }); }
 function sharePlace(name, addr, map){ shareUse(function(S){ S.open({ title:name, text:S.placeText(name, addr, map) + "\n\n" + sx("share", "via"), url:S.SITE }); }); }
-// 言葉がそろっていたら、ボタンを出す（まだなら、読み込んで、そろったら、もう一度かく）
-function socBtnHtml(id, icon, sec, key, on, tab){ if(!socReady(function(){ if(ui.tab===tab) render(); }) || !socOk()) return ""; return '<button type="button" class="allbtn socbtn" id="'+id+'" onclick="'+on+'">'+ic(icon)+'<span>'+esc(sx(sec, key))+'</span>'+ic("next","nx flip")+'</button>'; }
+// 言葉がそろっていたら、ボタンを出す。まだなら、場所だけ取っておいて、そろったら、そこに入れる（ページ全体は、かき直さない: 入力中の文字を消さないため）
+var socSlots = {};
+function socSlot(id, make){ socSlots[id] = make; if(socReady(socFill) && socOk()) return make(); return '<span class="socslot" id="socslot_'+id+'" hidden></span>'; }
+function socFill(){ if(!socOk()) return; Object.keys(socSlots).forEach(function(id){ var e = document.getElementById("socslot_"+id); if(e) e.outerHTML = socSlots[id](); }); }
+function socBtnHtml(id, icon, sec, key, on){ return socSlot(id, function(){ return '<button type="button" class="allbtn socbtn" id="'+id+'" onclick="'+on+'">'+ic(icon)+'<span>'+esc(sx(sec, key))+'</span>'+ic("next","nx flip")+'</button>'; }); }
+function socAgainRmd(){ if(ui.tab==="ramadan") render(); }
+function socTyping(){ var a = document.activeElement; return !!(a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)); }
+// はじめの画面が出たあとで、言葉を、先に読んでおく（ページを開いたときに、待たないように）
+setTimeout(function(){ try{ socReady(); }catch(_){} }, 2500);
 // ラマダンのページ（/ramadan/app.js）
 var RMD_VER = 1, rmdSt = 0;   // 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
 function ramadanPageHtml(){
-  if(rmdSt===2 && window.ramadanPage){ if(!socReady(function(){ if(ui.tab==="ramadan") render(); })) return '<div class="empty" id="rm_wait">'+esc(t("loading"))+'</div>'; return socOk() ? window.ramadanPage() : socErrHtml(); }
+  if(rmdSt===2 && window.ramadanPage){ if(!socReady(socAgainRmd)) return '<div class="empty" id="rm_wait">'+esc(t("loading"))+'</div>'; return socOk() ? window.ramadanPage() : socErrHtml(); }
   if(rmdSt===0){ rmdSt = 1; carxLoad("/ramadan/app.js?v="+RMD_VER, function(ok){ rmdSt = (ok && window.ramadanPage) ? 2 : 3; if(ui.tab==="ramadan") render(); }); }
   if(rmdSt===1) return '<div class="empty" id="rm_wait">'+esc(t("loading"))+'</div>';
   return '<div class="empty" id="rm_err">'+esc(t("carxErr"))+'<br><button type="button" class="docbtn" id="rm_retry" style="margin:12px 0 0" onclick="rmdSt=0;render()">'+esc(t("carxRetry"))+'</button></div>';
@@ -3265,7 +3272,7 @@ function carxHtml(){
 // ====== コミュニケーション（掲示板 board・お問い合わせ contact。2026-12-24） ======
 // 中身は、別のファイル（/talk/app.js）。そのページを開いたときに、読み込む。直したら、TALK_VER を1つ上げる
 // しまう場所（Firebase）: /car-kanri/board（みんなが読める）・/car-kanri/inbox/<利用者の番号>（本人と運営だけ）・/car-kanri/talkLast（続けて書けないようにする、時刻の印）
-var TALK_TABS = { board:1, contact:1 }, TALK_VER = 2, talkSt = 0;   // talkSt: 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
+var TALK_TABS = { board:1, contact:1 }, TALK_VER = 3, talkSt = 0;   // talkSt: 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
 // メニューに出す名前（10の言葉）。ページの中の言葉は、/talk/app.js
 var TALKL = {
   ja:{ tab:"コミュニケーション", board:"掲示板", contact:"お問い合わせ" },
@@ -3573,7 +3580,7 @@ function meHtml(){
     + mRow("me_place", "pin", px("pkTitle"), "placeOpen()") + mRow("me_ps", "tune", px("ps"), "mePs()") + '</div>';
   if(!isGuest) h += '<div class="hh">'+esc(px("dataHead"))+'</div><div class="card mlist" id="me_data">' + mRow("me_backup", "save", t("backupTitle"), "openBackup()") + mRow("accbtn", "gear", (ACCL[lang]||ACCL.en).btn, "openAccountSheet()") + mRow("me_out", "out", t("logout"), "logout()") + '</div>';
   var p = ""; try{ p = privacyUrl(); }catch(_){}
-  return h + '<div class="hh">'+esc(px("infoHead"))+'</div><div class="card mlist" id="me_info">' + (socReady(function(){ if(ui.tab===ME_TAB) render(); }) && socOk() ? mRow("me_invite", "people", sx("share", "invite"), "shareInvite()") : "") + mLink("me_guide", "book", t("guideBtn"), "/guide/"+(lang==="ja" ? "" : "en/"))
+  return h + '<div class="hh">'+esc(px("infoHead"))+'</div><div class="card mlist" id="me_info">' + socSlot("me_invite", function(){ return mRow("me_invite", "people", sx("share", "invite"), "shareInvite()"); }) + mLink("me_guide", "book", t("guideBtn"), "/guide/"+(lang==="ja" ? "" : "en/"))
     + (p ? mLink("me_priv", "lock", mx("m1"), p+"#"+legalHash(), 1) : "") + mLink("me_terms", "doc", mx("m17"), TERMS_URL+"#"+legalHash(), 1) + '</div>'
     + '<div class="wxcredit"><span>'+esc((WXL[lang]||WXL.en).credit)+'</span></div>';
 }
@@ -3672,7 +3679,7 @@ try{ if(window.speechSynthesis) window.speechSynthesis.getVoices(); }catch(_){} 
 // ====== 画面の明るさ（2027-01-02）: 自動（スマホの設定に合わせる）・明るい・暗い。この端末の中だけに覚える ======
 // 暗い画面の色は、明るい画面の CSS から、計算で作る（背景は暗く、文字は明るく、線は控えめに）。だから、CSS を足しても、暗い画面に、自動で出る
 // 変えないもの: ホームの空の絵・書類（見積書・請求書）・大きく見せる日本語カード（白い紙のまま）
-var THEME_KEY = "car-theme", DK_SKIP = /\.(hero|hsc|sk-|ptl|hchip|hnext|gbtn|lgbtn|doc(?!btn|types|overlay|modal)|sheetpaper|doctable|jcfull|bnav \.talkn|qbdial)/;
+var THEME_KEY = "car-theme", DK_SKIP = /\.(hero|hsc|sk-|ptl|hchip|hnext|gbtn|lgbtn|rmh|rmdtop|doc(?!btn|types|overlay|modal)|sheetpaper|doctable|jcfull|bnav \.talkn|qbdial)/;
 function themeGet(){ try{ var v = localStorage.getItem(THEME_KEY); return v==="light" || v==="dark" ? v : "auto"; }catch(_){ return "auto"; } }
 function themeDark(){ var v = themeGet(); return v==="dark" || (v==="auto" && !!window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); }
 function themeApply(){
@@ -5356,7 +5363,7 @@ function hideUserMosqueOwner(key){
   if(!u || !u.owner || u.owner===currentUser) return;
   blockOwner(u.owner);
 }
-function msqSocAgain(){ if(ui.tab==="mosque") render(); }
+function msqSocAgain(){ if(ui.tab==="mosque" && !socTyping()) render(); }
 function shareUserMosque(key){ const u = userMosques.find(function(x){ return x.key===key; }); if(!u) return; const place = (u.pref || "") + (u.city ? " " + u.city : ""); sharePlace(u.name, place, "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(u.name + " " + place)); }
 function mosqueHtml(){
   const T = MSQL[lang] || MSQL.en;

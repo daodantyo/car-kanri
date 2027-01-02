@@ -339,7 +339,7 @@ window.hmMore = function(){ H.n += 30; paintList(); };
 window.hmRetry = function(){ D.err = false; load(true); render(); };
 window.hmGoogle = function(){ window.open(gUrl(H.cat, halalPref, hasLoc() ? prayerLoc : null), "_blank"); };
 window.hmMap = function(id){ var x = byId(id); if(x) window.open(mapUrl(x), "_blank"); };
-function socAgain(){ if(ui.tab === "halal") render(); }
+function socAgain(){ if(ui.tab === "halal" && !socTyping()) render(); }
 window.hmShare = function(id){ var x = byId(id); if(!x) return; var nm = x.n || T(x.c === "mosque" ? "noNameMosque" : "noNamePrayer"), ad = x.ad ? (x.pf && x.lv !== 4 ? x.pf + (x.ci || "") : "") + x.ad : (x.pf ? x.pf + (x.ci ? " " + x.ci : "") : ""); sharePlace(nm, ad, mapUrl(x)); };
 
 // ---- 運営だけ：確かめた店（①認証を確かめた・②お店の自己申告）を、登録する・直す・消す ----
