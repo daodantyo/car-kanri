@@ -405,7 +405,7 @@ ok("shelter: Japanese names read left-to-right and align with the page (both spe
   ok("hospital: the call link holds digits only", hpCode.indexOf("href=\"tel:' + tel + '\"") > 0 && /^\+?\d+$/.test(A.hpTel("011-681-8111")) && /^\+\d+$/.test(A.hpTel("+81 3 5372 6686")));
   ok("hospital: Japanese text reads left-to-right and aligns with the page", hpCode.indexOf('class="lfqp lfja" lang="ja" dir="ltr"') > 0 && /\.lfhpd \.lfhppre\{display:block;text-align:-webkit-match-parent;text-align:match-parent\}/.test(app));
   ok("hospital: the place buttons are shared with the shelter card", app.indexOf('root.lfHpHere = function(){ shHere("hp"); };') > 0 && app.indexOf('root.lfHpBack = function(){ backGo("hp"); };') > 0 && app.indexOf('root.lfHpPlace = function(){ placeGo("hp"); };') > 0);
-  ok("hospital: version numbers", A.VER === 3 && A.HP_VER === 1 && /var LIFE_VER = 3,/.test(html));
+  ok("hospital: version numbers", A.VER === 4 && A.HP_VER === 1 && /var LIFE_VER = 4,/.test(html));
   const LL = JSON.parse(/var LIFEL = (\{.*\});\n/.exec(html)[1]);
   ok("hospital: the home card says hospitals, in every language", /病院/.test(LL.ja.sub) && /hospitals/.test(LL.en.sub) && /المستشفيات/.test(LL.ar.sub) && /ہسپتال/.test(LL.ur.sub) && /rumah sakit/.test(LL.id.sub) && /হাসপাতাল/.test(LL.bn.sub) && /hospital/.test(LL.ms.sub) && /hastaneler/.test(LL.tr.sub) && /بیمارستان/.test(LL.fa.sub) && /shifoxonalar/.test(LL.uz.sub));
   const pv = read("privacy.html"), play = read("android/PLAY.md"), tool = read("tools/hosp-build.py");
@@ -442,6 +442,72 @@ ok("shelter: Japanese names read left-to-right and align with the page (both spe
   r = await call("POST"); eq("POST is refused", [r.s, r.h.allow, calls.length], [405, "GET, HEAD", 0]);
   r = await call("DELETE"); eq("DELETE is refused", r.s, 405);
   global.fetch = realFetch; Date.now = realNow;
+
+  // ---------- くらしの手続き（市役所・銀行口座・携帯電話）。出どころ: 出入国在留管理庁「生活・就労ガイドブック」第8版 ----------
+  {
+    const PW = A.PR_WORDS, pk = Object.keys(PW.ja), appSrc = read("life/app.js"), HL = JSON.parse(/var LIFEL = (\{.*\});\n/.exec(read("index.html"))[1]);
+    eq("procedures: 10 languages", Object.keys(PW).sort(), LANGS.slice().sort());
+    eq("procedures: 54 keys", pk.length, 54);
+    LANGS.forEach(function(l){
+      eq("procedures: same keys " + l, Object.keys(PW[l]).sort(), pk.slice().sort());
+      pk.forEach(function(k){
+        const v = PW[l][k];
+        ok("procedures: a text " + l + "." + k, typeof v === "string" && (v.trim().length > 0 || (l === "ja" && /^prSay[ABC]$/.test(k))), v);
+        ok("procedures: no html, no holes " + l + "." + k, !/[<>{}]/.test(v) && !/undefined|NaN|\[object/.test(v) && v === v.trim() && !/[\u2028\u2029\u200e\u200f]/.test(v), v);
+      });
+    });
+    // 章の形: どの文も、ちょうど1回、画面に出る
+    const used = {}; let twice = [];
+    const use = function(k){ if(used[k]) twice.push(k); used[k] = 1; };
+    A.PR_PLAN.forEach(function(sec){ use(sec.t); use(sec.say); sec.parts.forEach(function(pt){ use(pt[0]); pt[1].forEach(use); }); sec.links.forEach(function(ln){ use(ln[1]); ok("procedures: link target exists " + ln[0], !!A.PR_URLS[ln[0]]); }); });
+    ["hPr", "prLead", "prShow", "prNote", "prSrc", "prBookT"].forEach(use);
+    eq("procedures: every text is shown exactly once", [pk.filter(function(k){ return !used[k]; }), Object.keys(used).filter(function(k){ return pk.indexOf(k) < 0; }), twice], [[], [], []]);
+    eq("procedures: three chapters", A.PR_PLAN.map(function(x){ return x.k + ":" + x.t + ":" + x.parts.length; }), ["a:prA:4", "b:prB:4", "c:prC:2"]);
+    ok("procedures: the highlighted lines are real lines", Object.keys(A.PR_WARN).every(function(k){ return A.PR_PLAN.some(function(sec){ return sec.parts.some(function(pt){ return pt[1].indexOf(k) >= 0; }); }); }));
+    eq("procedures: highlighted lines", Object.keys(A.PR_WARN).sort(), ["prA5", "prB2b", "prB3b", "prC2a", "prC2c"]);
+    // 公式の数字が、どの言葉にも、同じに入っている（ベンガル語・ペルシア語は、その言葉の数字）
+    const DG = { bn:"০১২৩৪৫৬৭৮৯", fa:"۰۱۲۳۴۵۶۷۸۹" };
+    const loc = function(l, n){ const d = DG[l]; return d ? String(n).replace(/[0-9]/g, function(c){ return d[+c]; }) : String(n); };
+    const nums = function(l, t){ return (t.match(/[0-9০-৯۰-۹]+/g) || []).map(function(x){ return x.replace(/[০-৯]/g, function(c){ return "০১২৩৪৫৬৭৮৯".indexOf(c); }).replace(/[۰-۹]/g, function(c){ return "۰۱۲۳۴۵۶۷۸۹".indexOf(c); }); }).join(","); };
+    const MILLION = { ja:"100万円", en:"1 million yen", ar:"1 مليون ين", ur:"10 لاکھ ین", id:"1 juta yen", bn:"১০ লাখ ইয়েন", ms:"1 juta yen", tr:"1 milyon yen", fa:"۱ میلیون ین", uz:"1 million iyen" };
+    const WANT = { prA1a:"14", prA1d:"12", prA2a:"14", prA2b:"14", prA4a:"75,3", prA4b:"20,60" };
+    LANGS.forEach(function(l){
+      Object.keys(WANT).forEach(function(k){ eq("procedures: numbers " + l + "." + k, nums(l, PW[l][k]), WANT[k]); });
+      ok("procedures: numbers are written in the language's own digits " + l, PW[l].prA1a.indexOf(loc(l, 14)) >= 0 && PW[l].prA4a.indexOf(loc(l, 75)) >= 0 && PW[l].prA4b.indexOf(loc(l, 60)) >= 0, PW[l].prA1a);
+      ok("procedures: penalty (1 year, 1 million yen) " + l, PW[l].prB3b.indexOf(MILLION[l]) >= 0 && PW[l].prB3b.indexOf(loc(l, 1)) >= 0 && nums(l, PW[l].prB3b) === (l === "ja" ? "1,100" : (l === "ur" || l === "bn") ? "1,10" : "1,1"), PW[l].prB3b);
+      ok("procedures: edition and date in the credit " + l, nums(l, PW[l].prSrc) === (l === "ja" ? "8,2026,2" : "8,2026") && PW[l].prSrc.indexOf(loc(l, A.PR_ED)) >= 0 && PW[l].prSrc.indexOf(loc(l, 2026)) >= 0, PW[l].prSrc);
+      // 数字が入っていては、いけない文（書きまちがいを、見つける）
+      ["prA1b", "prA1c", "prA2c", "prA3a", "prA3b", "prA5", "prB1a", "prB1c", "prB2a", "prB2b", "prB3a", "prB4a", "prC1a", "prC1b", "prC1c", "prC1d", "prC1e", "prC2a", "prC2b", "prC2c", "prC2d", "prNote"].forEach(function(k){ eq("procedures: no stray number " + l + "." + k, nums(l, PW[l][k]), ""); });
+      // 窓口で通じる日本語の名前が、どの言葉の文にも入っている
+      ok("procedures: Japanese names of the forms " + l, PW[l].prA1a.indexOf("転入届") >= 0 && PW[l].prA2a.indexOf("転出届") >= 0 && PW[l].prA2a.indexOf("転入届") >= 0 && PW[l].prA2b.indexOf("転居届") >= 0 && PW[l].prA2c.indexOf("転出届") >= 0 && PW[l].prA1d.indexOf("住民票") >= 0 && PW[l].prB1b.indexOf("印鑑") >= 0);
+      ok("procedures: the meaning of the counter phrases " + l, l === "ja" ? (PW.ja.prSayA === "" && PW.ja.prSayB === "" && PW.ja.prSayC === "") : (PW[l].prSayA.length > 8 && PW[l].prSayB.length > 8 && PW[l].prSayC.length > 8 && !/[ぁ-んァ-ヶ一-龠]/.test(PW[l].prSayA + PW[l].prSayB + PW[l].prSayC)));
+      ok("procedures: three items to bring to the bank " + l, l === "ja" ? /①.*②.*③/.test(PW.ja.prB1b) : new RegExp("\\(" + loc(l, 1) + "\\).*\\(" + loc(l, 2) + "\\).*\\(" + loc(l, 3) + "\\)").test(PW[l].prB1b), PW[l].prB1b);
+    });
+    ok("procedures: the credit names the agency and says it is not the government's own text", /出入国在留管理庁「生活・就労ガイドブック」第8版（2026年2月）/.test(PW.ja.prSrc) && /国が作った文そのものでは、ありません/.test(PW.ja.prSrc) && /Immigration Services Agency of Japan/.test(PW.en.prSrc) && /not the government's own text/.test(PW.en.prSrc) && /8th edition \(February 2026\)/.test(PW.en.prSrc));
+    ok("procedures: edition constants", A.PR_ED === 8 && A.PR_YM === "2026-02");
+    ok("procedures: says rules differ by office, bank and company, in every language", LANGS.every(function(l){ return PW[l].prNote.length > 30; }) && /市区町村・銀行・携帯電話会社で、ちがうことがあります/.test(PW.ja.prNote) && /can differ by city office, bank and phone company/.test(PW.en.prNote));
+    // 外のリンク: 国の公式のページだけ
+    const flat = []; Object.keys(A.PR_URLS).forEach(function(k){ const u = A.PR_URLS[k]; if(typeof u === "string") flat.push(u); else Object.keys(u).forEach(function(q){ flat.push(u[q]); }); });
+    ok("procedures: links are official pages only", flat.length === 7 && flat.every(function(u){ return /^https:\/\/www\.(moj|soumu|fsa)\.go\.jp\/[\w\/.\-]+$|^https:\/\/www\.kojinbango-card\.go\.jp\/[\w\/.\-]+$/.test(u); }), flat);
+    eq("procedures: the link follows the language, with English as the fallback", [A.prUrl("soumu", "ja"), A.prUrl("soumu", "id"), A.prUrl("soumu", "ar"), A.prUrl("fsa", "ja"), A.prUrl("fsa", "uz"), A.prUrl("myna", "bn"), A.prUrl("book", "tr"), A.prUrl("nothing", "ja")],
+      [A.PR_URLS.soumu.ja, A.PR_URLS.soumu.id, A.PR_URLS.soumu.en, A.PR_URLS.fsa.ja, A.PR_URLS.fsa.en, A.PR_URLS.myna, A.PR_URLS.book, ""]);
+    ok("procedures: the guidebook link is the same page as in the guide card", A.PR_URLS.book === A.URLS.book);
+    eq("procedures: the Japanese to show at the counter", A.PR_SAY, { a:"転入届を出したいです。", b:"銀行口座を開きたいです。", c:"携帯電話を契約したいです。" });
+    // 画面: 何も保存しない・何も送らない。カードの場所
+    const a0 = appSrc.indexOf("// ---------- くらしの手続き ----------"), a1 = appSrc.indexOf("function page(){"), scr = appSrc.slice(a0, a1);
+    ok("procedures: the screen part saves nothing and sends nothing", a0 > 0 && a1 > a0 && !/localStorage|sessionStorage|fetch\(|XMLHttpRequest|navigator\.|document\.cookie|sendBeacon/.test(scr), scr.length);
+    ok("procedures: every text goes through the escaper", (scr.match(/LR\(/g) || []).length >= 8 && !/'\s*\+\s*LR\(/.test(scr.replace(/E\(LR\([^)]*\)\)/g, "").replace(/\(LR\(s\.say\) \?/g, "").replace(/more\([^;]*;/g, "").replace(/function LR[^\n]*\n/, "")), "raw LR");
+    ok("procedures: the card sits between the visa card and the help card", appSrc.indexOf('id="lf_zr"') < appSrc.indexOf('id="lf_pr"') && appSrc.indexOf('id="lf_pr"') < appSrc.indexOf('id="lf_ask"'));
+    ok("procedures: only the three chapters can be remembered as open", appSrc.indexOf('root.lfPrTog = function(k, on){ if(k === "a" || k === "b" || k === "c") R.open[k] = !!on; };') > 0);
+    ok("procedures: the home card says paperwork, in every language", /手続き/.test(HL.ja.sub) && /paperwork/.test(HL.en.sub) && /الإجراءات/.test(HL.ar.sub) && /کارروائی/.test(HL.ur.sub) && /prosedur/.test(HL.id.sub) && /দাপ্তরিক/.test(HL.bn.sub) && /urusan rasmi/.test(HL.ms.sub) && /işlemler/.test(HL.tr.sub) && /کارهای اداری/.test(HL.fa.sub) && /tartiblar/.test(HL.uz.sub));
+    // 版が新しくなったときに使う道具: 文の鍵が、本物か
+    const gc = read("tools/guide-check.py"), gk = []; gc.replace(/\("(pr[A-C][0-9][a-e]?|prA5)", "/g, function(m, k){ gk.push(k); return m; });
+    const content = []; A.PR_PLAN.forEach(function(sec){ sec.parts.forEach(function(pt){ pt[1].forEach(function(k){ content.push(k); }); }); });
+    ok("procedures: the checking tool covers every line of the card", gk.length >= 40 && gk.every(function(k){ return content.indexOf(k) >= 0; }) && content.every(function(k){ return gk.indexOf(k) >= 0; }), content.filter(function(k){ return gk.indexOf(k) < 0; }));
+    ok("procedures: the checking tool never goes online", !/urllib|requests|http\.client|socket|subprocess|os\.system/.test(gc));
+    const play2 = read("android/PLAY.md");
+    ok("procedures: the notes file records the source, the edition and the terms", play2.indexOf("くらしの手続き") > 0 && play2.indexOf("生活・就労ガイドブック") > 0 && play2.indexOf("第8版") > 0 && play2.indexOf("公共データ利用規約") > 0 && play2.indexOf("tools/guide-check.py") > 0);
+  }
 
   // ---------- 7. 画面の側の、形のたしかめ（clean）----------
   const good = { v:1, at:"2027-01-02T03:00:00.000Z", q:[{ e:"1", rdt:"2027-01-02T09:15:00+09:00", at:"2027-01-02T09:13:00+09:00", ttl:"震源・震度情報", en:"E", anm:"あ", ena:"A", mag:"2.7", maxi:"5-", p:{ "13":"3", "xx":"1", "14":"9" } }], o:[{ rdt:"2027-01-02T09:15:00+09:00", ttl:"T", en:"" }], t:[{ rdt:"2027-01-02T09:15:00+09:00", ttl:"津波注意報", en:"", kinds:["津波注意報", 5, ""] }] };
