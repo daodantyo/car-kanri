@@ -293,6 +293,7 @@ function admHtml(kind){   // 運営だけ（日本語だけ）
   var items = CUR_PEND.items.filter(function(x){ return x && x.kind === kind; });
   if(!items.length && CUR_PEND.st === "ok") return h + '<div class="govnote">' + esc(t("curAdmNone")) + '</div>';
   items.forEach(function(it){ var x = norm(it, kind), num = kind === "jobs" ? x.corp : x.lic;
+    if(!x.sid || !/^[A-Za-z0-9_-]{1,128}$/.test(String(it.uid))) return;   // 形のおかしいものは、出さない（ボタンの中に、そのまま入るため）
     h += cardHtml(x, "adm") + '<div class="card advcard curadm">' + (it.msg ? '<div class="advsub" dir="auto">' + esc(t("curAdmMsg")) + ': ' + esc(String(it.msg)) + '</div>' : "")
       + (num ? '<label class="chk"><input type="checkbox" id="wkadm_vf_' + esc(x.sid) + '"><span>' + (kind === "jobs" ? "法人番号を、国税庁のサイトで確かめた（会社の名前・住所が合っている）" : "免許番号を、国土交通省の検索で確かめた（会社の名前が合っている）") + '</span></label>' : '<div class="advsub">番号が入っていないので、「確認済み」の印は、付けられません。</div>')
       + '<div class="currow"><button type="button" class="advbtn tel" id="wkadm_ok_' + esc(x.sid) + '" onclick="wkDecide(\'approve\',\'' + esc(String(it.uid)) + '\',\'' + esc(x.sid) + '\')">' + esc(t("curApprove")) + '</button>'

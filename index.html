@@ -4316,6 +4316,13 @@ async function curRemoveApproved(sid){
   if(x.status===200 || x.status===404) await curLoadPublic(); else alert(t("curSendFail"));
 }
 
+// 留学のガイド（別ファイル）。読み込み中・読めなかったときは、何も出さない（前からのページは、そのまま使える）
+var STUDY_VER = 1, studySt = 0;   // 0 まだ / 1 読み込み中 / 2 できた / 3 だめ
+function studyGuideHtml(){
+  if(studySt===2 && window.studyGuide) return window.studyGuide();
+  if(studySt===0){ studySt = 1; carxLoad("/study/app.js?v="+STUDY_VER, function(ok){ studySt = (ok && window.studyGuide) ? 2 : 3; if(ui.tab==="study") render(); }); }
+  return "";
+}
 function studyHtml(){
   const T = ADVL[lang] || ADVL.en, U = STUL[lang] || STUL.en, A = APPL[lang] || APPL.en;
   let h = '<div class="card advlead">'+esc(U.lead1)+'<div class="free">'+esc(T.gov)+'</div></div>';
@@ -4328,6 +4335,7 @@ function studyHtml(){
     + (isGuest ? '<div class="stnote">🔒 '+esc(gsl("stN"))+'</div>' : '')
     + '</div>';
   h += schoolDeskHtml(T);   // 問い合わせ先（連絡先が入っているときだけ、出る）
+  h += studyGuideHtml();    // 2027-01: 留学のガイド（学校さがし・学費・奨学金・書類・費用の計算・7つの手順）。/study/app.js
   h += '<div class="card advoff"><div class="offttl">'+esc(T.off)+'</div>';
   STU_OFFICIAL.forEach(function(o){
     h += '<a href="'+esc(lang!=="ja" && o[2] ? o[2] : o[1])+'" target="_blank" rel="noopener">📋 '+esc(o[0]==="sij" ? U.sij : T.offl[o[0]])+'</a>';

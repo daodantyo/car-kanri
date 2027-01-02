@@ -3,7 +3,7 @@
 // 読めなかったとき（電波がない・サーバーが答えない）だけ、写しを出す。写しもないときは、「つながりません」の画面。
 // 写しを取るもの: アプリのページ（/）・住所の引っ越しのページ（/move.html。とちゅうで電波が切れても、止まらないように）・部品（/lib）・言葉・絵・字の形。取らないもの: /api（天気・通知・応募など）・記録（Firebase）・音。
 var SHELL = 'msj-shell-1';
-var FIRST = ['/', '/move.html', '/lib/firebase-app-compat-10.12.5.js', '/lib/firebase-auth-compat-10.12.5.js', '/car/app.js', '/food/app.js', '/food/l-en.js', '/halal/app.js', '/halal/l-en.js', '/work/app.js', '/work/l-en.js', '/quran-surahs.json', '/logo.png', '/icon-192.png', '/manifest.json', '/fonts/cinzel-latin.woff2',
+var FIRST = ['/', '/move.html', '/lib/firebase-app-compat-10.12.5.js', '/lib/firebase-auth-compat-10.12.5.js', '/car/app.js', '/food/app.js', '/food/l-en.js', '/halal/app.js', '/halal/l-en.js', '/work/app.js', '/work/l-en.js', '/study/app.js', '/study/l-en.js', '/quran-surahs.json', '/logo.png', '/icon-192.png', '/manifest.json', '/fonts/cinzel-latin.woff2',
   '/geo/jp-cities.json', '/ico/arch.svg', '/ico/a-ingr.svg', '/ico/a-card.svg', '/ico/a-food.svg', '/ico/salah.webp', '/ico/mosque.webp', '/ico/quran.webp', '/ico/qibla.webp', '/ico/tasbih.webp', '/ico/hcal.webp', '/ico/m-pray.webp', '/ico/m-halal.webp', '/ico/m-market.webp', '/ico/m-schedule.webp', '/ico/m-money.webp', '/ico/m-car.webp',
   '/ico/m-advisors.webp', '/ico/m-japan.webp', '/ico/m-jobs.webp', '/ico/m-rent.webp', '/ico/m-talk.webp'];
 var KEEP = /^\/(lib|lang|car|talk|food|halal|work|study|fonts|ico|geo)\/[\w.\-]+$|^\/(logo|icon-192|icon-512)\.png$|^\/bg\.jpg$|^\/manifest\.json$|^\/quran-surahs\.json$/;
